@@ -182,6 +182,15 @@ respuestas sí/no, acierto/fallo, estados contestados y logros. Las imágenes de
 terminal y sus botones no se recolorean. La variante está acotada al puzzle 3
 en su presentación y tablero; el mapa general mantiene sus otras etapas.
 
+Decisión del 29 noviembre 2026, implementada: durante la pregunta dorada (cada
+sexta), todo el tablero del QUIZ pasa a ámbar `#EDB970` para anunciar el valor
+doble, con un resplandor suave y un barrido de luz diagonal único al abrirse.
+Los acentos magenta de la etapa se sustituyen por ámbar solo mientras dura la
+pregunta dorada; las respuestas verde/rojo, los botones, los aciertos y los
+errores conservan sus colores funcionales. Sin bucles nuevos: el barrido se
+reproduce una vez y queda un estado dorado estable. Con movimiento reducido se
+muestra directamente el estado dorado, sin barrido.
+
 Decisión del 9 octubre 2026, implementada: la entrada del QUIZ se diferencia
 de las otras pruebas con cuatro paneles magenta y las letras **Q · U · I · Z**
 que entran sucesivamente. «Canvi de ritme» / «Cambio de ritmo» / «A change of pace»
