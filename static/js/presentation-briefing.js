@@ -116,7 +116,7 @@
         <section class="c-objective b-layer" data-layer="0"><h2>${L(lang,'OBJECTIU','OBJETIVO','GOAL')}</h2><p>${t.objectiveTitle.replaceAll('<br>',' ')}</p></section>
         <section class="c-cards" aria-label="${L(lang,'Com es juga','Cómo se juega','How to play')}" style="--card-count:${content.actions.length}">${actionCards}</section>
         ${content.rule?`<p class="c-action-rule" data-card="${content.actions.length}" aria-hidden="true" inert>${content.rule}</p>`:''}
-        ${t.scoringRule?`<div class="c-score b-layer" data-layer="0"><img src="/static/images/redesign-v2/objects/points-medallion.svg" alt="${L(lang,'Puntuació','Puntuación','Scoring')}"><p>${t.scoringRule}</p></div>`:''}
+        ${t.scoringRule&&!c.puzzleScore?`<div class="c-score b-layer" data-layer="0"><img src="/static/images/redesign-v2/objects/points-medallion.svg" alt="${L(lang,'Puntuació','Puntuación','Scoring')}"><p>${t.scoringRule}</p></div>`:''}
       </div>${attention(c,lang)}</div>`;
   }
   function markup(c,t,lang){

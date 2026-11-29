@@ -227,6 +227,7 @@
   }
   function render(preserveNarration=false) {
     window.PyramidScore?.stop();
+    stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));
     restoreProgress();
     if(config.kind==='closing')config.autoAdvanceMs=[cinematicClosing()?PyramidClosing.durationFor(language):11000,0,0];
     document.title=text().name;
@@ -245,7 +246,7 @@
     stage.dataset.scene=config.id;
     stage.dataset.puzzle=config.puzzleId||'';
     stage.style.setProperty('--act-colour',config.accent||config.act?.colour||'#39d6e5');
-    const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')));
+    const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')||config.steps[step]==='score'));
     // Keep the same diagram nodes in place while revealing the next layer.
     const current=stage.querySelector('.p-screen:not(.j-leaving)');
     const revealStep=window.PyramidBriefing?.revealIndex(config,config.steps[step],language)??-1;
@@ -263,6 +264,7 @@
     stage.querySelectorAll('.j-leaving').forEach(node=>node.remove());
     if(old){const subtitle=old.querySelector('.o-subtitle,.f-subtitle');if(subtitle)subtitle.textContent='';old.classList.add('j-leaving');old.setAttribute('aria-hidden','true');}
     stage.append(section);
+    if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
     if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls);
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.
@@ -372,6 +374,7 @@
   }
   function start() {
     if (phase !== 'slides' || step !== config.steps.length-1 || (flow && config.kind!=='puzzle')) return;
+    stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));
     if (config.puzzleId === 5) { enterGame(); return; }
     phase = 'countdown';
     countdownStart = performance.now();

@@ -91,9 +91,11 @@ assert.equal(await ev('cardStates.at(-1).screen'),'card-3','language change clam
 assert.equal(await inside("w.document.querySelectorAll('.c-card.is-visible').length"),3);
 await send('next');assert.equal(await ev('cardStates.at(-1).screen'),'attention');
 await send('previous');assert.equal(await ev('cardStates.at(-1).screen'),'card-3');
-await send('next');await send('start');assert.equal(await ev('cardStates.at(-1).phase'),'countdown');
-await send('cancel');assert.equal(await ev('cardStates.at(-1).screen'),'attention');
-await send('language','es');assert.equal(await ev('cardStates.at(-1).screen'),'attention');
+await send('next');assert.equal(await ev('cardStates.at(-1).screen'),'attention');
+await send('next');assert.equal(await ev('cardStates.at(-1).screen'),'score');
+await send('start');assert.equal(await ev('cardStates.at(-1).phase'),'countdown');
+await send('cancel');assert.equal(await ev('cardStates.at(-1).screen'),'score');
+await send('language','es');assert.equal(await ev('cardStates.at(-1).screen'),'score');
 await send('restart');
 const initial=await inside("w.PyramidFlow.find(c=>c.puzzleId===8).steps[0]");
 assert.equal(await ev('cardStates.at(-1).screen'),initial);

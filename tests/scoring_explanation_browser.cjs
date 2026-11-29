@@ -29,7 +29,8 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
  };
  const fit=async(selector,container)=>{
   const result=await inner(`(()=>{const e=w.document.querySelector(${JSON.stringify(selector)}),p=w.document.querySelector(${JSON.stringify(container)});if(!e||!p)return {missing:true};const a=e.getBoundingClientRect(),b=p.getBoundingClientRect();return {text:e.textContent,inside:a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1,noOverflow:e.scrollHeight<=e.clientHeight+2,width:a.width,height:a.height};})()`);
-  assert.equal(result.inside,true,selector+': '+JSON.stringify(result));return result;
+  assert.equal(result.inside,true,selector+': '+JSON.stringify(result));
+  assert.equal(result.noOverflow,true,selector+': '+JSON.stringify(result));return result;
  };
  for(const [width,height] of [[1920,1080],[1280,720]]){
   await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -45,9 +46,29 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
      await delay(100);assert.equal(await inner('w.document.getElementById("p-stage").dataset.step'),'scoring-guide-2');
     }
     await send('step',index);await delay(850);
-    const rule=await fit('.c-score p','.c-score');
     await fit('.c-objective p','.c-objective');
-    assert.ok(rule.text.length>30);await screenshot(`intro-${puzzle}-${language}-${width}`);
+    assert.equal(await inner('!!w.document.querySelector(".c-score")'),false);
+    const scoreIndex=await inner(`w.PyramidFlow.find(c=>c.puzzleId===${puzzle}).steps.indexOf('score')`);
+    await send('step',scoreIndex-1);await delay(250);
+    await send('start');await delay(100);
+    assert.equal(await inner('!!w.document.querySelector(".p-countdown")'),false,'cannot start before scoring');
+    await send('next');await delay(250);
+    await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".mscore")?.dataset.state==="settled"');
+    await delay(600);
+    const rule=await fit('.mscore','.p-screen');
+    for(const selector of ['.mscore-eyebrow','.mscore-tally','.mscore-unit','.mscore-rule','.mscore-penalty',...(puzzle===3?['.mscore-detail']:[])])await fit(selector,'.mscore');
+    assert.doesNotMatch(rule.text,/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
+    const state=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {value:root.querySelector('.mscore-number-next').textContent,visible:[...root.querySelectorAll('.mscore-number-next,.mscore-rule,.mscore-penalty,.mscore-detail')].every(e=>w.getComputedStyle(e).opacity==='1'&&w.getComputedStyle(e).visibility==='visible'),animations:root.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,requests:w.auditRequests};})()`);
+    assert.equal(state.value,puzzle===3?'+20':puzzle===1?'97':'90');
+    assert.equal(state.visible,true,'the final number and every rule must actually be visible');
+    assert.equal(state.animations,width===1280?0:1,'only the authorized coin keeps moving');
+    assert.ok(!state.requests.some(r=>r.method==='POST'),'score examples never start or score a puzzle');
+    assert.equal(await inner('w.document.getElementById("p-stage").dataset.step'),'score');
+    await screenshot(`score-${puzzle}-${language}-${width}`);
+    await send('previous');await delay(250);
+    assert.equal(await inner('!!w.document.querySelector(".p-screen:not(.j-leaving) .mscore")'),false);
+    await send('next');await delay(100);
+    assert.equal(await inner('w.document.querySelector(".p-screen:not(.j-leaving) .mscore").dataset.state'),width===1280?'settled':'points');
     reports.push({puzzle,language,width,rule});
    }
    await load('/final');await send('language',language);await send('step',1);
@@ -74,7 +95,7 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
  }
  // The renamed label is used in the real QUIZ HUD.
  await cmd('Page.navigate',{url:base+'/?session_id=1&shell_target='+encodeURIComponent('/puzzle/3?session_id=1&lang=ca')});
- await until('!!document.getElementById("game-shell-frame")?.contentWindow.document.querySelector("#p3-points .points-hud-label")');
+ await until('(()=>{const w=document.getElementById("game-shell-frame")?.contentWindow;return w?.location.pathname==="/puzzle/3"&&w.document.readyState==="complete"&&w.PyramidLanguage?.current()==="ca"&&!!w.document.querySelector("#p3-points .points-hud-label");})()');
  assert.equal(await inner('w.document.querySelector("#p3-points .points-hud-label").textContent'),'Punts guanyats');
  assert.deepEqual(errors,[]);assert.deepEqual(requests.filter(r=>!r.url.endsWith('/favicon.ico')),[]);
  fs.writeFileSync(out+'/verification.json',JSON.stringify({reports,errors,requests},null,2));
