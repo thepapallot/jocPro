@@ -52,6 +52,7 @@
       if(screen.startsWith('elements-')&&c.elementsCopy)return PyramidBriefing.elements(c,lang);
       if(screen==='journey')return journey(c,lang);
       if(c.kind==='puzzle'&&c.incremental&&(['objective','attention'].includes(screen)||screen.startsWith('card-')))return PyramidBriefing.markup(c,t,lang);
+      if(c.kind==='puzzle'&&screen==='score')return PyramidMemoryScore.markup(lang,c.puzzleScore);
       if(c.kind==='welcome')return `<div class="a-welcome"><div class="a-masonry" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i style="--course:${i%4}"></i>`).join('')}</div><div class="a-welcome-identity">${beam(c,lang)}<h1>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</h1><p>${L(lang,'El repte és de tots.','El reto es de todos.','One team. One shared challenge.')}</p></div><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts','Bienvenidos','Welcome')}</span></div></div>`;
       if(screen.startsWith('scoring-guide-'))return PyramidBriefing.scoringGuide(c,lang);
       if(c.kind==='success'&&window.PyramidVictory)return PyramidVictory.markup();

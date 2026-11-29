@@ -137,6 +137,32 @@ Validació de l’extensió: 12 plantilles × 2 resolucions (1920×1080 i 1280×
 
 El pilot antic de Sumes s’ha retirat. Les dades necessàries estan integrades a `presentation-flow.js`; l’assaig utilitza els esquemes vigents per a tots els puzzles.
 
+### Puntuació al final de cada explicació
+
+Les vuit proves puntuables acaben amb la mateixa pantalla animada del Memory:
+moneda, xifra gran i regla pròpia. Apareix després d’Atenció o de l’última
+targeta si no hi ha avís. La pràctica no puntua. La franja de punts anterior
+ja no es mostra a les targetes.
+
+Càlcul il·lustra 100 → 97; Serp, Memòria, Pols del Temps, Connexió, Codi Sonor
+i Càrrega Final, 100 → 90, cadascuna amb el motiu corresponent.
+No s’hi mostren mínims possibles, topalls inferiors ni exemples de zero punts.
+QUIZ mostra +10 → +20 **per pregunta**, sense simular una penalització.
+Els textos en català, castellà i anglès i les notes del GM viuen a
+[`presentation-flow.js`](../static/js/presentation-flow.js).
+
+El component reutilitzat és
+[`presentation-memory-score.js`](../static/js/presentation-memory-score.js),
+amb el seu [CSS](../static/css/presentation-memory-score.css). També es carrega
+al [visor estàtic](presentation.html). No consulta ni modifica punts de partida.
+El GM avança manualment; tornar a entrar repeteix l’exemple. Amb moviment reduït
+es mostra el resultat estable, sense gir ni transicions. Pols del Temps conserva
+el pas directe a la preparació pròpia.
+
+Validació: proves de flux amb `node --test tests/presentation_flow.test.cjs` i
+comprovacions visuals amb `tests/scoring_explanation_browser.cjs`, fent servir
+el fixture aïllat `tests/victory_runtime_fixture.py`, mai el servidor amb MQTT.
+
 
 ### Obertura narrativa
 
