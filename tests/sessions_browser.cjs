@@ -283,19 +283,30 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
    await until(`(()=>{const label=document.getElementById('game-shell-team');
      const lang=document.getElementById('game-shell-frame')?.contentDocument?.documentElement.lang;
      const prefix={ca:'Equip',es:'Equipo',en:'Team'}[lang];
-     return prefix&&label&&!label.hidden&&label.textContent.startsWith(prefix+' ');
+     return prefix&&label&&!label.hidden&&label.querySelector('.player-team-label').textContent===prefix;
    })()`,playerSession);
    const heading=await evaluate(`(async()=>{
      await document.fonts.ready;
      const label=document.getElementById('game-shell-team'),frame=document.getElementById('game-shell-frame');
      const rect=label.getBoundingClientRect(),game=frame.getBoundingClientRect();
-     return {name:label.textContent,lang:frame.contentDocument.documentElement.lang,fits:!label.hidden&&rect.top===0&&rect.bottom<=game.top&&game.bottom<=innerHeight&&label.scrollWidth<=label.clientWidth};
+     const name=label.querySelector('.player-team-name'),plaque=label.querySelector('.player-team-plaque');
+     return {name:name.textContent,lang:frame.contentDocument.documentElement.lang,
+       prefix:label.querySelector('.player-team-label').textContent,
+       fits:!label.hidden&&rect.top===0&&rect.bottom<=game.top&&game.bottom<=innerHeight&&plaque.scrollWidth<=plaque.clientWidth&&name.scrollWidth<=name.clientWidth};
    })()`,playerSession);
-   assert.equal(heading.name,`${{ca:'Equip',es:'Equipo',en:'Team'}[heading.lang]} ${teamName}`);
+   assert.equal(heading.name,teamName);
+   assert.equal(heading.prefix,{ca:'Equip',es:'Equipo',en:'Team'}[heading.lang]);
    assert.equal(heading.fits,true);
  }
  await evaluate('document.querySelector("#director-navigation [data-director-command=next]").click()');
  await until('PyramidGM.snapshot().state?.puzzleId===11 && document.getElementById("director-team-form").hidden');
+ const runningTeamAnimations='document.getElementById("game-shell-team").getAnimations({subtree:true}).filter(a=>a.playState==="running")';
+ await until(`${runningTeamAnimations}.some(a=>a.animationName==="team-plaque-sweep")`,playerSession);
+ await evaluate(`Promise.all(${runningTeamAnimations}.map(a=>a.finished)).then(()=>true)`,playerSession);
+ assert.equal(await evaluate(`${runningTeamAnimations}.length`,playerSession),0);
+ await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},playerSession);
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".player-team-plaque")).animationName',playerSession),'none');
+ await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},playerSession);
  for(const lang of ['ca','es','eng']){
    await evaluate(`PyramidGM.command("language",${JSON.stringify(lang)})`);
    await until(`PyramidGM.snapshot().state?.language===${JSON.stringify(lang)}`);

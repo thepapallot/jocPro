@@ -9,7 +9,7 @@
     const objectiveSubtextEl = document.getElementById('objective-subtext');
     const errorEl = document.getElementById('error-text');
     const errorLimitTextEl = document.getElementById('error-limit-text');
-    const streakAttemptEl = document.getElementById('streak-attempt');
+    const lastAttemptWarning = document.getElementById('last-attempt-warning');
     const pointsValueEl = document.getElementById('p5-points-value');
     const preparationLimitEl = document.getElementById('p5-preparation-limit');
     const exhaustedScreen = document.getElementById('p5-exhausted-screen');
@@ -75,22 +75,10 @@
             countdownInterval = null;
         }
         activeCountdownDeadlineMs = null;
+        lastAttemptWarning.hidden = true;
     }
 
-    function computeRemainingSeconds(waitingSeconds) {
-        if (activeCountdownDeadlineMs) {
-            return Math.max(0, Math.ceil((activeCountdownDeadlineMs - Date.now()) / 1000));
-        }
-
-        const numericWaitingSeconds = Number(waitingSeconds);
-        if (Number.isFinite(numericWaitingSeconds)) {
-            return Math.max(0, Math.ceil(numericWaitingSeconds));
-        }
-
-        return Math.max(0, Number(waitingSeconds) || 0);
-    }
-
-    function showCountdownMessage(message, waitingSeconds, deadline) {
+    function showCountdownMessage(waitingSeconds, deadline, lastRetry) {
         playersSection.style.display = 'none';
         errorSection.style.display = 'none';
         setDisplayMode('countdown');
@@ -101,7 +89,10 @@
         activeCountdownDeadlineMs = Number.isFinite(deadlineMs) && deadlineMs > 0
             ? deadlineMs : Date.now() + duration * 1000;
         const tick = () => {
-            const remaining = computeRemainingSeconds();
+            const leftMs = Math.max(0, activeCountdownDeadlineMs - Date.now());
+            const remaining = Math.ceil(leftMs / 1000);
+            const warn = lastRetry && leftMs > 0 && leftMs <= 2000;
+            if (lastAttemptWarning.hidden === warn) lastAttemptWarning.hidden = !warn;
             preparationCountdownEl.textContent = remaining > 0 ? `${remaining} s` : '…';
             window.PyramidCountdownAudio?.tick('p5-preparation', remaining);
             // Finishing preparation does not tell players to count: each terminal gives its own signal.
@@ -126,17 +117,13 @@
         }
     }
 
-    function showWaitingState({ objective = roundObjectives, message = null,
-        waitingSeconds = null, deadline = null } = {}) {
+    function showWaitingState({ objective = roundObjectives,
+        waitingSeconds = null, deadline = null, lastRetry = false } = {}) {
         if (objective) roundObjectives = objective;
-        showCountdownMessage(message, waitingSeconds, deadline);
+        showCountdownMessage(waitingSeconds, deadline, lastRetry);
     }
 
     function updateStreak(round) {
-        if (streakAttemptEl) {
-            streakAttemptEl.textContent = tr('memoryAttempt',
-                `INTENTO ${attempt}/${maxAttempts}`, {attempt, limit: maxAttempts});
-        }
         if (pointsValueEl) pointsValueEl.textContent = String(availablePoints);
         roundSteps.forEach(step => {
             const stepRound = Number(step.dataset.roundStep);
@@ -255,6 +242,9 @@
 
         if (Number.isInteger(d.attempt)) attempt = d.attempt;
         if (Number.isInteger(d.max_attempts)) maxAttempts = d.max_attempts;
+        const lastRetry = d.waiting && !d.active_round && d.round > 0 &&
+            (d.total_rounds === 1 || d.countdown_message?.includes(' reinicia ')) &&
+            attempt + 1 === maxAttempts;
         if (Number.isInteger(d.available_points)) availablePoints = d.available_points;
         const limit = Number(d.limit);
         if (Number.isFinite(limit) && limit > 0) roundLimits = limit;
@@ -267,8 +257,6 @@
             clearCountdown();
             puzzleShellEl.style.display = 'none';
             exhaustedScreen.hidden = false;
-            document.getElementById('p5-exhausted-score').textContent = tr('memoryExhaustedScore',
-                `${attempt} intentos · 0 puntos`, {attempt});
             if (d.auto_advance) advanceAfterExhaustion();
             return;
         }
@@ -285,7 +273,6 @@
             updateStreak(1);
             showWaitingState({
                 objective: roundObjectives,
-                message: d.countdown_message,
                 waitingSeconds: d.waiting_seconds,
                 deadline: d.countdown_deadline
             });
@@ -308,9 +295,9 @@
             } else {
                 showWaitingState({
                     objective: roundObjectives,
-                    message: d.countdown_message,
                     waitingSeconds: d.waiting_seconds,
-                    deadline: d.countdown_deadline
+                    deadline: d.countdown_deadline,
+                    lastRetry
                 });
             }
             return;
@@ -337,7 +324,7 @@
             
             roundObjectives = d.objective || roundObjectives;
             refreshPhaseLimitLabel(d.limit);
-            showCountdownMessage(d.countdown_message, d.waiting_seconds, d.countdown_deadline);
+            showCountdownMessage(d.waiting_seconds, d.countdown_deadline, lastRetry);
 
             return;
         }
@@ -392,7 +379,7 @@
         // Puzzle solved
         if (d.puzzle_solved && !solved) {
             solved = true;
-            if (countdownInterval) clearCountdown();
+            clearCountdown();
             window.PyramidLevelVictory.complete(5, d);
         }
     }

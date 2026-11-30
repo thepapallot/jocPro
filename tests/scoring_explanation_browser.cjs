@@ -53,6 +53,15 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
     await send('start');await delay(100);
     assert.equal(await inner('!!w.document.querySelector(".p-countdown")'),false,'cannot start before scoring');
     await send('next');await delay(250);
+    if(width===1920&&puzzle!==3){
+     await until('document.getElementById("game-shell-frame").contentDocument?.querySelector(".mscore")?.dataset.state==="break"');
+     const broken=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {
+       original:w.getComputedStyle(root.querySelector('.mscore-number-from')).visibility,
+       result:w.getComputedStyle(root.querySelector('.mscore-number-next')).visibility,
+       fragments:root.querySelectorAll('.mscore-fragment').length
+     };})()`);
+     assert.deepEqual(broken,{original:'hidden',result:'hidden',fragments:6});
+    }
     await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".mscore")?.dataset.state==="settled"');
     await delay(600);
     const rule=await fit('.mscore','.p-screen');
@@ -74,8 +83,10 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
    await load('/final');await send('language',language);await send('step',1);
    await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
    assert.equal(await inner('w.document.querySelector(".f-score-value").textContent'),'749');
-   assert.match(await inner('w.document.querySelector(".f-score-final").textContent'),/90/);
-   await fit('.f-score-final','.f-score');await screenshot(`final-score-${language}-${width}`);
+   assert.equal(await inner('w.document.querySelector(\'.f-score-row[data-puzzle="6"] .f-score-row-points\').textContent'),'90');
+   assert.deepEqual(await inner('[...w.document.querySelectorAll(\'.f-score-row[data-best="true"]\')].map(r=>r.dataset.puzzle)'),['3']);
+   assert.equal(await inner('w.document.querySelectorAll(".f-score-row").length'),8);
+   await fit('.f-score-breakdown','.f-score');await screenshot(`final-score-${language}-${width}`);
   }
  }
  // Real puzzle event -> shared celebration. A repeated event cannot replace points.

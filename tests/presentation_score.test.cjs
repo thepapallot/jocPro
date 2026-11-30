@@ -1,12 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 function setup(response,reduced=false){
  const callbacks=new Map(),errors=[];let serial=0;
- const value={textContent:'—',style:{}},status={textContent:''},finalLine={textContent:'',hidden:true};
- const root={dataset:{},style:{},classList:{toggle(){}},querySelector:s=>s==='.f-score-value'?value:s==='.f-score-final'?finalLine:status};
+ const value={textContent:'—',style:{}},status={textContent:''},list={innerHTML:''},breakdown={hidden:true};
+ const nodes={'.f-score-value':value,'.f-score-status':status,'.f-score-list':list,'.f-score-breakdown':breakdown};
+ const root={dataset:{},style:{},classList:{toggle(){}},querySelector:s=>nodes[s]};
  const context={window:{},AbortController,Intl,console:{error:(...args)=>errors.push(args)},matchMedia:()=>({matches:reduced}),
    fetch:async()=>response,requestAnimationFrame:fn=>{callbacks.set(++serial,fn);return serial;},cancelAnimationFrame:id=>callbacks.delete(id)};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js/presentation-score.js'),'utf8'),context);
- return {api:context.window.PyramidScore,root,value,status,finalLine,errors,context,tick(ms){const work=[...callbacks.values()];callbacks.clear();work.forEach(fn=>fn(ms));}};
+ for(const file of ['puzzle-names.js','presentation-score.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js',file),'utf8'),context);
+ return {api:context.window.PyramidScore,root,value,status,list,breakdown,errors,context,tick(ms){const work=[...callbacks.values()];callbacks.clear();work.forEach(fn=>fn(ms));}};
 }
 const result=points=>({session:{session_id:7},puzzles:points.map(([puzzle_num,total_points])=>({session_id:7,puzzle_num,total_points}))});
 const ok=data=>({ok:true,json:async()=>data});
@@ -14,16 +15,16 @@ test('final tally reuses the authorized points coin, without replacing the numbe
  const {api}=setup();
  assert.match(api.markup('ca'),/images\/shared\/gameplay\/points-medallion\.svg/);
  assert.match(api.markup('ca'),/f-score-value/);
- assert.match(api.markup('ca'),/PUNTUACIÓ FINAL/);
+ assert.match(api.markup('ca'),/El vostre resultat conjunt/);
 });
 test('sums only recorded points in the addressed session, excluding practice and unscored rounds',()=>{
  const {api}=setup();
- assert.equal(api.totalFor(result([[11,999],[4,null],[4,85],[2,80],[3,140],[6,0]]),7,11),305);
- assert.equal(api.totalFor(result([]),7,11),0);
- assert.throws(()=>api.totalFor(result([[2,80]]),8,11),/partida/);
+ assert.equal(api.resultsFor(result([[11,999],[4,null],[4,85],[2,80],[3,140],[6,0]]),7,11).total,305);
+ assert.equal(api.resultsFor(result([]),7,11).total,0);
+ assert.throws(()=>api.resultsFor(result([[2,80]]),8,11),/partida/);
  const mixed=result([[2,80]]);mixed.puzzles[0].session_id=8;
- assert.throws(()=>api.totalFor(mixed,7,11),/otra partida/);
- for(const value of [-1,undefined,'80',NaN,1.5])assert.throws(()=>api.totalFor(result([[2,value]]),7,11),/no válida/);
+ assert.throws(()=>api.resultsFor(mixed,7,11),/otra partida/);
+ for(const value of [-1,undefined,'80',NaN,1.5])assert.throws(()=>api.resultsFor(result([[2,value]]),7,11),/no válida/);
 });
 test('count climbs monotonically, slows down and lands on the exact total after 4200 ms',()=>{
  const {api}=setup();let previous=0;
@@ -63,16 +64,25 @@ test('leaving during a pending load cannot start an obsolete animation',async()=
  h.tick(5000);assert.equal(h.value.textContent,'—');
 });
 
-test('final challenge points are shown separately without changing the team total',async()=>{
- for(const language of ['ca','es','eng']){
-  const h=setup(ok(result([[2,80],[6,90],[6,0]])),true);
-  await h.api.mount(h.root,7,11,language,()=>{});h.tick(0);
-  assert.equal(h.value.textContent,'170');assert.equal(h.finalLine.hidden,false);
-  assert.match(h.finalLine.textContent,/0/);
+test('summary groups points by challenge, preserves route order and includes ties',()=>{
+ const {api}=setup();
+ const input=result([[11,999],[6,90],[4,null],[4,35],[4,55],[2,0],[9,40]]);
+ const {total,rows}=api.resultsFor(input,7,11,[2,3,4,6]);
+ assert.equal(total,220);
+ assert.deepEqual(Array.from(rows,r=>[r.puzzleId,r.points,r.best]),[
+  [2,0,false],[3,null,false],[4,90,true],[6,90,true],[9,40,false]
+ ]);
+ assert.equal(api.resultsFor(result([[2,0]]),7,11,[2,3]).rows.some(r=>r.best),false);
+});
+test('the summary shows recorded zero, missing scores and localized highlights',async()=>{
+ for(const [language,best,missing] of [['ca','Més punts','Sense registre'],['es','Más puntos','Sin registro'],['eng','Most points','No score recorded']]){
+  const h=setup(ok(result([[2,0],[6,90]])),true);
+  await h.api.mount(h.root,7,11,language,()=>{},[2,3,6]);h.tick(0);
+  assert.equal(h.value.textContent,'90');assert.equal(h.breakdown.hidden,false);
+  assert.match(h.list.innerHTML,/data-puzzle="2" data-best="false"[\s\S]*?>0<\/span>/);
+  assert.match(h.list.innerHTML,new RegExp(missing));
+  assert.match(h.list.innerHTML,new RegExp(`data-puzzle="6" data-best="true"[\\s\\S]*?${best}`));
  }
- const unknown=setup(ok(result([[2,80],[6,null]])),true);
- await unknown.api.mount(unknown.root,7,11,'ca',()=>{});unknown.tick(0);
- assert.equal(unknown.finalLine.hidden,true);
 });
 
 
@@ -81,7 +91,7 @@ test('summary follows configured order, aggregates repeated records and distingu
  const data=result([[11,999],[4,null],[4,85],[4,10],[3,140],[6,0],[12,null]]);
  const summary=api.resultsFor(data,7,11,[2,3,4,12,6]);
  assert.equal(summary.total,235);
- assert.deepEqual(JSON.parse(JSON.stringify(summary.rows)),[{puzzleId:2,points:null},{puzzleId:3,points:140},{puzzleId:4,points:95},{puzzleId:12,points:null},{puzzleId:6,points:0}]);
+ assert.deepEqual(Array.from(summary.rows,({puzzleId,points})=>({puzzleId,points})),[{puzzleId:2,points:null},{puzzleId:3,points:140},{puzzleId:4,points:95},{puzzleId:12,points:null},{puzzleId:6,points:0}]);
  assert.throws(()=>api.resultsFor(data,8,11,[2,3,4,12,6]),/partida/);
  assert.equal(summary.rows.reduce((n,r)=>n+(r.points||0),0),summary.total);
 });

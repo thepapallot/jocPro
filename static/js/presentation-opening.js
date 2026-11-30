@@ -28,7 +28,24 @@
   }
   function markup(c,screen,lang){
     const beat=c.story.find(b=>b.id===screen),label=beat?.label[lang]||'';
-    if(screen==='team-name')return `<div class="o-cinema o-team-name"><h1>${L(lang,"Heu d'escollir un nom per l'equip",'Tenéis que elegir un nombre para el equipo','Choose a name for your team')}</h1></div>`;
+      if(screen==='team-name'){
+        const [action,subject]=L(lang,
+          ["Heu d'escollir","un nom per l'equip"],
+          ['Tenéis que elegir','un nombre para el equipo'],
+          ['Choose a name','for your team']);
+        return `<div class="o-cinema o-team-name o-team-name--prompt" data-beat="team-name">
+          <div class="o-team-facets" aria-hidden="true"></div>
+          <div class="o-team-prompt-copy"><h1>${action} <strong>${subject}</strong></h1></div>
+          <div class="o-team-mark" aria-hidden="true">${PyramidLogo.markup({className:'o-team-emblem',progress:0})}</div>
+        </div>`;
+      }
+      if(screen==='team-name-shown')return `<div class="o-cinema o-team-name o-team-name--reveal" data-beat="team-name-shown">
+        <div class="o-team-facets" aria-hidden="true"></div>
+        <div class="o-team-nameplate">
+          <p>${L(lang,'Equip','Equipo','Team')}</p>
+          <h1 dir="auto"></h1>
+        </div>
+      </div>`;
     let art='',heading=label,lead='',background='',center=false;
     if(['need','finale'].includes(screen))background='bombilla-apagada';
     if(screen==='prototype')background='laboratorio';

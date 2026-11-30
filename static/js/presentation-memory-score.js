@@ -3,6 +3,14 @@
 (() => {
   const medallion = '/static/images/redesign-v2/objects/points-medallion.svg';
   const sequence = [['error', 1500], ['break', 2900], ['settled', 4000]];
+  const fragments = [
+    ['0 0, 32% 0, 29% 23%, 35% 49%, 0 56%', -176, -105, -24],
+    ['32% 0, 68% 0, 62% 24%, 69% 50%, 35% 49%, 29% 23%', -14, -156, 16],
+    ['68% 0, 100% 0, 100% 42%, 69% 50%, 62% 24%', 161, -108, 24],
+    ['0 56%, 35% 49%, 30% 74%, 38% 100%, 0 100%', -160, 138, -27],
+    ['35% 49%, 69% 50%, 64% 77%, 71% 100%, 38% 100%, 30% 74%', 9, 167, -15],
+    ['69% 50%, 100% 42%, 100% 100%, 71% 100%, 64% 77%', 178, 127, 28],
+  ];
 
   function markup(lang, example) {
     const t = example.copy[lang],gain=example.kind==='gain';
@@ -19,12 +27,12 @@
         </span>
         <div class="mscore-value">
           <div class="mscore-numbers" role="img" aria-label="${t.stake} · ${gain?'+':''}${example.from} → ${gain?'+':''}${example.to}">
-            <span class="mscore-number" aria-hidden="true">${gain?'+':''}${example.from}</span>
+            <span class="mscore-number mscore-number-from" aria-hidden="true">${gain?'+':''}${example.from}</span>
             <span class="mscore-number mscore-number-next" aria-hidden="true">${gain?'+':''}${example.to}</span>
-            <svg class="mscore-crack" viewBox="0 0 320 340" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M152 0 130 64 176 100 122 176 168 226 146 340"/>
-            </svg>
-            <span class="mscore-shards" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            ${gain?'':`<div class="mscore-fragments" aria-hidden="true">
+              ${fragments.map(([outline,x,y,rotation])=>`<span class="mscore-number mscore-fragment"
+                style="--outline:polygon(${outline});--dx:${x}px;--dy:${y}px;--rotation:${rotation}deg">${example.from}</span>`).join('')}
+            </div>`}
           </div>
           <span class="mscore-unit">${t.stake}</span>
         </div>

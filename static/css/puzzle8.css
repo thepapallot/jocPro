@@ -65,19 +65,6 @@
     line-height: 1.2;
 }
 
-/* Keep the attempt under the name; points have their own corner HUD. */
-.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction-step {
-    display: block;
-    position: fixed;
-    top: 56px;
-    left: 28px;
-    width: 310px;
-    font-size: 16px;
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    text-align: left;
-}
 
 .pyramid-game[data-puzzle="8"] .points-hud {
     position: fixed;
@@ -320,14 +307,6 @@
 
 #p8-instruction[data-phase='completed'] #p8-instruction-title {
     color: #71e7db;
-}
-
-#p8-instruction-step {
-    color: var(--p8-phase-color);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 16px;
-    letter-spacing: 0.12em;
 }
 
 .p8-instruction-heading {

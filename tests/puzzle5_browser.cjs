@@ -40,11 +40,10 @@ const push = data => inner(`w.auditPush(${JSON.stringify({puzzle_id: 5, round: 1
     objective: 30, attempt: 1, max_attempts: 10, available_points: 100,
     limit: 10, total_points: 0, auto_advance: false, ...data})})`);
 const names = {ca: 'Pols del Temps', es: 'Pulso de Tiempo', eng: 'Pulse of Time'};
-const attempts = {ca: 'INTENT 2/10', es: 'INTENTO 2/10', eng: 'ATTEMPT 2/10'};
 const exhaustedCopy = {
-    ca: ['INTENTS ESGOTATS', '10 intents · 0 punts', 'Continuem amb el següent nivell'],
-    es: ['INTENTOS AGOTADOS', '10 intentos · 0 puntos', 'Continuamos con el siguiente nivel'],
-    eng: ['NO ATTEMPTS LEFT', '10 attempts · 0 points', 'Moving on to the next level']
+    ca: ['INTENTS ESGOTATS', '0 punts', 'Continuem amb el següent nivell'],
+    es: ['INTENTOS AGOTADOS', '0 puntos', 'Continuamos con el siguiente nivel'],
+    eng: ['NO ATTEMPTS LEFT', '0 points', 'Moving on to the next level']
 };
 async function inspect(lang, width, height, phase, selectors) {
     const layout = await inner(`(()=>{
@@ -104,7 +103,7 @@ async function inspect(lang, width, height, phase, selectors) {
     fs.writeFileSync(`${out}/${lang}-${width}-${phase}.png`, Buffer.from(shot.data, 'base64'));
     reports.push({lang, width, height, phase, ...layout});
 }
-const header = ['.game-corner-identity h1', '#streak', '#streak-attempt', '#p5-points', '#p5-points-value'];
+const header = ['.game-corner-identity h1', '#streak', '#p5-points', '#p5-points-value'];
 const countdown = ['.game-corner-identity h1', '#objective-card', '#p5-preparation-title', '#objective-text',
     '#objective-subtext', '#p5-preparation-countdown', '#p5-countdown-value',
     '#p5-preparation-hint', '#p5-preparation-margin', '#p5-preparation-limit'];
@@ -169,7 +168,6 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             await push({attempt: 2, available_points: 90, limit: 14, countdown_message: 'retry', waiting_seconds: 9});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '9 s');
             assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '14 S');
-            assert.equal(await inner("w.document.getElementById('streak-attempt').textContent"), attempts[lang]);
             assert.equal(await inner("w.document.getElementById('p5-points-value').textContent"), '90');
             await inspect(lang, width, height, 'retry', countdown);
             await until("document.getElementById('game-shell-frame').contentWindow.document.getElementById('p5-countdown-value').textContent==='8 s'");

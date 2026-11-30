@@ -46,6 +46,11 @@
         <div id="bottom-area">
             {% block puzzle_content %}{% endblock %}
         </div>
+        {% if puzzle_id in [5, 8] %}
+        <div id="last-attempt-warning" role="alert" hidden>
+            <p data-i18n="game.lastAttempt">ÚLTIMO INTENTO</p>
+        </div>
+        {% endif %}
     </div>
 
     <script>window.PYRAMID_GAME = {
