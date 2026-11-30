@@ -5,7 +5,7 @@
     const grid = document.getElementById('p8-grid');
     const slots = Array.from(grid.querySelectorAll('.p8-slot'));
     const instruction = document.getElementById('p8-instruction');
-    const instructionStep = document.getElementById('p8-instruction-step');
+    const lastAttemptWarning = document.getElementById('last-attempt-warning');
     const instructionTitle = document.getElementById('p8-instruction-title');
     const instructionDetail = document.getElementById('p8-instruction-detail');
     const countdown = document.getElementById('p8-countdown');
@@ -29,13 +29,13 @@
     let availablePoints = null;
 
     const instructions = {
-        idle: ['', '', ''],
-        numbers: [tr('memoryPrepare', "ATENTOS A LA PANTALLA"), tr('memoryPrepareDetail', "Preparaos: aparecerán dos formas"), tr('memoryStep1', "PASO 1 DE 3 · PREPARACIÓN")],
-        tokens: [tr('memoryObserve', "MEMORIZAD LAS DOS FORMAS"), tr('memoryObserveDetail', "Recordad también sus colores"), tr('memoryStep2', "PASO 2 DE 3 · MEMORIA")],
-        input: [tr('memoryInput', "COMPLETAD LAS DOS FORMAS"), tr('memoryInputDetail', "Buscad las formas e introducid sus colores con vuestro token, en cualquier orden"), tr('memoryStep3', "PASO 3 DE 3 · RESPUESTA")],
-        retry: [tr('memoryRetryTitle', "RESULTADO DEL INTENTO"), tr('memoryRetryDetail', "Los contenedores confirmados se conservan"), ''],
-        exhausted: ['', '', ''],
-        completed: [tr('levelCompleted', "NIVEL SUPERADO"), '', '']
+        idle: ['', ''],
+        numbers: [tr('memoryPrepare', "ATENTOS A LA PANTALLA"), tr('memoryPrepareDetail', "Preparaos: aparecerán dos formas")],
+        tokens: [tr('memoryObserve', "MEMORIZAD LAS DOS FORMAS"), tr('memoryObserveDetail', "Recordad también sus colores")],
+        input: [tr('memoryInput', "COMPLETAD LAS DOS FORMAS"), tr('memoryInputDetail', "Buscad las formas e introducid sus colores con vuestro token, en cualquier orden")],
+        retry: [tr('memoryRetryTitle', "RESULTADO DEL INTENTO"), tr('memoryRetryDetail', "Los contenedores confirmados se conservan")],
+        exhausted: ['', ''],
+        completed: [tr('levelCompleted', "NIVEL SUPERADO"), '']
     };
 
     function stopCountdown() {
@@ -43,6 +43,7 @@
         countdownPhase = null;
         if (countdownFrame !== null) cancelAnimationFrame(countdownFrame);
         countdownFrame = null;
+        lastAttemptWarning.hidden = true;
         countdown.hidden = true;
         timeTrack.hidden = true;
     }
@@ -70,6 +71,8 @@
         timeTrack.hidden = false;
         function tick() {
             const leftMs = Math.max(0, deadline - performance.now());
+            const warn = data.phase === 'retry' && attempt + 1 === maxAttempts && leftMs > 0 && leftMs <= 2000;
+            if (lastAttemptWarning.hidden === warn) lastAttemptWarning.hidden = !warn;
             const seconds = String(Math.ceil(leftMs / 1000));
             if (countdownValue.textContent !== seconds) countdownValue.textContent = seconds;
             if (data.phase === 'retry') retryCountdownValue.textContent = seconds;
@@ -86,11 +89,7 @@
         retryScreen.hidden = phase !== 'retry';
         exhaustedScreen.hidden = phase !== 'exhausted';
         gridWrap.hidden = ['retry', 'exhausted'].includes(phase);
-        const [title, detail, step] = instructions[phase] || instructions.idle;
-        instructionStep.textContent = ['numbers', 'tokens', 'input'].includes(phase)
-            ? tr('memoryAttempt', `INTENTO ${attempt}/${maxAttempts}`,
-                {attempt, limit: maxAttempts})
-            : step;
+        const [title, detail] = instructions[phase] || instructions.idle;
         instructionTitle.textContent = title;
         instructionDetail.textContent = detail;
     }
@@ -218,8 +217,6 @@
             stopCountdown();
             setPhase('exhausted');
             document.getElementById('p8-solved-banner')?.classList.add('hidden');
-            document.getElementById('p8-exhausted-score').textContent = tr('memoryExhaustedScore',
-                `${attempt} intentos · 0 puntos`, {attempt});
             if (data.auto_advance) advanceAfterExhaustion();
             return;
         }

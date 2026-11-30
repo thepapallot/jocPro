@@ -75,7 +75,6 @@
     <div id="bottom-area">
       <div id="p8-shell">
         <div id="p8-instruction" data-phase="input">
-          <span id="p8-instruction-step">INTENT 1/10</span>
           <div class="p8-instruction-heading">
             <span id="p8-instruction-title">COMPLETEU LES DUES FORMES</span>
             <span id="p8-countdown" hidden><span id="p8-countdown-value">8</span><span class="p8-countdown-unit">s</span></span>
@@ -87,7 +86,7 @@
           <section id="p8-exhausted-screen" role="status" hidden>
             <span class="p8-exhausted-mark" aria-hidden="true">×</span>
             <h2 id="p8-exhausted-title">INTENTS ESGOTATS</h2>
-            <p id="p8-exhausted-score">10 intents · 0 punts</p>
+            <p id="p8-exhausted-score">0 punts</p>
             <p class="p8-exhausted-next" id="exhausted-next">Continuem amb el següent nivell</p>
           </section>
           <section id="p8-retry-screen" hidden>
@@ -118,9 +117,9 @@
       const byId = id => document.getElementById(id);
       const params = new URLSearchParams(location.search);
       const copy = {
-        ca: { name: 'Memòria Extrema', points: 'PUNTS EN JOC', attempt: 'INTENT', input: 'COMPLETEU LES DUES FORMES', inputDetail: 'Busqueu les formes i introduïu-ne els colors amb el vostre token, en qualsevol ordre', tokens: 'MEMORITZEU LES DUES FORMES', tokensDetail: 'Recordeu-ne també els colors', retry: 'RESULTAT DE L’INTENT', retryDetail: 'Els contenidors confirmats es conserven', errors: 'errors', correct: 'encerts acumulats', next: 'El següent intent comença en:', exhausted: 'INTENTS ESGOTATS', exhaustedDetail: 'Continuem amb el següent nivell', exhaustedScore: '10 intents · 0 punts' },
-        es: { name: 'Memoria Extrema', points: 'PUNTOS EN JUEGO', attempt: 'INTENTO', input: 'COMPLETAD LAS DOS FORMAS', inputDetail: 'Buscad las formas e introducid sus colores con vuestro token, en cualquier orden', tokens: 'MEMORIZAD LAS DOS FORMAS', tokensDetail: 'Recordad también sus colores', retry: 'RESULTADO DEL INTENTO', retryDetail: 'Los contenedores confirmados se conservan', errors: 'errores', correct: 'aciertos acumulados', next: 'El siguiente intento empieza en:', exhausted: 'INTENTOS AGOTADOS', exhaustedDetail: 'Continuamos con el siguiente nivel', exhaustedScore: '10 intentos · 0 puntos' },
-        eng: { name: 'Ghost Memory', points: 'POINTS AT STAKE', attempt: 'ATTEMPT', input: 'COMPLETE BOTH SHAPES', inputDetail: 'Find the shapes and enter their colours with your token, in either order', tokens: 'MEMORISE BOTH SHAPES', tokensDetail: 'Remember their colours too', retry: 'ATTEMPT RESULT', retryDetail: 'Confirmed containers are kept', errors: 'errors', correct: 'confirmed containers', next: 'The next attempt starts in:', exhausted: 'NO ATTEMPTS LEFT', exhaustedDetail: 'Moving on to the next level', exhaustedScore: '10 attempts · 0 points' }
+        ca: { name: 'Memòria Extrema', points: 'PUNTS EN JOC', input: 'COMPLETEU LES DUES FORMES', inputDetail: 'Busqueu les formes i introduïu-ne els colors amb el vostre token, en qualsevol ordre', tokens: 'MEMORITZEU LES DUES FORMES', tokensDetail: 'Recordeu-ne també els colors', retry: 'RESULTAT DE L’INTENT', retryDetail: 'Els contenidors confirmats es conserven', errors: 'errors', correct: 'encerts acumulats', next: 'El següent intent comença en:', exhausted: 'INTENTS ESGOTATS', exhaustedDetail: 'Continuem amb el següent nivell', exhaustedScore: '0 punts' },
+        es: { name: 'Memoria Extrema', points: 'PUNTOS EN JUEGO', input: 'COMPLETAD LAS DOS FORMAS', inputDetail: 'Buscad las formas e introducid sus colores con vuestro token, en cualquier orden', tokens: 'MEMORIZAD LAS DOS FORMAS', tokensDetail: 'Recordad también sus colores', retry: 'RESULTADO DEL INTENTO', retryDetail: 'Los contenedores confirmados se conservan', errors: 'errores', correct: 'aciertos acumulados', next: 'El siguiente intento empieza en:', exhausted: 'INTENTOS AGOTADOS', exhaustedDetail: 'Continuamos con el siguiente nivel', exhaustedScore: '0 puntos' },
+        eng: { name: 'Ghost Memory', points: 'POINTS AT STAKE', input: 'COMPLETE BOTH SHAPES', inputDetail: 'Find the shapes and enter their colours with your token, in either order', tokens: 'MEMORISE BOTH SHAPES', tokensDetail: 'Remember their colours too', retry: 'ATTEMPT RESULT', retryDetail: 'Confirmed containers are kept', errors: 'errors', correct: 'confirmed containers', next: 'The next attempt starts in:', exhausted: 'NO ATTEMPTS LEFT', exhaustedDetail: 'Moving on to the next level', exhaustedScore: '0 points' }
       };
       let state = params.get('state') || 'tokens';
       byId('preview-language').value = Object.hasOwn(copy, params.get('lang')) ? params.get('lang') : 'es';
@@ -144,7 +143,6 @@
         byId('points-value').textContent = zero ? '0' : state === 'later' ? '90' : '100';
         byId('p8-instruction').dataset.phase = phase;
         byId('p8-grid').dataset.phase = phase;
-        byId('p8-instruction-step').textContent = zero ? '' : `${text.attempt} ${retry ? 1 : state === 'later' ? 2 : 1}/10`;
         byId('p8-instruction-title').textContent = zero ? '' : text[phase];
         byId('p8-instruction-detail').textContent = zero ? '' : text[phase + 'Detail'];
         byId('p8-countdown').hidden = !tokens;

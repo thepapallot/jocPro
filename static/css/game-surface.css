@@ -18,7 +18,6 @@
 .game-surface[data-puzzle="8"] #p8-shell{padding:92px 24px 24px;display:flex;flex-direction:column;gap:0}
 .game-surface[data-puzzle="8"] #p8-stage{flex:1;min-height:0;height:auto;background:transparent;border:0}
 .game-surface[data-puzzle="8"] #p8-instruction{position:absolute;top:14px;left:360px;right:360px;width:auto;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:39px 23px 3px;grid-template-areas:'step heading spare' 'detail detail detail' 'track track track';height:71px;flex:none;gap:3px;align-items:center;justify-items:center;text-align:center}
-.game-surface[data-puzzle="8"] #p8-instruction-step{grid-area:step;justify-self:start;font-size:16px;line-height:1.2;letter-spacing:.07em}
 .game-surface[data-puzzle="8"] .p8-instruction-heading{grid-area:heading;gap:16px}
 .game-surface[data-puzzle="8"] #p8-instruction-title{font:900 33px/1.25 ArchitectureDisplay,'Arial Narrow',ArchitectureText, Arial,sans-serif;color:#f3eee4}
 .game-surface[data-puzzle="8"] #p8-countdown{font-size:35px;padding-left:16px}
@@ -58,7 +57,25 @@
 /* Player headers show the name and painted pyramid, without ordinal/round totals.
    Keep counter nodes for their controllers; timers and action instructions remain. */
 .game-surface :is(#streak-panel,#final-round-indicator,#final-levels,.round-step){display:none!important}
-.game-surface[data-puzzle="8"] #p8-instruction-step{display:none}
+
+#last-attempt-warning {
+    position:absolute;
+    inset:0;
+    z-index:90;
+    display:grid;
+    place-items:center;
+    padding:70px;
+    text-align:center;
+    background:radial-gradient(ellipse at center,#511e2a 0%,#1d1017 56%,#0a1016 84%);
+}
+#last-attempt-warning[hidden] {display:none}
+#last-attempt-warning p {
+    margin:0;
+    color:#f15c68;
+    font:700 164px/1.05 ArchitectureDisplay,Arial,sans-serif;
+    text-wrap:balance;
+    text-shadow:0 0 42px #f15c6840;
+}
 .game-surface #round-indicator .phase-step{display:none}
 
 /* Timers share the amber time accent; expired states retain their error colour. */

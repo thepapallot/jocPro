@@ -115,14 +115,6 @@ body.pyramid-game.game-surface[data-puzzle="5"] #streak {
     font: 700 16px/1.2 ArchitectureText, Arial, sans-serif;
 }
 
-#streak-attempt {
-    color: #BBCCD4;
-    font-size: 17px;
-    line-height: 1.2;
-    letter-spacing: 0.025em;
-    white-space: nowrap;
-}
-
 #p5-points {
     display: flex;
     flex-direction: column;

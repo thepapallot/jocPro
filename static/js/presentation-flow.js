@@ -336,15 +336,17 @@
         const scoreNote=local(' Una única ronda de 30 segons, amb 5 segons de preparació inicial i 9 en cada reintent. El marge inicial és de 10 segons d’error absolut acumulat i augmenta 4 segons després de cada intent fallit. El primer intent dona 100 punts; cada reintent resta 10 punts. Si fallen els 10 intents, es mostren els resultats durant 5 segons i després «INTENTS ESGOTATS» durant 5 segons. Es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
           ' Una única ronda de 30 segundos, con 5 segundos de preparación inicial y 9 en cada reintento. El margen inicial es de 10 segundos de error absoluto acumulado y aumenta 4 segundos tras cada intento fallido. El primer intento da 100 puntos; cada reintento resta 10 puntos. Si fallan los 10 intentos, se muestran los resultados durante 5 segundos y después «INTENTOS AGOTADOS» durante 5 segundos. Se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
           ' One 30-second round, with 5 seconds of initial preparation and 9 before each retry. The initial margin is 10 seconds of accumulated absolute error and increases by 4 seconds after each failed attempt. The first attempt awards 100 points; each retry subtracts 10 points. If all 10 attempts fail, results remain visible for 5 seconds, then «NO ATTEMPTS LEFT» appears for 5 seconds. The next briefing opens automatically, without awarding completion.')[lang];
-        t.notes[t.notes.length-1]+=scoreNote;
-        t.guidance.rhythm+=scoreNote;
+        const warning=local(' Els dos últims segons de preparació de l’últim intent mostren «ÚLTIM INTENT».',' Los dos últimos segundos de preparación del último intento muestran «ÚLTIMO INTENTO».',' The final two seconds of preparation for the last attempt show “LAST ATTEMPT”.')[lang];
+        t.notes[t.notes.length-1]+=scoreNote+warning;
+        t.guidance.rhythm+=scoreNote+warning;
       }
       if(id===8) {
         const scoreNote=local(' Els contenidors amb les dues formes i colors correctes es conserven. El primer intent dona 100 punts; cada nou intent resta 10 punts. Hi ha un màxim de 10 intents. Si fallen tots, es mostra «INTENTS ESGOTATS» durant 5 segons i es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
           ' Los contenedores con las dos formas y colores correctos se conservan. El primer intento da 100 puntos; cada nuevo intento resta 10 puntos. Hay un máximo de 10 intentos. Si fallan todos, se muestra «INTENTOS AGOTADOS» durante 5 segundos y se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
           ' Containers with both correct shapes and colours stay confirmed. The first attempt awards 100 points; each new attempt subtracts 10 points. There are at most 10 attempts. If all attempts fail, «NO ATTEMPTS LEFT» appears for 5 seconds before automatically opening the next briefing, without awarding completion.')[lang];
-        t.notes[t.notes.length-1]+=scoreNote;
-        t.guidance.rhythm+=scoreNote;
+        const warning=local(' Els dos últims segons de la pausa abans de l’últim intent mostren «ÚLTIM INTENT».',' Los dos últimos segundos de la pausa antes del último intento muestran «ÚLTIMO INTENTO».',' The final two seconds of the pause before the last attempt show “LAST ATTEMPT”.')[lang];
+        t.notes[t.notes.length-1]+=scoreNote+warning;
+        t.guidance.rhythm+=scoreNote+warning;
       }
       if(id===tutorialId){
         if(['es','ca'].includes(lang))t.stepLabels=lang==='ca'?['Objectiu','Eines','Acció']:['Objetivo','Herramientas','Acción'];

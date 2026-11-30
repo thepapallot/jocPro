@@ -21,7 +21,7 @@ function memory(nextId = 3, snapshot = {}) {
     };
     getElement('p8-solved-banner');
     const listeners = {};
-    let stream;
+    let stream, frame, now = 0;
     const timers = [];
     const sounds = [];
     const victories = [];
@@ -45,25 +45,47 @@ function memory(nextId = 3, snapshot = {}) {
             play() { sounds.push(this.url); return Promise.resolve(); }
         },
         setTimeout: (handler, delay) => timers.push({handler, delay}),
-        cancelAnimationFrame() {},
-        requestAnimationFrame: () => 1,
-        performance: {now: () => 0}
+        cancelAnimationFrame() {frame = null;},
+        requestAnimationFrame(fn) {frame = fn; return 1;},
+        performance: {now: () => now}
     });
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js/puzzle8.js'), 'utf8'), context);
     listeners.DOMContentLoaded();
     return {
         elements, timers, sounds, victories, navigations, requests,
         open: () => stream.onopen(),
+        advance(ms) {now += ms; frame?.();},
         update: data => stream.onmessage({data: JSON.stringify({puzzle_id: 8, ...data})})
     };
 }
+
+test('the last attempt alert covers exactly the final two seconds of the retry pause', () => {
+    const game = memory();
+    const retry = {phase: 'retry', max_attempts: 10, phase_duration_ms: 10000, phase_remaining_ms: 10000};
+    game.update({...retry, attempt: 8});
+    const warning = game.elements.get('last-attempt-warning');
+    game.advance(8500);
+    assert.equal(warning.hidden, true);
+    game.update({...retry, attempt: 9});
+    game.advance(7999);
+    assert.equal(warning.hidden, true);
+    game.advance(1);
+    assert.equal(warning.hidden, false);
+    game.advance(1999);
+    assert.equal(warning.hidden, false);
+    game.advance(1);
+    assert.equal(warning.hidden, true);
+    game.update({...retry, attempt: 9, phase_remaining_ms: 1000});
+    assert.equal(warning.hidden, false);
+    game.update({phase: 'numbers', attempt: 10});
+    assert.equal(warning.hidden, true);
+});
 
 test('attempt and available points follow the backend without counting repeated updates', () => {
     const game = memory();
     const state = {phase: 'numbers', attempt: 3, max_attempts: 10, available_points: 80};
     game.update(state);
     game.update(state);
-    assert.equal(game.elements.get('p8-instruction-step').textContent, 'INTENTO 3/10');
     assert.equal(game.elements.get('p8-points-value').textContent, '80');
     assert.deepEqual(game.navigations, []);
 });
@@ -78,7 +100,6 @@ test('the points HUD follows score-only updates without calculating a local pena
     assert.equal(game.elements.get('p8-points-value').textContent, '67');
     game.update({phase: 'numbers', attempt: 3, available_points: 57});
     assert.equal(game.elements.get('p8-points-value').textContent, '57');
-    assert.equal(game.elements.get('p8-instruction-step').textContent, 'INTENTO 3/10');
 });
 
 test('reconnection restores available points from the snapshot without awarding total points', async () => {
@@ -88,7 +109,6 @@ test('reconnection restores available points from the snapshot without awarding 
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(game.requests, ['/start_puzzle/8', '/current_state']);
     assert.equal(game.elements.get('p8-points-value').textContent, '70');
-    assert.equal(game.elements.get('p8-instruction-step').textContent, 'INTENTO 4/10');
     assert.deepEqual(game.victories, []);
 });
 
@@ -112,7 +132,6 @@ test('exhaustion shows zero points without victory and advances only after backe
     assert.equal(game.elements.get('p8-exhausted-screen').hidden, false);
     assert.equal(game.elements.get('p8-grid-wrap').hidden, true);
     assert.equal(game.elements.get('p8-retry-screen').hidden, true);
-    assert.equal(game.elements.get('p8-exhausted-score').textContent, '10 intentos · 0 puntos');
     assert.equal(game.elements.get('p8-points-value').textContent, '0');
     assert.equal(game.elements.get('p8-countdown').hidden, true);
     assert.deepEqual(game.victories, []);
