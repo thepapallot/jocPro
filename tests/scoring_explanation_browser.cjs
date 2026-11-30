@@ -74,8 +74,10 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
    await load('/final');await send('language',language);await send('step',1);
    await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
    assert.equal(await inner('w.document.querySelector(".f-score-value").textContent'),'749');
-   assert.match(await inner('w.document.querySelector(".f-score-final").textContent'),/90/);
-   await fit('.f-score-final','.f-score');await screenshot(`final-score-${language}-${width}`);
+   assert.equal(await inner('w.document.querySelector(\'.f-score-row[data-puzzle="6"] .f-score-row-points\').textContent'),'90');
+   assert.deepEqual(await inner('[...w.document.querySelectorAll(\'.f-score-row[data-best="true"]\')].map(r=>r.dataset.puzzle)'),['3']);
+   assert.equal(await inner('w.document.querySelectorAll(".f-score-row").length'),8);
+   await fit('.f-score-breakdown','.f-score');await screenshot(`final-score-${language}-${width}`);
   }
  }
  // Real puzzle event -> shared celebration. A repeated event cannot replace points.

@@ -805,6 +805,14 @@ recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
 
+Ampliación del 30 noviembre 2026, implementada: la pantalla de puntuación es
+también el resumen de la partida. Junto al total y a la moneda, cada prueba
+tiene una tarjeta grafito con el nombre y la suma de sus puntos registrados.
+Las tarjetas siguen el orden del recorrido y la puntuación más alta se destaca
+en lila con «Más puntos». En caso de empate positivo se destacan todas las
+pruebas que alcanzaron esa cifra. El 0 registrado se muestra como 0 y las
+pruebas sin puntuación registrada se indican como «Sin registro».
+
 ### Edición de las explicaciones de puzzles
 
 Acordado: revisar primero las presentaciones en castellano. El usuario confirma
