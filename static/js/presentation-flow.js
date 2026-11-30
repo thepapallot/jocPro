@@ -216,9 +216,9 @@
     12:local('100 punts. −10 cada cop que s’esgota el compte enrere.', '100 puntos. −10 cada vez que se agota la cuenta atrás.', '100 points. −10 whenever the countdown runs out.')
   };
   const scoringGuide={
-    ca:{title:'ELS PUNTS SÓN DE TOT L’EQUIP',lead:'La pràctica no puntua. A partir d’ara, cada prova suma al resultat final.',available:'PUNTS EN JOC',availableText:'Els punts que podeu guanyar si supereu la prova. Poden baixar amb el temps o els errors.',earned:'PUNTS GUANYATS',earnedText:'Els punts que ja heu aconseguit. Al QUIZ, s’acumulen amb cada pregunta encertada.',end:'Abans de cada prova veureu la seva regla. Al final, els punts aconseguits.'},
-    es:{title:'LOS PUNTOS SON DE TODO EL EQUIPO',lead:'La práctica no puntúa. A partir de ahora, cada prueba suma al resultado final.',available:'PUNTOS EN JUEGO',availableText:'Los puntos que podéis ganar si superáis la prueba. Pueden bajar con el tiempo o los errores.',earned:'PUNTOS GANADOS',earnedText:'Los puntos que ya habéis conseguido. En el QUIZ, se acumulan con cada pregunta acertada.',end:'Antes de cada prueba veréis su regla. Al final, los puntos conseguidos.'},
-    eng:{title:'THE POINTS BELONG TO THE WHOLE TEAM',lead:'Practice earns no points. From now on, each challenge contributes to your final score.',available:'POINTS AT STAKE',availableText:'The points you can earn by completing the challenge. Time or errors may reduce them.',earned:'POINTS EARNED',earnedText:'The points you have already earned. In the QUIZ, they add up with each correct question.',end:'Each briefing explains its scoring rule. At the end, you will see the points earned.'}
+    ca:{title:'ELS PUNTS SÓN DE TOT L’EQUIP',lead:'La pràctica no puntua. A partir d’ara, cada prova suma al resultat final.',available:'PUNTS DISPONIBLES',availableText:'Els punts que podeu guanyar si supereu la prova. Poden baixar amb el temps o els errors.',earned:'PUNTS GUANYATS',earnedText:'Els punts que ja heu aconseguit. Al QUIZ, s’acumulen amb cada pregunta encertada.',end:'Abans de cada prova veureu la seva regla. Al final, els punts aconseguits.'},
+    es:{title:'LOS PUNTOS SON DE TODO EL EQUIPO',lead:'La práctica no puntúa. A partir de ahora, cada prueba suma al resultado final.',available:'PUNTOS DISPONIBLES',availableText:'Los puntos que podéis ganar si superáis la prueba. Pueden bajar con el tiempo o los errores.',earned:'PUNTOS GANADOS',earnedText:'Los puntos que ya habéis conseguido. En el QUIZ, se acumulan con cada pregunta acertada.',end:'Antes de cada prueba veréis su regla. Al final, los puntos conseguidos.'},
+    eng:{title:'THE POINTS BELONG TO THE WHOLE TEAM',lead:'Practice earns no points. From now on, each challenge contributes to your final score.',available:'AVAILABLE POINTS',availableText:'The points you can earn by completing the challenge. Time or errors may reduce them.',earned:'POINTS EARNED',earnedText:'The points you have already earned. In the QUIZ, they add up with each correct question.',end:'Each briefing explains its scoring rule. At the end, you will see the points earned.'}
   };
   const timedExample={
     rule:local('Quan arribeu als 3 minuts de joc…','Cuando lleguéis a los 3 minutos de juego…','When you reach 3 minutes of play…'),
@@ -238,7 +238,7 @@
     const intro=byId.get(id);intro.completed=completed;intro.total=total;
     intro.act=actFor(id);intro.isFinal=id===finalId;
     intro.steps=id===tutorialId?['elements','objective','tools','interaction']:id===journey.trivialId?['journey','objective','tools','interaction']:['objective','tools','interaction'];
-    if(id===tutorialId)intro.elementsCopy={es:{title:'LA MISIÓN ESTÁ EN VUESTRAS MANOS',tokenTitle:'VUESTRO TOKEN ES PERSONAL',tokenLead:'Conservad el vuestro durante toda la partida.',terminalTitle:'LOS TERMINALES',terminalLead:'Botones, luces y símbolos para resolver los retos.',action:'Acercad vuestro token al lector del terminal para interactuar.',team:'Un único equipo: compartid información y coordinaos.',notes:'El token es personal: cada persona o pareja conserva el suyo durante toda la partida. Mostrad el lector de un terminal y cómo acercar el token para interactuar. Los terminales contienen botones, luces y símbolos. El nivel requiere trabajar en equipo: compartid lo que encontréis y coordinaos. Después explicad el Simulacro Inicial; esta pantalla no inicia la práctica.'}};
+    if(id===tutorialId)intro.elementsCopy={es:{title:'LA MISIÓN ESTÁ EN VUESTRAS MANOS',tokenTitle:'VUESTRO TOKEN ES PERSONAL',tokenLead:'Conservad el vuestro hasta el final de la experiencia.',terminalTitle:'LOS TERMINALES',terminalLead:'Botones, luces y símbolos para resolver los retos.',action:'Acercad vuestro token al lector del terminal para interactuar.',team:'Un único equipo: compartid información y coordinaos.',notes:'El token es personal: cada persona conserva el suyo hasta el final de la experiencia. Mostrad el lector de un terminal y cómo acercar el token para interactuar. Los terminales contienen botones, luces y símbolos. El nivel requiere trabajar en equipo: compartid lo que encontréis y coordinaos. Después explicad el Simulacro Inicial; esta pantalla no inicia la práctica.'}};
     if(id===2){
       intro.attentionCopy={es:{text:'Cuando suene la alarma, las serpientes se pondrán rojas. Los símbolos de la pantalla no cambian: buscad en los terminales el mismo símbolo con los colores invertidos.',before:4,after:5}};
       intro.steps.push('attention');
@@ -266,7 +266,7 @@
       Object.assign(intro.copy.ca,{objectiveTitle:catalan.objective,objectiveLead:catalan.objective,exampleLead:catalan.tools,warning:catalan.action,coordinateLead:catalan.action});
       if(catalan.attention)intro.attentionCopy.ca={text:catalan.attention.join(' '),paragraphs:catalan.attention,...(id===2?{before:4,after:5}:{})};
     }
-    if(id===tutorialId)intro.elementsCopy.ca={title:'LA MISSIÓ ÉS A LES VOSTRES MANS',tokenTitle:'EL VOSTRE TOKEN ÉS PERSONAL',tokenLead:'Conserveu el vostre durant tota la partida.',terminalTitle:'ELS TERMINALS',terminalLead:'Botons, llums i símbols per resoldre els reptes.',action:'Acosteu el vostre token al lector del terminal per interactuar.',team:'Un únic equip: compartiu informació i coordineu-vos.',notes:'El token és personal: cada persona o parella conserva el seu durant tota la partida. Mostra el lector, els botons, els llums i els símbols del terminal. Per interactuar, cal acostar el token al lector.'};
+    if(id===tutorialId)intro.elementsCopy.ca={title:'LA MISSIÓ ÉS A LES VOSTRES MANS',tokenTitle:'EL VOSTRE TOKEN ÉS PERSONAL',tokenLead:'Conserveu el vostre fins al final de l’experiència.',terminalTitle:'ELS TERMINALS',terminalLead:'Botons, llums i símbols per resoldre els reptes.',action:'Acosteu el vostre token al lector del terminal per interactuar.',team:'Un únic equip: compartiu informació i coordineu-vos.',notes:'El token és personal: cada persona conserva el seu fins al final de l’experiència. Mostra el lector, els botons, els llums i els símbols del terminal. Per interactuar, cal acostar el token al lector.'};
     if(id===3)for(const lang of ['ca','es','eng']){
       const golden=local('Cada 6a pregunta és daurada: val el doble (20 punts). El temps es pausa durant l’avís i els resultats.',
         'Cada 6.ª pregunta es dorada: vale el doble (20 puntos). El tiempo se pausa durante el aviso y los resultados.',
@@ -276,9 +276,9 @@
       attention.text=attention.paragraphs.join(' ');
     }
     if(id===tutorialId){
-      Object.assign(intro.elementsCopy.es,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veréis los juegos, las pistas y las instrucciones.',screenItems:['JUEGOS','PISTAS','INSTRUCCIONES'],parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],notes:'Explicad primero la pantalla compartida: muestra los juegos, las pistas y las instrucciones. Cada persona o pareja conserva su token durante toda la partida. Mostrad en un terminal real el lector del token, los botones, las luces y los símbolos; explicad que su uso cambia según el reto. Acercad un token al lector para mostrar cómo se interactúa. Todo el grupo es un único equipo: compartid información y coordinaos. Después avanzad al título del Simulacro Inicial y explicad la práctica.'});
-      Object.assign(intro.elementsCopy.ca,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veureu els jocs, les pistes i les instruccions.',screenItems:['JOCS','PISTES','INSTRUCCIONS'],parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],notes:'Explica primer la pantalla compartida: mostra els jocs, les pistes i les instruccions. Cada persona o parella conserva el seu token durant tota la partida. Mostra en un terminal real el lector del token, els botons, els llums i els símbols; explica que el seu ús canvia segons el repte. Acosta un token al lector per mostrar com s’interactua. Tot el grup és un únic equip: compartiu informació i coordineu-vos. Després avança al títol del Simulacre Inicial i explica la pràctica.'});
-      intro.elementsCopy.eng={title:'THE MISSION IS IN YOUR HANDS',screenTitle:'THE SHARED SCREEN',screenLead:'Here you will see the games, clues and instructions.',screenItems:['GAMES','CLUES','INSTRUCTIONS'],tokenTitle:'YOUR TOKEN IS PERSONAL',tokenLead:'Keep yours throughout the game.',terminalTitle:'THE TERMINALS',terminalLead:'Buttons, lights and symbols to solve the challenges.',parts:['TOKEN READER','BUTTONS','LIGHTS','SYMBOLS'],action:'Scan your token at the terminal reader to interact.',team:'One team: share information and coordinate your actions.',notes:'Explain the shared screen first: it shows the games, clues and instructions. Each person or pair keeps their token throughout the game. Point out the token reader, buttons, lights and symbols on a real terminal; their use changes with each challenge. Show how to scan a token at the reader. Everyone is on one team: share information and coordinate your actions. Then advance to the Initial Simulation title and explain the practice.'};
+      Object.assign(intro.elementsCopy.es,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veréis los ensayos, las pistas y las instrucciones.',screenItems:['ENSAYOS','PISTAS','INSTRUCCIONES'],parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],notes:'Explicad primero la pantalla compartida: muestra los juegos, las pistas y las instrucciones. Cada persona conserva su token hasta el final de la experiencia. Mostrad en un terminal real el lector del token, los botones, las luces y los símbolos; explicad que su uso cambia según el reto. Acercad un token al lector para mostrar cómo se interactúa. Todo el grupo es un único equipo: compartid información y coordinaos. Después avanzad al título del Simulacro Inicial y explicad la práctica.'});
+      Object.assign(intro.elementsCopy.ca,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veureu els assaigs, les pistes i les instruccions.',screenItems:['ASSAIGS','PISTES','INSTRUCCIONS'],parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],notes:'Explica primer la pantalla compartida: mostra els jocs, les pistes i les instruccions. Cada persona conserva el seu token fins al final de l’experiència. Mostra en un terminal real el lector del token, els botons, els llums i els símbols; explica que el seu ús canvia segons el repte. Acosta un token al lector per mostrar com s’interactua. Tot el grup és un únic equip: compartiu informació i coordineu-vos. Després avança al títol del Simulacre Inicial i explica la pràctica.'});
+      intro.elementsCopy.eng={title:'THE MISSION IS IN YOUR HANDS',screenTitle:'THE SHARED SCREEN',screenLead:'Here you will see the tests, clues and instructions.',screenItems:['TESTS','CLUES','INSTRUCTIONS'],tokenTitle:'YOUR TOKEN IS PERSONAL',tokenLead:'Keep yours throughout the experience.',terminalTitle:'THE TERMINALS',terminalLead:'Buttons, lights and symbols to solve the challenges.',parts:['TOKEN READER','BUTTONS','LIGHTS','SYMBOLS'],action:'Scan your token at the terminal reader to interact.',team:'One team: share information and coordinate your actions.',notes:'Explain the shared screen first: it shows the games, clues and instructions. Each person keeps their token throughout the experience. Point out the token reader, buttons, lights and symbols on a real terminal; their use changes with each challenge. Show how to scan a token at the reader. Everyone is on one team: share information and coordinate your actions. Then advance to the Initial Simulation title and explain the practice.'};
     }
     intro.journey=journey;
     if(id===3)intro.accent='#dc68a7';
@@ -289,7 +289,7 @@
         const label=local('Puntuació','Puntuación','Scoring')[lang];
         const rule=example.rule[lang],penalty=example.penalty[lang],detail=example.detail?.[lang]||'';
         intro.puzzleScore.copy[lang]={label,eyebrow:label.toUpperCase(),
-          stake:(gain?local('PUNTS PER PREGUNTA','PUNTOS POR PREGUNTA','POINTS PER QUESTION'):local('PUNTS EN JOC','PUNTOS EN JUEGO','POINTS AT STAKE'))[lang],
+          stake:(gain?local('PUNTS PER PREGUNTA','PUNTOS POR PREGUNTA','POINTS PER QUESTION'):local('PUNTS DISPONIBLES','PUNTOS DISPONIBLES','AVAILABLE POINTS'))[lang],
           rule,penalty,detail,
           note:scoringRules[id][lang]+' '+rule+' '+penalty+' '+detail+' '+local('Exemple il·lustratiu, no són punts de la partida. El GM decideix quan començar.','Ejemplo ilustrativo, no son puntos de la partida. El GM decide cuándo comenzar.','Illustrative example, not the game score. The GM decides when to start.')[lang]};
       }
@@ -396,32 +396,19 @@
     }
     flow.push(success);
   }
-  const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ÉS VOSTRA.','LA PIRÁMIDE<br>ES VUESTRA.','THE PYRAMID<br>IS YOURS.'),local('Ho heu aconseguit junts.','Lo habéis conseguido juntos.','You achieved it together.'),['cover','thanks']);
-  closing.completed=total;closing.previous=total-1;closing.total=total;closing.act=acts[2];closing.autoAdvanceMs=[11000,0];
-  for(const lang of ['ca','es','eng'])closing.copy[lang].notes=[local('Celebreu-ho amb el grup. El tancament passa sol a la puntuació final.','Celebradlo con el grupo. El cierre pasa solo a la puntuación final.','Celebrate with the group. The finale continues automatically to the final score.')[lang],local('Pantalla de foto. Pregunteu: què heu aconseguit perquè heu treballat junts?','Pantalla de foto. Preguntad: ¿qué habéis conseguido porque habéis trabajado juntos?','Photo screen. Ask: what did working together make possible?')[lang]];
-  if(window.PyramidClosing){
-    closing.copy.ca.name='Tancament · La Piràmide';
-    closing.copy.ca.stepLabels=['Aquest moment és vostre','Foto d’equip'];
-    closing.copy.ca.notes=[
-      'Tancament automàtic: 10 s de càrrega i 50,4 s de locució catalana. La veu governa els subtítols i el pas a la puntuació final. Música orquestral de victòria, més baixa sota la veu i amb més presència després. Deixa gaudir el grup; pots pausar, repetir o avançar al recompte. Guió: '+PyramidClosing.recording('ca').cues.map(c=>c.text.replaceAll('\n',' ')).join(' '),
-      'Composició estable per a la foto. Recull l’aplaudiment: «Missió complerta, equip! Acosteu-vos, que aquesta foto és vostra». Repetir torna a iniciar el tancament sense sumar progrés.'
-    ];
-    closing.copy.es.name='Cierre · La Pirámide';
-    closing.copy.es.stepLabels=['Este momento es vuestro','Foto de equipo'];
-    closing.copy.es.notes=[
-      'Cierre automático en castellano · 78 s provisionales: 10 s de carga y 68 s de mensaje, con música orquestal de victoria y subtítulos. Después aparece el recuento final y la música continúa. Locución pendiente de ElevenLabs. Deja que el grupo disfrute del final; puedes pausar, repetir o avanzar al recuento. Guion: '+PyramidClosing.narration,
-      'Composición estable para la foto. Recoge el aplauso: «¡Misión cumplida, equipo! Acercaos, que esta foto es vuestra». Repetir vuelve a iniciar el cierre sin sumar progreso.'
-    ];
-  }
-  closing.steps.splice(1,0,'score');
-  closing.autoAdvanceMs.splice(1,0,0);
+  const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ESTÀ EN MARXA.','LA PIRÁMIDE<br>ESTÁ EN MARCHA.','THE PYRAMID<br>IS RUNNING.'),local('La prova de camp ha acabat.','La prueba de campo ha terminado.','The field test is complete.'),['cover','summary','score','thanks']);
+  closing.completed=total;closing.previous=total-1;closing.total=total;closing.act=acts[2];closing.journey=journey;
+  closing.autoAdvanceMs=[window.PyramidClosing?.durationMs||42000,0,0,0];
   for(const lang of ['ca','es','eng']){
-    closing.copy[lang].stepLabels.splice(1,0,local('Puntuació final','Puntuación final','Final score')[lang]);
-    closing.copy[lang].notes.splice(1,0,local(
-      'Recompte dels punts registrats en aquesta sessió, sense la pràctica. Espera el total i l’aplaudiment. Siguiente obre la foto; torna a seleccionar aquest pas per repetir el recompte sense sumar punts.',
-      'Recuento de los puntos registrados en esta sesión, sin la práctica. Espera al total y al aplauso. Siguiente abre la foto; vuelve a seleccionar este paso para repetir el recuento sin sumar puntos.',
-      'Counts the recorded points for this session, excluding practice. Wait for the total and applause. Next opens the photo; select this step again to replay without adding points.')[lang]);
-    closing.copy[lang].footers.splice(1,0,closing.copy[lang].slogan);
+    const t=closing.copy[lang];
+    t.stepLabels=local(['La posada en marxa','Resum dels assaigs','Puntuació final','Foto d’equip'],['La puesta en marcha','Resumen de los ensayos','Puntuación final','Foto de equipo'],['Starting the prototype','Test results','Final score','Team photo'])[lang];
+    t.notes=[
+      local('Tancament automàtic amb música i subtítols. La nova locució està pendent de gravació. Guió: ','Cierre automático con música y subtítulos. La nueva locución está pendiente de grabación. Guion: ','Automatic finale with music and subtitles. The new voice recording is pending. Script: ')[lang]+(window.PyramidClosing?.narrationFor(lang)||''),
+      local('Resultats registrats, sense el Simulacre. Les frases descriuen accions de col·laboració, no habilitats mesurades. Avança per mostrar el total.','Resultados registrados, sin el Simulacro. Las frases describen acciones de colaboración, no habilidades medidas. Avanza para mostrar el total.','Recorded results, excluding practice. The phrases describe collaborative actions, not measured skills. Continue to show the total.')[lang],
+      local('Recompte dels punts registrats. Repetir no suma punts. Avança per mostrar la foto.','Recuento de los puntos registrados. Repetir no suma puntos. Avanza para mostrar la foto.','Counts the recorded points. Replaying does not add points. Continue to the photo.')[lang],
+      local('Composició estable per al record de l’equip. Sense classificació.','Composición estable para el recuerdo del equipo. Sin clasificación.','A steady screen for the team photo. No ranking.')[lang]
+    ];
+    t.footers=closing.steps.map(()=>t.slogan);
   }
   flow.push(closing);
   for(const lang of ['ca','es','eng']) {

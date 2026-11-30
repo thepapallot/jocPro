@@ -12,7 +12,7 @@ const result=points=>({session:{session_id:7},puzzles:points.map(([puzzle_num,to
 const ok=data=>({ok:true,json:async()=>data});
 test('final tally reuses the authorized points coin, without replacing the number',()=>{
  const {api}=setup();
- assert.match(api.markup('ca'),/images\/redesign-v2\/objects\/points-medallion\.svg/);
+ assert.match(api.markup('ca'),/images\/shared\/gameplay\/points-medallion\.svg/);
  assert.match(api.markup('ca'),/f-score-value/);
  assert.match(api.markup('ca'),/PUNTUACIÓ FINAL/);
 });
@@ -73,4 +73,15 @@ test('final challenge points are shown separately without changing the team tota
  const unknown=setup(ok(result([[2,80],[6,null]])),true);
  await unknown.api.mount(unknown.root,7,11,'ca',()=>{});unknown.tick(0);
  assert.equal(unknown.finalLine.hidden,true);
+});
+
+
+test('summary follows configured order, aggregates repeated records and distinguishes zero from missing',()=>{
+ const {api}=setup();
+ const data=result([[11,999],[4,null],[4,85],[4,10],[3,140],[6,0],[12,null]]);
+ const summary=api.resultsFor(data,7,11,[2,3,4,12,6]);
+ assert.equal(summary.total,235);
+ assert.deepEqual(JSON.parse(JSON.stringify(summary.rows)),[{puzzleId:2,points:null},{puzzleId:3,points:140},{puzzleId:4,points:95},{puzzleId:12,points:null},{puzzleId:6,points:0}]);
+ assert.throws(()=>api.resultsFor(data,8,11,[2,3,4,12,6]),/partida/);
+ assert.equal(summary.rows.reduce((n,r)=>n+(r.points||0),0),summary.total);
 });

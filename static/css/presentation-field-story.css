@@ -1,0 +1,57 @@
+/* Electricity narrative; no functional puzzle colours or layouts are overridden. */
+.e-cinema{position:absolute;inset:0;background:#101012;overflow:hidden;color:#f3eee4}
+.e-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.e-shade{position:absolute;inset:0;background:linear-gradient(90deg,#101012aa 0%,#10101245 42%,transparent 75%),linear-gradient(0deg,#101012 0%,transparent 22%)}
+.e-copy{position:absolute;left:112px;top:230px;width:810px;z-index:2}
+.e-copy h1{font:700 120px/1.05 var(--a-display,Arial);letter-spacing:-.02em;margin:28px 0;white-space:normal;text-transform:none;text-wrap:balance}
+.e-label{font:500 22px/1.4 var(--a-mono,monospace);letter-spacing:.13em;color:#79ccfb}
+.e-lead{font:400 32px/1.5 var(--a-text,Arial);color:#bac1cb}
+.e-center .e-copy{left:170px;right:170px;top:200px;width:auto;text-align:center}
+.e-center .e-copy h1{font-size:130px}
+.e-cinema[data-beat^="cooperation"] .e-copy{top:320px;width:760px}
+.e-cinema[data-beat^="cooperation"] h1{font-size:120px}
+.e-cinema[data-beat^="cooperation"] .e-backdrop{object-position:center}
+.e-token{position:absolute;right:50px;top:20px;width:920px;height:920px;object-fit:contain}
+.e-coin{position:absolute;right:160px;top:220px;width:560px;height:560px;object-fit:contain}
+.e-tools{position:absolute;right:60px;top:250px;display:flex;width:950px;align-items:center}
+.e-tools img{width:50%;height:500px;object-fit:contain}
+.e-terminals{position:absolute;right:100px;top:210px;width:850px;display:grid;grid-template-columns:repeat(5,1fr);gap:40px 15px}
+.e-terminals img{width:100%;height:245px;object-fit:contain}
+.e-cinema[data-beat="terminals"] .e-copy{width:760px}
+.e-cinema[data-beat="terminals"] h1{font-size:108px}
+.e-cinema .o-subtitle-zone{z-index:5}
+.e-finale-object{position:absolute;left:460px;top:100px;width:1000px;height:710px}
+.e-finale .e-copy{top:265px}
+.e-finale[data-shot="charge"] .e-copy{display:none}
+.e-finale[data-shot="photo"] .e-copy{top:260px;width:1000px}
+.e-finale[data-shot="photo"] h1{font-size:118px}
+.e-finale[data-shot="photo"] .e-finale-object{left:1110px;top:200px;width:730px;height:520px}
+.e-final-adn{position:absolute;left:112px;bottom:130px;width:280px;height:100px;object-fit:contain}
+.e-finale:not([data-shot="photo"]) .e-final-adn{display:none}
+.e-light-on{opacity:var(--bulb-light,0)}
+.e-recap{position:absolute;inset:0;background:#101012;padding:95px 112px 65px;color:#f3eee4}
+.e-recap h1{font:700 76px/1.1 var(--a-display,Arial);margin:0 0 15px}
+.e-recap-intro,.e-recap-status{font:400 25px/1.4 var(--a-text,Arial);color:#a8bbc5;margin:0 0 26px}
+.e-recap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.e-recap-row{display:flex;align-items:center;gap:20px;padding:22px 26px;min-height:145px;border:1px solid #ffffff20;background:#191c23;border-radius:12px}
+.e-recap-row h2{font:700 36px/1.1 var(--a-display,Arial);margin:0 0 10px}
+.e-recap-row p{font:400 21px/1.35 var(--a-text,Arial);color:#bac1cb;margin:0}
+.e-recap-points{margin-left:auto;text-align:right;font:700 53px/1.1 var(--a-display,Arial);color:#71e7db;flex-shrink:0}
+.e-recap-points small{display:block;font:400 15px Arial;color:#a8bbc5}
+.e-recap-foot{display:flex;justify-content:space-between;margin-top:24px;font:400 22px var(--a-text,Arial)}
+.e-recap-pages button{color:#f3eee4;background:#22262d;border:1px solid #6b7180;border-radius:6px;padding:8px 18px;font:inherit;cursor:pointer}
+.e-recap-pages[hidden]{display:none}
+.b-title-card.e-entry .b-title-copy{left:112px;right:auto;top:310px;width:980px;text-align:left}
+.b-title-card.e-entry .b-title-copy h1{font-size:118px;line-height:1.04}
+.e-entry-art{position:absolute;right:80px;top:215px;width:680px;height:650px;object-fit:contain}
+.b-title-card .e-entry-lead{font:400 32px/1.4 var(--a-text,Arial);color:#bac1cb;max-width:900px;margin-top:30px}
+.b-title-card.e-entry-final .e-entry-art{inset:0;width:100%;height:100%;object-fit:cover}
+.b-title-card.e-entry-final .b-title-copy{z-index:2}
+.b-title-card.e-entry-final .b-title-brand{z-index:3}
+@media(prefers-reduced-motion:reduce){.e-cinema *{animation:none!important;transition:none!important}}
+/* Lighting is driven by the film clock so pause and seeking are exact. */
+.e-finale .pyramid-token .brick .progress-fill{transition:none}
+.e-recap-grid[style*="repeat(3"] .e-recap-row{padding:18px;gap:12px}
+.e-recap-grid[style*="repeat(3"] h2{font-size:30px}
+.e-recap-grid[style*="repeat(3"] .e-recap-points{font-size:44px}
+.e-recap-points small{max-width:145px;line-height:1.35;white-space:normal}

@@ -1,3 +1,12 @@
+## Actualización · 30 noviembre 2026
+
+El progreso real utiliza ahora `token-principal.webp`, intacto, con máscaras de
+iluminación en `static/js/pyramid-logo.js`. Ocho zonas visuales conservan la
+proporción de pruebas superadas respecto al total configurado. No representan
+puntos, participantes ni terminales. La imagen se reutiliza sin copias.
+El SVG simplificado descrito debajo queda como referencia histórica y recurso
+de compatibilidad; los visores anteriores pueden seguir usándolo.
+
 # Nova identitat basada en el token imprès
 
 Recursos seleccionats del kit aportat per Agustí el 28 novembre 2026.

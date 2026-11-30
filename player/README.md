@@ -1,3 +1,8 @@
+> **Actualización del 30 noviembre de 2026:** la narrativa y las pantallas
+> vigentes corresponden a la prueba de campo de electricidad. Véase
+> [integración y estado de las locuciones](../docs/INTEGRACION_ELECTRICIDAD.md).
+> Las descripciones anteriores del montaje se conservan como referencia histórica.
+
 # La Piràmide: presentacions i pantalla de joc
 
 El recorregut de producció s’obre a `/`. La pàgina exterior manté la pantalla completa mentre l’iframe navega entre HTMLs independents. El Game Master controla el ritme des de `/test`, pestanya **Control de juego**.

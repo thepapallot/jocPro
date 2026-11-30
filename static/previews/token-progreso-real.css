@@ -1,0 +1,7 @@
+.real-token{display:block;width:100%;height:100%;overflow:visible}
+.token-light-zone{opacity:0;transition:opacity 1.1s ease}
+.token-light-zone.is-lit{opacity:1}
+.real-token.instant .token-light-zone{transition:none}
+.result .token-progress{position:absolute;width:880px;height:880px;right:10px;top:80px}
+.charge .token-progress{position:absolute;width:1080px;height:1080px;left:420px;top:-30px}
+@media(prefers-reduced-motion:reduce){.token-light-zone{transition:none!important}}
