@@ -38,6 +38,33 @@
   const text = () => config.copy[language];
   const cinematicClosing=()=>window.PyramidClosing?.active(config,language);
   const scoreScreen=()=>config.kind==='closing'&&config.steps[step]==='score';
+  const narrationScreen=()=>!!config.autoAdvanceMs?.[step];
+  let teamName=run?.snapshot().teamName||'',checkingTeamName=false;
+  const displayedTeamName=()=>config.steps[step]==='team-name-shown'?teamName:'';
+  const waitingForTeamName=()=>sessionId&&config.steps[step]==='team-name'&&!teamName;
+  const teamNamingScreen=()=>!leaving&&phase==='slides'&&config.kind==='opening'&&['hold','team-name','team-name-shown'].includes(config.steps[step]);
+  function showTeamName(name){
+    if(!teamNamingScreen()||typeof name!=='string'||!name)return;
+    if(name===teamName&&config.steps[step]==='team-name-shown')return;
+    teamName=name;
+    choose(config.steps.indexOf('team-name-shown'));
+  }
+  async function syncTeamName(){
+    if(!sessionId||!teamNamingScreen()||checkingTeamName)return;
+    const previousName=teamName;
+    checkingTeamName=true;
+    try{
+      // The display can miss the save notification while its page loads.
+      const response=await fetch('/test/session/active',{cache:'no-store'});
+      if(!response.ok)return;
+      const {active,session}=await response.json();
+      if(active&&session?.session_id===sessionId&&previousName===teamName&&session.team_name!==teamName){
+        showTeamName(session.team_name);
+      }
+    }catch{
+      // The next GM sync retries the read.
+    }finally{checkingTeamName=false;}
+  }
   function soundtrack(reset=false){
     if(cinematicClosing()){
       window.PyramidOpening?.stop();
@@ -64,7 +91,7 @@
       }else narration=null;
     }
     if(!recording){stage.dataset.narrationWaiting='false';return;}
-    if(['hold','score','thanks'].includes(config.steps[step])){pauseNarration();return;}
+    if(!narrationScreen()){pauseNarration();return;}
     if(!preserve){
       pauseNarration();
       closingChargeDone=false;
@@ -73,7 +100,7 @@
     stage.dataset.narrationWaiting=String(!autoPaused&&narration.paused);
   }
   function audioFailure(blocked){
-    if(leaving||!recording||['hold','score','thanks'].includes(config.steps[step]))return;
+    if(leaving||!recording||!narrationScreen())return;
     if(cinematicClosing()&&!closingChargeDone&&!autoPaused)autoRemaining=Math.max(1,autoDeadline-performance.now());
     autoPaused=true;narrationBlocked=true;pauseNarration();stopOpening();
     stage.dataset.autoPaused='true';soundtrack();
@@ -83,12 +110,12 @@
     button.textContent=blocked?'Activar so':'Reintentar àudio';updateControls();
   }
   function playNarration(){
-    if(!recording||autoPaused||['hold','score','thanks'].includes(config.steps[step]))return;
+    if(!recording||autoPaused||!narrationScreen())return;
     const request=++playRequest;
     narration.play().catch(error=>{if(request===playRequest)audioFailure(error.name==='NotAllowedError');});
   }
   function tickNarration(){
-    if(!recording||autoPaused||leaving||['hold','score','thanks'].includes(config.steps[step]))return;
+    if(!recording||autoPaused||leaving||!narrationScreen())return;
     if(cinematicClosing()){
       if(narration.ended){choose(step+1);return;}
       updateOpeningSubtitle();return;
@@ -166,7 +193,8 @@
       updateOpeningSubtitle();return;
     }
     if(recording){
-      if(phase==='slides'&&!autoPaused&&config.steps[step]!=='hold'){subtitleTimer=setInterval(tickNarration,50);playNarration();}
+      if(!narrationScreen())return;
+      if(phase==='slides'&&!autoPaused){subtitleTimer=setInterval(tickNarration,50);playNarration();}
       updateOpeningSubtitle();return;
     }
     const duration=autoRemaining??config.autoAdvanceMs?.[step];
@@ -204,6 +232,7 @@
   }
   function body() {
     const t = text(), screen = config.steps[step], example = config.example;
+    if(displayedTeamName())return '<div class="o-cinema o-team-name o-team-name--reveal"><h1 dir="auto"></h1></div>';
     const custom = window.PyramidVisuals?.body(config,screen,t,language,revealed);
     if (custom) return custom;
     if (screen === 'cover') return `<div class="p-body p-cover"><div class="p-cover-copy"><div class="p-kicker">${t.slogan}</div><h1 class="p-cover-title">${t.coverTitle}</h1><p>${t.coverLead}</p></div>${logo('p-hero')}</div>`;
@@ -213,15 +242,18 @@
     return `<div class="p-body p-ready"><div><h1 class="p-ready-title">${t.readyTitle}</h1><p class="p-subtitle">${t.readyLead}</p></div>${logo('p-hero')}</div>`;
   }
   function updateControls() {
-    $('p-announcement').textContent = phase === 'game' ? text().name : `${text().name}. ${text().stepLabels[step]}`;
+    const teamName=displayedTeamName();
+    const screen=config.steps[step];
+    const nextLabelKey=screen==='team-name'&&!sessionId?'team-name-shown':screen;
+    $('p-announcement').textContent = teamName || (phase === 'game' ? text().name : `${text().name}. ${text().stepLabels[step]}`);
     const host=page&&window.parent!==window?window.parent:window.opener;
     if (host && !host.closed) host.postMessage({
       type: 'pyramid-presentation-state', sessionId, realPage:!!page, step, revealed, phase, language, mode, automatic:scoreScreen()||!!config.autoAdvanceMs?.[step], autoPaused, guidance:text().guidance||null, act:config.act?.name[language],
-      incremental:!!config.incremental,nextLabel:config.kind==='opening'&&config.steps[step]==='hold'?{ca:'Tokens repartits · explicar el funcionament →',es:'Tokens repartidos · explicar el funcionamiento →',eng:'Tokens handed out · explain the equipment →'}[language]:config.incremental&&text().stepLabels[step+1]?text().stepLabels[step+1]+' →':null,
-      name: text().name, screen: config.steps[step], puzzleId: config.puzzleId,
+      incremental:!!config.incremental,nextLabel:text().nextLabels?.[nextLabelKey]||(config.incremental&&text().stepLabels[step+1]?text().stepLabels[step+1]+' →':null),
+      name: text().name, screen, teamName: teamName||undefined, puzzleId: config.puzzleId,
       labels: text().stepLabels, kind: config.kind || 'puzzle',
       sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:c.kind==='success'?c.copy[language].name:c.copy[language].stepLabels[0]})),
-      canNext: flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1,
+      canNext: !waitingForTeamName() && (flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1),
       note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : (scoreScreen()&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||(ending?'Cierre musical. La Pirámide permanece 2,6 segundos antes del reparto de tokens.':text().notes[step])
     }, location.origin);
   }
@@ -260,6 +292,12 @@
     const section=document.createElement('section');section.className='p-screen'+(immersive?' j-immersive':'');
     section.dataset.scene=config.id;section.dataset.language=language;
     section.innerHTML=`${immersive?'':header(config.steps[step].startsWith('elements-')?{ca:'Funcionament del joc',es:'Funcionamiento del juego',eng:'How the game works'}[language]:(config.act?config.act.name[language]+' · ':'')+text().name)}${body()}${immersive?'':footer(text().footers[step])}`;
+    const teamTitle=section.querySelector('.o-team-name--reveal h1');
+    if(teamTitle){
+      const name=displayedTeamName();
+      teamTitle.textContent=name;
+      teamTitle.style.setProperty('--team-name-length',Array.from(name).length);
+    }
     const old=stage.querySelector('.p-screen:not(.j-leaving)');
     stage.querySelectorAll('.j-leaving').forEach(node=>node.remove());
     if(old){const subtitle=old.querySelector('.o-subtitle,.f-subtitle');if(subtitle)subtitle.textContent='';old.classList.add('j-leaving');old.setAttribute('aria-hidden','true');}
@@ -298,6 +336,7 @@
     stopCountdown();stopOpening();ending=false;autoPaused=false;autoRemaining=null;
     phase = 'slides';
     step = Math.max(0,Math.min(config.steps.length-1,index));
+    if(config.steps[step]==='team-name-shown'&&!teamName)step--;
     render(preserveNarration);
   }
   function navigatePage(path) {
@@ -323,8 +362,8 @@
   }
   function next() {
     if (flow && phase==='game' && mode==='preview') { completedGame(); return; }
-    if (phase !== 'slides'||leaving) return;
-    if (step<config.steps.length-1) choose(step+1);
+    if (phase !== 'slides'||leaving||waitingForTeamName()) return;
+    if (step<config.steps.length-1&&(config.steps[step+1]!=='team-name-shown'||teamName)) choose(step+1);
     else if (page) navigatePage(page.nextUrl);
     else if (flow && config.kind!=='puzzle') loadScene(sceneIndex+1);
   }
@@ -398,7 +437,11 @@
     const host=page&&window.parent!==window?window.parent:window.opener;
     if (e.source !== host || e.data?.type !== 'pyramid-presentation-command') return;
     const {action, value} = e.data;
-    if (action === 'sync') { updateControls(); return; }
+    if (action === 'sync') { updateControls(); syncTeamName(); return; }
+    if (action === 'team-name-saved' && sessionId && e.data.sessionId===sessionId) {
+      showTeamName(value);
+      return;
+    }
     if (action === 'pause') {toggleAutoplay();return;}
     if (action === 'cancel' && phase === 'countdown') choose(config.steps.length-1);
     if (phase === 'countdown') return;

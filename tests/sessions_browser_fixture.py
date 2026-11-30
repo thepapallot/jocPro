@@ -12,13 +12,20 @@ namespace=app.view_functions['test_session_confirm'].__globals__
 visual_app,_=create_runtime()
 @app.route('/')
 @app.route('/presentacio/<int:puzzle_id>')
+@app.route('/puzzle/<int:puzzle_id>')
 def welcome(puzzle_id=None):
  with visual_app.test_client() as client:
   return client.get(request.full_path).get_data(as_text=True)
-def closing_preview():
+def presentation_preview():
  with visual_app.test_client() as client:
   return client.get(request.full_path).get_data(as_text=True)
-app.view_functions['final']=closing_preview
+app.view_functions['final']=presentation_preview
+app.view_functions['play_video_intro']=presentation_preview
+app.add_url_rule('/videoTutorial', view_func=presentation_preview)
+app.add_url_rule('/final-loop', view_func=presentation_preview)
+@app.get('/state_stream')
+def inactive_stream():
+ return '', 204
 @app.route('/audit')
 def audit():
  return render_template('test.html',test_puzzle_order=[2,3,8,1,5,12,4],test_puzzle_aliases={},test_puzzle_tutorial=11,test_puzzle_final=6,game_language='ca')

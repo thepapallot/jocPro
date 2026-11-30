@@ -66,9 +66,10 @@
   function persistentScore(){try{return window.top!==window?window.top.BGM:null;}catch{return null;}}
   function sound(c,step,paused,reset=false,language){
     const persistent=persistentScore();
+    const narratedOpening=c.kind==='opening'&&c.autoAdvanceMs[step]>0;
     if(persistent){
       score?.pause();
-      if(c.kind!=='opening'||c.steps[step]==='hold'){
+      if(!narratedOpening){
         persistent.setMode(c.kind==='opening'?'low':c.puzzleId===4?'mute':'medium',500);
         persistent.play().catch(()=>{});return;
       }
@@ -77,7 +78,7 @@
       if(paused)persistent.pause();else persistent.play().catch(()=>{});
       return;
     }
-    if(c.kind!=='opening'||c.steps[step]==='hold'){score?.pause();return;}
+    if(!narratedOpening){score?.pause();return;}
     if(!score){score=new Audio('/static/audios/musica_ambient/musica_piramide.mp3');score.preload='auto';score.volume=.14;score.loop=true;}
     scoreLevel=window.PyramidOpeningStory?.recording(language) ? .06 : .14;score.volume=scoreLevel;
     if(reset)score.currentTime=c.autoAdvanceMs.slice(0,step).reduce((sum,ms)=>sum+ms,0)/1000;
@@ -111,6 +112,7 @@
     setSubtitle(text){const node=document.querySelector('.p-screen:not(.j-leaving) .o-subtitle');if(node&&node.textContent!==(text||''))node.textContent=text||'';},
     markup(c,screen,lang){
       if(screen==='hold')return `<div class="o-cinema o-hold" data-beat="hold"><div class="o-visual" aria-label="${L(lang,'Repartiment de tokens','Reparto de tokens','Token handout')}"><div class="o-hold-art"><span class="o-hold-loader" aria-hidden="true"></span><img src="${c.assets.token}" alt="Token"></div></div></div>`;
+      if(screen==='team-name')return `<div class="o-cinema o-team-name" data-beat="team-name"><h1>${L(lang,"Heu d'escollir un nom per l'equip",'Tenéis que elegir un nombre para el equipo','Choose a name for your team')}</h1></div>`;
       let art='',heading='';
       const brand=L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID');
       if(['reveal','mission'].includes(screen)){

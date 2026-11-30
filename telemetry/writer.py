@@ -288,6 +288,14 @@ class TelemetryWriter:
             )
             self.db.commit()
 
+    def update_team_name(self, session_id: int, team_name: str) -> None:
+        """Save the team's chosen name independently of the session editor."""
+        with self._flush_lock, self.db.get_connection() as conn:
+            conn.execute(
+                "UPDATE sessions SET team_name = ? WHERE session_id = ?",
+                (team_name, session_id),
+            )
+
     def delete_session(self, session_id: int) -> None:
         """Delete a session and all dependent puzzle/event rows."""
         with self._flush_lock:

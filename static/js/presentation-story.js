@@ -19,7 +19,9 @@
     beat('return',4,tr('Volvemos al inicio','Tornem a l’inici','Back to the start'),tr('Pero ese momento aún está por llegar.','Però aquest moment encara ha d’arribar.','But that moment is still to come.')),
     beat('tokens',13,tr('Vuestros tokens','Els vostres tokens','Your tokens'),tr('Ahora recibiréis vuestros tokens. Conservad el vuestro durante toda la partida y seguid a vuestro Game Master en la primera práctica.','Ara rebreu els vostres tokens. Conserveu-lo tota la partida i seguiu el Game Master durant la primera pràctica.','You will now receive your tokens. Keep yours throughout the game and follow your Game Master through the first practice.')),
     beat('call',7,tr('Despertar la Pirámide','Despertar la Piràmide','Awaken the Pyramid'),tr('Equipo… es hora de despertar la Pirámide.','Equip… és hora de despertar la Piràmide.','Team… it is time to awaken the Pyramid.')),
-    beat('hold',0,tr('Reparto de tokens','Repartiment de tokens','Token handout'),tr('Reparte los tokens, uno por persona o pareja. Cuando todos lo tengan, avanza a la explicación del funcionamiento del juego.','Reparteix els tokens, un per persona o parella. Quan tothom en tingui, avança a l’explicació del funcionament del joc.','Hand out one token per person or pair. Once everyone has one, continue to the equipment briefing.'))
+    beat('hold',0,tr('Reparto de tokens','Repartiment de tokens','Token handout'),tr('Reparte un token por persona o pareja. Cuando todos lo tengan, abre la pantalla para elegir el nombre del equipo.','Reparteix un token per persona o parella. Quan tothom en tingui, obre la pantalla per triar el nom de l’equip.','Hand out one token per person or pair. Once everyone has one, open the team name screen.')),
+    beat('team-name',0,tr('Elegir el nombre','Triar el nom','Choose a name'),tr('Cuando el grupo decida el nombre, escríbelo en el control y pulsa «Guardar nombre» para mostrarlo.','Quan el grup decideixi el nom, escriu-lo al control i prem «Guardar nombre» per mostrar-lo.','Once the group agrees on a name, enter it in the control panel and click “Guardar nombre” to show it.')),
+    beat('team-name-shown',0,tr('Nombre del equipo','Nom de l’equip','Team name'),tr('El nombre del equipo está en pantalla. Avanza cuando el grupo esté listo para escuchar la explicación.','El nom de l’equip és a la pantalla. Avança quan el grup estigui a punt per escoltar l’explicació.','The team name is on screen. Continue when the group is ready for the briefing.'))
   ];
   // Editorial subtitle groups preserve every word of the approved voice script.
   // Timings are provisional, weighted by reading length inside each visual beat.
@@ -48,7 +50,7 @@
   for(const b of beats){
     b.subtitles={};
     for(const lang of ['es','ca','eng']){
-      const groups=b.id==='hold'?[]:splitSubtitle(b.voice[lang]);
+      const groups=b.seconds?splitSubtitle(b.voice[lang]):[];
       const weights=groups.map(t=>Math.max(32,t.length)),total=weights.reduce((n,w)=>n+w,0);
       let elapsed=0;
       b.subtitles[lang]=groups.map((text,i)=>{

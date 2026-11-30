@@ -38,6 +38,7 @@ class TelemetryQueries:
                 session_id,
                 company,
                 name,
+                team_name,
                 expected_day,
                 expected_time,
                 place,

@@ -992,6 +992,7 @@
       id: `session_${session.session_id}`,
       dbSessionId: session.session_id,
       sessionName: session.name || "",
+      teamName: session.team_name || "",
       company: session.company || "",
       date: session.expected_day || "",
       time: session.expected_time || "",
@@ -1194,6 +1195,7 @@
       id: `session_${newDbId}`,
       dbSessionId: newDbId,
       sessionName: session.name || "",
+      teamName: session.team_name || "",
       company: session.company || "",
       date: session.expected_day || "",
       time: session.expected_time || "",
@@ -5105,6 +5107,19 @@
   // Shared operations for the unified director; the original panels use the same logic.
   window.PyramidTest={
     session:()=>activeSession ? structuredClone(activeSession) : null,
+    async saveTeamName(id, name) {
+      const response = await fetch(`/test/session/${id}/team-name`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ team_name: name }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || typeof result.team_name !== "string") {
+        throw new Error(result.error || "No se ha podido guardar el nombre del equipo.");
+      }
+      if (activeSession?.dbSessionId === id) activeSession.teamName = result.team_name;
+      return result.team_name;
+    },
     snapshot:()=>({state:currentGameState?structuredClone(currentGameState):null,selected:getSelectedPuzzleIdForBackend(),busy:controlActionBusy,progress:getProgressInfo(currentGameState),instruction:currentGameState?.puzzle_id===11?puzzle11Steps[currentGameState.current_step]:'',name:currentGameState?.puzzle_id?getPuzzleDisplayName(String(currentGameState.puzzle_id)):'Sin puzzle activo'}),
     select(id){if(String(els.puzzleSelect.value)!==String(id))selectPuzzle(id);},
     refresh:refreshCurrentState,

@@ -14,6 +14,23 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-11-30 — Nombre del equipo en la sesión activa
+
+Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.
+
+- `telemetry/config.py` y `telemetry/schema.py` migran SQLite a la versión 6
+  y añaden la columna opcional `sessions.team_name`. Las partidas existentes
+  conservan sus datos y empiezan con el nombre de equipo vacío.
+- `app.py` incorpora `PUT /test/session/<id>/team-name` para guardar un nombre
+  de 1 a 160 caracteres en la partida activa iniciada. `telemetry/writer.py`
+  actualiza exclusivamente esa columna y `telemetry/queries.py` devuelve el
+  nombre en el detalle y los datos de la sesión activa.
+- Pep debe revisar la migración de la versión 5 y la comprobación de sesión
+  activa bajo el mismo bloqueo que su inicio y su cierre.
+
+Validado con SQLite temporal y simulación en Chrome a 1920 × 1080 y 1280 × 720,
+en los tres idiomas, sin MQTT ni hardware.
+
 ## 2026-11-25 — Sesiones: crear e iniciar en un clic, reabrir finalizadas y cierre automático
 
 Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.

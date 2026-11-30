@@ -236,6 +236,14 @@
                             <h2 id="director-title">Abre la pantalla de jugadores</h2>
                             <p id="director-screen">La bienvenida esperará tu señal.</p>
                             <p id="director-note" class="gm-action-note"></p>
+                            <form id="director-team-form" hidden>
+                                <label for="director-team-name">Nombre del equipo</label>
+                                <div class="director-team-fields">
+                                    <input id="director-team-name" type="text" required maxlength="160">
+                                    <button id="director-team-save" type="submit">Guardar nombre</button>
+                                </div>
+                                <p id="director-team-status" role="status"></p>
+                            </form>
                             <div id="director-navigation" class="director-main-actions" aria-label="Avanzar la presentación"></div>
                             <details id="director-presentation-options"><summary>Elegir pantalla o repetir</summary><div id="director-steps" class="action-row" aria-label="Pasos de la presentación"></div><div class="director-presentation-settings"><button type="button" data-director-command="restart">Repetir presentación</button><label>Idioma de la sesión <select id="director-language" disabled><option value="ca">Català</option><option value="es">Castellano</option><option value="eng">English</option></select></label></div></details>
                         </section>

@@ -12,6 +12,12 @@ test('Catalan recording has a continuous scene timeline and complete legible sub
   const s=story(),r=s.recording('ca');let end=0;
   assert.equal(r.src,'http://localhost/static/audios/intro/intro-ca.mp3');
   for(const beat of s.beats){
+    if(beat.id.startsWith('team-name')){
+      assert.equal(r.beats[beat.id],undefined);
+      assert.equal(s.duration(beat,'ca'),0);
+      assert.equal(s.subtitleAt(beat,'ca',0),'');
+      continue;
+    }
     const timing=r.beats[beat.id];assert.equal(timing.startMs,end);assert.ok(timing.endMs>=end);end=timing.endMs;
     assert.equal(s.duration(beat,'ca'),timing.endMs-timing.startMs);
     let cueEnd=timing.startMs;
@@ -30,7 +36,7 @@ test('Catalan recording has a continuous scene timeline and complete legible sub
 test('custom journeys omit the QUIZ scene and retain the recording positions',()=>{
   const s=story(),route=s.forJourney({trivialId:null});assert.ok(!route.some(b=>b.id==='quiz'));
   assert.equal(s.recording('ca').beats.finale.startMs,93800);
-  assert.equal(route.at(-1).id,'hold');
+  assert.deepEqual(Array.from(route.slice(-3),b=>b.id),['hold','team-name','team-name-shown']);
 });
 test('WebVTT export uses exactly the same cues as the live subtitles',()=>{
   const r=story().recording('ca'),vtt=fs.readFileSync(path.join(__dirname,'../static/audios/intro/intro-ca.vtt'),'utf8');

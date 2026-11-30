@@ -713,6 +713,26 @@ def test_session_delete(session_id):
     return jsonify({'session_id': session_id, 'deleted': True}), 200
 
 
+@app.route('/test/session/<int:session_id>/team-name', methods=['PUT'])
+def test_session_team_name(session_id):
+    data = request.get_json(silent=True)
+    name = data.get('team_name') if isinstance(data, dict) else None
+    name = name.strip() if isinstance(name, str) else ''
+    if not 1 <= len(name) <= 160:
+        return jsonify({'error': 'Escribe un nombre de equipo de entre 1 y 160 caracteres.'}), 400
+    with _active_game_lock:
+        if _active_game_session_id != session_id:
+            return jsonify({'error': 'La partida activa ha cambiado. Actualiza el control.'}), 409
+        try:
+            error = active_session_error()
+            if error:
+                return error
+            _telemetry_writer.update_team_name(session_id, name)
+        except Exception:
+            return jsonify({'error': 'No se ha podido guardar el nombre del equipo.'}), 500
+    return jsonify({'session_id': session_id, 'team_name': name})
+
+
 @app.route('/test/session/<int:session_id>/close', methods=['POST'])
 def test_session_close(session_id):
     """Close the selected run, without activating it or changing another run."""

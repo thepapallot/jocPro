@@ -544,9 +544,9 @@ vuelve a señalar el inicio. Aparecen el token y el pulso final de la Pirámide.
   logros; el mapa sigue pendiente.
 - El mapa deriva de `PUZZLE_ORDER`; admite bloques vacíos/desiguales. Si no hay
   QUIZ en la configuración se omite su momento de la apertura y del mapa.
-- Al final, **la apertura se detiene en el reparto de tokens**. El GM avanza con
-  «Tokens repartidos · explicar el funcionamiento». La práctica y su cuenta atrás
-  mantienen el control manual.
+- Al final, **la apertura se detiene en el reparto de tokens**. Cuando el grupo
+  tenga sus tokens, el GM abre la pantalla para elegir el nombre del equipo.
+  La práctica y su cuenta atrás mantienen el control manual.
 - Pausa, anterior/siguiente y repetición siguen disponibles. El idioma se elige
   en Sesiones. La pausa
   congela las animaciones y música; movimiento reducido presenta composiciones
@@ -562,6 +562,21 @@ reducido se mantiene la composición estática.
 Verificado en simulación aislada a 1920 × 1080 y 1280 × 720, en los tres
 idiomas, incluido movimiento reducido y avance manual del GM. Capturas en
 `output/repartiment-tokens/`.
+
+Decisión del 30 noviembre 2026, implementada: tras el reparto, la pantalla
+compartida pide al grupo que elija un nombre de equipo. En catalán muestra
+«Heu d'escollir un nom per l'equip», con versiones en castellano e inglés.
+Es una instrucción centrada, sin locución ni avance automático. El campo
+«Nombre del equipo» aparece en el control desde el reparto y el GM pulsa
+«Guardar nombre» cuando el grupo lo ha elegido. Al confirmar el guardado, la
+pantalla compartida avanza a una pantalla propia con el nombre elegido en grande.
+El GM decide cuándo continuar con la explicación. A partir de ahí el nombre
+permanece centrado en una franja superior compacta durante las explicaciones,
+el juego y el cierre. La franja antepone «Equip», «Equipo» o «Team» al nombre,
+según el idioma de la partida.
+La franja tiene espacio propio para que se sigan viendo las instrucciones,
+temporizadores y pistas. La siguiente partida muestra su propio nombre cuando
+se guarde. Se respetan la escritura y las mayúsculas introducidas por el GM.
 
 Corrección de sincronización implementada el 9 octubre 2026: en catalán,
 las habilidades y los resaltados de botones, luces y símbolos siguen las palabras
@@ -609,8 +624,8 @@ sin referencias en el juego.
 Guion de producción: [APERTURA_NARRATIVA.md](APERTURA_NARRATIVA.md).
 La versión catalana está revisada para locución y recogida íntegramente en ese
 documento. «Català» en Sesiones selecciona títulos, recorrido, subtítulos y notas
-de la apertura; la indicación de reparto pasa a «Tokens repartits · explicar el
-funcionament». Se conserva «token» como nombre del objeto usado durante el juego.
+de la apertura. Tras añadir la elección del nombre, el botón del reparto dice
+«Tokens repartits · triar el nom». Se conserva «token» como nombre del objeto usado durante el juego.
 
 Verificado en Chrome con fixtures aislados: 17 estados × tres idiomas × dos
 resoluciones (1920 × 1080 y 1280 × 720), todos los cues de subtítulos, bloques
@@ -746,7 +761,7 @@ Acordado: revisar primero las presentaciones en castellano. El usuario confirma
 el conjunto el 7 octubre 2026 y autoriza la versión catalana completa, manteniendo
 el diseño y las reglas aprobadas.
 Decisión del 9 octubre 2026, implementada: **La misión está en vuestras manos**
-se muestra al terminar el reparto de tokens y **antes del título Simulacro Inicial**.
+se muestra tras la elección del nombre del equipo y **antes del título Simulacro Inicial**.
 Es una explicación manual del funcionamiento general del juego. Tres bloques
 muestran la pantalla compartida (juegos, pistas e instrucciones), el token
 personal que se conserva durante la partida y el terminal completo con sus
@@ -1588,7 +1603,7 @@ en lugar de la ilustración «Seguid la instrucción». No se repite como subtí
 bajo el nombre del puzzle. Las notas del GM conservan el mismo objetivo.
 
 
-Los cierres finales ocultan la cabecera durante la celebración común. Los avisos
+Los cierres finales ocultan la cabecera funcional del juego durante la celebración común y mantienen la franja del nombre del equipo. Los avisos
 intermedios conservan su significado propio. Memoria Extrema se dirige al equipo
 en plural; los tiempos usan el acento ámbar y la unidad «s», preservando el rojo de tiempo agotado.
 El nombre de marca en el cierre castellano es «LA PIRÁMIDE».

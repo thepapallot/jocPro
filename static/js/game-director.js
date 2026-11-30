@@ -9,8 +9,10 @@
   const names=Object.fromEntries(Object.keys(window.PyramidPuzzleNames.catalog).map(id=>[id,window.PyramidPuzzleNames.name(id,'es')]));
   const order=[Number(window.TEST_PUZZLE_TUTORIAL),...(window.TEST_ACTIVE_PUZZLE_ORDER||[]).map(Number),Number(window.TEST_PUZZLE_FINAL)].filter((id,i,all)=>Number.isFinite(id)&&all.indexOf(id)===i);
   const board=document.getElementById('test-sim-content'),home=document.createComment('Shared puzzle board');
+  const teamForm=$('team-form'),teamInput=$('team-name'),teamSave=$('team-save'),teamStatus=$('team-status');
   board.before(home);
   let busy=false,signature='',gameSignature='',guideSignature='',activeId=null;
+  let teamSessionId=null,teamName='',teamSaving=false,waitingForTeamName=false;
   const visible=()=>!panel.hidden;
   const feedback=(message,error=false)=>{$('feedback').hidden=false;$('feedback').textContent=message;$('feedback').classList.toggle('is-error',error);};
   function routeButton(label,path,name=label){return `<button type="button" data-director-route="${escape(path)}" aria-label="${escape(label+' · '+name)}" class="${path.startsWith('/puzzle/')?'director-route-play':''}">${label}</button>`;}
@@ -22,7 +24,20 @@
   function render(){
     if(!visible())return;
     const {connected,state:s}=player.snapshot(),game=api.snapshot(),playing=connected&&s?.phase==='game';
-    const blocked=busy||game.busy;
+    const blocked=busy||game.busy||teamSaving;
+    const session=api.session();
+    teamForm.hidden=!(session?.startedAt&&connected&&s.kind==='opening'&&['hold','team-name','team-name-shown'].includes(s.screen));
+    if(teamSessionId!==(session?.dbSessionId??null)){
+      teamSessionId=session?.dbSessionId??null;
+      teamName=teamInput.value=session?.teamName||'';
+      waitingForTeamName=false;
+      teamStatus.textContent=teamName?'Nombre guardado.':'';
+    }
+    if(waitingForTeamName&&connected&&s.screen==='team-name-shown'&&s.teamName===teamName){
+      waitingForTeamName=false;
+      if(teamInput.value.trim()===teamName)teamStatus.textContent='Nombre guardado y mostrado.';
+    }
+    teamInput.disabled=teamSave.disabled=teamSaving;
     $('music-options').hidden=!connected||Number(s?.puzzleId)!==4;
     activeId=playing?Number(s.puzzleId):null;
     if(activeId)api.select(activeId);
@@ -34,8 +49,8 @@
     $('screen').textContent=!connected?'La bienvenida esperará tu señal.':playing?'Juego en curso':s.phase==='countdown'?'Cuenta atrás · a punto de empezar':`${s.incremental?'Explicación · ':''}${s.step+1} / ${s.labels.length} · ${s.labels[s.step]}${s.automatic?(s.autoPaused?' · En pausa':' · Avance automático'):''}`;
     $('note').textContent=connected?(matched&&game.instruction?game.instruction:s.note):'Abrir recupera la misma ventana de jugadores. Si está cerrada, abre la bienvenida.';
     $('language').disabled=true;
-    $('language').value=window.PyramidLanguage.normalize(api.session?.()?.gameLanguage || window.TEST_DEFAULT_SUBTITLE_LANG);
-    const key=JSON.stringify([connected,s?.phase,s?.step,s?.screen,s?.labels,s?.kind,s?.puzzleId,s?.canNext,s?.automatic,s?.autoPaused,s?.revealed,s?.sceneIndex]);
+    $('language').value=window.PyramidLanguage.normalize(session?.gameLanguage || window.TEST_DEFAULT_SUBTITLE_LANG);
+    const key=JSON.stringify([connected,s?.phase,s?.step,s?.screen,s?.labels,s?.kind,s?.puzzleId,s?.canNext,s?.nextLabel,s?.automatic,s?.autoPaused,s?.revealed,s?.sceneIndex]);
     if(key!==signature){
       signature=key;
       $('steps').innerHTML=connected&&!playing&&s.labels.length>1?s.labels.map((label,i)=>`<button type="button" data-director-step="${i}" aria-pressed="${i===s.step}">${i+1}. ${escape(label)}</button>`).join(''):'';
@@ -96,6 +111,32 @@
     catch(error){feedback(error.message||String(error),true);}
     finally{busy=false;render();}
   }
+  teamInput.addEventListener('input',()=>{
+    teamStatus.textContent=teamInput.value.trim()===teamName?(teamName?'Nombre guardado.':''):'Cambios sin guardar.';
+  });
+  teamForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const name=teamInput.value.trim(),id=teamSessionId;
+    if(teamForm.hidden||teamSaving||id===null)return;
+    if(!name){teamStatus.textContent='Escribe el nombre del equipo.';teamInput.focus();return;}
+    teamSaving=true;
+    render();
+    teamStatus.textContent='Guardando nombre…';
+    try{
+      const saved=await api.saveTeamName(id,name);
+      if(api.session()?.dbSessionId===id){
+        player.command('team-name-saved',saved);
+        teamName=teamInput.value=saved;
+        waitingForTeamName=true;
+        teamStatus.textContent='Nombre guardado. Esperando la pantalla…';
+      }
+    }catch(error){
+      if(teamSessionId===id)teamStatus.textContent=error.message||'No se ha podido guardar el nombre.';
+    }finally{
+      teamSaving=false;
+      render();
+    }
+  });
   $('open').addEventListener('click',async()=>{try{await player.open();render();}catch(error){feedback(error.message,true);}});
   $('refresh').addEventListener('click',async()=>{await api.refresh();player.command('sync');render();feedback(api.snapshot().state?'Estado actualizado.':'No se ha podido consultar el juego.',!api.snapshot().state);});
   $('navigation').addEventListener('click',event=>{

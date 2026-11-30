@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     session_type TEXT NOT NULL DEFAULT 'real' CHECK (session_type IN ('real', 'test')),
     game_master TEXT,
     observations TEXT,
+    team_name TEXT,
     started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     ended_at DATETIME
 );
@@ -99,7 +100,7 @@ def _get_existing_schema_version(cursor: sqlite3.Cursor) -> int:
 
 
 def _initialize_schema(cursor: sqlite3.Cursor) -> None:
-    cursor.executescript(SCHEMA_DDL)
+    cursor.executescript("BEGIN IMMEDIATE;\n" + SCHEMA_DDL + INDEXES_DDL)
     # Preserve records while removing the redundant version 4 session total.
     # Drop its triggers before the column so puzzle writes remain valid.
     for trigger in ("puzzles_points_insert", "puzzles_points_update", "puzzles_points_delete"):
@@ -109,14 +110,13 @@ def _initialize_schema(cursor: sqlite3.Cursor) -> None:
         cursor.execute("ALTER TABLE sessions DROP COLUMN total_points")
     for name, definition in {
         "session_type": "TEXT NOT NULL DEFAULT 'real' CHECK (session_type IN ('real', 'test'))",
-        "game_master": "TEXT", "observations": "TEXT",
+        "game_master": "TEXT", "observations": "TEXT", "team_name": "TEXT",
     }.items():
         if name not in columns:
             cursor.execute(f"ALTER TABLE sessions ADD COLUMN {name} {definition}")
     puzzle_columns = {row[1] for row in cursor.execute("PRAGMA table_info(puzzles)")}
     if "total_points" not in puzzle_columns:
         cursor.execute("ALTER TABLE puzzles ADD COLUMN total_points INTEGER NOT NULL DEFAULT 0")
-    cursor.executescript(INDEXES_DDL)
     cursor.execute(
         """
         INSERT INTO schema_info (id, version)
@@ -147,7 +147,7 @@ def init_schema(db_path: Path) -> None:
         cursor = conn.cursor()
         _apply_pragmas(cursor)
         current_version = _get_existing_schema_version(cursor)
-        if current_version not in (0, 3, 4, SCHEMA_VERSION):
+        if current_version not in (0, 3, 4, 5, SCHEMA_VERSION):
             raise ValueError(
                 f"Unsupported telemetry schema version {current_version}; "
                 "database preserved. Back up and migrate it explicitly."

@@ -1,13 +1,15 @@
 /* Persistent fullscreen surface; each welcome/briefing/puzzle is its own HTML page. */
 (() => {
   const frame=document.getElementById('game-shell-frame');
+  const teamHeading=document.getElementById('game-shell-team');
   const params=new URLSearchParams(location.search);
   let lastState=null,sceneState=null;
   let language=window.PyramidLanguage?.current()||params.get('lang');
+  const teamLabels={ca:'Equip',es:'Equipo',eng:'Team'};
   const channel=new BroadcastChannel('pyramid-player-control-v1');
   const progressKey='pyramid-earned-progress-v2';
   const sessionKey='pyramid-player-session-v1';
-  const emptyRun=()=>({completedIds:[],previousIds:[],lastCompleted:null,target:null});
+  const emptyRun=()=>({completedIds:[],previousIds:[],lastCompleted:null,target:null,teamName:''});
   let sessionId=null,sessionActive=false,frameReady=false,needsScopedPage=false,run=emptyRun();
   function savedSession(){
     const value=sessionStorage.getItem(sessionKey);
@@ -19,6 +21,19 @@
     return saved&&Array.isArray(saved.completedIds)&&Array.isArray(saved.previousIds)?{...emptyRun(),...saved}:emptyRun();
   }
   function saveRun(){if(sessionId!==null)sessionStorage.setItem(`${progressKey}:${sessionId}`,JSON.stringify(run));}
+  function setTeamName(name){
+    if(run.teamName===name)return;
+    run.teamName=name;
+    saveRun();
+  }
+  function renderTeamName(){
+    const heading=run.teamName?`${teamLabels[language]||teamLabels.es} ${run.teamName}`:'';
+    if(teamHeading.textContent!==heading){
+      teamHeading.textContent=heading;
+      teamHeading.style.setProperty('--team-name-length',Array.from(heading).length);
+    }
+    teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown';
+  }
   async function synchronizeSession(){
     const response=await fetch('/test/session/active',{cache:'no-store'});
     if(!response.ok)throw new Error('No se ha podido verificar la partida de la pantalla de jugadores.');
@@ -28,12 +43,19 @@
     if(!result.active)return false; // Keep a finished run's closing screen until another ID is selected.
     const nextId=result.session?.session_id;
     if(!Number.isInteger(nextId)||nextId<=0)throw new Error('ID de partida no válido.');
-    if(nextId===sessionId)return false;
+    const name=typeof result.session.team_name==='string'?result.session.team_name:'';
+    if(nextId===sessionId){
+      setTeamName(name);
+      renderTeamName();
+      return false;
+    }
     sessionId=nextId;
     run=restoreRun(sessionId);
     sessionStorage.setItem(sessionKey,String(sessionId));
     language=window.PyramidLanguage?.normalize(result.session.language)||result.session.language||language;
     lastState=null;sceneState=null;frameReady=false;needsScopedPage=true;
+    setTeamName(name);
+    renderTeamName();
     return true;
   }
   window.PyramidRun={
@@ -41,7 +63,7 @@
     reset(source){
       if(source!==frame.contentWindow)return;
       if(!frameReady&&Number(new URL(source.location.href).searchParams.get('session_id'))!==sessionId)return;
-      run={...emptyRun(),target:run.target};saveRun();
+      run={...emptyRun(),target:run.target,teamName:run.teamName};saveRun();
     },
     complete(puzzleId,source){
       if(!sessionActive||!frameReady||source!==frame.contentWindow||lastState?.phase!=='game'||lastState.puzzleId!==puzzleId)return false;
@@ -70,6 +92,14 @@
     }
     if(data.action==='focus'){window.focus();return;}
     if(data.action==='navigate'&&typeof data.value==='string'){navigate(data.value);return;}
+    if(data.action==='team-name-saved'){
+      if(!sessionActive||data.sessionId!==sessionId||typeof data.value!=='string'||!data.value)return;
+      setTeamName(data.value);
+      if(frameReady&&lastState?.kind==='opening'){
+        frame.contentWindow.postMessage(data,location.origin);
+      }else renderTeamName();
+      return;
+    }
     if(lastState?.screen==='victory'&&data.action==='scene'){
       const target=sceneState?.scenes?.[data.value]?.route;if(target)navigate(target);return;
     }
@@ -90,6 +120,9 @@
     if(e.origin!==location.origin)return;
     if(e.source===frame.contentWindow&&e.data?.type==='pyramid-presentation-state') {
       if(!frameReady||e.data.sessionId!==sessionId)return;
+      if(e.data.screen==='team-name-shown'&&typeof e.data.teamName==='string'&&e.data.teamName){
+        setTeamName(e.data.teamName);
+      }
       if(e.data.language)language=window.PyramidLanguage?.normalize(e.data.language)||e.data.language;
       if(e.data.scenes)sceneState=e.data;
       const guide=sceneState&&sceneState.puzzleId===e.data.puzzleId?sceneState.guidance:null;
@@ -98,7 +131,7 @@
         const index=sceneState.scenes.findIndex(c=>c.id==='success-'+e.data.puzzleId);
         lastState={...e.data,scenes:sceneState.scenes,sceneIndex:index<0?sceneState.sceneIndex:index};
       }
-      sendState();return;
+      renderTeamName();sendState();return;
     }
     if(e.source!==window.opener||e.data?.type!=='pyramid-presentation-command')return;
     enqueue(e.data);
