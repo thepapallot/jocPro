@@ -44,6 +44,7 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
    if(window.rejectSave&&url==='/test/session/save')return new Response(JSON.stringify({error:'No se ha podido guardar la sesión.'}),{status:503,headers:{'Content-Type':'application/json'}});
    if(window.rejectActivation&&url==='/test/session/confirm')return new Response(JSON.stringify({error:'No se ha podido activar la sesión de prueba.'}),{status:409,headers:{'Content-Type':'application/json'}});
     if(window.rejectClose&&String(url).endsWith('/close'))return new Response(JSON.stringify({error:'Close failed'}),{status:503});
+   if(window.rejectTeamName&&String(url).endsWith('/team-name'))return new Response(JSON.stringify({error:'No se ha podido guardar el nombre.'}),{status:503});
    return actualFetch(url,options);
  }`);
  assert.match(await evaluate('document.getElementById("gm-confirm-session-btn").textContent'),/Crear y preparar/);
@@ -225,14 +226,110 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
    fs.writeFileSync(out+`/new-session-player-${width}.png`,Buffer.from(shot.data,'base64'));
  }
  await click('gm-begin-session-btn');
+ assert.equal(await evaluate('document.getElementById("director-team-form").hidden'),true);
+ await evaluate('PyramidGM.open("/videoIntro")');
+ await until('PyramidGM.snapshot().state?.kind==="opening"');
+ await evaluate('PyramidGM.command("step",PyramidGM.snapshot().state.labels.length-3)');
+ await until('PyramidGM.snapshot().state?.screen==="hold" && !document.getElementById("director-team-form").hidden');
+ await evaluate('document.querySelector("#director-navigation [data-director-command=next]").click()');
+ await until('PyramidGM.snapshot().state?.screen==="team-name"');
+ const promptStep=await evaluate('PyramidGM.snapshot().state.step');
+ assert.equal(await evaluate('PyramidGM.snapshot().state.canNext'),false);
+ const sizes=[[1920,1080],[1280,720]];
+ async function checkTeamScreen(expected){
+   for(const [width,height] of sizes){
+     await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},playerSession);
+     const heading=await evaluate(`(async()=>{const d=document.getElementById("game-shell-frame").contentDocument,w=d.defaultView;
+       await d.fonts.ready;await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+       const h=d.querySelector(".p-screen:not(.j-leaving) .o-team-name h1");
+       const range=d.createRange();range.selectNodeContents(h);
+       return {text:h.textContent,lineBoxes:[...range.getClientRects()].map(b=>({left:b.left,top:b.top,right:b.right,bottom:b.bottom})),width:w.innerWidth,height:w.innerHeight};})()`,playerSession);
+     assert.equal(heading.text,expected);
+     assert.ok(heading.lineBoxes.length&&heading.lineBoxes.every(b=>b.left>40&&b.top>40&&b.right<heading.width-40&&b.bottom<heading.height-40),JSON.stringify(heading));
+   }
+ }
+ const prompts={ca:"Heu d'escollir un nom per l'equip",es:'Tenéis que elegir un nombre para el equipo',eng:'Choose a name for your team'};
+ for(const [lang,prompt] of Object.entries(prompts)){
+   await evaluate(`PyramidGM.command("language",${JSON.stringify(lang)})`);
+   await until(`PyramidGM.snapshot().state?.language===${JSON.stringify(lang)} && PyramidGM.snapshot().state.screen==="team-name"`);
+   await checkTeamScreen(prompt);
+ }
+ const shortName='L’equip d’Amon  & <Ra>';
+ const teamName='W'.repeat(160);
+ await evaluate('window.rejectTeamName=true');
+ await field('director-team-name',shortName);
+ await click('director-team-save');
+ await until('document.getElementById("director-team-status").textContent==="No se ha podido guardar el nombre."');
+ assert.equal(await evaluate('PyramidGM.snapshot().state.screen'),'team-name');
+ assert.equal(await evaluate('document.getElementById("game-shell-team").hidden',playerSession),true);
+ await evaluate('window.rejectTeamName=false');
+ for(const name of [shortName,teamName]){
+   if(name===shortName)await evaluate(`window.sendPlayerCommand=PyramidGM.command;
+     PyramidGM.command=(action,value)=>{if(action!=='team-name-saved')sendPlayerCommand(action,value);}`);
+   await field('director-team-name',name);
+   await click('director-team-save');
+   await until('document.getElementById("director-team-status").textContent==="Nombre guardado y mostrado." && PyramidGM.snapshot().state?.screen==="team-name-shown"');
+   assert.equal(await evaluate('PyramidGM.snapshot().state.step'),promptStep+1);
+   if(name===shortName)await evaluate('PyramidGM.command=window.sendPlayerCommand');
+   assert.equal(await evaluate('fetch("/test/session/active").then(r=>r.json()).then(r=>r.session.team_name)'),name);
+   assert.equal(await evaluate('document.getElementById("game-shell-team").hidden',playerSession),true);
+   await checkTeamScreen(name);
+ }
+ await evaluate('PyramidGM.command("previous")');
+ await until('PyramidGM.snapshot().state?.screen==="team-name"');
+ await evaluate('PyramidGM.command("next")');
+ await until('PyramidGM.snapshot().state?.screen==="team-name-shown"');
+ async function checkTeamHeading(){
+   await until(`(()=>{const label=document.getElementById('game-shell-team');
+     const lang=document.getElementById('game-shell-frame')?.contentDocument?.documentElement.lang;
+     const prefix={ca:'Equip',es:'Equipo',en:'Team'}[lang];
+     return prefix&&label&&!label.hidden&&label.textContent.startsWith(prefix+' ');
+   })()`,playerSession);
+   const heading=await evaluate(`(async()=>{
+     await document.fonts.ready;
+     const label=document.getElementById('game-shell-team'),frame=document.getElementById('game-shell-frame');
+     const rect=label.getBoundingClientRect(),game=frame.getBoundingClientRect();
+     return {name:label.textContent,lang:frame.contentDocument.documentElement.lang,fits:!label.hidden&&rect.top===0&&rect.bottom<=game.top&&game.bottom<=innerHeight&&label.scrollWidth<=label.clientWidth};
+   })()`,playerSession);
+   assert.equal(heading.name,`${{ca:'Equip',es:'Equipo',en:'Team'}[heading.lang]} ${teamName}`);
+   assert.equal(heading.fits,true);
+ }
+ await evaluate('document.querySelector("#director-navigation [data-director-command=next]").click()');
+ await until('PyramidGM.snapshot().state?.puzzleId===11 && document.getElementById("director-team-form").hidden');
+ for(const lang of ['ca','es','eng']){
+   await evaluate(`PyramidGM.command("language",${JSON.stringify(lang)})`);
+   await until(`PyramidGM.snapshot().state?.language===${JSON.stringify(lang)}`);
+   for(const [width,height] of sizes){
+     await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},playerSession);
+     await checkTeamHeading();
+   }
+ }
+ await evaluate('PyramidGM.open("/puzzle/11")');
+ await until('document.getElementById("game-shell-frame").contentDocument?.querySelector(".game-corner-hud") !== null && document.getElementById("game-shell-frame").contentWindow.location.pathname==="/puzzle/11"',playerSession);
+ await until('PyramidGM.snapshot().state?.phase==="game" && PyramidGM.snapshot().state.puzzleId===11');
+ for(const [width,height] of sizes){
+   await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},playerSession);
+   await checkTeamHeading();
+ }
  assert.deepEqual((await earn([2],playerSession)).completedIds,[2]);
  await evaluate('PyramidGM.open("/presentacio/3")');
  await until('document.getElementById("game-shell-frame").contentWindow.PYRAMID_PAGE?.puzzleId===3',playerSession);
  await navigate(base+'/audit');await delay(350);
  await until(`PyramidTest.session()?.dbSessionId===${visualNewId}`);
+ await checkTeamHeading();
  assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds',playerSession),[2],'Reloading Test preserves the same session achievements');
  assert.equal(await evaluate('document.getElementById("game-shell-frame").contentWindow.PYRAMID_PAGE.puzzleId',playerSession),3,'Reloading Test preserves the same session route');
+ await evaluate('window.auditBeforeReload=true',playerSession);
+ await cmd('Page.reload',{},playerSession);
+ await until(`!window.auditBeforeReload
+   && document.getElementById('game-shell-frame')?.contentWindow?.PYRAMID_PAGE?.puzzleId===3
+   && !!document.getElementById('game-shell-frame').contentDocument?.querySelector('#p-stage')?.dataset.language`,playerSession);
+ await checkTeamHeading();
+ await evaluate('PyramidGM.open("/final-loop")');
+ await until('document.getElementById("game-shell-frame").contentDocument?.querySelector("#p-stage")?.dataset.step==="thanks"',playerSession);
+ await checkTeamHeading();
  await click('gm-end-session-btn');
+ await checkTeamHeading();
  await capture('sesion-cerrada-1280');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await capture('sesion-cerrada-1920');
  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);

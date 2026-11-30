@@ -36,6 +36,14 @@
 .director-now h2 { margin:14px 0 6px; color:#fff; font-size:clamp(27px,2.7vw,36px); line-height:1.15; }
 #director-screen { margin:0; color:#b8cbd5; font-size:14px; }
 .director-now .gm-action-note { margin:16px 0 0; padding:0; background:transparent; border:0; color:#d1dfe6; font-size:14px; line-height:1.55; }
+#director-team-form { margin-top:20px; padding-top:14px; border-top:1px solid #34505e; }
+#director-team-form label { display:block; margin-bottom:8px; font-size:14px; font-weight:700; }
+.director-team-fields { display:flex; flex-wrap:wrap; gap:8px; }
+.director-team-fields input { flex:1 1 220px; width:auto; min-width:0; padding:9px 12px; border:1px solid #547081; border-radius:6px; background:#172e3a; color:#fff; font:inherit; }
+.director-team-fields input:focus-visible { outline:3px solid #209db9; outline-offset:3px; }
+.director-team-fields button { width:auto; min-height:42px; padding:8px 14px; }
+#director-team-status { margin:6px 0 0; color:#b8cbd5; font-size:13px; }
+#director-team-status:empty { margin:0; }
 .director-main-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px; }
 .director-main-actions button { width:auto; min-height:46px; padding:10px 16px; }
 .director-now button:not(.primary-action) { background:#203a48; color:#eff5f8; border-color:#4b6878; }

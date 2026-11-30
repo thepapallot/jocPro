@@ -83,10 +83,11 @@ class TelemetryPointsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)
             db = sqlite3.connect(path / 'telemetry.sqlite3')
+            old_ddl = SCHEMA_DDL.replace('    team_name TEXT,\n', '')
             if version == 3:
-                old_ddl = SCHEMA_DDL.replace('    total_points INTEGER NOT NULL DEFAULT 0,\n', '')
-            else:
-                old_ddl = SCHEMA_DDL.replace('    observations TEXT,\n', '    observations TEXT,\n    total_points INTEGER NOT NULL DEFAULT 0,\n')
+                old_ddl = old_ddl.replace('    total_points INTEGER NOT NULL DEFAULT 0,\n', '')
+            elif version == 4:
+                old_ddl = old_ddl.replace('    observations TEXT,\n', '    observations TEXT,\n    total_points INTEGER NOT NULL DEFAULT 0,\n')
             db.executescript(old_ddl)
             db.execute('INSERT INTO schema_info(id, version) VALUES (1, ?)', (version,))
             db.execute("INSERT INTO sessions(session_id, company, expected_day) VALUES (8, 'Keep', '2026-10-13')")
@@ -111,7 +112,7 @@ class TelemetryPointsTests(unittest.TestCase):
             init_schema(path)
             with sqlite3.connect(path / 'telemetry.sqlite3') as db:
                 self.assertEqual(db.execute('SELECT version FROM schema_info').fetchone()[0], SCHEMA_VERSION)
-                self.assertEqual(db.execute('SELECT session_id, company FROM sessions').fetchall(), [(8, 'Keep')])
+                self.assertEqual(db.execute('SELECT session_id, company, team_name FROM sessions').fetchall(), [(8, 'Keep', None)])
                 self.assertEqual(db.execute('SELECT puzzle_id, total_points FROM puzzles').fetchall(), [(9, 20 if version == 4 else 0)])
                 self.assertEqual(db.execute('SELECT event_id, event_type FROM events').fetchall(), [(10, 'solved')])
                 self.assert_no_session_total(db)
@@ -128,6 +129,9 @@ class TelemetryPointsTests(unittest.TestCase):
 
     def test_version_four_removes_session_total_and_preserves_puzzle_scores(self):
         self.check_migration(4)
+
+    def test_version_five_adds_team_name_without_losing_records(self):
+        self.check_migration(5)
 
     def test_unsupported_versions_do_not_delete_data(self):
         sid = self.session()

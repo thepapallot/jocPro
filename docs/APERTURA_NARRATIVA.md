@@ -3,7 +3,7 @@
 Guion aprobado por el usuario. Implementados el soporte visual, los subtítulos
 y la locución catalana aportada por el equipo (`intro_CAT.mp3`, conservada sin
 modificar). El montaje catalán dura 115,5 segundos de locución, un cierre musical de 2,6
-segundos y la espera de reparto.
+segundos, la espera de reparto y la elección manual del nombre del equipo.
 Castellano e inglés mantienen el montaje provisional de 169 segundos, sin voz.
 
 La fuente de datos compartida por el montaje y las notas del GM es
@@ -121,9 +121,17 @@ Equipo… es hora de despertar la Pirámide.
 
 ### 17. Reparto de tokens
 
-Espera del GM, sin locución ni avance automático. Pirámide, token y SIMULACRO INICIAL; espera indefinida.
+Espera del GM, sin locución ni avance automático. Token centrado con un indicador circular.
 
-Nota del GM: Reparte los tokens, uno por persona o pareja. Cuando todos lo tengan, avanza a la explicación del Simulacro Inicial.
+Nota del GM: Reparte un token por persona o pareja. Cuando todos lo tengan, abre la pantalla para elegir el nombre del equipo.
+
+### 18. Elegir el nombre
+
+«Tenéis que elegir un nombre para el equipo». Cuando el grupo decida el nombre, introdúcelo en el control y pulsa «Guardar nombre».
+
+### 19. Nombre del equipo
+
+El nombre aparece en grande al confirmar el guardado. Cuando el grupo esté listo, pulsa «Explicar el funcionamiento». A partir de entonces, el nombre permanece arriba durante la partida y el cierre.
 
 ## Guió de locució en català
 
@@ -196,7 +204,15 @@ Equip… és hora de despertar la Piràmide.
 
 ### 17. Repartiment de tokens
 
-Nota del GM (no es locuta ni se subtitula): Reparteix els tokens, un per persona o parella. Quan tothom en tingui, avança a l’explicació del Simulacre Inicial.
+Nota del GM (no es locuta ni se subtitula): Reparteix un token per persona o parella. Quan tothom en tingui, obre la pantalla per triar el nom de l’equip.
+
+### 18. Triar el nom
+
+«Heu d'escollir un nom per l'equip». Quan el grup decideixi el nom, escriu-lo al control i prem «Guardar nombre».
+
+### 19. Nom de l’equip
+
+El nom apareix en gran quan es confirma el desament. Quan el grup estigui a punt, prem «Explicar el funcionament». A partir d’aquí, el nom es manté a dalt durant la partida i el tancament.
 
 ## Reproducción y subtítulos
 

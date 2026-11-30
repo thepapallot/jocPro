@@ -6,7 +6,7 @@ The telemetry system is a standalone SQLite-based event logging and analytics st
 
 **Current status**: Sessions and puzzle results are integrated with Flask/MQTT.
 The older schema/API examples below are historical; see the runtime lifecycle
-and schema-version-5 notes before using them.
+and schema notes before using them.
 
 ## Runtime session lifecycle
 
@@ -17,6 +17,8 @@ and schema-version-5 notes before using them.
   Another active run with recorded gameplay must be finalized first.
 - `POST /test/session/start` requires the confirmed integer `session_id` in
   JSON and records its start idempotently. It does not insert a new session.
+- `PUT /test/session/<id>/team-name` accepts a JSON `team_name` for the started,
+  active session. The session detail and active-session responses include it.
 - Puzzle start/restart endpoints and MQTTClient reject missing, unstarted or
   finalized sessions. The puzzle row is persisted before workers and hardware
   start. Scores belong to that puzzle row and its parent session.
@@ -55,7 +57,12 @@ scriptsDb/
 
 ### Schema Overview
 
-### Puzzle points (schema version 5)
+### Team name (schema version 6)
+
+`sessions.team_name` is nullable text. Startup adds the column to existing
+databases and keeps existing names, sessions, puzzle scores and events.
+
+### Puzzle points (introduced in schema version 5)
 
 Only `puzzles` has a `total_points` column (`INTEGER NOT NULL DEFAULT 0`).
 It stores the points of that recorded run/round. Agreed calculations live in
@@ -68,7 +75,7 @@ total from its own puzzle rows using `session_id`; this is not implemented here.
 Future scoring should store each run's own points, not repeat an accumulated
 puzzle score on every round.
 
-Versions 3 and 4 migrate to 5 while preserving sessions, puzzle scores and events.
+Versions 3, 4 and 5 migrate to 6 while preserving sessions, puzzle scores and events.
 The version 4 session-total column and its three triggers are removed. Dropping
 that column requires SQLite 3.35 or newer. Unsupported schema versions raise an
 error without deleting tables. Back up the database before migrating. The older

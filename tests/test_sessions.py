@@ -35,7 +35,7 @@ class SessionTests(unittest.TestCase):
         wanted = {'session_form_fields','test_sessions_agenda','test_session_detail',
                   'test_session_update','test_session_save','test_session_delete',
                   'test_session_confirm','test_session_active','test_session_close',
-                  'test_session_start','active_session_error','start_puzzle_route',
+                  'test_session_start','test_session_team_name','active_session_error','start_puzzle_route',
                   'restart_puzzle_route','start_puzzle_final','play_video_intro','final'}
         nodes = [n for n in ast.parse((ROOT/'app.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name in wanted]
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'isolated-sessions','exec'),namespace)
@@ -89,6 +89,27 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.client.post('/test/session/confirm',json={'session_id':other}).status_code,200)
         self.assertEqual(self.client.delete(f'/test/session/{sid}').status_code,200)
         self.assertEqual(self.client.get(f'/test/session/{sid}').status_code,404)
+
+    def test_team_name_is_saved_only_on_the_started_active_session(self):
+        current, other = self.create(), self.create()
+        url = f'/test/session/{current}/team-name'
+        self.assertIsNone(self.queries.get_session_stats(current)['team_name'])
+        self.client.post('/test/session/confirm', json={'session_id': current})
+        self.assertEqual(self.client.put(url, json={'team_name': 'Los Faraones'}).status_code, 409)
+        self.client.post('/test/session/start', json={'session_id': current})
+        for invalid in ['   ', 42, 'a' * 161]:
+            with self.subTest(invalid=invalid):
+                self.assertEqual(self.client.put(url, json={'team_name': invalid}).status_code, 400)
+        self.assertEqual(self.client.put(f'/test/session/{other}/team-name', json={'team_name': 'Otro'}).status_code, 409)
+        name = 'L’equip d’Amon'
+        saved = self.client.put(url, json={'team_name': f'  {name}  '})
+        self.assertEqual(saved.json, {'session_id': current, 'team_name': name})
+        self.assertEqual(self.client.patch(f'/test/session/{current}', json={'name': 'Otra etiqueta'}).status_code, 200)
+        self.assertEqual(self.client.get('/test/session/active').json['session']['team_name'], name)
+        self.assertIsNone(self.queries.get_session_stats(other)['team_name'])
+        self.client.post(f'/test/session/{current}/close')
+        self.assertEqual(self.client.put(url, json={'team_name': 'Otro'}).status_code, 409)
+        self.assertEqual(self.client.get(f'/test/session/{current}').json['session']['team_name'], name)
 
     def test_metadata_rejects_invalid_players_and_retains_distinct_notes(self):
         for players in [0,9,21,10.5,'ten']:

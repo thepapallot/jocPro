@@ -5,12 +5,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>La Piràmide</title>
-  <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1016}#game-shell-frame{display:block;border:0;width:100vw;height:100vh}</style>
+  {% if request.args.get('embed') != '1' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/architecture-pilot.css') }}">
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1016}
+    .pyramid-shell{display:flex;flex-direction:column}
+    #game-shell-team{padding:6px 24px;border-bottom:1px solid #62616b66;background:#17171c;color:#f3eee4;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance;font:700 clamp(16px,calc(3vw - .15px * var(--team-name-length,0)),38px)/1.15 ArchitectureDisplay,Arial,sans-serif}
+    #game-shell-frame{display:block;flex:1;min-height:0;border:0;width:100%}
+  </style>
+  {% endif %}
 </head>
 <body class="{{ 'presentation-pilot' if request.args.get('embed') == '1' else 'pyramid-shell' }}">
 {% if request.args.get('embed') == '1' %}
   {% include '_presentation_screen.html' %}
 {% else %}
+  <header id="game-shell-team" dir="auto" hidden></header>
   <iframe id="game-shell-frame" title="La Piràmide · pantalla dels jugadors" allow="autoplay"></iframe>
   <script>window.PYRAMID_SESSION_LANGUAGE = {{ presentation_page.language|tojson }};</script>
   <script src="{{ url_for('static', filename='js/game-language.js') }}"></script>

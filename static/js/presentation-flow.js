@@ -427,7 +427,12 @@
   for(const lang of ['ca','es','eng']) {
     const t=flow[1].copy[lang];
     t.stepLabels=flow[1].story.map(b=>b.label[lang]);
-    t.notes=flow[1].story.map(b=>b.id==='hold'?b.voice[lang]:window.PyramidOpeningStory.recording(lang)?'Locució: '+b.voice[lang]:local('Guió de veu (gravació pendent): ','Guion de voz (grabación pendiente): ','Voice script (recording pending): ')[lang]+b.voice[lang]);
+    t.notes=flow[1].story.map(b=>!b.seconds?b.voice[lang]:window.PyramidOpeningStory.recording(lang)?'Locució: '+b.voice[lang]:local('Guió de veu (gravació pendent): ','Guion de voz (grabación pendiente): ','Voice script (recording pending): ')[lang]+b.voice[lang]);
+    t.nextLabels={
+      hold:local('Tokens repartits · triar el nom →','Tokens repartidos · elegir el nombre →','Tokens handed out · choose a name →')[lang],
+      'team-name':local('Mostrar el nom →','Mostrar el nombre →','Show the name →')[lang],
+      'team-name-shown':local('Explicar el funcionament →','Explicar el funcionamiento →','Explain the equipment →')[lang]
+    };
     t.footers=t.stepLabels.map(()=>t.slogan);
   }
   // One manual step per complete card. Keep language-specific card counts and

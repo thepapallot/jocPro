@@ -16,13 +16,13 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
   assert.equal(games.reduce((n,g)=>n+g.steps.length,0),72);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),103);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
-  assert.equal(scenes[1].steps.length,17);
-  assert.equal(scenes[1].steps.at(-1),'hold');
-  assert.equal(scenes[1].autoAdvanceMs.at(-1),0);
+  assert.equal(scenes[1].steps.length,19);
+  assert.deepEqual(scenes[1].steps.slice(-3),['hold','team-name','team-name-shown']);
+  assert.deepEqual(scenes[1].autoAdvanceMs.slice(-3),[0,0,0]);
   assert.equal(scenes[1].autoAdvanceMs.reduce((sum,ms)=>sum+ms,0),169000);
   for(const lang of ['ca','es','eng']){
     assert.equal(scenes[1].copy[lang].stepLabels.length,scenes[1].steps.length);
@@ -50,16 +50,39 @@ test('configured order is respected without duplicates or early summit',()=>{
 });
 async function shell(storage=new Map(),initialId=11,initialHistory=null){
   const handlers={},loads={},child={postMessage(){},location:{href:'about:blank'}},opener={postMessage(){}},frame={contentWindow:child,addEventListener(name,fn){loads[name]=fn;}},origin='http://localhost';
+  const teamHeading={textContent:'',hidden:true,style:{setProperty(){}}};
   let activeId=initialId;
   const window={opener,addEventListener(name,fn){(handlers[name]??=[]).push(fn)}};
   const history={state:initialHistory,replaceState(state){this.state=state;}};
-  const context=vm.createContext({console,BroadcastChannel:class{postMessage(){}},window,document:{getElementById:()=>frame},location:{origin,search:''},history,URL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({active:activeId!==null,session:{session_id:activeId,language:'ca'}})}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+  const context=vm.createContext({console,BroadcastChannel:class{postMessage(){}},window,document:{getElementById:id=>id==='game-shell-team'?teamHeading:frame},location:{origin,search:''},history,URL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({active:activeId!==null,session:{session_id:activeId,language:'ca'}})}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
   vm.runInContext(script('game-shell.js'),context);
   const flush=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
   const load=()=>{child.location.href=frame.src;loads.load();};
   await flush();load();
-  return {run:window.PyramidRun,child,frame,opener,storage,history,load,setSession(id){activeId=id;},async emit(data,source=child){if(data.type==='pyramid-presentation-state')data={sessionId:window.PyramidRun.snapshot().sessionId,...data};for(const fn of handlers.message)fn({origin,source,data});await flush();}};
+  return {run:window.PyramidRun,child,frame,opener,storage,history,load,teamHeading,setSession(id){activeId=id;},async emit(data,source=child){if(data.type==='pyramid-presentation-state')data={sessionId:window.PyramidRun.snapshot().sessionId,...data};for(const fn of handlers.message)fn({origin,source,data});await flush();}};
 }
+test('the team heading stays with its session and hides during the large reveal',async()=>{
+  const s=await shell();
+  const name='Amon & <Ra>';
+  await s.emit({type:'pyramid-presentation-command',action:'team-name-saved',sessionId:11,value:name},s.opener);
+  assert.equal(s.teamHeading.textContent,`Equip ${name}`);
+  assert.equal(s.teamHeading.hidden,false);
+  const recoveredName='Nom recuperat';
+  await s.emit({type:'pyramid-presentation-state',kind:'opening',screen:'team-name-shown',teamName:recoveredName});
+  assert.equal(s.teamHeading.hidden,true);
+  for(const [language,label] of [['ca','Equip'],['es','Equipo'],['eng','Team']]){
+    await s.emit({type:'pyramid-presentation-state',kind:'puzzle',language});
+    assert.equal(s.teamHeading.textContent,`${label} ${recoveredName}`);
+  }
+  assert.equal(s.teamHeading.hidden,false);
+  s.run.reset(s.child);
+  assert.equal(s.run.snapshot().teamName,recoveredName);
+  s.setSession(12);
+  await s.emit({type:'pyramid-presentation-command',action:'session',sessionId:12},s.opener);
+  await s.emit({type:'pyramid-presentation-command',action:'team-name-saved',sessionId:11,value:name},s.opener);
+  assert.equal(s.teamHeading.hidden,true);
+  assert.equal(s.teamHeading.textContent,'');
+});
 test('the shell keeps the selected language between player routes and reconnects',async()=>{
   const s=await shell();
   await s.emit({type:'pyramid-presentation-state',phase:'slides',language:'eng'});
@@ -143,8 +166,8 @@ test('journey blocks follow the configured order, including empty and unequal bl
   const noQuiz=flow('2,8');
   assert.equal(noQuiz[1].journey.trivialId,null);
   assert.ok(!noQuiz[1].steps.includes('quiz'),'do not narrate an absent QUIZ stage');
-  assert.equal(noQuiz[1].steps.at(-1),'hold');
-  assert.equal(noQuiz[1].autoAdvanceMs.at(-1),0,'token handout always waits for GM');
+  assert.deepEqual(noQuiz[1].steps.slice(-3),['hold','team-name','team-name-shown']);
+  assert.deepEqual(noQuiz[1].autoAdvanceMs.slice(-3),[0,0,0]);
   assert.deepEqual(noQuiz[1].journey.pre,[2,8]);
 });
 
@@ -189,7 +212,7 @@ test('opening subtitles preserve the narration and cover each beat without gaps'
   const normalize=text=>text.replace(/\s+/g,' ').trim();
   for(const beat of story.beats)for(const lang of ['es','ca','eng']){
     const cues=beat.subtitles[lang];
-    if(beat.id==='hold'){
+    if(!beat.seconds){
       assert.equal(cues.length,0,'GM instructions must never become player subtitles');
       assert.equal(story.subtitleAt(beat,lang,0),'');
       continue;
