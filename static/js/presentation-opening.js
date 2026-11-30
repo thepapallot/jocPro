@@ -112,7 +112,24 @@
     setSubtitle(text){const node=document.querySelector('.p-screen:not(.j-leaving) .o-subtitle');if(node&&node.textContent!==(text||''))node.textContent=text||'';},
     markup(c,screen,lang){
       if(screen==='hold')return `<div class="o-cinema o-hold" data-beat="hold"><div class="o-visual" aria-label="${L(lang,'Repartiment de tokens','Reparto de tokens','Token handout')}"><div class="o-hold-art"><span class="o-hold-loader" aria-hidden="true"></span><img src="${c.assets.token}" alt="Token"></div></div></div>`;
-      if(screen==='team-name')return `<div class="o-cinema o-team-name" data-beat="team-name"><h1>${L(lang,"Heu d'escollir un nom per l'equip",'Tenéis que elegir un nombre para el equipo','Choose a name for your team')}</h1></div>`;
+      if(screen==='team-name'){
+        const [action,subject]=L(lang,
+          ["Heu d'escollir","un nom per l'equip"],
+          ['Tenéis que elegir','un nombre para el equipo'],
+          ['Choose a name','for your team']);
+        return `<div class="o-cinema o-team-name o-team-name--prompt" data-beat="team-name">
+          <div class="o-team-facets" aria-hidden="true"></div>
+          <div class="o-team-prompt-copy"><h1>${action} <strong>${subject}</strong></h1></div>
+          <div class="o-team-mark" aria-hidden="true">${pyramid('o-team-emblem')}</div>
+        </div>`;
+      }
+      if(screen==='team-name-shown')return `<div class="o-cinema o-team-name o-team-name--reveal" data-beat="team-name-shown">
+        <div class="o-team-facets" aria-hidden="true"></div>
+        <div class="o-team-nameplate">
+          <p>${L(lang,'Equip','Equipo','Team')}</p>
+          <h1 dir="auto"></h1>
+        </div>
+      </div>`;
       let art='',heading='';
       const brand=L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID');
       if(['reveal','mission'].includes(screen)){

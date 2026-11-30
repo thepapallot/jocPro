@@ -232,7 +232,6 @@
   }
   function body() {
     const t = text(), screen = config.steps[step], example = config.example;
-    if(displayedTeamName())return '<div class="o-cinema o-team-name o-team-name--reveal"><h1 dir="auto"></h1></div>';
     const custom = window.PyramidVisuals?.body(config,screen,t,language,revealed);
     if (custom) return custom;
     if (screen === 'cover') return `<div class="p-body p-cover"><div class="p-cover-copy"><div class="p-kicker">${t.slogan}</div><h1 class="p-cover-title">${t.coverTitle}</h1><p>${t.coverLead}</p></div>${logo('p-hero')}</div>`;
