@@ -398,6 +398,7 @@
   }
   const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ÉS VOSTRA.','LA PIRÁMIDE<br>ES VUESTRA.','THE PYRAMID<br>IS YOURS.'),local('Ho heu aconseguit junts.','Lo habéis conseguido juntos.','You achieved it together.'),['cover','thanks']);
   closing.completed=total;closing.previous=total-1;closing.total=total;closing.act=acts[2];closing.autoAdvanceMs=[11000,0];
+  closing.puzzleOrder=[...order,finalId];
   for(const lang of ['ca','es','eng'])closing.copy[lang].notes=[local('Celebreu-ho amb el grup. El tancament passa sol a la puntuació final.','Celebradlo con el grupo. El cierre pasa solo a la puntuación final.','Celebrate with the group. The finale continues automatically to the final score.')[lang],local('Pantalla de foto. Pregunteu: què heu aconseguit perquè heu treballat junts?','Pantalla de foto. Preguntad: ¿qué habéis conseguido porque habéis trabajado juntos?','Photo screen. Ask: what did working together make possible?')[lang]];
   if(window.PyramidClosing){
     closing.copy.ca.name='Tancament · La Piràmide';
@@ -416,11 +417,11 @@
   closing.steps.splice(1,0,'score');
   closing.autoAdvanceMs.splice(1,0,0);
   for(const lang of ['ca','es','eng']){
-    closing.copy[lang].stepLabels.splice(1,0,local('Puntuació final','Puntuación final','Final score')[lang]);
+    closing.copy[lang].stepLabels.splice(1,0,local('Resum de la partida','Resumen de la partida','Game summary')[lang]);
     closing.copy[lang].notes.splice(1,0,local(
-      'Recompte dels punts registrats en aquesta sessió, sense la pràctica. Espera el total i l’aplaudiment. Siguiente obre la foto; torna a seleccionar aquest pas per repetir el recompte sense sumar punts.',
-      'Recuento de los puntos registrados en esta sesión, sin la práctica. Espera al total y al aplauso. Siguiente abre la foto; vuelve a seleccionar este paso para repetir el recuento sin sumar puntos.',
-      'Counts the recorded points for this session, excluding practice. Wait for the total and applause. Next opens the photo; select this step again to replay without adding points.')[lang]);
+      'Comenta el total, el desglossament i la prova amb més punts. Si hi ha un empat, es destaquen totes les proves empatades. Avança a la foto quan el grup estigui a punt.',
+      'Comenta el total, el desglose y la prueba con más puntos. Si hay empate, se destacan todas las pruebas empatadas. Avanza a la foto cuando el grupo esté listo.',
+      'Talk through the total, the breakdown and the highest-scoring challenge. Tied challenges are all highlighted. Move on to the photo when the group is ready.')[lang]);
     closing.copy[lang].footers.splice(1,0,closing.copy[lang].slogan);
   }
   flow.push(closing);

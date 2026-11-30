@@ -628,6 +628,18 @@ La franja tiene espacio propio para que se sigan viendo las instrucciones,
 temporizadores y pistas. La siguiente partida muestra su propio nombre cuando
 se guarde. Se respetan la escritura y las mayúsculas introducidas por el GM.
 
+Rediseño del 30 noviembre 2026, implementado: la cabecera presenta el nombre
+en una placa ancha de grafito con esquinas recortadas y acentos azul y lila.
+La etiqueta localizada es blanca y el nombre aparece en azul claro, con mayor
+tamaño y su caja original. La placa entra con un desplazamiento breve y un
+barrido de luz de una sola pasada. Después permanece estable.
+
+La elección combina la instrucción en blanco y azul con el símbolo maestro
+de La Pirámide y facetas diagonales. Al guardar, el nombre se revela en una
+placa a gran escala con un barrido azul y lila y una entrada que pasa de suave
+a nítida. La escena permanece hasta el avance del GM. Con movimiento reducido,
+las tres composiciones aparecen directamente en su estado estable.
+
 Corrección de sincronización implementada el 9 octubre 2026: en catalán,
 las habilidades y los resaltados de botones, luces y símbolos siguen las palabras
 de la locución. Se conservan los mismos gráficos, colores y distribución; pausa
@@ -804,6 +816,14 @@ y su acceso directo. Con movimiento reducido aparece el total exacto sin
 recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
+
+Ampliación del 30 noviembre 2026, implementada: la pantalla de puntuación es
+también el resumen de la partida. Junto al total y a la moneda, cada prueba
+tiene una tarjeta grafito con el nombre y la suma de sus puntos registrados.
+Las tarjetas siguen el orden del recorrido y la puntuación más alta se destaca
+en lila con «Más puntos». En caso de empate positivo se destacan todas las
+pruebas que alcanzaron esa cifra. El 0 registrado se muestra como 0 y las
+pruebas sin puntuación registrada se indican como «Sin registro».
 
 ### Edición de las explicaciones de puzzles
 

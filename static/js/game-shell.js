@@ -2,6 +2,8 @@
 (() => {
   const frame=document.getElementById('game-shell-frame');
   const teamHeading=document.getElementById('game-shell-team');
+  const teamLabel=teamHeading.querySelector('.player-team-label');
+  const teamName=teamHeading.querySelector('.player-team-name');
   const params=new URLSearchParams(location.search);
   let lastState=null,sceneState=null;
   let language=window.PyramidLanguage?.current()||params.get('lang');
@@ -27,10 +29,11 @@
     saveRun();
   }
   function renderTeamName(){
-    const heading=run.teamName?`${teamLabels[language]||teamLabels.es} ${run.teamName}`:'';
-    if(teamHeading.textContent!==heading){
-      teamHeading.textContent=heading;
-      teamHeading.style.setProperty('--team-name-length',Array.from(heading).length);
+    const label=run.teamName?(teamLabels[language]||teamLabels.es):'';
+    if(teamLabel.textContent!==label)teamLabel.textContent=label;
+    if(teamName.textContent!==run.teamName){
+      teamName.textContent=run.teamName;
+      teamHeading.style.setProperty('--team-name-length',Array.from(run.teamName).length);
     }
     teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown';
   }

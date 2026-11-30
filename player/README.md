@@ -40,11 +40,13 @@ Rutes: `/videoIntro`, `/videoTutorial`, `/presentacio/ID`, `/puzzle/ID`, `/video
 
 ## Assaig sense terminals
 
-### Puntuació final
+### Resum de la partida
 
-Després del muntatge de tancament, el pas **Puntuació final** compta des de zero
+Després del muntatge de tancament, el pas **Resum de la partida** compta des de zero
 fins al total registrat en 4,2 segons i culmina amb una ona de llum i partícules.
-La xifra queda fixa fins que el GM prem **Siguiente** per obrir la foto.
+El desglossament mostra els punts de cada prova i destaca la puntuació més
+alta. En cas d’empat, es destaquen totes les proves empatades amb punts.
+El resum queda visible fins que el GM prem **Siguiente** per obrir la foto.
 El recompte es pot pausar i repetir seleccionant de nou el pas; no escriu punts.
 Amb moviment reduït es mostra directament el resultat estable.
 

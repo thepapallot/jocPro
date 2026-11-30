@@ -62,9 +62,79 @@
 .o-you-are-here{position:absolute;top:-68px;left:0;right:0;font:900 29px/1.1 var(--p-display);color:#71e7db}
 .o-token-hero{position:absolute;top:30px;left:605px;width:710px;height:650px}.o-token-hero img{width:100%;height:100%;object-fit:contain;animation:o-token-turn 6s ease-out both}
 .o-hold{background:#0a1016}
-.o-team-name{display:grid;place-items:center;text-align:center}
-.o-team-name h1{max-width:1320px;margin:0;color:#f3eee4;font:700 116px/1.05 var(--p-display,Arial,sans-serif);text-wrap:balance}
-.o-team-name--reveal h1{max-width:1536px;font-size:clamp(54px,calc(160px - .66px * var(--team-name-length,0)),144px);white-space:pre-wrap;overflow-wrap:anywhere}
+.p-stage .o-cinema.o-team-name{
+  display:grid;place-content:center;
+  background:radial-gradient(ellipse at 2% 12%,#79ccfb18,transparent 58%),
+    radial-gradient(ellipse at 94% 95%,#bc9cef26,transparent 57%),#101012;
+}
+.o-team-facets{position:absolute;inset:0;pointer-events:none}
+.o-team-facets::before,.o-team-facets::after{
+  content:'';position:absolute;inset:-15%;
+  animation:team-facet-entry 1300ms cubic-bezier(.16,1,.3,1) both;
+}
+.o-team-facets::before{
+  background:linear-gradient(133deg,transparent 0 42%,#79ccfb22 42% 42.12%,#79ccfb0c 42.12% 54%,#79ccfb3d 54% 54.12%,transparent 54.12%);
+}
+.o-team-facets::after{
+  background:linear-gradient(133deg,transparent 0 67%,#bc9cef40 67% 67.12%,#bc9cef15 67.12% 77%,#bc9cef59 77% 77.14%,transparent 77.14%);
+  animation-delay:140ms;
+}
+.o-team-name h1{margin:0;color:#f3eee4;font:700 118px/1.04 var(--p-display,Arial,sans-serif)}
+.p-stage .o-team-name--prompt{
+  grid-template-columns:1040px 550px;align-items:center;gap:46px;
+}
+.o-team-prompt-copy{
+  position:relative;border-inline-start:5px solid #79ccfb;padding:8px 0 18px 38px;
+  animation:team-prompt-entry 850ms 160ms cubic-bezier(.16,1,.3,1) both;
+}
+.o-team-prompt-copy strong{display:block;color:#a6e2ff;font-weight:700}
+.o-team-mark{
+  position:relative;display:grid;place-items:center;min-height:440px;
+  animation:team-emblem-entry 1300ms 100ms cubic-bezier(.16,1,.3,1) both;
+}
+.o-team-emblem{display:block;width:100%;height:auto}
+.o-team-nameplate{
+  --plate-shape:polygon(55px 0,100% 0,100% calc(100% - 55px),calc(100% - 55px) 100%,0 100%,0 55px);
+  position:relative;isolation:isolate;width:1640px;padding:82px 80px 104px;text-align:center;
+}
+.o-team-nameplate::before,.o-team-nameplate::after{
+  content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--plate-shape);
+}
+.o-team-nameplate::before{
+  background:linear-gradient(100deg,#79ccfb,#bc9cef) top/100% 3px no-repeat,
+    linear-gradient(90deg,#79ccfb40,#bc9cef9c) bottom/100% 2px no-repeat,
+    linear-gradient(118deg,#283647,#15171e 50%,#302638);
+  animation:team-nameplate-entry 900ms cubic-bezier(.16,1,.3,1) both;
+}
+.o-team-nameplate::after{
+  background:linear-gradient(115deg,transparent 28%,#79ccfb00 35%,#79ccfb35 50%,#bc9cef28 58%,transparent 72%) -100% 0/58% 100% no-repeat;
+  animation:team-nameplate-sweep 1500ms 210ms ease-out both;
+}
+.o-team-nameplate p{
+  margin:0 0 26px;color:#f3eee4;font:700 31px/1.15 ArchitectureText,Arial,sans-serif;
+  letter-spacing:.24em;text-transform:uppercase;
+  animation:team-prompt-entry 650ms 170ms cubic-bezier(.16,1,.3,1) both;
+}
+.o-team-name--reveal h1{
+  color:#a6e2ff;font-size:clamp(54px,calc(224px - 1.7px * var(--team-name-length,0)),200px);
+  white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance;
+  text-shadow:0 3px #0a1016,0 0 48px #79ccfb29;
+  animation:team-title-reveal 1150ms 240ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes team-facet-entry{from{opacity:0;transform:translateX(205px)}to{opacity:1;transform:none}}
+@keyframes team-prompt-entry{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes team-emblem-entry{from{opacity:0;transform:translateX(52px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes team-nameplate-entry{from{opacity:0;transform:scaleX(.72)}to{opacity:1;transform:none}}
+@keyframes team-nameplate-sweep{from{background-position:-140% 0}to{background-position:240% 0}}
+@keyframes team-title-reveal{
+  0%{opacity:0;transform:translateY(30px) scale(.88);filter:blur(8px)}
+  70%{opacity:1;transform:translateY(-3px) scale(1.015);filter:none}
+  100%{opacity:1;transform:none;filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .o-team-facets::before,.o-team-facets::after,.o-team-nameplate::before{animation:none}
+  .o-team-nameplate::after{display:none}
+}
 .o-hold .o-visual{inset:0}
 .o-hold-art{position:absolute;left:600px;top:180px;width:720px;height:720px}
 .o-hold-art img{position:absolute;inset:40px;width:640px;height:640px;object-fit:contain}

@@ -50,7 +50,9 @@ test('configured order is respected without duplicates or early summit',()=>{
 });
 async function shell(storage=new Map(),initialId=11,initialHistory=null){
   const handlers={},loads={},child={postMessage(){},location:{href:'about:blank'}},opener={postMessage(){}},frame={contentWindow:child,addEventListener(name,fn){loads[name]=fn;}},origin='http://localhost';
-  const teamHeading={textContent:'',hidden:true,style:{setProperty(){}}};
+  const teamLabel={textContent:''},teamName={textContent:''};
+  const teamHeading={get textContent(){return [teamLabel.textContent,teamName.textContent].filter(Boolean).join(' ');},
+    hidden:true,style:{setProperty(){}},querySelector(selector){return selector==='.player-team-label'?teamLabel:teamName;}};
   let activeId=initialId;
   const window={opener,addEventListener(name,fn){(handlers[name]??=[]).push(fn)}};
   const history={state:initialHistory,replaceState(state){this.state=state;}};

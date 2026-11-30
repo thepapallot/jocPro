@@ -232,7 +232,6 @@
   }
   function body() {
     const t = text(), screen = config.steps[step], example = config.example;
-    if(displayedTeamName())return '<div class="o-cinema o-team-name o-team-name--reveal"><h1 dir="auto"></h1></div>';
     const custom = window.PyramidVisuals?.body(config,screen,t,language,revealed);
     if (custom) return custom;
     if (screen === 'cover') return `<div class="p-body p-cover"><div class="p-cover-copy"><div class="p-kicker">${t.slogan}</div><h1 class="p-cover-title">${t.coverTitle}</h1><p>${t.coverLead}</p></div>${logo('p-hero')}</div>`;
@@ -303,7 +302,7 @@
     if(old){const subtitle=old.querySelector('.o-subtitle,.f-subtitle');if(subtitle)subtitle.textContent='';old.classList.add('j-leaving');old.setAttribute('aria-hidden','true');}
     stage.append(section);
     if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
-    if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls);
+    if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls,config.puzzleOrder);
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.
       PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);
