@@ -1,0 +1,21 @@
+Hi ha llocs on encendre un llum encara depèn que arribi combustible, que torni la xarxa… o que algú trobi una altra solució.
+
+La Piràmide s’ha construït per a això: per portar electricitat allà on cal. Un prototip dissenyat per ser transportat, desplegat i posat en marxa sobre el terreny.
+
+Fins ara, els components s’han provat per separat. Ha arribat el moment de comprovar com funciona el conjunt. I vosaltres sereu als comandaments.
+
+La vostra missió és posar en marxa La Piràmide. Abans, fareu una sèrie d’assaigs per comprovar com respon el sistema quan treballeu amb els deu terminals.
+
+Necessitareu enginy, memòria, observació i precisió. Però, sobretot, us haureu de comunicar. La informació estarà repartida. Potser trobareu el senyal que una altra persona busca. O descobrireu on cal un token i haureu d’avisar qui el porta.
+
+Per dur a terme la missió disposeu de deu terminals. Cadascun de vosaltres rebrà un token, que haurà de conservar durant tota l’experiència.
+
+La pantalla compartida us indicarà què necessita cada assaig. Compartiu el que trobeu, repartiu les tasques i coordineu les accions. Formeu un únic equip i totes les aportacions compten per al mateix resultat.
+
+Començareu amb un Simulacre Inicial per familiaritzar-vos amb els controls. Aquesta primera pràctica no tindrà puntuació.
+
+Després començaran els assaigs. Els punts que aconseguiu se sumaran en un únic marcador: el resultat de tot l’equip. Cada assaig superat il·luminarà una nova part de La Piràmide.
+
+L’última prova serà la Càrrega Final. Haureu de mantenir els deu terminals actius durant un minut complet per posar en marxa el prototip.
+
+En acabar, coneixereu el vostre resultat conjunt. Fins aquí arriben les comprovacions del laboratori. Ara us toca a vosaltres.

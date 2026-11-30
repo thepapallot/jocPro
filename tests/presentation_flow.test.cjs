@@ -16,14 +16,14 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
   assert.equal(games.reduce((n,g)=>n+g.steps.length,0),72);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),103);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
-  assert.equal(scenes[1].steps.length,19);
+  assert.equal(scenes[1].steps.length,16);
   assert.deepEqual(scenes[1].steps.slice(-3),['hold','team-name','team-name-shown']);
   assert.deepEqual(scenes[1].autoAdvanceMs.slice(-3),[0,0,0]);
-  assert.equal(scenes[1].autoAdvanceMs.reduce((sum,ms)=>sum+ms,0),169000);
+  assert.equal(scenes[1].autoAdvanceMs.reduce((sum,ms)=>sum+ms,0),153000);
   for(const lang of ['ca','es','eng']){
     assert.equal(scenes[1].copy[lang].stepLabels.length,scenes[1].steps.length);
     assert.equal(scenes[1].copy[lang].notes.length,scenes[1].steps.length);
@@ -31,8 +31,8 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.equal(scenes.find(s=>s.id==='success-11').completed,0);
   assert.equal(games.at(-1).completed,7);
   assert.equal(scenes.at(-1).completed,8);
-  assert.deepEqual(scenes.at(-1).steps,['cover','score','thanks']);
-  assert.deepEqual(scenes.at(-1).autoAdvanceMs,[11000,0,0]);
+  assert.deepEqual(scenes.at(-1).steps,['cover','summary','score','thanks']);
+  assert.deepEqual(scenes.at(-1).autoAdvanceMs,[42000,0,0,0]);
   for(const game of games)for(const lang of ['ca','es','eng']){
     assert.equal(game.copy[lang].stepLabels.length,game.localizedSteps[lang].length);
     assert.equal(game.copy[lang].notes.length,game.localizedSteps[lang].length);

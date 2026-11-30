@@ -1,5 +1,6 @@
 /* One persistent diagram per puzzle. The GM reveals its layers; no game input is sent. */
 (() => {
+  const scriptURL=globalThis.document?.currentScript?.src;
   const L=(lang,ca,es,en)=>lang==='ca'?ca:lang==='es'?es:en;
   const colours={green:'#44d87b',red:'#f15c68',blue:'#469dff',yellow:'#efd865',white:'#edf3f5',black:'#56616f'};
   const arrow='<span class="b-arrow" aria-hidden="true">→</span>';
@@ -182,11 +183,14 @@
   }
   function title(c,t,lang,equipment=false){
     const quiz=!equipment&&c.puzzleId===3;
-    const heading=equipment?L(lang,'COM FUNCIONA<br>EL JOC','CÓMO FUNCIONA<br>EL JUEGO','HOW THE<br>GAME WORKS'):t.name;
-    const label=equipment?L(lang,'ABANS DE COMENÇAR','ANTES DE EMPEZAR','BEFORE WE BEGIN'):quiz?L(lang,'CANVI DE RITME','CAMBIO DE RITMO','A CHANGE OF PACE'):c.puzzleId===11?L(lang,'PRIMER, FEM EQUIP','PRIMERO, HACEMOS EQUIPO','FIRST, BECOME A TEAM'):c.isFinal?L(lang,'L’ÚLTIM REPTE','EL ÚLTIMO RETO','THE FINAL CHALLENGE'):L(lang,'EL VOSTRE REPTE','VUESTRO RETO','YOUR CHALLENGE');
+    const heading=equipment?L(lang,'Coneixeu<br>els controls.','Conoced<br>los controles.','Learn<br>the controls.'):t.name;
+    const role={11:['FAMILIARITZACIÓ','FAMILIARIZACIÓN','GETTING FAMILIAR'],2:['SEGUIR SENYALS','SEGUIR SEÑALES','FOLLOWING SIGNALS'],1:['COMBINAR INFORMACIÓ','COMBINAR INFORMACIÓN','COMBINING INFORMATION'],8:['RECONÈIXER SENYALS','RECONOCER SEÑALES','RECOGNISING SIGNALS'],3:['DECIDIR JUNTS','DECIDIR JUNTOS','DECIDING TOGETHER'],5:['PRECISIÓ','PRECISIÓN','PRECISION'],12:['COORDINACIÓ','COORDINACIÓN','COORDINATION'],4:['ESCOLTA','ESCUCHA','LISTENING'],6:['POSADA EN MARXA','PUESTA EN MARCHA','STARTING THE PROTOTYPE']}[c.puzzleId];
+    const label=equipment?L(lang,'ABANS DE COMENÇAR','ANTES DE EMPEZAR','BEFORE WE BEGIN'):role?L(lang,...role):L(lang,'EL VOSTRE ASSAIG','VUESTRO ENSAYO','YOUR TEST');
     const name=quiz?`<h1 aria-label="${t.name}">${[...t.name].map((letter,i)=>`<span aria-hidden="true" style="--letter:${i}">${letter}</span>`).join('')}</h1><div class="b-quiz-tagline">${L(lang,'Compartiu el que sabeu. Decidiu junts.','Compartid lo que sabéis. Decidid juntos.','Share what you know. Decide together.')}</div>`:`<h1>${heading}</h1><div class="b-title-line" aria-hidden="true"></div>`;
-    const backdrop=quiz?'<div class="b-quiz-beams" aria-hidden="true"><i></i><i></i></div>':'<div class="b-title-bands" aria-hidden="true"><i></i><i></i><i></i></div>';
-    return `<div class="b-title-card${quiz?' b-title-quiz':''}"><div class="b-title-glow" aria-hidden="true"></div>${backdrop}<div class="b-title-brand">${PyramidLogo.markup({progress:100*(c.completed||0)/(c.total||1),bloom:.2})}<span>${L(lang,'La Piràmide','La Pirámide','The Pyramid')}</span></div><div class="b-title-copy"><p>${label}</p>${name}</div></div>`;
+    const artwork={11:'redesign-v2/objects/terminal_box.png',2:'redesign-v2/snakes/symbol_4.svg',1:'shared/piramide/token-principal.webp',8:'redesign-v2/memory-3d/alpha-red-pedestal.png',5:'shared/piramide/token-principal.webp',12:'redesign-v2/objects/buttons_panel_front.png',4:'redesign-v2/objects/terminal_box.png',6:'narrativa-electricidad/bombilla-apagada.png'};
+    const art=quiz?'':`<img class="e-entry-art" src="${new URL('../images/'+(equipment?artwork[11]:artwork[c.puzzleId]||artwork[11]),scriptURL).href}" alt="">`;
+    const lead=equipment?'':c.puzzleId===11?L(lang,'Una primera pràctica, sense puntuació.','Una primera práctica, sin puntuación.','A first practice, with no score.'):window.PyramidScore?.actions[c.puzzleId]?.[lang]||'';
+    return `<div class="b-title-card ${quiz?'b-title-quiz':'e-entry'} ${c.puzzleId===6?'e-entry-final':''}"><div class="b-title-glow" aria-hidden="true"></div>${art}${c.puzzleId===6?'<div class="e-shade"></div>':''}${quiz?'<div class="b-quiz-beams" aria-hidden="true"><i></i><i></i></div>':''}<div class="b-title-brand">${PyramidLogo.markup({progress:100*(c.completed||0)/(c.total||1)})}<span>${L(lang,'La Piràmide','La Pirámide','The Pyramid')}</span></div><div class="b-title-copy"><p>${label}</p>${name}${lead&&!quiz?`<div class="e-entry-lead">${lead}</div>`:''}</div></div>`;
   }
   function scoringGuide(c,lang){
     const t=c.scoringGuide[lang];

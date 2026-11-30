@@ -47,13 +47,14 @@
       if(!c.kind)return null;
       if(c.kind==='puzzle'&&['title','equipment-title'].includes(screen))return PyramidBriefing.title(c,t,lang,screen==='equipment-title');
       if(c.kind==='opening')return window.PyramidOpening.markup(c,screen,lang);
+      if(c.kind==='closing'&&screen==='summary')return PyramidScore.summaryMarkup(lang);
       if(c.kind==='closing'&&screen==='score')return PyramidScore.markup(lang);
       if(window.PyramidClosing?.active(c,lang))return PyramidClosing.markup(c,screen,lang);
       if(screen.startsWith('elements-')&&c.elementsCopy)return PyramidBriefing.elements(c,lang);
       if(screen==='journey')return journey(c,lang);
       if(c.kind==='puzzle'&&c.incremental&&(['objective','attention'].includes(screen)||screen.startsWith('card-')))return PyramidBriefing.markup(c,t,lang);
       if(c.kind==='puzzle'&&screen==='score')return PyramidMemoryScore.markup(lang,c.puzzleScore);
-      if(c.kind==='welcome')return `<div class="a-welcome token-welcome"><header class="token-identity"><img src="${c.assets.symbol}" alt=""><span>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</span></header><div class="token-welcome-copy"><h1><span>${L(lang,'LA','LA','THE')}</span>${L(lang,'PIRÀMIDE','PIRÁMIDE','PYRAMID')}</h1><p>${L(lang,'El repte és de tots.','El reto es de todos.','One team. One shared challenge.')}</p><div class="token-double-rule" aria-hidden="true"></div></div><img class="token-welcome-object" src="${c.assets.token}" alt="${L(lang,'Token de La Piràmide','Token de La Pirámide','The Pyramid token')}"><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts','Bienvenidos','Welcome')}</span></div></div>`;
+      if(c.kind==='welcome')return `<div class="a-welcome token-welcome"><header class="token-identity"><img src="${c.assets.token}" alt=""><span>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</span></header><div class="token-welcome-copy"><h1><span>${L(lang,'LA','LA','THE')}</span>${L(lang,'PIRÀMIDE','PIRÁMIDE','PYRAMID')}</h1><p>${L(lang,'Electricitat allà on cal.','Electricidad allí donde hace falta.','Electricity where it is needed.')}</p><div class="token-double-rule" aria-hidden="true"></div></div><img class="token-welcome-object" src="${c.assets.token}" alt="${L(lang,'Token de La Piràmide','Token de La Pirámide','The Pyramid token')}"><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts a la prova de camp','Bienvenidos a la prueba de campo','Welcome to the field test')}</span></div></div>`;
       if(screen.startsWith('scoring-guide-'))return PyramidBriefing.scoringGuide(c,lang);
       if(c.kind==='success'&&window.PyramidVictory)return PyramidVictory.markup();
       if(c.kind==='success'||c.kind==='closing'){

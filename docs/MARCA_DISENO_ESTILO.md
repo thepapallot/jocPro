@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **28 noviembre
+Referencia editorial vigente del proyecto. Última actualización: **30 noviembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -26,12 +26,80 @@ históricas de consulta. No recuperar automáticamente sus recursos descartados.
 
 ## Producto y posicionamiento
 
+### Dirección narrativa acordada el 30 noviembre de 2026
+
+**Integrado en las pantallas; nuevas locuciones pendientes de grabación:** La
+Pirámide es, dentro de la ficción, un prototipo portátil para llevar electricidad
+a lugares aislados. Sus diez terminales se han probado por separado en el
+laboratorio; el grupo realiza su primera prueba de campo con el conjunto. El
+Simulacro familiariza con los controles y la Carga Final representa la puesta
+en marcha. No se inventan potencia, tecnología de generación ni umbrales de
+puntos para el encendido. Los resultados conservan el cálculo real.
+
+Cada persona recibe **un token propio**, que conserva hasta el final. Esta
+decisión sustituye editorialmente «por persona o pareja»; se aplica a las presentaciones y a las indicaciones del GM. La capacidad del
+hardware y la asignación real de identificadores conservan su funcionamiento. No se cambia aquí la capacidad comercial ni el hardware.
+En la narración y los nuevos textos inmersivos se habla de pruebas, ensayos,
+terminales y equipo; se evitan «jugar», «juego» y «partida». Los nombres de las
+pruebas y las reglas permanecen.
+
+El cierre previsto recupera la introducción y presenta el resultado de cada una
+de las ocho pruebas, una acción concreta de colaboración asociada a cada ensayo
+y el total común. La clasificación histórica de **equipos** se conserva como
+idea futura; la versión preparada para el viernes no la anuncia ni la muestra.
+No se evalúan personas ni se convierten puntos en porcentajes de habilidades.
+El resumen está integrado con los resultados registrados. La clasificación
+permanece pendiente y fuera de esta versión. Esta decisión
+sustituye el criterio anterior de no repasar las pruebas al terminar.
+
+**Revisión de la apertura aceptada tras los comentarios de Olalla, aplicada a
+las pantallas reales:** expresar pronto «Vuestra misión es poner en marcha
+La Pirámide», seguida de los ensayos del conjunto. Concretar la cooperación:
+encontrar la señal que busca otra persona o avisar a quien tiene el token
+necesario. Un token por persona. El Simulacro Inicial no puntúa; después los
+resultados se suman a un único marcador. Las reglas particulares de puntos se
+explican antes de cada ensayo, sin prometer un QUIZ ilimitado. La introducción
+termina con «Al terminar, conoceréis vuestro resultado conjunto», las
+comprobaciones del laboratorio y «Ahora os toca a vosotros». Sin lenguaje de
+evaluación empresarial ni condición ficticia de superar todos los ensayos.
+La apertura y el cierre presentan el nuevo guion mediante subtítulos y música.
+Las grabaciones anteriores se conservan, pero no se reproducen con la nueva
+historia. Los tres idiomas esperan sus nuevas locuciones.
+
+**Dirección visual revisada y aceptada:** una bombilla de vidrio ahumado en 3D
+sustituye el refugio fotográfico de la primera propuesta. Aparece apagada en
+la introducción y regresa, todavía apagada, antes de la Carga Final. En el
+desenlace se enciende su filamento con luz cálida mediante un fundido suave.
+Fondo grafito, casquillo oscuro y reflejos azul y lila; sin rayos de icono de
+idea ni entorno fotográfico. El encendido se reserva al final y no aumenta
+con los puntos. **Integrado en el recorrido real**, sin despliegue ni prueba en sala. Se conservan el laboratorio, el token, los terminales, los colores funcionales y la
+identidad grafito, azul y lila. La luz cálida se reserva al efecto narrativo del
+encendido. Las entradas usan títulos breves y objetos autorizados. No añadir
+potencia ficticia, porcentajes de carga decorativos ni símbolos que parezcan
+pistas nuevas.
+
+Maqueta independiente: [Prueba de campo](../static/previews/prueba-campo.html).
+**Ampliación industrial solicitada e integrada:** primeros planos de bobina,
+conductores de cobre y conector sobre grafito, como ilustraciones 3D de ambiente.
+Conservan reflejos azul y lila; el cobre muestra su material, sin emitir luz.
+No representan instrucciones, pistas ni componentes exactos del equipamiento.
+El tramo de colaboración se presenta en tres planos: «Encontrad» (7 s),
+«Compartid» (8 s) y «Avisad» (8 s), cada uno con su propio fondo. La locución
+conserva sus palabras y la apertura su duración provisional de 153 segundos.
+Estos recursos amplían el catálogo narrativo autorizado y se guardan en
+`static/images/narrativa-electricidad/`; no sustituyen los objetos funcionales.
+
+Guion visual y alcance: [Propuesta de pantallas](PROPUESTA_VISUAL_ELECTRICIDAD.md).
+Los fondos generados viven en `static/images/narrativa-electricidad/` y se
+utilizan también en la apertura, la entrada de Carga Final y el desenlace reales.
+
 La Piràmide es un juego cooperativo de gran formato: **10 a 20 jugadores, diez
 terminales y una pantalla compartida**, con un Game Master que conduce la sesión.
 Todo el grupo trabaja hacia una misión común. Puede haber tiempo, puntuación y
 retos individuales; el resultado que protagoniza la experiencia es colectivo.
 
-Cada persona o pareja utiliza un token intransferible. La información y las
+Cada persona utiliza su propio token intransferible, según la decisión del
+30 noviembre de 2026, trasladada a las presentaciones y notas del GM. La información y las
 acciones están repartidas: el grupo necesita comunicarse y coordinarse. La
 comunicación comercial debe explicar esa aportación de cada participante.
 
@@ -132,10 +200,21 @@ durante el puzzle manda la lectura del tablero.
 
 ### Pirámide
 
-Maestro: [`static/images/shared/piramide/simbol-progres.svg`](../static/images/shared/piramide/simbol-progres.svg).
-`static/branding/piramide-vector.svg` es un enlace de compatibilidad al mismo maestro,
-sin una segunda copia del recurso.
-Componente: [`static/js/pyramid-logo.js`](../static/js/pyramid-logo.js).
+**Aprobado e integrado el 30 noviembre de 2026:** el render del token de la
+presentación sustituye el icono simplificado en el progreso de cabeceras,
+explicaciones, celebraciones y cierre. Se conserva `token-principal.webp`
+intacto; la luz recorre sus superficies desde la base hasta la cúspide,
+con volumen y textura. Las zonas anteriores permanecen encendidas. La
+proporción depende de pruebas realmente superadas respecto al total
+configurado, nunca de puntos, personas ni terminales. El Simulacro no suma.
+Si quedan pruebas sin superar, el cierre conserva ese progreso parcial.
+La bombilla representa la puesta en marcha tras la Carga Final; no mide puntos.
+
+Recurso: [`token-principal.webp`](../static/images/shared/piramide/token-principal.webp).
+Componente común: [`pyramid-logo.js`](../static/js/pyramid-logo.js).
+El SVG simplificado se conserva para referencias históricas y compatibilidad;
+ha dejado de ser el componente visual de progreso. El favicon no cambia.
+Visor del concepto: [Luz sobre el token real](../static/previews/token-progreso-real.html).
 
 - Escalar proporcionalmente; no recortar cúspide ni deformar base.
 - Reservar alrededor al menos la altura de un bloque como criterio de partida.
@@ -144,7 +223,7 @@ Componente: [`static/js/pyramid-logo.js`](../static/js/pyramid-logo.js).
 - No asociar cada ladrillo a una persona ni a un terminal sin una regla explícita.
 - La pirámide se usa para identidad, progreso y celebración; no encerrar cada
   aviso o elemento de juego en otro triángulo.
-- El logo PNG antiguo se retiró de `static/`; las pantallas utilizan el SVG maestro. Las maquetas históricas conservan su copia en `output/legacy-assets/`.
+- El logo PNG antiguo se retiró de `static/`; las pantallas utilizan el render del token. Las maquetas históricas conservan su copia en `output/legacy-assets/`.
 - `static/images/no_usadas/shared/branding/logo_adn.png` se reserva para firma del organizador
   donde corresponda. No sustituye al logo del juego. Para el cierre se ha
   incorporado el maestro actual `static/images/shared/branding/adn-games.svg`:
@@ -154,6 +233,9 @@ Componente: [`static/js/pyramid-logo.js`](../static/js/pyramid-logo.js).
 - Una variante monocroma definitiva para impresión sigue pendiente.
 
 ### Identidad a partir del token impreso
+
+La revisión del 30 noviembre anterior sustituye la pirámide simplificada y la
+narrativa de las siguientes notas de integración del 28 noviembre.
 
 **Aprobado e integrado en el frontend el 28 noviembre 2026:** tras revisar las
 maquetas, el usuario pide incorporar la nueva identidad al juego. El token
@@ -556,6 +638,10 @@ público pendientes. Capturas y comprobaciones: `output/recorrido/`.
 
 ### Apertura narrativa: Despertar la Pirámide
 
+**Referencia histórica, sustituida el 30 noviembre por la prueba de campo**
+descrita al inicio de esta guía. Sus grabaciones permanecen archivadas en las
+carpetas habituales de audio; no acompañan la apertura vigente.
+
 Decisión actualizada e implementada el 6 octubre 2026: la narración aprobada lleva
 la historia y la pantalla sirve de apoyo visual. Se sustituye la apertura de seis
 pantallas con párrafos. Se retiran la insistencia en «conectar» y las instrucciones
@@ -705,6 +791,10 @@ con altavoces en la sala. Resultados y capturas del montaje anterior:
 
 ### Desenlace: Este momento es vuestro
 
+**Referencia histórica, sustituida el 30 noviembre:** el cierre vigente
+recupera la necesidad de electricidad, enciende la bombilla y abre el resumen
+de resultados. Después aparecen el total común y la foto, sin clasificación.
+
 **Acordado el 8 octubre 2026:** el cierre reconoce la experiencia compartida y
 la aportación del equipo. No repasa la apertura ni enumera las pruebas. Se
 aprueba el guion que empieza «¡Lo habéis conseguido! Respirad un momento» y
@@ -794,6 +884,13 @@ Sin MQTT ni hardware; pendiente escucharla con los altavoces de la sala.
 
 ### Puntuación colectiva después del desenlace
 
+**Actualización del 30 noviembre:** antes del recuento aparece un resumen
+de los ensayos del recorrido, con sus puntos registrados y una acción concreta
+de colaboración por prueba. Las frases no son mediciones de habilidades.
+Un resultado ausente se distingue de cero; los registros repetidos de una misma
+prueba se suman, en coherencia con el total de sesión. El GM decide cuándo pasar
+al recuento y a la foto. No hay clasificación.
+
 **Acordado e implementado el 28 octubre 2026:** después del montaje final y
 antes de la foto se presenta la puntuación del equipo. Una cifra grande sube
 rápidamente desde cero y desacelera hasta el total en 4,2 segundos. Al llegar,
@@ -818,7 +915,8 @@ aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
 
 Ampliación del 30 noviembre 2026, implementada: la pantalla de puntuación es
-también el resumen de la partida. Junto al total y a la moneda, cada prueba
+también el desglose de puntos, bajo «Vuestro resultado conjunto». Conserva
+el resumen previo con las acciones de colaboración. Junto al total y a la moneda, cada prueba
 tiene una tarjeta grafito con el nombre y la suma de sus puntos registrados.
 Las tarjetas siguen el orden del recorrido y la puntuación más alta se destaca
 en lila con «Más puntos». En caso de empate positivo se destacan todas las
@@ -1165,8 +1263,8 @@ los antiguos mapas fijos. Los colores de alarma mantienen su función.
 Memoria Extrema. Demostración aislada:
 [`static/previews/memory-punts.html`](../static/previews/memory-punts.html).
 
-- Cifra destacada y etiqueta «PUNTS EN JOC» / «PUNTOS EN JUEGO» /
-  «POINTS AT STAKE» en la esquina superior derecha, antes de la pirámide.
+- Cifra destacada y etiqueta «PUNTS DISPONIBLES» / «PUNTOS DISPONIBLES» /
+  «AVAILABLE POINTS» en la esquina superior derecha, antes de la pirámide.
   Representa los puntos disponibles en ese reto, no un total acumulado.
 - Moneda vectorial autorizada:
   [`points-medallion.svg`](../static/images/shared/gameplay/points-medallion.svg).
@@ -1670,6 +1768,14 @@ conserva el castellano; no cambia el idioma ni las señales de los jugadores.
   pantalla grande. Los controles del GM nunca aparecen ante los jugadores.
 
 ## Estado y revisión antes de entregar
+
+**Integración del 30 noviembre:** historia de electricidad, un token por persona,
+objetos en las entradas de ensayo, token real iluminado y resumen final,
+en castellano, catalán e inglés. Verificado en simulación aislada a 1920 × 1080
+y 1280 × 720, con resultados ficticios servidos por el fixture. Las reglas,
+los colores funcionales y el control del GM se conservan. Pendientes las nuevas
+locuciones, la validación en sala y el despliegue. Detalles y verificación:
+[Integración de la prueba de campo](INTEGRACION_ELECTRICIDAD.md).
 
 Implementado: base visual, SVG editable, presentaciones progresivas y control en
 dos pestañas; cabecera compacta común en todos los puzzles. Piloto: ajustes del

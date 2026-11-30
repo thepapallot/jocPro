@@ -9,7 +9,7 @@ function setup(){
   load(){this.error=null;}
  }
  const window={top:{BGM:background}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js/presentation-closing.js'),'utf8'),{window,Audio});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js/presentation-closing.js'),'utf8'),{window,Audio,URL,document:{currentScript:{src:'http://localhost/static/js/presentation-closing.js'}}});
  return {api:window.PyramidClosing,audios,background,config:{kind:'closing',steps:['film','thanks']}};
 }
 test('finale replaces the background; pause keeps position, replay restarts, photo continues',()=>{
@@ -23,9 +23,9 @@ test('finale replaces the background; pause keeps position, replay restarts, pho
  api.sound(config,0,false,true,'ca');assert.equal(score.currentTime,0);
  api.stop();assert.equal(score.paused,true);assert.equal(h.background.paused,false);
 });
-test('narration stays above the score and a missing music file is reported to the GM',()=>{
+test('field-test music stays restrained and missing audio is reported to the GM',()=>{
  const {api,config,audios}=setup();api.sound(config,0,false,true,'ca');
- assert.equal(api.musicLevel(12000),.08);
+ assert.equal(api.musicLevel(12000),.18);
  const score=audios.find(a=>a.src.endsWith('final-victoria.mp3'));
  score.events.error();assert.match(api.issue,/final-victoria.mp3/);
 });

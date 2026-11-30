@@ -1,3 +1,8 @@
+> **Actualización del 30 noviembre de 2026:** la narrativa y las pantallas
+> vigentes corresponden a la prueba de campo de electricidad. Véase
+> [integración y estado de las locuciones](INTEGRACION_ELECTRICIDAD.md).
+> Las descripciones anteriores del montaje se conservan como referencia histórica.
+
 # Apertura narrativa · Guion y montaje
 
 Guion aprobado por el usuario. Implementados el soporte visual, los subtítulos

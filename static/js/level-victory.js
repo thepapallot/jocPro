@@ -13,7 +13,7 @@
   const practice=()=>game.puzzleId===game.tutorialId;
   const final=()=>game.puzzleId===game.finalId;
   function destination(){
-    if(final())return ['ca','es'].includes(lang())?'/final?charge=1':'/final?celebrated=1';
+    if(final())return '/final?charge=1';
     if(practice())return '/presentacio/'+(game.order[0]||game.finalId);
     const index=game.order.indexOf(game.puzzleId);
     return index<0?null:'/presentacio/'+(game.order[index+1]||game.finalId);
@@ -71,9 +71,9 @@
     if(!accepted)progress.previous=progress.completed;
     earnedPoints=!practice()&&result?.puzzle_id===id&&Number.isSafeInteger(result.total_points)&&result.total_points>=0?result.total_points:null;
     active=true;
-    // The Catalan and Spanish finales own the fill, effects and message as one film.
+    // The field-test finale owns the fill, effects and message as one film.
     // The earned snapshot is already saved; never play the generic win first.
-    if(final()&&['ca','es'].includes(lang())){ready=true;advance();return;}
+    if(final()){ready=true;advance();return;}
     document.body.classList.add('level-success-visible');
     document.querySelectorAll('[id$="-solved-banner"]').forEach(el=>el.classList.add('hidden'));
     const holder=document.createElement('div');holder.innerHTML=PyramidVictory.markup();stage=holder.firstElementChild;

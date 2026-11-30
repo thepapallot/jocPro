@@ -1,28 +1,232 @@
-/* Approved narration and provisional edit points. Record the voice before locking timings. */
+/* Electricity field-test story. New voice recordings are pending; old recordings
+   belong to the previous narrative and must not run against these subtitles. */
 (() => {
-  const tr=(es,ca,eng)=>({es,ca,eng});
-  const beat=(id,seconds,label,voice)=>({id,seconds,label,voice});
   const beats=[
-    beat('reveal',5,tr('La Pirámide','La Piràmide','The Pyramid'),tr('Ante vosotros está la Pirámide.','Davant vostre s’alça la Piràmide.','Before you stands the Pyramid.')),
-    beat('terminals',10,tr('La energía','L’energia','The energy'),tr('Ahora permanece en silencio. Su energía está repartida entre diez terminales, esperando a que alguien consiga reunirla.','Ara està en silenci. La seva energia està repartida entre deu terminals, esperant que algú aconsegueixi reunir-la.','For now, it is silent. Its energy is scattered across ten terminals, waiting for someone to bring it together.')),
-    beat('mission',4,tr('La misión','La missió','The mission'),tr('Esa es vuestra misión.','Aquesta és la vostra missió.','That is your mission.')),
-    beat('fragments',13,tr('Las pistas','Les pistes','The clues'),tr('Para lograrlo, tendréis que superar una serie de retos. Y pronto descubriréis que una pista puede estar delante de una persona… y cobrar sentido gracias a otra.','Per aconseguir-ho, haureu de superar una sèrie de reptes. I aviat descobrireu que una pista pot estar davant d’una persona… i cobrar sentit gràcies a una altra.','To succeed, you will need to overcome a series of challenges. And you will soon discover that one person can find a clue… while another makes sense of it.')),
-    beat('perspectives',15,tr('Cada mirada cuenta','Cada mirada compta','Every perspective counts'),tr('Alguien recordará un detalle. Alguien reconocerá un patrón. Una idea que parecía no llevar a ninguna parte encontrará su lugar al escuchar a un compañero.','Algú recordarà un detall. Algú reconeixerà un patró. Una idea que semblava no dur enlloc trobarà el seu lloc en escoltar un company.','Someone will remember a detail. Someone will recognise a pattern. An idea that seemed to lead nowhere will find its place when you listen to a teammate.')),
-    beat('awakening',10,tr('El primer pulso','El primer batec','The first pulse'),tr('Así empieza a despertar la Pirámide. Con lo que cada uno aporta. Y con lo que sois capaces de hacer juntos.','Així comença a despertar la Piràmide. Amb el que cadascú aporta. I amb el que sou capaços de fer junts.','This is how the Pyramid begins to awaken. Through what each of you contributes. And what you can achieve together.')),
-    beat('skills',17,tr('Vuestras habilidades','Les vostres habilitats','Your skills'),tr('A lo largo del recorrido necesitaréis ingenio, memoria, observación y precisión. Habrá momentos para detenerse y pensar, y otros en los que tendréis que actuar al mismo tiempo.','Al llarg del recorregut necessitareu enginy, memòria, observació i precisió. Hi haurà moments per aturar-se i pensar, i d’altres en què haureu d’actuar alhora.','Along the way, you will need ingenuity, memory, observation and precision. There will be moments to stop and think, and others when you must act at the same time.')),
-    beat('teamwork',17,tr('Hacer sitio','Fer lloc','Make room'),tr('Repartíos las tareas. Haced sitio a otras ideas. Cuando un camino se cierre, probad otro. La siguiente solución puede venir de quien todavía no ha hablado.','Repartiu-vos les tasques. Feu lloc a altres idees. Quan un camí es tanqui, proveu-ne un altre. La propera solució pot venir d’algú que encara no ha parlat.','Share the tasks. Make room for other ideas. When one path closes, try another. The next solution may come from someone who has not spoken yet.')),
-    beat('explore',8,tr('La búsqueda','La cerca','The search'),tr('Vuestra búsqueda os llevará de un terminal a otro. La pantalla compartida os mostrará cada reto.','Buscareu pistes d’un terminal a l’altre. La pantalla compartida us mostrarà cada repte.','Your search will take you from one terminal to another. The shared screen will show you each challenge.')),
-    beat('tools',9,tr('Las herramientas','Les eines','The tools'),tr('Los tokens, los botones, las luces y los símbolos serán vuestras herramientas.','Els tokens, els botons, els llums i els símbols seran les vostres eines.','Tokens, buttons, lights and symbols will be your tools.')),
-    beat('journey',16,tr('El recorrido','El recorregut','The journey'),tr('Primero aprenderéis a utilizarlas en el Simulacro Inicial. Después comenzará la misión. Con cada reto superado, una parte de la Pirámide recuperará su energía.','Primer aprendreu a utilitzar-les al Simulacre Inicial. Després començarà la missió. Amb cada repte superat, una part de la Piràmide recuperarà la seva energia.','First, you will learn to use them in Initial Simulation. Then the mission begins. With each completed challenge, part of the Pyramid will regain its energy.')),
-    beat('quiz',10,tr('QUIZ','QUIZ','QUIZ'),tr('En mitad del recorrido llegará QUIZ: un cambio de ritmo para poner en común lo que sabéis y decidir juntos.','A mig recorregut arribarà el QUIZ: un canvi de ritme per posar en comú el que sabeu i decidir junts.','Halfway through comes QUIZ: a change of pace to share what you know and decide together.')),
-    beat('finale',11,tr('Carga Final','Càrrega Final','Final Charge'),tr('Más adelante os esperan nuevos desafíos. Hasta llegar a Carga Final, donde todo el equipo tendrá que dar el último impulso.','Més endavant us esperen nous reptes. Fins a arribar a la Càrrega Final, on tot l’equip haurà de donar l’últim impuls.','More challenges lie ahead. Until you reach Final Charge, where the whole team must give one final push.')),
-    beat('return',4,tr('Volvemos al inicio','Tornem a l’inici','Back to the start'),tr('Pero ese momento aún está por llegar.','Però aquest moment encara ha d’arribar.','But that moment is still to come.')),
-    beat('tokens',13,tr('Vuestros tokens','Els vostres tokens','Your tokens'),tr('Ahora recibiréis vuestros tokens. Conservad el vuestro durante toda la partida y seguid a vuestro Game Master en la primera práctica.','Ara rebreu els vostres tokens. Conserveu-lo tota la partida i seguiu el Game Master durant la primera pràctica.','You will now receive your tokens. Keep yours throughout the game and follow your Game Master through the first practice.')),
-    beat('call',7,tr('Despertar la Pirámide','Despertar la Piràmide','Awaken the Pyramid'),tr('Equipo… es hora de despertar la Pirámide.','Equip… és hora de despertar la Piràmide.','Team… it is time to awaken the Pyramid.')),
-    beat('hold',0,tr('Reparto de tokens','Repartiment de tokens','Token handout'),tr('Reparte un token por persona o pareja. Cuando todos lo tengan, abre la pantalla para elegir el nombre del equipo.','Reparteix un token per persona o parella. Quan tothom en tingui, obre la pantalla per triar el nom de l’equip.','Hand out one token per person or pair. Once everyone has one, open the team name screen.')),
-    beat('team-name',0,tr('Elegir el nombre','Triar el nom','Choose a name'),tr('Cuando el grupo decida el nombre, escríbelo en el control y pulsa «Guardar nombre» para mostrarlo.','Quan el grup decideixi el nom, escriu-lo al control i prem «Guardar nombre» per mostrar-lo.','Once the group agrees on a name, enter it in the control panel and click “Guardar nombre” to show it.')),
-    beat('team-name-shown',0,tr('Nombre del equipo','Nom de l’equip','Team name'),tr('El nombre del equipo está en pantalla. Avanza cuando el grupo esté listo para escuchar la explicación.','El nom de l’equip és a la pantalla. Avança quan el grup estigui a punt per escoltar l’explicació.','The team name is on screen. Continue when the group is ready for the briefing.'))
-  ];
+  {
+    "id": "need",
+    "seconds": 14,
+    "label": {
+      "es": "Allí donde hace falta",
+      "ca": "Allà on cal",
+      "eng": "Where it is needed"
+    },
+    "voice": {
+      "es": "Hay lugares donde encender una luz todavía depende de que llegue combustible, de que vuelva la red… o de que alguien encuentre otra solución.",
+      "ca": "Hi ha llocs on encendre un llum encara depèn que arribi combustible, que torni la xarxa… o que algú trobi una altra solució.",
+      "eng": "In some places, switching on a light still depends on fuel arriving, the grid coming back… or someone finding another solution."
+    }
+  },
+  {
+    "id": "prototype",
+    "seconds": 14,
+    "label": {
+      "es": "Un prototipo portátil",
+      "ca": "Un prototip portàtil",
+      "eng": "A portable prototype"
+    },
+    "voice": {
+      "es": "La Pirámide se ha construido para eso: para llevar electricidad allí donde hace falta. Un prototipo diseñado para ser transportado, desplegado y puesto en marcha sobre el terreno.",
+      "ca": "La Piràmide s’ha construït per a això: per portar electricitat allà on cal. Un prototip dissenyat per ser transportat, desplegat i posat en marxa sobre el terreny.",
+      "eng": "That is why the Pyramid was built: to bring electricity where it is needed. A prototype designed to be transported, deployed and started in the field."
+    }
+  },
+  {
+    "id": "terminals",
+    "seconds": 12,
+    "label": {
+      "es": "Diez terminales. Un sistema.",
+      "ca": "Deu terminals. Un sistema.",
+      "eng": "Ten terminals. One system."
+    },
+    "voice": {
+      "es": "Hasta ahora, sus componentes se han probado por separado. Ha llegado el momento de comprobar cómo funciona el conjunto. Y vosotros vais a estar a los mandos.",
+      "ca": "Fins ara, els components s’han provat per separat. Ha arribat el moment de comprovar com funciona el conjunt. I vosaltres sereu als comandaments.",
+      "eng": "Until now, its components have been tested separately. It is time to find out how they work together. And you will be at the controls."
+    }
+  },
+  {
+    "id": "mission",
+    "seconds": 16,
+    "label": {
+      "es": "Vuestra misión",
+      "ca": "La vostra missió",
+      "eng": "Your mission"
+    },
+    "voice": {
+      "es": "Vuestra misión es poner en marcha La Pirámide. Antes, realizaréis una serie de ensayos para comprobar cómo responde el sistema cuando trabajáis con sus diez terminales.",
+      "ca": "La vostra missió és posar en marxa La Piràmide. Abans, fareu una sèrie d’assaigs per comprovar com respon el sistema quan treballeu amb els deu terminals.",
+      "eng": "Your mission is to start the Pyramid. First, you will carry out a series of tests to see how the system responds when you work with its ten terminals."
+    }
+  },
+  {
+    "id": "cooperation",
+    "seconds": 7,
+    "label": {
+      "es": "Encontrad.",
+      "ca": "Trobeu.",
+      "eng": "Find."
+    },
+    "voice": {
+      "es": "Necesitaréis ingenio, memoria, observación y precisión. Pero, sobre todo, tendréis que comunicaros.",
+      "ca": "Necessitareu enginy, memòria, observació i precisió. Però, sobretot, us haureu de comunicar.",
+      "eng": "You will need ingenuity, memory, observation and precision. Above all, you will need to communicate."
+    }
+  },
+  {
+    "id": "cooperation-share",
+    "seconds": 8,
+    "label": {
+      "es": "Compartid.",
+      "ca": "Compartiu.",
+      "eng": "Share."
+    },
+    "voice": {
+      "es": "La información estará repartida. Puede que encontréis la señal que otra persona lleva buscando.",
+      "ca": "La informació estarà repartida. Potser trobareu el senyal que una altra persona busca.",
+      "eng": "Information will be shared across the terminals. You might find the signal someone else is looking for,"
+    }
+  },
+  {
+    "id": "cooperation-alert",
+    "seconds": 8,
+    "label": {
+      "es": "Avisad.",
+      "ca": "Aviseu.",
+      "eng": "Let others know."
+    },
+    "voice": {
+      "es": "O que descubráis dónde hace falta un token y tengáis que avisar a quien lo lleva.",
+      "ca": "O descobrireu on cal un token i haureu d’avisar qui el porta.",
+      "eng": "or discover where a token is needed and alert its owner."
+    }
+  },
+  {
+    "id": "tokens",
+    "seconds": 12,
+    "label": {
+      "es": "Un token por persona",
+      "ca": "Un token per persona",
+      "eng": "One token per person"
+    },
+    "voice": {
+      "es": "Para llevar a cabo vuestra misión disponéis de diez terminales. Cada uno de vosotros recibirá un token, que deberá conservar durante toda la experiencia.",
+      "ca": "Per dur a terme la missió disposeu de deu terminals. Cadascun de vosaltres rebrà un token, que haurà de conservar durant tota l’experiència.",
+      "eng": "You have ten terminals to carry out your mission. Each of you will receive a token to keep throughout the experience."
+    }
+  },
+  {
+    "id": "tools",
+    "seconds": 14,
+    "label": {
+      "es": "Un único equipo",
+      "ca": "Un únic equip",
+      "eng": "One team"
+    },
+    "voice": {
+      "es": "La pantalla compartida os indicará qué necesita cada ensayo. Compartid lo que encontréis, repartid las tareas y coordinad vuestras acciones. Formáis un único equipo y todas vuestras aportaciones cuentan para el mismo resultado.",
+      "ca": "La pantalla compartida us indicarà què necessita cada assaig. Compartiu el que trobeu, repartiu les tasques i coordineu les accions. Formeu un únic equip i totes les aportacions compten per al mateix resultat.",
+      "eng": "The shared screen will show what each test needs. Share what you find, divide the tasks and coordinate your actions. You are one team, and every contribution counts towards the same result."
+    }
+  },
+  {
+    "id": "journey",
+    "seconds": 11,
+    "label": {
+      "es": "Primero, los controles",
+      "ca": "Primer, els controls",
+      "eng": "First, the controls"
+    },
+    "voice": {
+      "es": "Comenzaréis con un Simulacro Inicial para familiarizaros con los controles. Esta primera práctica no tendrá puntuación.",
+      "ca": "Començareu amb un Simulacre Inicial per familiaritzar-vos amb els controls. Aquesta primera pràctica no tindrà puntuació.",
+      "eng": "You will begin with Initial Simulation to get familiar with the controls. This first practice has no score."
+    }
+  },
+  {
+    "id": "points",
+    "seconds": 12,
+    "label": {
+      "es": "Un único marcador",
+      "ca": "Un únic marcador",
+      "eng": "One shared score"
+    },
+    "voice": {
+      "es": "Después empezarán los ensayos. Los puntos que consigáis se sumarán a un único marcador: el resultado de todo el equipo. Cada ensayo superado iluminará una nueva parte de La Pirámide.",
+      "ca": "Després començaran els assaigs. Els punts que aconseguiu se sumaran en un únic marcador: el resultat de tot l’equip. Cada assaig superat il·luminarà una nova part de La Piràmide.",
+      "eng": "Then the tests begin. Your points will add up on one shared scoreboard: the whole team’s result. Each completed test will light up another part of the Pyramid."
+    }
+  },
+  {
+    "id": "finale",
+    "seconds": 13,
+    "label": {
+      "es": "Un minuto. Diez terminales.",
+      "ca": "Un minut. Deu terminals.",
+      "eng": "One minute. Ten terminals."
+    },
+    "voice": {
+      "es": "La última prueba será la Carga Final. Tendréis que mantener los diez terminales activos durante un minuto completo para poner en marcha el prototipo.",
+      "ca": "L’última prova serà la Càrrega Final. Haureu de mantenir els deu terminals actius durant un minut complet per posar en marxa el prototip.",
+      "eng": "The last test is Final Charge. You will need to keep all ten terminals active for a full minute to start the prototype."
+    }
+  },
+  {
+    "id": "call",
+    "seconds": 12,
+    "label": {
+      "es": "Ahora os toca a vosotros",
+      "ca": "Ara us toca a vosaltres",
+      "eng": "Now it is your turn"
+    },
+    "voice": {
+      "es": "Al terminar, conoceréis vuestro resultado conjunto. Hasta aquí llegan las comprobaciones del laboratorio. Ahora os toca a vosotros.",
+      "ca": "En acabar, coneixereu el vostre resultat conjunt. Fins aquí arriben les comprovacions del laboratori. Ara us toca a vosaltres.",
+      "eng": "At the end, you will see your shared result. This is as far as the laboratory checks can take us. Now it is your turn."
+    }
+  },
+  {
+    "id": "hold",
+    "seconds": 0,
+    "label": {
+      "es": "Reparto de tokens",
+      "ca": "Repartiment de tokens",
+      "eng": "Token handout"
+    },
+    "voice": {
+      "es": "Reparte un token por persona. Cada cual lo conserva hasta el final. Cuando todos lo tengan, abre la elección del nombre del equipo.",
+      "ca": "Reparteix un token per persona. Cadascú el conserva fins al final. Quan tothom en tingui, obre la tria del nom de l’equip.",
+      "eng": "Hand out one token per person to keep until the end. Once everyone has one, open the team name screen."
+    }
+  },
+  {
+    "id": "team-name",
+    "seconds": 0,
+    "label": {
+      "es": "Elegir el nombre",
+      "ca": "Triar el nom",
+      "eng": "Choose a name"
+    },
+    "voice": {
+      "es": "Guarda el nombre elegido por el equipo para mostrarlo en pantalla.",
+      "ca": "Desa el nom triat per l’equip per mostrar-lo a la pantalla.",
+      "eng": "Save the team’s chosen name to show it on screen."
+    }
+  },
+  {
+    "id": "team-name-shown",
+    "seconds": 0,
+    "label": {
+      "es": "Nombre del equipo",
+      "ca": "Nom de l’equip",
+      "eng": "Team name"
+    },
+    "voice": {
+      "es": "Avanza cuando el equipo esté listo para conocer los controles.",
+      "ca": "Avança quan l’equip estigui a punt per conèixer els controls.",
+      "eng": "Continue when the team is ready to learn the controls."
+    }
+  }
+];
   // Editorial subtitle groups preserve every word of the approved voice script.
   // Timings are provisional, weighted by reading length inside each visual beat.
   function splitSubtitle(text){
@@ -59,21 +263,10 @@
       });
     }
   }
-  function recording(language){return window.PyramidOpeningRecordings?.[language==='en'?'eng':language]||null;}
-  for(const b of beats){
-    for(const lang of ['ca','es','eng']){
-      const timing=recording(lang)?.beats[b.id];
-      if(timing)b.subtitles[lang]=timing.cues.map(cue=>({...cue,startMs:cue.startMs-timing.startMs,endMs:cue.endMs-timing.startMs}));
-    }
-  }
-  window.PyramidOpeningStory={
-    beats,
-    recording,
-    duration(beat,language){const timing=recording(language)?.beats[beat.id];return timing?timing.endMs-timing.startMs:beat.seconds*1000;},
-    subtitleAt(beat,language,elapsedMs){
-      const lang=language==='en'?'eng':language;
-      return beat?.subtitles?.[lang]?.find(cue=>elapsedMs>=cue.startMs&&elapsedMs<cue.endMs)?.text||'';
-    },
-    forJourney(journey){return beats.filter(b=>b.id!=='quiz'||journey.trivialId).map(b=>({...b}));}
+  const recording=()=>null;
+  window.PyramidOpeningStory={beats,recording,
+    duration:beat=>beat.seconds*1000,
+    subtitleAt(beat,language,elapsedMs){return beat?.subtitles?.[language==='en'?'eng':language]?.find(c=>elapsedMs>=c.startMs&&elapsedMs<c.endMs)?.text||'';},
+    forJourney:()=>beats.map(b=>({...b}))
   };
 })();

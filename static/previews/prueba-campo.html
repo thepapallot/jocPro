@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>La Pirámide · Propuesta visual de la prueba de campo</title>
+  <link rel="icon" href="../images/shared/piramide/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="prueba-campo.css">
+  <link rel="stylesheet" href="token-progreso-real.css">
+</head>
+<body>
+  <header class="review-bar">
+    <div><strong>LA PIRÁMIDE</strong><span>Propuesta visual · Sin conexión al sistema</span></div>
+    <span class="sample-label">MAQUETA · Nombres y resultados de ejemplo</span>
+  </header>
+  <main>
+    <div id="viewport"><div id="stage" aria-label="Propuesta de pantalla"></div></div>
+    <nav class="review-controls" aria-label="Recorrido de la propuesta">
+      <button id="prev" aria-label="Pantalla anterior">←</button>
+      <label for="scene-select">Escena</label><select id="scene-select"></select>
+      <button id="next" aria-label="Pantalla siguiente">→</button>
+      <button id="replay">Repetir entrada</button>
+      <button id="fullscreen">Pantalla completa</button>
+      <output id="count"></output>
+    </nav>
+    <aside id="notes"><p id="direction"></p><p id="voice"></p></aside>
+  </main>
+  <script src="token-progreso-real.js"></script>
+  <script src="prueba-campo.js"></script>
+</body>
+</html>

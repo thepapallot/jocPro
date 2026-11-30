@@ -1,9 +1,9 @@
 /* Recorded session points only; replaying the reveal never writes results. */
 (() => {
   const copy={
-    ca:{title:'Resum de la partida',total:'Puntuació final',breakdown:'Punts per prova',best:'Més punts',missing:'Sense registre',points:'Punts',loading:'Recollint els punts del vostre equip…',done:'Ho heu aconseguit junts.',error:'No s’ha pogut carregar la puntuació.'},
-    es:{title:'Resumen de la partida',total:'Puntuación final',breakdown:'Puntos por prueba',best:'Más puntos',missing:'Sin registro',points:'Puntos',loading:'Recogiendo los puntos de vuestro equipo…',done:'Lo habéis conseguido juntos.',error:'No se ha podido cargar la puntuación.'},
-    eng:{title:'Game summary',total:'Final score',breakdown:'Points by challenge',best:'Most points',missing:'No score recorded',points:'Points',loading:'Collecting your team’s points…',done:'You achieved it together.',error:'The score could not be loaded.'}
+    ca:{title:'El vostre resultat conjunt',total:'Puntuació final',breakdown:'Punts per prova',best:'Més punts',missing:'Sense registre',points:'Punts',loading:'Recollint els punts del vostre equip…',done:'Ho heu aconseguit junts.',error:'No s’ha pogut carregar la puntuació.'},
+    es:{title:'Vuestro resultado conjunto',total:'Puntuación final',breakdown:'Puntos por prueba',best:'Más puntos',missing:'Sin registro',points:'Puntos',loading:'Recogiendo los puntos de vuestro equipo…',done:'Lo habéis conseguido juntos.',error:'No se ha podido cargar la puntuación.'},
+    eng:{title:'Your shared result',total:'Final score',breakdown:'Points by challenge',best:'Most points',missing:'No score recorded',points:'Points',loading:'Collecting your team’s points…',done:'You achieved it together.',error:'The score could not be loaded.'}
   };
   const countMs=4200;
   const valueAt=(total,ms)=>Math.floor(total*(1-Math.pow(1-Math.max(0,Math.min(1,ms/countMs)),3)));
@@ -36,7 +36,7 @@
           <div class="f-score-ring" aria-hidden="true"></div>
           <div class="f-score-particles" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--angle:${i*137.5}deg;--distance:${210+i%5*48}px;--delay:${i%6*35}ms"></i>`).join('')}</div>
           <h2>${t.total}</h2>
-          <div class="f-score-tally"><img class="f-score-coin" src="/static/images/redesign-v2/objects/points-medallion.svg" alt="" width="112" height="112" aria-hidden="true"><p class="f-score-value" aria-live="off">—</p></div>
+          <div class="f-score-tally"><img class="f-score-coin" src="/static/images/shared/gameplay/points-medallion.svg" alt="" width="112" height="112" aria-hidden="true"><p class="f-score-value" aria-live="off">—</p></div>
           <p class="f-score-unit">${t.points}</p>
           <p class="f-score-status" role="status">${t.loading}</p>
         </section>
@@ -101,11 +101,51 @@
       frame=requestAnimationFrame(tick);notify();
     }catch(error){
       if(request.signal.aborted)return;
-      issue=`${error.message} Vuelve a seleccionar el resumen de la partida para reintentar.`;
+      issue=`${error.message} Vuelve a seleccionar «Puntuación final» para reintentar.`;
       console.error('[presentation-score]',error);
       current.dataset.state='error';current.querySelector('.f-score-status').textContent=t.error;
       notify();
     }
   }
-  window.PyramidScore={markup,mount,stop,pause,resultsFor,valueAt,countMs,get issue(){return issue;}};
+  const actions={
+    2:{es:'Avisaros cuando cambian las señales.',ca:'Avisar-vos quan canvien els senyals.',eng:'Alert each other when signals change.'},
+    1:{es:'Compartir las combinaciones que encontráis.',ca:'Compartir les combinacions que trobeu.',eng:'Share the combinations you find.'},
+    8:{es:'Recordar y localizar señales entre todos.',ca:'Recordar i localitzar senyals entre tots.',eng:'Remember and locate signals together.'},
+    3:{es:'Poner en común lo que sabéis antes de responder.',ca:'Posar en comú el que sabeu abans de respondre.',eng:'Share what you know before answering.'},
+    5:{es:'Aportar precisión al resultado común.',ca:'Aportar precisió al resultat comú.',eng:'Contribute accuracy to the shared result.'},
+    12:{es:'Repartiros las acciones y mantenerlas a la vez.',ca:'Repartir-vos les accions i mantenir-les alhora.',eng:'Divide the actions and hold them together.'},
+    4:{es:'Escuchar y acordar el orden de los fragmentos.',ca:'Escoltar i acordar l’ordre dels fragments.',eng:'Listen and agree on the order of fragments.'},
+    6:{es:'Avisaros y sostener el esfuerzo hasta el final.',ca:'Avisar-vos i mantenir l’esforç fins al final.',eng:'Alert each other and keep going to the end.'}
+  };
+  const recapCopy={
+    es:{title:'Vuestra prueba de campo.',lead:'El resultado de cada ensayo y vuestra forma de colaborar.',loading:'Recogiendo los resultados…',missing:'Sin resultado registrado',points:'puntos',total:'Total registrado',error:'No se han podido cargar los resultados.'},
+    ca:{title:'La vostra prova de camp.',lead:'El resultat de cada assaig i la vostra manera de col·laborar.',loading:'Recollint els resultats…',missing:'Sense resultat registrat',points:'punts',total:'Total registrat',error:'No s’han pogut carregar els resultats.'},
+    eng:{title:'Your field test.',lead:'The result of each test and how you worked together.',loading:'Collecting results…',missing:'No recorded result',points:'points',total:'Recorded total',error:'The results could not be loaded.'}
+  };
+  function summaryMarkup(language){const t=recapCopy[language];return `<div class="e-recap" data-state="loading"><h1>${t.title}</h1><p class="e-recap-intro">${t.lead}</p><p class="e-recap-status" role="status">${t.loading}</p><div class="e-recap-grid"></div><div class="e-recap-foot"></div></div>`;}
+  const totalFor=(data,id,tutorialId)=>resultsFor(data,id,tutorialId).total;
+  async function mountSummary(element,id,tutorialId,order,language,notify){
+    stop();root=element;issue='';const current=root,t=recapCopy[language],request=new AbortController();controller=request;
+    try{
+      if(!Number.isSafeInteger(id)||id<=0)throw new Error('No hay una sesión identificada para consultar sus resultados.');
+      const response=await fetch(`/test/session/${id}`,{cache:'no-store',signal:request.signal});
+      if(!response.ok)throw new Error(`No se pueden consultar los resultados (HTTP ${response.status}).`);
+      const result=resultsFor(await response.json(),id,tutorialId,order);
+      if(request.signal.aborted||root!==current)return;
+      const grid=current.querySelector('.e-recap-grid');
+      grid.style.gridTemplateColumns=`repeat(${result.rows.length>8?3:2},1fr)`;
+      for(const row of result.rows){
+        const article=document.createElement('article');article.className='e-recap-row';
+        const content=document.createElement('div'),name=document.createElement('h2'),action=document.createElement('p'),value=document.createElement('div'),unit=document.createElement('small');
+        name.textContent=PyramidPuzzleNames.name(row.puzzleId,language);
+        action.textContent=actions[row.puzzleId]?.[language]||'';
+        value.className='e-recap-points';value.textContent=row.points===null?'—':new Intl.NumberFormat(language==='eng'?'en-GB':language).format(row.points);
+        unit.textContent=row.points===null?t.missing:t.points;value.append(unit);content.append(name,action);article.append(content,value);grid.append(article);
+      }
+      current.dataset.state='complete';current.querySelector('.e-recap-status').hidden=true;
+      current.querySelector('.e-recap-foot').textContent=`${t.total}: ${new Intl.NumberFormat(language==='eng'?'en-GB':language).format(result.total)} ${t.points}`;
+      notify();
+    }catch(error){if(request.signal.aborted)return;issue=error.message;current.dataset.state='error';current.querySelector('.e-recap-status').textContent=t.error;notify();}
+  }
+  window.PyramidScore={markup,mount,summaryMarkup,mountSummary,resultsFor,actions,stop,pause,totalFor,valueAt,countMs,get issue(){return issue;}};
 })();

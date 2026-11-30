@@ -13,14 +13,14 @@
 <body>
 <main>
   <small>LA PIRÁMIDE · CIERRE FINAL</small>
-  <h1>Este momento<br>es vuestro.</h1>
-  <p>Primero la carga con luces y sonido, después el mensaje con subtítulos. Catalán: 60,4 segundos con locución. Castellano: 78 segundos provisionales, con locución pendiente.</p>
-  <p><label>Idioma <select id="language"><option value="es">Castellano</option><option value="ca">Català</option></select></label></p>
-  <p>Después del mensaje aparece el recuento final; Foto abre la composición estable. Sin una sesión identificada, esta previsualización no inventa una puntuación. Pulsa <strong>Esc</strong> para mostrar los controles.</p>
+  <h1>La Pirámide<br>está en marcha.</h1>
+  <p>Primero se ilumina el token; después se enciende la bombilla de la introducción. Secuencia de 42 segundos con música y subtítulos, en tres idiomas. Las nuevas locuciones están pendientes.</p>
+  <p><label>Idioma <select id="language"><option value="es">Castellano</option><option value="ca">Català</option><option value="eng">English</option></select></label></p>
+  <p>Después del mensaje aparecen el resumen de ensayos y el recuento final; Foto abre la composición estable. Sin una sesión identificada, esta previsualización no inventa una puntuación. Pulsa <strong>Esc</strong> para mostrar los controles.</p>
   <button id="play">Ver el cierre</button><button id="photo" class="secondary">Ver la foto final</button>
   <p>Previsualización aislada. No inicia partidas ni modifica sesiones.</p>
 </main>
-<div id="screen"><iframe title="Cierre final de La Pirámide" allow="autoplay; fullscreen"></iframe><div id="bar" hidden><button id="pause">Pausar</button><button id="restart">Repetir</button><button id="show-photo">Foto</button><button id="hide">Ocultar controles</button><button id="back">Salir</button></div></div>
+<div id="screen"><iframe title="Cierre final de La Pirámide" allow="autoplay; fullscreen"></iframe><div id="bar" hidden><button id="pause">Pausar</button><button id="restart">Repetir</button><button id="show-summary">Resumen</button><button id="show-score">Total</button><button id="show-photo">Foto</button><button id="hide">Ocultar controles</button><button id="back">Salir</button></div></div>
 <script>
 const frame=document.querySelector('iframe'),screen=document.getElementById('screen'),bar=document.getElementById('bar');
 let state=null,wantPhoto=false,opening=false;
@@ -33,14 +33,16 @@ async function start(photo){
 addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='pyramid-presentation-state')return;
   state=e.data;document.getElementById('pause').textContent=state.autoPaused?'Reanudar':'Pausar';document.getElementById('pause').disabled=!state.automatic;
-  if(opening){opening=false;if(wantPhoto)send('step',2);}
+  if(opening){opening=false;if(wantPhoto)send('step',3);}
 });
 frame.addEventListener('load',()=>{try{frame.contentDocument.addEventListener('keydown',e=>{if(e.key==='Escape')bar.hidden=false;});}catch{}});
 document.getElementById('play').onclick=()=>start(false);
 document.getElementById('photo').onclick=()=>start(true);
 document.getElementById('pause').onclick=()=>send('pause');
 document.getElementById('restart').onclick=()=>send('restart');
-document.getElementById('show-photo').onclick=()=>send('step',2);
+document.getElementById('show-summary').onclick=()=>send('step',1);
+document.getElementById('show-score').onclick=()=>send('step',2);
+document.getElementById('show-photo').onclick=()=>send('step',3);
 document.getElementById('hide').onclick=()=>{bar.hidden=true;frame.contentWindow.focus();};
 document.getElementById('back').onclick=()=>{frame.src='about:blank';screen.classList.remove('playing');if(document.fullscreenElement)document.exitFullscreen();};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&screen.classList.contains('playing'))bar.hidden=false;});

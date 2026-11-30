@@ -13,9 +13,9 @@ const result=points=>({session:{session_id:7},puzzles:points.map(([puzzle_num,to
 const ok=data=>({ok:true,json:async()=>data});
 test('final tally reuses the authorized points coin, without replacing the number',()=>{
  const {api}=setup();
- assert.match(api.markup('ca'),/images\/redesign-v2\/objects\/points-medallion\.svg/);
+ assert.match(api.markup('ca'),/images\/shared\/gameplay\/points-medallion\.svg/);
  assert.match(api.markup('ca'),/f-score-value/);
- assert.match(api.markup('ca'),/Resum de la partida/);
+ assert.match(api.markup('ca'),/El vostre resultat conjunt/);
 });
 test('sums only recorded points in the addressed session, excluding practice and unscored rounds',()=>{
  const {api}=setup();
@@ -83,4 +83,15 @@ test('the summary shows recorded zero, missing scores and localized highlights',
   assert.match(h.list.innerHTML,new RegExp(missing));
   assert.match(h.list.innerHTML,new RegExp(`data-puzzle="6" data-best="true"[\\s\\S]*?${best}`));
  }
+});
+
+
+test('summary follows configured order, aggregates repeated records and distinguishes zero from missing',()=>{
+ const {api}=setup();
+ const data=result([[11,999],[4,null],[4,85],[4,10],[3,140],[6,0],[12,null]]);
+ const summary=api.resultsFor(data,7,11,[2,3,4,12,6]);
+ assert.equal(summary.total,235);
+ assert.deepEqual(Array.from(summary.rows,({puzzleId,points})=>({puzzleId,points})),[{puzzleId:2,points:null},{puzzleId:3,points:140},{puzzleId:4,points:95},{puzzleId:12,points:null},{puzzleId:6,points:0}]);
+ assert.throws(()=>api.resultsFor(data,8,11,[2,3,4,12,6]),/partida/);
+ assert.equal(summary.rows.reduce((n,r)=>n+(r.points||0),0),summary.total);
 });
