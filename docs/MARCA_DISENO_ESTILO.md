@@ -362,7 +362,7 @@ sustituye el acabado anterior en la experiencia de jugadores.
 - Tablero: diez espacios en cinco columnas y dos filas, número y token en su
   cabecera y dos formas debajo. Material neutro oscuro y mayor presencia de
   los números; símbolos, orden de llegada y resultados confirmados intactos.
-  Cabecera compacta con intento, instrucciones, tiempo, moneda y puntos en juego.
+  Cabecera compacta con instrucciones, tiempo, moneda y puntos en juego.
 - Revelados suaves de 400 ms en la explicación; entrada escalonada de símbolo,
   nombre y textos de bienvenida, que queda estable al cabo de un segundo.
   Sin bucles nuevos. Movimiento reducido presenta el estado estable. La moneda
@@ -446,7 +446,7 @@ por tarjetas está verificado en `output/tarjetas-secuenciales/`. Visor local:
 
 **Continuación autorizada e implementada el 25 noviembre 2026:** aplicar al
 tablero de Memoria el acabado de tarjetas aprobado para las explicaciones.
-Cabecera con nombre, intento, puntos y pirámide; una franja independiente
+Cabecera con nombre, puntos y pirámide; una franja independiente
 destaca la instrucción vigente, su aclaración y el reloj en ámbar cuando existe.
 Las diez tarjetas conservan cinco columnas y dos filas, con el número del token
 arriba y sus dos formas debajo. Bordes de 18 px, grafito satinado y separadores
@@ -1175,7 +1175,8 @@ Memoria Extrema. Demostración aislada:
   Excepción de movimiento aprobada expresamente para esta moneda; con
   movimiento reducido permanece estática. No sustituye al token, las pistas
   ni el logo. No extenderla a otros puzzles sin revisar sus cabeceras.
-- El número de intento permanece bajo el nombre, sin duplicar la puntuación.
+- El nombre de la prueba encabeza el tablero; los puntos en juego tienen su
+  propio espacio.
   La instrucción central y el tablero conservan su espacio. El ámbar sigue
   reservado para el tiempo.
 - La cifra sigue el estado real de puntos disponibles, incluida su recuperación
@@ -1187,6 +1188,16 @@ No cambian las reglas de puntuación, las pistas ni la explicación del GM.
 Pantalla real comprobada con estados simulados en navegador a 1920 × 1080 y
 1280 × 720, con etiqueta de puntos en los tres idiomas, giro y movimiento
 reducido. Sin conexión al broker ni al hardware; validación en sala pendiente.
+
+### Aviso del último intento
+
+Decisión del 30 noviembre 2026, implementada: los jugadores dejan de ver el
+contador numérico de intentos en Memoria Extrema y Pulso de Tiempo. En los
+dos últimos segundos de la pausa existente antes del último intento, una
+pantalla roja muestra «ÚLTIM INTENT», «ÚLTIMO INTENTO» o «LAST ATTEMPT», según
+el idioma de la sesión. El juego conserva sus tiempos, puntuación y señales
+de los terminales. Si se agotan los intentos, el cierre indica el estado y
+los cero puntos. El GM conserva la información sobre el límite en sus notas.
 
 ### Pantalla de puntuación antes de empezar
 
@@ -1247,6 +1258,16 @@ Movimiento reducido muestra el resultado y todos los textos sin animaciones.
 Los ejemplos no leen ni escriben resultados. El GM conserva las reglas
 completas y decide cuándo iniciar; Pulso mantiene su preparación propia,
 sin añadirle la cuenta atrás de presentación.
+
+Corrección visual del 30 noviembre 2026: en los ejemplos de pérdida, la
+cifra inicial se separa en seis fragmentos de sus propios dígitos, se dispersa
+con un pulso rojo y desaparece antes de que entre la cifra resultante. La
+separación permite leer cada valor por sí solo. QUIZ conserva su transición
+de ganancia en menta y la moneda conserva su giro.
+
+La frase principal de la regla se presenta en Inter seminegrita a 56 px en
+el canvas de 1080p. El texto se reparte en líneas equilibradas cuando hace
+falta y la línea de puntos mantiene su jerarquía secundaria.
 
 **Corrección editorial del 29 noviembre 2026:** no mostrar en ningún caso
 el mínimo que puede conseguir el equipo en las explicaciones de puntuación.

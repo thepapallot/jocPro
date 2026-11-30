@@ -300,7 +300,6 @@ body.pyramid-game.game-surface[data-puzzle="8"] #p8-shell::before {
 body.pyramid-game.game-surface[data-puzzle="8"] .game-corner-hud { inset: 18px 44px auto; height: 58px; }
 body.pyramid-game.game-surface[data-puzzle="8"] .game-corner-identity { max-width: 350px; }
 body.pyramid-game.game-surface[data-puzzle="8"] .game-corner-identity h1 { font: 700 36px/1.1 var(--a-display); letter-spacing: .01em; }
-body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction-step { top: 66px; left: 44px; font: 500 18px/1.3 var(--a-data); letter-spacing: 0; }
 body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction { left: 405px; right: 435px; top: 18px; grid-template-columns: 1fr; grid-template-areas: 'heading' 'detail' 'track'; }
 body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction-title { font: 700 36px/1.15 var(--a-display); letter-spacing: .015em; }
 body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction-detail { font: 400 22px/1.3 var(--a-text); }

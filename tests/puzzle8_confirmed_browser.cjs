@@ -76,9 +76,7 @@ const inspect = () => inner(`(()=>{
             await until('!!document.getElementById("game-shell-frame")?.contentWindow.auditStreams?.length');
             await inner('w.document.fonts.ready');
             await push({phase: 'numbers', attempt: 3, max_attempts: 10, available_points: 80});
-            assert.ok((await inner("w.document.getElementById('p8-instruction-step').textContent")).includes('3/10'));
             assert.equal(await inner("w.document.getElementById('p8-points-value').textContent"), '80');
-            assert.notEqual(await inner("w.getComputedStyle(w.document.getElementById('p8-instruction-step')).display"), 'none');
             assert.equal(await inner("w.document.querySelector('.points-hud-label').textContent"),
                 {ca: 'PUNTS EN JOC', es: 'PUNTOS EN JUEGO', eng: 'POINTS AT STAKE'}[lang]);
             assert.equal(await inner("w.getComputedStyle(w.document.querySelector('.points-coin-body')).animationName"), 'points-coin-turn');
@@ -110,7 +108,7 @@ const inspect = () => inner(`(()=>{
                 const layout = await inner(`(()=>{
                     // Measure the visible content, including the phase instruction
                     // and countdown, inside the scaled game canvas.
-                    const nodes=[...w.document.querySelectorAll('.p8-frame,.p8-answer-content,#p8-instruction-title,#p8-countdown:not([hidden]),#p8-instruction-detail,#p8-instruction-step,#p8-points,#p8-points-value,.points-hud-label')];
+                    const nodes=[...w.document.querySelectorAll('.p8-frame,.p8-answer-content,#p8-instruction-title,#p8-countdown:not([hidden]),#p8-instruction-detail,#p8-points,#p8-points-value,.points-hud-label')];
                     return {overflow:nodes.filter(n=>{const r=n.getBoundingClientRect();return r.left<0||r.right>w.innerWidth+1||r.bottom>w.innerHeight+1||n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1}).map(n=>({node:n.className||n.id,width:n.clientWidth,scrollWidth:n.scrollWidth,height:n.clientHeight,scrollHeight:n.scrollHeight,bounds:n.getBoundingClientRect().toJSON()})),
                     missingImages:[...w.document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)};
                 })()`);
@@ -205,7 +203,7 @@ const inspect = () => inner(`(()=>{
             })()`);
             assert.equal(exhausted.visible, true);
             assert.equal(exhausted.title, {ca: 'INTENTS ESGOTATS', es: 'INTENTOS AGOTADOS', eng: 'NO ATTEMPTS LEFT'}[lang]);
-            assert.equal(exhausted.score, {ca: '10 intents · 0 punts', es: '10 intentos · 0 puntos', eng: '10 attempts · 0 points'}[lang]);
+            assert.equal(exhausted.score, {ca: '0 punts', es: '0 puntos', eng: '0 points'}[lang]);
             assert.equal(exhausted.victory, false);
             assert.deepEqual(exhausted.overflow, []);
             assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds'), earned);

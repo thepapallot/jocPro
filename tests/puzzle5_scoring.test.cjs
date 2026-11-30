@@ -9,7 +9,7 @@ function chrono(nextId = 12, snapshot = {}) {
     const sounds = [], victories = [], navigations = [], countdowns = [];
     const requests = [];
     let rejectSnapshot = false;
-    let stream, timerId = 0;
+    let stream, timerId = 0, now = Date.now();
     const element = id => {
         if (!elements.has(id)) elements.set(id, {
             textContent: '', hidden: true, style: {}, dataset: {},
@@ -31,7 +31,7 @@ function chrono(nextId = 12, snapshot = {}) {
         window, document: {getElementById: element,
             querySelectorAll: selector => selector === '.player-box' ? boxes : [],
             addEventListener: (name, handler) => {listeners[name] = handler;}},
-        console: {log() {}, warn() {}, error() {}}, Date,
+        console: {log() {}, warn() {}, error() {}}, Date: {now: () => now},
         Audio: class {constructor(url) {this.url = url;} play() {sounds.push(this.url); return Promise.resolve();}},
         EventSource: class {constructor() {stream = this;}},
         fetch: url => {
@@ -49,10 +49,34 @@ function chrono(nextId = 12, snapshot = {}) {
     listeners.DOMContentLoaded();
     return {window, boxes, element, timers, sounds, victories, navigations, countdowns,
         requests, failNextSnapshot: () => {rejectSnapshot = true;},
+        advance(ms) {now += ms; for (const {fn} of [...timers.values()]) fn();},
         open: () => stream.onopen(),
         push: data => window.puzzle5Debug.push(data),
         sse: data => stream.onmessage({data: JSON.stringify({puzzle_id: 5, ...data})})};
 }
+
+test('only the final retry shows an alert in the last two seconds of preparation', () => {
+    const game = chrono();
+    const warning = game.element('last-attempt-warning');
+    const retry = {round: 1, total_rounds: 1, waiting: true, active_round: false,
+        countdown_message: 'Ronda 1 reinicia en 9 segundos', waiting_seconds: 9, max_attempts: 10};
+    game.sse({...retry, attempt: 8});
+    game.advance(7500);
+    assert.equal(warning.hidden, true);
+    game.sse({...retry, attempt: 9});
+    game.advance(6999);
+    assert.equal(warning.hidden, true);
+    game.advance(1);
+    assert.equal(warning.hidden, false);
+    game.advance(1999);
+    assert.equal(warning.hidden, false);
+    game.advance(1);
+    assert.equal(warning.hidden, true);
+    game.sse({...retry, attempt: 9, waiting_seconds: 1});
+    assert.equal(warning.hidden, false);
+    game.sse({round: 1, round_start: true, active_round: true, attempt: 10});
+    assert.equal(warning.hidden, true);
+});
 
 test('every event updates authoritative attempt/points and margin, including preparation snapshots', () => {
     const game = chrono();
@@ -60,7 +84,6 @@ test('every event updates authoritative attempt/points and margin, including pre
         waiting_seconds: 9, attempt: 4, max_attempts: 10, available_points: 70, limit: 22};
     game.push(state);
     game.sse(state);
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 4/10');
     assert.equal(game.element('p5-points-value').textContent, '70');
     assert.equal(game.element('p5-preparation-limit').textContent, '22 S');
     assert.equal(game.element('error-limit-text').textContent, '22 S');
@@ -82,7 +105,6 @@ test('initial five-second preparation and nine-second retry remain distinct', ()
     game.window.puzzle5Debug.countdown(9, null, 2);
     assert.equal(game.element('p5-countdown-value').textContent, '9 s');
     assert.equal(game.element('p5-preparation-limit').textContent, '14 S');
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 2/10');
     assert.equal(game.element('p5-points-value').textContent, '90');
     game.push({waiting: true, round: 1, countdown_deadline: (Date.now() + 3200) / 1000});
     assert.equal(game.element('p5-countdown-value').textContent, '4 s');
@@ -102,8 +124,6 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
     game.push(exhausted);
     assert.equal(game.element('p5-exhausted-screen').hidden, false);
     assert.equal(game.element('puzzle5-shell').style.display, 'none');
-    assert.equal(game.element('p5-exhausted-score').textContent, '10 intentos · 0 puntos');
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 10/10');
     assert.equal(game.element('p5-points-value').textContent, '0');
     assert.deepEqual(game.navigations, []);
     assert.deepEqual(game.victories, []);
@@ -143,7 +163,6 @@ test('successful result is not victory; puzzle_solved starts shared celebration 
     const game = chrono();
     game.window.puzzle5Debug.success(10, 40);
     assert.equal(game.element('error-text').textContent, '40.0 / 46');
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 10/10');
     assert.equal(game.element('p5-points-value').textContent, '10');
     assert.deepEqual(game.victories, []);
     game.push({round_result: {success: true, total: 40, limit: 46}, puzzle_solved: true});
@@ -155,7 +174,6 @@ test('successful result is not victory; puzzle_solved starts shared celebration 
 test('other puzzle payloads do not alter chrono state', () => {
     const game = chrono();
     game.push({puzzle_id: 8, attempt: 10, available_points: 0, puzzle_exhausted: true, auto_advance: true});
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 1/10');
     assert.equal(game.element('p5-points-value').textContent, '100');
     assert.deepEqual(game.navigations, []);
 });
@@ -166,12 +184,10 @@ test('reconnection reloads current scoring after the idempotent start request', 
     const game = chrono(12, state);
     game.open();
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 2/10');
     assert.equal(game.element('p5-points-value').textContent, '90');
     Object.assign(state, {attempt: 4, available_points: 70, limit: 22});
     game.open();
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(game.element('streak-attempt').textContent, 'INTENTO 4/10');
     assert.equal(game.element('p5-points-value').textContent, '70');
     assert.equal(game.element('error-limit-text').textContent, '22 S');
     assert.deepEqual(game.requests, ['/start_puzzle/5', '/current_state',

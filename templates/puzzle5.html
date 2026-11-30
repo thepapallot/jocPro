@@ -14,7 +14,6 @@
     <aside id="time-brief" class="time-panel">
         <div id="streak-panel">
             <div id="streak" role="status" aria-live="polite" aria-atomic="true">
-                <span id="streak-attempt">INTENTO 1/10</span>
                 <div id="p5-points" class="points-hud">
                     <span class="points-coin" aria-hidden="true">
                         <span class="points-coin-body">
@@ -102,7 +101,7 @@
 </div>
 <section id="p5-exhausted-screen" hidden aria-live="polite">
     <h2 data-i18n="game.memoryExhausted">INTENTOS AGOTADOS</h2>
-    <p id="p5-exhausted-score">10 intentos · 0 puntos</p>
+    <p id="p5-exhausted-score" data-i18n="game.memoryExhaustedScore">0 puntos</p>
     <p data-i18n="game.memoryExhaustedNext">Continuamos con el siguiente nivel</p>
 </section>
 {% endblock %}

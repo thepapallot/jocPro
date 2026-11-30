@@ -53,6 +53,15 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
     await send('start');await delay(100);
     assert.equal(await inner('!!w.document.querySelector(".p-countdown")'),false,'cannot start before scoring');
     await send('next');await delay(250);
+    if(width===1920&&puzzle!==3){
+     await until('document.getElementById("game-shell-frame").contentDocument?.querySelector(".mscore")?.dataset.state==="break"');
+     const broken=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {
+       original:w.getComputedStyle(root.querySelector('.mscore-number-from')).visibility,
+       result:w.getComputedStyle(root.querySelector('.mscore-number-next')).visibility,
+       fragments:root.querySelectorAll('.mscore-fragment').length
+     };})()`);
+     assert.deepEqual(broken,{original:'hidden',result:'hidden',fragments:6});
+    }
     await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".mscore")?.dataset.state==="settled"');
     await delay(600);
     const rule=await fit('.mscore','.p-screen');
