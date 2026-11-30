@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Piràmide · Nova identitat del token</title>
+  <link rel="icon" href="../images/shared/piramide/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/piramide-token-preview.css">
+  <script src="../js/piramide-token-preview.js" defer></script>
+</head>
+<body>
+  <header class="review-tools">
+    <span class="review-label">PROPOSTA VISUAL <small>Sense connexió a la partida</small></span>
+    <nav aria-label="Maquetes">
+      <button data-scene="welcome" aria-pressed="true">01 · Benvinguda</button>
+      <button data-scene="briefing" aria-pressed="false">02 · Explicació</button>
+      <button data-scene="celebration" aria-pressed="false">03 · Celebració</button>
+    </nav>
+    <div id="briefing-tools" class="scene-tools" hidden>
+      <button id="previous" aria-label="Pas anterior">←</button>
+      <span id="step-label" role="status"></span>
+      <button id="next" aria-label="Pas següent">→</button>
+    </div>
+    <div id="celebration-tools" class="scene-tools" hidden>
+      <label for="progress">Reptes simulats</label>
+      <select id="progress" aria-label="Reptes superats simulats"></select>
+      <button id="replay">Repetir llum</button>
+    </div>
+    <a id="clean-link" href="?scene=welcome&amp;clean=1" target="_blank" rel="noopener">Només pantalla ↗</a>
+  </header>
+  <main id="viewport">
+    <div id="stage">
+      <section id="welcome" class="scene" aria-label="Benvinguda">
+        <div class="welcome-light" aria-hidden="true"></div>
+        <header class="identity"><img src="../images/shared/piramide/simbol.svg" alt=""><span>LA PIRÀMIDE</span></header>
+        <div class="welcome-copy">
+          <span class="eyebrow">Un únic equip</span>
+          <h1><span>LA</span>PIRÀMIDE</h1>
+          <p>El repte és de tots.</p>
+          <div class="double-rule" aria-hidden="true"><i></i><i></i></div>
+        </div>
+        <div class="welcome-object"><img src="../images/shared/piramide/token-principal.webp" alt="Token de La Piràmide amb maons grafit i dues franges blava i lila"></div>
+        <footer class="welcome-footer"><span>Deu terminals. Un únic equip.</span><span>Benvinguts</span></footer>
+      </section>
+      <section id="briefing" class="scene" aria-label="Explicació de Memòria Extrema" hidden>
+        <header class="briefing-heading"><div><span class="eyebrow">El repte</span><h1>Memòria Extrema</h1></div><img src="../images/shared/piramide/simbol.svg" alt="La Piràmide"></header>
+        <div class="objective"><span>OBJECTIU</span><p>Recordar les formes i els seus colors.</p></div>
+        <div class="cards">
+          <article class="action-card" data-card="1"><span class="card-number">01</span><div class="card-art"><img src="../images/shared/piramide/token-principal.webp" alt="Token"></div><h2>Busqueu</h2><p>el vostre token</p></article>
+          <article class="action-card" data-card="2"><span class="card-number">02</span><div class="card-art"><img class="alpha" src="../images/redesign-v2/memory-3d/alpha-red-pedestal.png" alt="Exemple d’alfa vermella"></div><h2>Memoritzeu</h2><p>les formes i els seus colors</p></article>
+          <article class="action-card" data-card="3"><span class="card-number">03</span><div class="card-art"><img src="../images/redesign-v2/objects/terminal_box.png" alt="Terminal amb símbols"></div><h2>Busqueu</h2><p>les formes</p></article>
+          <article class="action-card" data-card="4"><span class="card-number">04</span><div class="card-art"><img class="buttons" src="../images/redesign-v2/objects/buttons_panel_front.png" alt="Panel de sis botons de colors"></div><h2>Introduïu</h2><p>els colors</p></article>
+        </div>
+        <footer class="score-rule"><span>PUNTUACIÓ</span><p>100 punts al primer intent. −10 per intent fallit. Si fallen els 10 intents: 0 punts.</p></footer>
+        <div id="attention" class="attention" role="region" aria-label="Atenció" hidden><div><span class="eyebrow">Memòria Extrema</span><h2>Atenció</h2><p>Les formes es poden introduir en qualsevol ordre.</p><p>Per superar el repte, tots heu d’encertar les formes i els colors.</p></div></div>
+      </section>
+      <section id="celebration" class="scene" aria-label="Celebració de Memòria Extrema" hidden>
+        <header class="identity"><img src="../images/shared/piramide/simbol.svg" alt=""><span>LA PIRÀMIDE</span></header>
+        <div class="celebration-copy"><span class="eyebrow">Memòria Extrema</span><h1>Memòria<br>d’equip!</h1><p>Ho heu fet possible junts.</p><div class="double-rule" aria-hidden="true"><i></i><i></i></div></div>
+        <div class="celebration-art" id="progress-art" aria-label="Progrés simulat de la piràmide"></div>
+        <div class="celebration-floor" aria-hidden="true"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

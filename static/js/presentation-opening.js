@@ -2,7 +2,7 @@
 (() => {
   const L=(lang,ca,es,en)=>lang==='ca'?ca:lang==='es'?es:en;
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-  const pyramid=(cls='o-pyramid')=>PyramidLogo.markup({className:cls,progress:0,cyan:'#39d6e5',pink:'#dc68a7',bloom:.35});
+  const pyramid=(cls='o-pyramid')=>PyramidLogo.markup({className:cls,progress:0,cyan:'#79ccfb',pink:'#bc9cef',bloom:.35});
   const title=t=>t?`<h1 class="o-title">${t}</h1>`:'';
   const dust=()=>`<div class="o-atmosphere" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--x:${(i*137)%1820}px;--y:${(i*197)%780}px;--i:${i}"></i>`).join('')}</div>`;
   function terminals(c,screen){

@@ -112,7 +112,7 @@
   function markup(c,screen,lang='es'){
     setLanguage(lang);
     const progress=100*(c.completed||0)/(c.total||1);
-    const logo=PyramidLogo.markup({className:'f-pyramid',progress,cyan:'#39d6e5',pink:'#dc68a7','progress-color':'#71e7db',bloom:.48});
+    const logo=PyramidLogo.markup({className:'f-pyramid',progress,cyan:'#79ccfb',pink:'#bc9cef','progress-color':'#71e7db',bloom:.48});
     return `<div class="f-cinema ${screen==='thanks'?'f-photo':''}" data-shot="charge" data-before="${100*(c.previous||0)/(c.total||1)}" data-after="${progress}">
       <div class="f-atmosphere" aria-hidden="true"><div class="f-aura"></div><div class="f-rays"></div><div class="f-horizon"></div>${Array.from({length:32},(_,i)=>`<i class="f-mote" style="--x:${90+(i*173)%1740}px;--y:${75+(i*139)%690}px;--size:${i%4===0?4:2}px"></i>`).join('')}</div>
       <div class="f-visual"><canvas class="f-effects" width="1920" height="860" aria-hidden="true"></canvas><div class="f-monument">${logo}<div class="f-floor" aria-hidden="true"></div></div>
@@ -132,22 +132,22 @@
       nodes.newCount=Math.round(nodes.bricks.length*Number(root.dataset.after)/100);
       nodes.complete=Number(root.dataset.after)>=100;
       const svg=root.querySelector('.f-pyramid'),clip=svg.querySelector('clipPath').id;
+      const outline=svg.querySelector('.pyramid-outline').getAttribute('d');
       // Keep the master geometry: the wave is clipped to its existing masonry face.
       svg.insertAdjacentHTML('beforeend',`<defs>
         <linearGradient id="${clip}-wave" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#71e7db" stop-opacity="0"/><stop offset=".62" stop-color="#71e7db" stop-opacity=".42"/><stop offset=".84" stop-color="#f3eee4" stop-opacity=".9"/><stop offset="1" stop-color="#f3eee4" stop-opacity="0"/></linearGradient>
         <radialGradient id="${clip}-summit"><stop stop-color="#f3eee4" stop-opacity=".8"/><stop offset=".2" stop-color="#71e7db" stop-opacity=".38"/><stop offset="1" stop-color="#71e7db" stop-opacity="0"/></radialGradient>
       </defs><g aria-hidden="true" class="f-awakening">
         <g clip-path="url(#${clip})"><rect class="f-awakening-wave" x="100" y="729" width="824" height="125" fill="url(#${clip}-wave)" opacity="0"/></g>
-        <path class="f-awakening-rim" d="M512 150 110 729H914Z" fill="none" stroke="#b5fff0" stroke-width="3" opacity="0"/>
-        <circle class="f-awakening-summit" cx="512" cy="150" r="85" fill="url(#${clip}-summit)" opacity="0"/>
+        <path class="f-awakening-rim" d="${outline}" fill="none" stroke="#b5fff0" stroke-width="3" opacity="0"/>
+        <circle class="f-awakening-summit" cx="${svg.dataset.summitX}" cy="${svg.dataset.summitY}" r="85" fill="url(#${clip}-summit)" opacity="0"/>
       </g>`);
       nodes.wave=svg.querySelector('.f-awakening-wave');nodes.rim=svg.querySelector('.f-awakening-rim');nodes.summit=svg.querySelector('.f-awakening-summit');
-      nodes.heights=nodes.bricks.map(brick=>{const box=brick.querySelector('.progress-fill').getBBox();return (729-box.y-box.height/2)/579;});
+      nodes.heights=nodes.bricks.map(brick=>(Number(svg.dataset.faceBottom)-PyramidLogo.center(brick).y)/(Number(svg.dataset.faceBottom)-Number(svg.dataset.faceTop)));
       nodes.awarded=nodes.bricks.slice(nodes.oldCount,nodes.newCount);
       nodes.hits=nodes.awarded.map((_,i)=>1900+3700*(i+1)/Math.max(1,nodes.awarded.length));
       nodes.targets=nodes.awarded.map(brick=>{
-        const box=brick.querySelector('.progress-fill').getBBox(),y=box.y+box.height/2,edge=512-(y-150)*402/579;
-        const x=(Math.max(box.x,edge)+Math.min(box.x+box.width,1024-edge))/2;
+        const {x,y}=PyramidLogo.center(brick);
         return {x:960+((x-40)*920/944-460)*1.05,y:410+((y-92)*920/944-690*920/944/2)*1.05};
       });
     }

@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **25 noviembre
+Referencia editorial vigente del proyecto. Última actualización: **28 noviembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -124,14 +124,17 @@ Referencias de tono, sujetas a las reglas de cada juego:
 
 ## Identidad visual
 
-Fondo oscuro grafito, texto blanco cálido y acentos cian y magenta. Titulares
+Fondo oscuro grafito, texto blanco cálido y acentos azul claro y lila, tomados
+del token impreso. Los colores funcionales de cada prueba se conservan. Titulares
 contundentes y una pirámide de bloques reconocible. Marketing y pantallas comparten
 la misma familia. La espectacularidad se concentra en momentos de apertura y logro;
 durante el puzzle manda la lectura del tablero.
 
 ### Pirámide
 
-Maestro: [`static/branding/piramide-vector.svg`](../static/branding/piramide-vector.svg).
+Maestro: [`static/images/shared/piramide/simbol-progres.svg`](../static/images/shared/piramide/simbol-progres.svg).
+`static/branding/piramide-vector.svg` es un enlace de compatibilidad al mismo maestro,
+sin una segunda copia del recurso.
 Componente: [`static/js/pyramid-logo.js`](../static/js/pyramid-logo.js).
 
 - Escalar proporcionalmente; no recortar cúspide ni deformar base.
@@ -150,14 +153,60 @@ Componente: [`static/js/pyramid-logo.js`](../static/js/pyramid-logo.js).
   sin recolorear ni deformar ninguno de los dos logos.
 - Una variante monocroma definitiva para impresión sigue pendiente.
 
-### Paleta
+### Identidad a partir del token impreso
+
+**Aprobado e integrado en el frontend el 28 noviembre 2026:** tras revisar las
+maquetas, el usuario pide incorporar la nueva identidad al juego. El token
+impreso es la referencia: volumen de bloques grafito, vista en tres cuartos y
+franjas azul claro `#79CCFB` y lila `#BC9CEF`. Se mantienen Rajdhani, Inter e
+IBM Plex Mono y los nombres localizados de la marca.
+
+- Bienvenida con el render del token, nombre a la izquierda y pieza a la derecha.
+  Se conservan lema, texto de bienvenida, espera y orden del GM.
+- Presentaciones, funcionamiento general, apertura y reparto, tableros y ayudas
+  del GM utilizan `static/images/shared/piramide/token-principal.webp`.
+  Los números ilustrativos son etiquetas de interfaz, no inscripciones nuevas
+  en las caras del objeto. La pieza del kit tiene el número 5 en la base.
+- Pirámide de progreso con las **18 superficies visibles del símbolo
+  simplificado**, ordenadas de abajo arriba. Esta decisión sustituye los
+  42 bloques del maestro anterior: se conserva la proporción de retos
+  realmente superados respecto al total configurado, no una equivalencia
+  entre bloques, participantes, terminales o puntos.
+- Celebración con titular y resultado a la izquierda y pirámide a la derecha.
+  Se mantienen mensajes por puzzle, puntos confirmados, sincronización con el
+  sonido, duración y espera del GM. Repetir no concede otro logro.
+- Apertura con sus cinco etapas narradas de iluminación y cierre con onda
+  ajustada al contorno nuevo, manteniendo subtítulos, grabaciones y tiempos.
+  QUIZ conserva su magenta y las pistas, botones, errores y aciertos conservan
+  sus colores funcionales. La firma ADN Games no cambia.
+- Símbolo y favicon nuevos; las tarjetas adoptan grafito y aristas azul y lila.
+  Cada tarjeta sigue apareciendo completa en su paso y permanece en su sitio.
+  La moneda de puntos sigue siendo el recurso autorizado.
+
+Los recursos seleccionados se han movido desde el kit a
+`static/images/shared/piramide/`, sin duplicarlos. Los restantes renders,
+logotipos, vídeo y GLB siguen como referencia, sin incorporarse por defecto.
+El token anterior permanece únicamente en la galería comparativa de materiales.
+El visor [`piramide-token.html`](../static/previews/piramide-token.html) conserva
+la propuesta inicial y utiliza el mismo maestro de progreso integrado.
+No se han creado imágenes con IA en esta adaptación.
+
+Verificado mediante plantillas reales y eventos simulados en los tres idiomas,
+a 1920 × 1080 y 1280 × 720, incluido movimiento reducido, navegación de tarjetas,
+progreso parcial y completo y repetición. **Integrado en el código, sin despliegue
+ni prueba con hardware.** Pendiente validar la lectura y el efecto en sala.
+Detalles: [integración del token](INTEGRACION_TOKEN_3D.md).
+
+### Paleta vigente del juego
 
 | Papel | HEX | Uso |
 | --- | --- | --- |
 | Grafito | `#0A1016` | Fondo principal |
 | Blanco cálido | `#F3EEE4` | Texto y cifras |
-| Cian | `#39D6E5` | Identidad y foco |
-| Magenta | `#DC68A7` | Acento complementario |
+| Azul claro | `#79CCFB` | Identidad del token y foco editorial |
+| Lila | `#BC9CEF` | Segunda franja del token y acento editorial |
+| Cian funcional | `#39D6E5` | Señales existentes donde lo requiera el juego |
+| Magenta del QUIZ | `#DC68A7` | Identidad propia de esa etapa |
 | Ámbar | `#EDB970` | Atención temporal y culminación |
 | Menta | `#71E7DB` | Confirmación o logro |
 | Rojo | `#F15C68` | Error o alarma |
@@ -336,8 +385,9 @@ las pantallas y la propia pirámide. `architecture-pilot.css` y
 - Se integran los objetos refinados, las 60 letras 3D y los diez patrones con
   bisel interior. Solo el ejemplo de alfa en la presentación tiene pedestal.
 - La pirámide maestra adopta grafito y plata satinados, bisel y un canto lateral
-  discreto. Conserva los 42 bloques, identificadores, geometría y asignación de
-  progreso, además de los acentos cian y magenta. ADN Games no cambia.
+  discreto. En esta fase conservó los 42 bloques, identificadores y geometría;
+  la identidad del token del 28 noviembre sustituye este maestro y sus acentos.
+  La proporción de progreso se conserva. ADN Games no cambia.
 - El simulador del GM muestra las mismas letras y patrones que los jugadores;
   su funcionamiento y distribución se conservan.
 
@@ -915,7 +965,8 @@ castellano para los avisos nuevos.
   ilustrativos, sin mostrar una solución.
 - En el tablero, la operación muestra **token + número del terminal**. Decisión
   implementada el 7 octubre 2026: sustituir la pirámide SVG del primer operando
-  por `static/images/redesign-v2/objects/token_card.png`. La pirámide de la cabecera
+  por la ilustración del token (actualizada el 28 noviembre a
+  `static/images/shared/piramide/token-principal.webp`). La pirámide de la cabecera
   conserva su función de progreso. Verificación visual aislada en ambas
   resoluciones: `output/sumas-token/`, sin MQTT ni hardware.
 - Acción: «Identificad el número de vuestro token → buscad el número que completa
@@ -1389,7 +1440,8 @@ se utilizan en las pantallas y en las representaciones del GM.
 Las diez máscaras planas de `redesign-v2/memory/` son un estudio previo para
 comparar; el juego usa los PNG de `memory-3d/`. Los originales se conservan por
 sus referencias en las galerías comparativas, no como copias sincronizadas.
-La pirámide mantiene su identidad y geometría con el nuevo acabado satinado.
+La identidad del token del 28 noviembre sustituye la pirámide de esta fase;
+los demás recursos conservan su identificación y sus colores funcionales.
 
 Inventario, método y verificación en
 [`static/images/redesign-v2/README.md`](../static/images/redesign-v2/README.md).
@@ -1418,14 +1470,15 @@ en CSS para mejorar su legibilidad, sin modificar el PNG ni su color funcional.
 
 | Recurso | Archivo | Aplicación |
 | --- | --- | --- |
-| Token | `static/images/redesign-v2/objects/token_card.png` | Presentaciones, práctica y ayudas |
+| Token | `static/images/shared/piramide/token-principal.webp` | Presentaciones, tableros y ayudas; render del modelo impreso |
 | Terminal | `static/images/redesign-v2/objects/terminal_box.png` | Misma familia que el token |
 
-![Token](../static/images/redesign-v2/objects/token_card.png)
+![Token](../static/images/shared/piramide/token-principal.webp)
 ![Terminal](../static/images/redesign-v2/objects/terminal_box.png)
 
-PNG transparentes: token, terminal y botonera de 1024 × 1024. Mostrar una vista
-principal por explicación y no añadir halos. Son ilustraciones de apoyo, no fotos
+Token: WebP transparente de 960 × 960 procedente del modelo físico. Terminal
+y botonera: PNG transparentes de 1024 × 1024. Mostrar una vista principal por
+explicación y no añadir halos. Son renders e ilustraciones de apoyo, no fotos
 del montaje que se ofrece al cliente.
 
 ### Ocho iconos de apoyo

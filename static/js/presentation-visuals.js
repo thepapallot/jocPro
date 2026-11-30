@@ -10,7 +10,7 @@
     return `<img class="j-shape" src="/static/images/redesign-v2/memory-3d/${name}-${key}.png" alt="${name} ${key}">`;
   };
   const rays=()=>`<div class="j-rays" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`;
-  const pyramid=(c,cls='j-pyramid',award=false)=>PyramidLogo.markup({className:cls,progress:100*(c.completed||0)/(c.total||8),previous:award?100*(c.previous||0)/(c.total||8):undefined,cyan:'#39d6e5',pink:'#dc68a7','progress-color':c.kind==='closing'?'#f5ce80':'#71e7db',bloom:award?.65:.28});
+  const pyramid=(c,cls='j-pyramid',award=false)=>PyramidLogo.markup({className:cls,progress:100*(c.completed||0)/(c.total||8),previous:award?100*(c.previous||0)/(c.total||8):undefined,cyan:'#79ccfb',pink:'#bc9cef','progress-color':c.kind==='closing'?'#f5ce80':'#71e7db',bloom:award?.65:.28});
   function progress(c,lang){return `<div class="j-progress" aria-label="${c.completed||0} / ${c.total||8}">${Array.from({length:c.total||8},(_,i)=>`<i class="${i<(c.completed||0)?'done':''} ${i===(c.total||8)-1?'summit':''}"></i>`).join('')}<span>${c.completed||0} / ${c.total||8} ${L(lang,'REPTES','RETOS','CHALLENGES')}</span></div>`;}
   function beam(c,lang){return `<div class="j-emblem">${pyramid(c)}<div class="j-floor"></div></div>`;}
   function demonstration(c,lang,revealed,rule=false){
@@ -53,7 +53,7 @@
       if(screen==='journey')return journey(c,lang);
       if(c.kind==='puzzle'&&c.incremental&&(['objective','attention'].includes(screen)||screen.startsWith('card-')))return PyramidBriefing.markup(c,t,lang);
       if(c.kind==='puzzle'&&screen==='score')return PyramidMemoryScore.markup(lang,c.puzzleScore);
-      if(c.kind==='welcome')return `<div class="a-welcome"><div class="a-masonry" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i style="--course:${i%4}"></i>`).join('')}</div><div class="a-welcome-identity">${beam(c,lang)}<h1>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</h1><p>${L(lang,'El repte és de tots.','El reto es de todos.','One team. One shared challenge.')}</p></div><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts','Bienvenidos','Welcome')}</span></div></div>`;
+      if(c.kind==='welcome')return `<div class="a-welcome token-welcome"><header class="token-identity"><img src="${c.assets.symbol}" alt=""><span>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</span></header><div class="token-welcome-copy"><h1><span>${L(lang,'LA','LA','THE')}</span>${L(lang,'PIRÀMIDE','PIRÁMIDE','PYRAMID')}</h1><p>${L(lang,'El repte és de tots.','El reto es de todos.','One team. One shared challenge.')}</p><div class="token-double-rule" aria-hidden="true"></div></div><img class="token-welcome-object" src="${c.assets.token}" alt="${L(lang,'Token de La Piràmide','Token de La Pirámide','The Pyramid token')}"><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts','Bienvenidos','Welcome')}</span></div></div>`;
       if(screen.startsWith('scoring-guide-'))return PyramidBriefing.scoringGuide(c,lang);
       if(c.kind==='success'&&window.PyramidVictory)return PyramidVictory.markup();
       if(c.kind==='success'||c.kind==='closing'){

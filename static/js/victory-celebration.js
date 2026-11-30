@@ -35,7 +35,7 @@
       earned.textContent=hasScore?(language==='ca'?`Heu guanyat ${value} punts`:language==='es'?`Habéis ganado ${value} puntos`:`You earned ${value} points`):'';
     }
     const hero=stage.querySelector('.v-hero');
-    hero.innerHTML=PyramidLogo.markup({progress:before,cyan:'#39d6e5',pink:'#dc68a7','progress-color':'#71e7db',bloom:.28});
+    hero.innerHTML=PyramidLogo.markup({progress:before,cyan:'#79ccfb',pink:'#bc9cef','progress-color':'#71e7db',bloom:.28});
     const svg=hero.querySelector('svg');
     // Keep the approved master and the same base-to-summit ordering as game progress.
     const bricks=[...svg.querySelectorAll('.brick')].sort((a,b)=>Number(b.dataset.row)-Number(a.dataset.row)||Number(a.dataset.column)-Number(b.dataset.column));
@@ -49,12 +49,13 @@
     updateProgress(previous);
     const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
     const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
-    // Map brick centres into the fixed 1920×1080 canvas, respecting the triangle clip.
+    // Map the visible polygon centres of both token faces into the celebration.
+    const view=svg.viewBox.baseVal,scale=Math.min(hero.clientWidth/view.width,hero.clientHeight/view.height);
+    const offsetX=hero.offsetLeft+(hero.clientWidth-view.width*scale)/2;
+    const offsetY=hero.offsetTop+(hero.clientHeight-view.height*scale)/2;
     const targets=awarded.map(brick=>{
-      const box=brick.querySelector('.progress-fill').getBBox(),y=box.y+box.height/2;
-      const edge=512-(y-150)*402/579;
-      const left=Math.max(box.x,edge),right=Math.min(box.x+box.width,1024-edge);
-      return {x:410+((left+right)/2-40)*1100/944,y:12+(y-92)*804/690};
+      const {x,y}=PyramidLogo.center(brick);
+      return {x:offsetX+(x-view.x)*scale,y:offsetY+(y-view.y)*scale};
     });
     function particles(t) {
       ctx.clearRect(0,0,1920,1080);

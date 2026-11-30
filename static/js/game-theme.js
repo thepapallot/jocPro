@@ -20,7 +20,7 @@
   const count=challenges.length;
   document.body.classList.add('game-surface');
   const hud=document.createElement('header');hud.className='game-corner-hud';
-  hud.innerHTML=`<div class="game-corner-identity"><h1>${game.name}</h1></div><div class="game-corner-status"></div><div class="game-corner-progress" aria-label="${['Progrés de l’equip','Progreso del equipo','Team progress'][index]}">${PyramidLogo.markup({progress:count?100*completed/count:0,cyan:'#39d6e5',pink:'#dc68a7',bloom:.18})}</div>`;
+  hud.innerHTML=`<div class="game-corner-identity"><h1>${game.name}</h1></div><div class="game-corner-status"></div><div class="game-corner-progress" aria-label="${['Progrés de l’equip','Progreso del equipo','Team progress'][index]}">${PyramidLogo.markup({progress:count?100*completed/count:0,cyan:'#79ccfb',pink:'#bc9cef',bloom:.18})}</div>`;
   // Move the actual counter nodes so each puzzle keeps updating the same IDs.
   const status=hud.querySelector('.game-corner-status');
   const previousStatus=document.getElementById('top-right');
