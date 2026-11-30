@@ -190,7 +190,7 @@
     updateOpeningSubtitle();
     updateControls();
   }
-  const logo = (className = '') => PyramidLogo.markup({className, progress:flow && config.kind !== 'welcome' ? 100*(config.completed||0)/(config.total||1) : 0, cyan:'#39d6e5', pink:'#dc68a7', bloom:.28});
+  const logo = (className = '') => PyramidLogo.markup({className, progress:flow && config.kind !== 'welcome' ? 100*(config.completed||0)/(config.total||1) : 0, cyan:'#79ccfb', pink:'#bc9cef', bloom:.28});
 
   function header(label) {
     return `<header class="p-head"><div class="p-kicker">${label}</div><div class="p-brand">${logo()}<span>${text().brand}</span></div></header>`;

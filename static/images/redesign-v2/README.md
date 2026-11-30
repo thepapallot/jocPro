@@ -10,7 +10,7 @@ la reserva ni cambios de mecánicas o audios.
 
 | Recurso | Archivo dentro de esta carpeta | Uso |
 | --- | --- | --- |
-| Token | `objects/token_card.png` | Presentaciones, tableros y ayudas |
+| Token anterior | `objects/token_card.png` | Solo la galería comparativa de materiales; sustituido en el juego por `shared/piramide/token-principal.webp` |
 | Terminal | `objects/terminal_box.png` | Presentaciones y ayudas |
 | Botonera | `objects/buttons_panel_front.png` | Seis botones: rojo/blanco, verde/azul, negro/amarillo |
 | Espera | `objects/wait.png` | Marco triangular y centro reservado al contador |
@@ -22,8 +22,9 @@ la reserva ni cambios de mecánicas o audios.
 Las diez máscaras de `memory/*.svg` se conservan como estudio vectorial anterior,
 solo para comparación. El juego usa los PNG 3D, incluyendo el simulador del GM.
 Los originales siguen referenciados en las galerías comparativas y no se borran.
-No son copias sincronizadas. La pirámide maestra se conserva en
-`static/branding/piramide-vector.svg`, fuera de esta colección.
+No son copias sincronizadas. Desde el 28 noviembre, la pirámide maestra está en
+`static/images/shared/piramide/simbol-progres.svg`, basada en el token impreso.
+`static/branding/piramide-vector.svg` es un enlace de compatibilidad.
 
 ## Objetos y procedencia
 
@@ -63,8 +64,10 @@ fase no describen el acabado actual.
   presentaciones y tableros a 1920 × 1080 y 1280 × 720 en los tres idiomas.
 - Memoria: 36 comprobaciones de fases, reintentos y respuestas confirmadas, con
   los PNG nuevos decodificados. No hay imágenes ausentes en estas verificaciones.
-- Geometría de los 42 bloques de la pirámide y las nueve casillas por patrón
-  conservada. Lectura física en sala pendiente; sin despliegue.
+- La revisión del 25 noviembre conservó los 42 bloques anteriores. La integración
+  del token del 28 noviembre utiliza las 18 caras del símbolo nuevo y conserva
+  la proporción de progreso. Las nueve casillas de cada patrón no cambian.
+  Lectura física en sala pendiente; sin despliegue.
 
 Informe de implementación: `docs/REDISENO_UNIFICADO.md`. Capturas e informes
 locales: `output/arquitectura-unificada/` desde la raíz del repositorio.

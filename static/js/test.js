@@ -2420,7 +2420,7 @@
         <div class="sim-p1-piece">
           <div class="field-label">Valor del token</div>
           <div class="sim-p1-card">
-            <img src="/static/images/redesign-v2/objects/token_card.png" alt="" aria-hidden="true">
+            <img src="/static/images/shared/piramide/token-principal.webp" alt="" aria-hidden="true">
             <input id="sim-p1-a" class="sim-p1-input sim-p1-card-input" type="number" step="1" value="${simState.puzzle1A}" aria-label="Valor del token">
           </div>
         </div>
@@ -4523,7 +4523,7 @@
       return;
     }
 
-    const assets = ['css/presentation.css','css/presentation-opening.css','js/presentation-opening.js','js/presentation-recordings.js','js/presentation-story.js','audios/intro/intro-ca.mp3','css/game-theme.css','js/puzzle-names.js','js/presentation-flow.js','js/presentation-pilot.js','js/presentation-visuals.js','js/game-shell.js','js/bgm_layer.js','js/game-theme.js','js/pyramid-logo.js','fonts/PiramideDisplay-Black.ttf','images/redesign-v2/objects/token_card.png','images/redesign-v2/objects/terminal_box.png'];
+    const assets = ['css/token-identity.css','images/shared/piramide/simbol.svg','images/shared/piramide/simbol-progres.svg','images/shared/piramide/favicon.svg','css/presentation.css','css/presentation-opening.css','js/presentation-opening.js','js/presentation-recordings.js','js/presentation-story.js','audios/intro/intro-ca.mp3','css/game-theme.css','js/puzzle-names.js','js/presentation-flow.js','js/presentation-pilot.js','js/presentation-visuals.js','js/game-shell.js','js/bgm_layer.js','js/game-theme.js','js/pyramid-logo.js','fonts/PiramideDisplay-Black.ttf','images/shared/piramide/token-principal.webp','images/redesign-v2/objects/terminal_box.png'];
     const checks=await Promise.all(assets.map(async path=>({path,ok:await resourceExists('/static/'+path)})));
     const missing=checks.filter(item=>!item.ok);
     els.sceneHealth.innerHTML=`<div class="state-empty">${missing.length ? 'Faltan recursos: '+missing.map(item=>escapeHtml(item.path)).join(', ') : 'Presentaciones y diseño común: todos los recursos disponibles.'}</div>`;

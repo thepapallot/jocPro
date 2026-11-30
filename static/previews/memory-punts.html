@@ -48,6 +48,7 @@
     #preview-controls button[aria-pressed="true"] { border-color: #39d6e5; color: #71e7db; }
     #preview-controls :focus-visible { outline: 2px solid #39d6e5; outline-offset: 3px; }
   </style>
+<link rel="stylesheet" href="../css/token-identity.css">
 </head>
 <body class="pyramid-game game-surface points-preview" data-puzzle="8">
   <main id="game-stage" aria-label="Vista previa de Memoria Extrema, sin conexión al juego">
@@ -126,7 +127,7 @@
       const numbers = [18, 14, 17, 5, 20, 10, 13, 31, 35, 22];
       byId('p8-grid').innerHTML = numbers.map(number => `
         <div class="p8-frame" aria-label="Token ${number}">
-          <div class="p8-token"><span class="p8-number">${number}</span><img class="p8-token-icon" src="../images/redesign-v2/objects/token_card.png" alt="" width="66" height="66"></div>
+          <div class="p8-token"><span class="p8-number">${number}</span><img class="p8-token-icon" src="../images/shared/piramide/token-principal.webp" alt="" width="66" height="66"></div>
           <div class="p8-slot">${[0, 1].map(() => '<div class="p8-answer"><div class="p8-answer-content"><span class="p8-placeholder" aria-hidden="true"><span class="p8-terminal-mark"></span></span></div></div>').join('')}</div>
         </div>`).join('');
       byId('preview-progress').innerHTML = PyramidLogo.markup({progress: 0, cyan: '#39d6e5', pink: '#dc68a7', bloom: .18});

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 92 944 690" role="img" class="pyramid-vector" aria-labelledby="title desc" data-face-top="150" data-face-bottom="729" data-summit-x="516.145" data-summit-y="149.865">
+  <title id="title">La Piràmide</title>
+  <desc id="desc">Piràmide del token imprès, amb maons grafit i dues franges blava i lila. Els maons il·luminats representen el progrés de l’equip.</desc>
+  <defs>
+    <clipPath id="contorn">
+      <path d="M 112.0000 646.7950 L 112.0700 645.2900 L 153.3000 589.6750 L 160.1950 580.4000 L 166.6700 572.3150 L 501.3400 155.7450 L 502.5300 154.5900 L 503.3700 154.1700 L 510.0200 150.8450 L 511.2100 150.2500 L 516.1450 149.8650 L 516.8800 149.8300 L 518.9800 150.1450 L 531.0200 151.9650 L 531.7550 152.2800 L 532.8400 153.2600 L 534.2050 154.5550 L 534.4150 154.7650 L 534.6600 154.9750 L 869.3300 518.6600 L 875.8050 526.0450 L 923.0200 584.2500 L 924.0000 585.7550 L 923.9300 587.2600 L 922.7750 588.7300 L 920.5700 590.1300 L 769.5100 665.2400 L 650.8950 724.2150 L 647.7800 725.4750 L 643.8600 726.5250 L 639.2400 727.3650 L 634.1300 727.9250 L 628.7400 728.1700 L 623.2450 728.1700 L 617.8900 727.8550 L 612.8500 727.2250 L 337.6800 685.1900 L 126.3150 652.9200 L 121.8000 652.0450 L 117.9850 650.9600 L 115.0100 649.7000 L 112.9800 648.2650 Z" />
+    </clipPath>
+    <linearGradient id="progress-front" x1="0" y1="1" x2="0.7" y2="0">
+      <stop offset="0" stop-color="#5c9dad" />
+      <stop offset="0.55" stop-color="#9dd4de" />
+      <stop offset="1" stop-color="#d4eef0" />
+    </linearGradient>
+    <linearGradient id="progress-side" x1="0" y1="1" x2="0.7" y2="0">
+      <stop offset="0" stop-color="#82c1cf" />
+      <stop offset="1" stop-color="#386171" />
+    </linearGradient>
+  </defs>
+  <style>
+.pyramid-vector{--cyan:#79ccfb;--pink:#bc9cef;--progress-color:#71e7db}
+.pyramid-vector .progress-fill{fill:var(--progress-color);opacity:0;transition:opacity .45s ease}
+.pyramid-vector .brick.is-complete .progress-fill{opacity:.64}
+.pyramid-vector .brick.is-new .progress-fill{opacity:.87}
+.pyramid-vector .brick.is-selected .progress-fill{fill:var(--brick-color,#71e7db);opacity:.85}
+@media(prefers-reduced-motion:reduce){.pyramid-vector .progress-fill{transition:none}}
+</style>
+  <g clip-path="url(#contorn)">
+    <path d="M 112.0000 646.7950 L 112.0700 645.2900 L 153.3000 589.6750 L 160.1950 580.4000 L 166.6700 572.3150 L 501.3400 155.7450 L 502.5300 154.5900 L 503.3700 154.1700 L 510.0200 150.8450 L 511.2100 150.2500 L 516.1450 149.8650 L 516.8800 149.8300 L 518.9800 150.1450 L 531.0200 151.9650 L 531.7550 152.2800 L 532.8400 153.2600 L 534.2050 154.5550 L 534.4150 154.7650 L 534.6600 154.9750 L 869.3300 518.6600 L 875.8050 526.0450 L 923.0200 584.2500 L 924.0000 585.7550 L 923.9300 587.2600 L 922.7750 588.7300 L 920.5700 590.1300 L 769.5100 665.2400 L 650.8950 724.2150 L 647.7800 725.4750 L 643.8600 726.5250 L 639.2400 727.3650 L 634.1300 727.9250 L 628.7400 728.1700 L 623.2450 728.1700 L 617.8900 727.8550 L 612.8500 727.2250 L 337.6800 685.1900 L 126.3150 652.9200 L 121.8000 652.0450 L 117.9850 650.9600 L 115.0100 649.7000 L 112.9800 648.2650 Z" fill="#384351" />
+    <path d="M 496.5100 49.9750 L 667.1700 875.2750 L 1279.3550 570.8450 L 408.3800 93.7950 Z" fill="#222A37" />
+    <g id="brick-06-01" class="brick" data-row="6" data-column="1" data-cx="212.8525" data-cy="616.088625">
+      <path class="progress-fill" d="M 149.3450 559.8900 L 315.4725 585.2685 L 274.5925 672.4010 L 112.0000 646.7950 Z" />
+    </g>
+    <g id="brick-06-02" class="brick" data-row="6" data-column="2" data-cx="458.885" data-cy="654.282375">
+      <path class="progress-fill" d="M 315.4725 585.2685 L 616.7350 631.2900 L 628.7400 728.1700 L 274.5925 672.4010 Z" />
+    </g>
+    <g id="brick-06-03" class="brick" data-row="6" data-column="3" data-cx="761.31125" data-cy="611.9175">
+      <path class="progress-fill" d="M 616.7350 631.2900 L 875.7700 502.4550 L 924.0000 585.7550 L 628.7400 728.1700 Z" />
+    </g>
+    <g id="brick-05-01" class="brick" data-row="5" data-column="1" data-cx="334.51599999999996" data-cy="542.446875">
+      <path class="progress-fill" d="M 222.2850 479.5650 L 487.0460 520.0250 L 479.3880 610.3075 L 149.3450 559.8900 Z" />
+    </g>
+    <g id="brick-05-02" class="brick" data-row="5" data-column="2" data-cx="545.0935" data-cy="574.620625">
+      <path class="progress-fill" d="M 487.0460 520.0250 L 597.2050 536.8600 L 616.7350 631.2900 L 479.3880 610.3075 Z" />
+    </g>
+    <g id="brick-05-03" class="brick" data-row="5" data-column="3" data-cx="653.426375" data-cy="560.968875">
+      <path class="progress-fill" d="M 597.2050 536.8600 L 679.9170 495.7210 L 719.8485 580.0045 L 616.7350 631.2900 Z" />
+    </g>
+    <g id="brick-05-04" class="brick" data-row="5" data-column="4" data-cx="770.133875" data-cy="502.921375">
+      <path class="progress-fill" d="M 679.9170 495.7210 L 805.0000 433.5050 L 875.7700 502.4550 L 719.8485 580.0045 Z" />
+    </g>
+    <g id="brick-04-01" class="brick" data-row="4" data-column="1" data-cx="320.9115" data-cy="450.43712500000004">
+      <path class="progress-fill" d="M 292.7750 401.9350 L 402.3775 418.6895 L 366.2085 501.5590 L 222.2850 479.5650 Z" />
+    </g>
+    <g id="brick-04-02" class="brick" data-row="4" data-column="2" data-cx="486.024" data-cy="475.672125">
+      <path class="progress-fill" d="M 402.3775 418.6895 L 578.3050 445.5800 L 597.2050 536.8600 L 366.2085 501.5590 Z" />
+    </g>
+    <g id="brick-04-03" class="brick" data-row="4" data-column="3" data-cx="645.017625" data-cy="462.74225">
+      <path class="progress-fill" d="M 578.3050 445.5800 L 677.3410 396.3350 L 727.2195 472.1940 L 597.2050 536.8600 Z" />
+    </g>
+    <g id="brick-04-04" class="brick" data-row="4" data-column="4" data-cx="736.542625" data-cy="417.22475">
+      <path class="progress-fill" d="M 677.3410 396.3350 L 736.6100 366.8650 L 805.0000 433.5050 L 727.2195 472.1940 Z" />
+    </g>
+    <g id="brick-03-01" class="brick" data-row="3" data-column="1" data-cx="402.94624999999996" data-cy="376.602">
+      <path class="progress-fill" d="M 360.0100 327.8750 L 486.2515 347.1530 L 472.7485 429.4450 L 292.7750 401.9350 Z" />
+    </g>
+    <g id="brick-03-02" class="brick" data-row="3" data-column="2" data-cx="524.405" data-cy="395.16075">
+      <path class="progress-fill" d="M 486.2515 347.1530 L 560.3150 358.4650 L 578.3050 445.5800 L 472.7485 429.4450 Z" />
+    </g>
+    <g id="brick-03-03" class="brick" data-row="3" data-column="3" data-cx="636.64125" data-cy="368.54499999999996">
+      <path class="progress-fill" d="M 560.3150 358.4650 L 671.3350 303.2700 L 736.6100 366.8650 L 578.3050 445.5800 Z" />
+    </g>
+    <g id="brick-02-01" class="brick" data-row="2" data-column="1" data-cx="471.87874999999997" data-cy="304.8275">
+      <path class="progress-fill" d="M 424.0250 257.3850 L 543.1650 275.5850 L 560.3150 358.4650 L 360.0100 327.8750 Z" />
+    </g>
+    <g id="brick-02-02" class="brick" data-row="2" data-column="2" data-cx="596.00625" data-cy="295.01">
+      <path class="progress-fill" d="M 543.1650 275.5850 L 609.2100 242.7200 L 671.3350 303.2700 L 560.3150 358.4650 Z" />
+    </g>
+    <g id="brick-01-01" class="brick" data-row="1" data-column="1" data-cx="499.87" data-cy="208.175">
+      <path class="progress-fill" d="M 516.1450 149.8650 L 516.1450 149.8650 L 543.1650 275.5850 L 424.0250 257.3850 Z" />
+    </g>
+    <g id="brick-01-02" class="brick" data-row="1" data-column="2" data-cx="546.16625" data-cy="204.50875">
+      <path class="progress-fill" d="M 516.1450 149.8650 L 516.1450 149.8650 L 609.2100 242.7200 L 543.1650 275.5850 Z" />
+    </g>
+    <path d="M 149.3450 559.8900 L 616.7350 631.2900 L 875.7700 502.4550" fill="none" stroke="#19212B" stroke-width="6.4750000000000005" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 292.7750 401.9350 L 578.3050 445.5800 L 736.6100 366.8650" fill="none" stroke="#19212B" stroke-width="6.4750000000000005" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 424.0250 257.3850 L 543.1650 275.5850 L 609.2100 242.7200" fill="none" stroke="#19212B" stroke-width="6.4750000000000005" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 277.6550 665.8700 L 313.9150 588.5900" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 479.8150 605.2850 L 486.5350 526.0450" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 369.5300 493.9500 L 400.2950 423.4600" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 473.7250 423.4950 L 485.2750 353.1100" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 717.1850 574.3800 L 683.0250 502.2800" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 723.2050 466.0900 L 681.3450 402.4250" fill="none" stroke="#19212B" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 222.2850 479.5650 L 597.2050 536.8600 L 805.0000 433.5050" fill="none" stroke="var(--cyan, #79ccfb)" stroke-width="19.95" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 360.0100 327.8750 L 560.3150 358.4650 L 671.3350 303.2700" fill="none" stroke="var(--pink, #bc9cef)" stroke-width="16.8" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <path d="M 112.0000 646.7950 L 112.0700 645.2900 L 153.3000 589.6750 L 160.1950 580.4000 L 166.6700 572.3150 L 501.3400 155.7450 L 502.5300 154.5900 L 503.3700 154.1700 L 510.0200 150.8450 L 511.2100 150.2500 L 516.1450 149.8650 L 516.8800 149.8300 L 518.9800 150.1450 L 531.0200 151.9650 L 531.7550 152.2800 L 532.8400 153.2600 L 534.2050 154.5550 L 534.4150 154.7650 L 534.6600 154.9750 L 869.3300 518.6600 L 875.8050 526.0450 L 923.0200 584.2500 L 924.0000 585.7550 L 923.9300 587.2600 L 922.7750 588.7300 L 920.5700 590.1300 L 769.5100 665.2400 L 650.8950 724.2150 L 647.7800 725.4750 L 643.8600 726.5250 L 639.2400 727.3650 L 634.1300 727.9250 L 628.7400 728.1700 L 623.2450 728.1700 L 617.8900 727.8550 L 612.8500 727.2250 L 337.6800 685.1900 L 126.3150 652.9200 L 121.8000 652.0450 L 117.9850 650.9600 L 115.0100 649.7000 L 112.9800 648.2650 Z" fill="none" stroke="#536073" stroke-width="3.15" stroke-linejoin="round" class="pyramid-outline" />
+</svg>

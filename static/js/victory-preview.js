@@ -25,7 +25,7 @@
     $('p1-progress').textContent=`15/16 ${copy.done}`;
     $('objective-formula').classList.remove('is-success');
     $('puzzle-container').innerHTML=Array.from({length:16},(_,i)=>`<div class="grid-cell"><div class="op ${i<15?'correct':''}" ${i===15?'id="last-target"':''}><span class="${i<15?'tick':''}">${i<15?'✓':'21'}</span></div></div>`).join('');
-    $('preview-progress').innerHTML=PyramidLogo.markup({progress:12.5,cyan:'#39d6e5',pink:'#dc68a7',bloom:.18});
+    $('preview-progress').innerHTML=PyramidLogo.markup({progress:12.5,cyan:'#79ccfb',pink:'#bc9cef',bloom:.18});
     board.hidden=false;victory.hidden=true;
   }
   function stop(pauseMusic=true){run++;playing=false;clearTimeout(timeout);cancelAnimationFrame(frame);score.pause();if(pauseMusic)ambience.pause();ambience.volume=BASE_VOLUME;score.currentTime=0;}

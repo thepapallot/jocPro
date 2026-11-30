@@ -20,18 +20,18 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
  const target=await cmd('Target.createTarget',{url:'about:blank'},null);session=(await cmd('Target.attachToTarget',{targetId:target.targetId,flatten:true},null)).sessionId;
  await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
- await cmd('Page.navigate',{url:base+'/?shell_target=/puzzle/11&lang=es'});
+ await cmd('Page.navigate',{url:base+'/?session_id=1&shell_target='+encodeURIComponent('/puzzle/11?session_id=1&lang=es')});
  await until('!!document.getElementById("game-shell-frame")?.contentWindow.PyramidLevelVictory');
- await evaluate(`window.auditStates=[];window.addEventListener('message',e=>{if(e.data?.type==='pyramid-presentation-state')auditStates.push(e.data)});sessionStorage.removeItem('pyramid-earned-progress-v1');window.PyramidRun.reset(document.getElementById('game-shell-frame').contentWindow);window.BGM.play()`);
- await evaluate(`window.auditControl=new BroadcastChannel('pyramid-player-control-v1');window.mergedStates=[];auditControl.onmessage=e=>mergedStates.push(e.data);document.getElementById('game-shell-frame').src='/presentacio/11?lang=es'`);
+ await evaluate(`window.auditStates=[];window.addEventListener('message',e=>{if(e.data?.type==='pyramid-presentation-state')auditStates.push(e.data)});sessionStorage.removeItem('pyramid-earned-progress-v2:1');window.PyramidRun.reset(document.getElementById('game-shell-frame').contentWindow);window.BGM.play()`);
+ await evaluate(`window.auditControl=new BroadcastChannel('pyramid-player-control-v1');window.mergedStates=[];auditControl.onmessage=e=>mergedStates.push(e.data);document.getElementById('game-shell-frame').src='/presentacio/11?session_id=1&lang=es'`);
  await until('mergedStates.at(-1)?.scenes?.length>0');
  const initialMusic=await evaluate('auditAudios.find(a=>a.src.includes("musica_piramide")).currentTime');
- await evaluate(`window.musicInterruptions=[];for(const name of ['pause','seeking','emptied'])auditAudios.find(a=>a.src.includes('musica_piramide')).addEventListener(name,()=>musicInterruptions.push(name))`);
+ await evaluate(`window.musicInterruptions=[];for(const name of ['pause','seeking','emptied'])auditAudios.find(a=>a.src.includes('musica_piramide')).addEventListener(name,()=>musicInterruptions.push({event:name,route:document.getElementById('game-shell-frame').contentWindow.location.pathname}))`);
  const ids=[11,2,1,8,3,5,12,4,6,7,9,10],earned=[];
  for(const puzzle of ids){
   await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:puzzle===8?'reduce':'no-preference'}]});
   const route=(puzzle===7||puzzle===9||puzzle===10?'/audit':'')+'/puzzle/'+puzzle;
-  await evaluate(`document.getElementById('game-shell-frame').src=${JSON.stringify(base+route+'?lang=es')}`);
+  await evaluate(`document.getElementById('game-shell-frame').src=${JSON.stringify(base+route+'?session_id=1&lang=es')}`);
   await until(`document.getElementById('game-shell-frame').contentWindow.PYRAMID_GAME?.puzzleId===${puzzle}&&!!document.getElementById('game-shell-frame').contentWindow.auditStreams?.length&&auditStates.at(-1)?.phase==='game'&&auditStates.at(-1)?.puzzleId===${puzzle}`);
   await delay(550);
   if(puzzle===4)assert.equal(await evaluate('auditAudios.find(a=>a.src.includes("musica_piramide")).volume'),0);
@@ -96,9 +96,9 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
  await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".v-stage")?.dataset.phase==="hold"');
  assert.deepEqual(await evaluate('PyramidRun.snapshot()'),beforeSelection);
  await delay(850);await screenshot('gm-progress-page');
- assert.deepEqual(await evaluate('musicInterruptions'),[]);
+ assert.deepEqual(await evaluate('musicInterruptions'),[{event:'pause',route:'/final'}],'only the final victory music suspends the background; no seeks or interruptions between puzzles');
  assert.ok(await evaluate('auditAudios.find(a=>a.src.includes("musica_piramide")).currentTime')>initialMusic+10);
  assert.deepEqual(errors,[]);assert.deepEqual(requests.filter(r=>!r.url.endsWith('/favicon.ico')),[]);
- fs.writeFileSync(out+'/verification.json',JSON.stringify({reports,errors,failedRequests:requests,checks:['12 real puzzle templates receive solved events','audio plays and music never pauses or seeks','1920x1080 and1280x720','duplicate completion and replay preserve earned progress','GM cannot advance early; holds until next','practice and off-route do not score','language change during victory','Spanish final opens cinematic closing, then photo']},null,2));
+ fs.writeFileSync(out+'/verification.json',JSON.stringify({reports,errors,failedRequests:requests,checks:['12 real puzzle templates receive solved events','audio plays; background continues between puzzles, pauses for final music and resumes without seeking','1920x1080 and1280x720','duplicate completion and replay preserve earned progress','GM cannot advance early; holds until next','practice and off-route do not score','language change during victory','Spanish final opens cinematic closing, then photo']},null,2));
  console.log('Integrated victory verified. Evidence: '+out);
 }finally{ws?.close();chrome?.kill('SIGTERM');}})().catch(e=>{console.error(e);process.exitCode=1;});
