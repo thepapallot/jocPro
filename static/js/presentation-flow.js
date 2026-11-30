@@ -149,7 +149,7 @@
     "tools": "Botons dels terminals.",
     "action": "Llegiu la pregunta → identifiqueu les respostes correctes → marqueu cada resposta al seu terminal.",
     "attention": [
-      "Els 10 terminals correctes sumen 10 punts: 4 respostes amb el verd i 6 amb el vermell. Amb errors, 0 punts; els errors no resten punts.",
+      "Els 10 terminals correctes sumen 10 punts: 4 respostes amb el verd i 6 amb el vermell. Amb errors no se sumen punts; els errors no resten punts.",
       "Podeu canviar amb l’altre botó fins que tots els terminals hagin respost. Continueu amb noves preguntes fins que acabin els 5 minuts."
     ]
   },
@@ -201,24 +201,38 @@
 };
   // Player copy and GM notes share the same scoring rules.
   const timedScore=local(
-    '100 punts. Des de 3:00 de joc, −10 cada minut, fins a 40. A 10:00 sense resoldre: 0 punts.',
-    '100 puntos. Desde 3:00 de juego, −10 cada minuto, hasta 40. A 10:00 sin resolver: 0 puntos.',
-    '100 points. From 3:00 elapsed, −10 each minute, down to 40. Unsolved at 10:00: 0 points.');
+    '100 punts. Des de 3:00 de joc, −10 cada minut.',
+    '100 puntos. Desde 3:00 de juego, −10 cada minuto.',
+    '100 points. From 3:00 elapsed, −10 each minute.');
   const attemptScore=local(
-    '100 punts al primer intent. −10 per intent fallit. Si fallen els 10 intents: 0 punts.',
-    '100 puntos al primer intento. −10 por intento fallido. Si fallan los 10 intentos: 0 puntos.',
-    '100 points on the first attempt. −10 per failed attempt. If all 10 attempts fail: 0 points.');
+    '100 punts al primer intent. −10 per intent fallit.',
+    '100 puntos al primer intento. −10 por intento fallido.',
+    '100 points on the first attempt. −10 per failed attempt.');
   const scoringRules={
-    1:local('100 punts. −3 per resposta incorrecta, repetida o fora de temps. Mínim: 0.', '100 puntos. −3 por respuesta incorrecta, repetida o fuera de tiempo. Mínimo: 0.', '100 points. −3 per wrong, repeated or timed-out answer. Minimum: 0.'),
+    1:local('100 punts. −3 per resposta incorrecta, repetida o fora de temps.', '100 puntos. −3 por respuesta incorrecta, repetida o fuera de tiempo.', '100 points. −3 per wrong, repeated or timed-out answer.'),
     2:timedScore,4:timedScore,5:attemptScore,8:attemptScore,
     3:local('Sumem punts: +10 per pregunta encertada; +20 si és daurada (cada 6a). Els errors no resten.', 'Sumamos puntos: +10 por pregunta acertada; +20 si es dorada (cada 6.ª). Los errores no restan.', 'Earn points: +10 per correct question; +20 for a golden question (every 6th). No points lost for errors.'),
-    6:local('100 punts. −10 cada cop que s’apaguen els llums i es reinicia la càrrega. Mínim: 0.', '100 puntos. −10 cada vez que se apagan las luces y se reinicia la carga. Mínimo: 0.', '100 points. −10 whenever the lights go out and charging restarts. Minimum: 0.'),
-    12:local('100 punts. −10 cada cop que s’esgota el compte enrere. Mínim: 0.', '100 puntos. −10 cada vez que se agota la cuenta atrás. Mínimo: 0.', '100 points. −10 whenever the countdown runs out. Minimum: 0.')
+    6:local('100 punts. −10 cada cop que s’apaguen els llums i es reinicia la càrrega.', '100 puntos. −10 cada vez que se apagan las luces y se reinicia la carga.', '100 points. −10 whenever the lights go out and charging restarts.'),
+    12:local('100 punts. −10 cada cop que s’esgota el compte enrere.', '100 puntos. −10 cada vez que se agota la cuenta atrás.', '100 points. −10 whenever the countdown runs out.')
   };
   const scoringGuide={
     ca:{title:'ELS PUNTS SÓN DE TOT L’EQUIP',lead:'La pràctica no puntua. A partir d’ara, cada prova suma al resultat final.',available:'PUNTS EN JOC',availableText:'Els punts que podeu guanyar si supereu la prova. Poden baixar amb el temps o els errors.',earned:'PUNTS GUANYATS',earnedText:'Els punts que ja heu aconseguit. Al QUIZ, s’acumulen amb cada pregunta encertada.',end:'Abans de cada prova veureu la seva regla. Al final, els punts aconseguits.'},
     es:{title:'LOS PUNTOS SON DE TODO EL EQUIPO',lead:'La práctica no puntúa. A partir de ahora, cada prueba suma al resultado final.',available:'PUNTOS EN JUEGO',availableText:'Los puntos que podéis ganar si superáis la prueba. Pueden bajar con el tiempo o los errores.',earned:'PUNTOS GANADOS',earnedText:'Los puntos que ya habéis conseguido. En el QUIZ, se acumulan con cada pregunta acertada.',end:'Antes de cada prueba veréis su regla. Al final, los puntos conseguidos.'},
     eng:{title:'THE POINTS BELONG TO THE WHOLE TEAM',lead:'Practice earns no points. From now on, each challenge contributes to your final score.',available:'POINTS AT STAKE',availableText:'The points you can earn by completing the challenge. Time or errors may reduce them.',earned:'POINTS EARNED',earnedText:'The points you have already earned. In the QUIZ, they add up with each correct question.',end:'Each briefing explains its scoring rule. At the end, you will see the points earned.'}
+  };
+  const timedExample={
+    rule:local('Quan arribeu als 3 minuts de joc…','Cuando lleguéis a los 3 minutos de juego…','When you reach 3 minutes of play…'),
+    penalty:local('Perdreu 10 punts cada minut.','Perderéis 10 puntos cada minuto.','You lose 10 points each minute.')
+  };
+  const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
+  const scoringExamples={
+    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts.','Perderéis 3 puntos.','You lose 3 points.')},
+    2:timedExample,4:timedExample,
+    3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),penalty:local('Cada 6a pregunta és daurada: val 20 punts.','Cada 6.ª pregunta es dorada: vale 20 puntos.','Every 6th question is golden: worth 20 points.'),detail:local('Cal encertar els 10 terminals. Els errors no resten.','Hay que acertar los 10 terminales. Los errores no restan.','All 10 terminals must be correct. Errors never deduct points.')},
+    5:{rule:local('Si supereu el marge d’error, repetireu la ronda.','Si superáis el margen de error, repetiréis la ronda.','If you exceed the error margin, you repeat the round.'),penalty:loseTen},
+    6:{rule:local('Si s’apaguen els llums i es reinicia la càrrega…','Si se apagan las luces y se reinicia la carga…','If the lights go out and charging restarts…'),penalty:loseTen},
+    8:{rule:local('Si cometeu un error, la ronda es reiniciarà.','Si cometéis un error, la ronda se reiniciará.','If you make a mistake, the round restarts.'),penalty:loseTen},
+    12:{rule:local('Cada cop que s’esgota el compte enrere…','Cada vez que se agota la cuenta atrás…','Whenever the countdown runs out…'),penalty:loseTen}
   };
   for(const id of [tutorialId,...order,finalId]) {
     const intro=byId.get(id);intro.completed=completed;intro.total=total;
@@ -231,8 +245,8 @@
       Object.assign(intro.copy.es,{objectiveTitle:'Completar la serpiente correspondiente a cada token.',objectiveLead:'Completar la serpiente correspondiente a cada token.',exampleLead:'Tokens y símbolos de los terminales.',warning:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.',coordinateLead:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.'});
     }
     if(id===3){
-      const paragraphs=['Los 10 terminales correctos suman 10 puntos: 4 respuestas con el verde y 6 con el rojo. Con errores, 0 puntos; los errores no restan puntos.','Podéis cambiar con el otro botón hasta que todos los terminales hayan respondido. Continuad con nuevas preguntas hasta que terminen los 5 minutos.'];
-      const englishParagraphs=['All 10 terminals correct earn 10 points: 4 green answers and 6 red. With mistakes, 0 points; wrong answers do not deduct points.','You can change with the other button until all terminals have answered. Keep answering new questions until the 5 minutes are up.'];
+      const paragraphs=['Los 10 terminales correctos suman 10 puntos: 4 respuestas con el verde y 6 con el rojo. Con errores no se suman puntos; los errores no restan puntos.','Podéis cambiar con el otro botón hasta que todos los terminales hayan respondido. Continuad con nuevas preguntas hasta que terminen los 5 minutos.'];
+      const englishParagraphs=['All 10 terminals correct earn 10 points: 4 green answers and 6 red. Wrong answers earn no points, but do not deduct any either.','You can change with the other button until all terminals have answered. Keep answering new questions until the 5 minutes are up.'];
       intro.attentionCopy={es:{text:paragraphs.join(' '),paragraphs},eng:{text:englishParagraphs.join(' '),paragraphs:englishParagraphs}};
       intro.steps.push('attention');
       Object.assign(intro.copy.es,{objectiveTitle:'Sumar puntos durante 5 minutos.',objectiveLead:'Sumar puntos durante 5 minutos.',exampleLead:'Botones de los terminales.',warning:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.',coordinateLead:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.'});
@@ -268,6 +282,18 @@
     }
     intro.journey=journey;
     if(id===3)intro.accent='#dc68a7';
+    if(scoringExamples[id]){
+      const example=scoringExamples[id],gain=example.kind==='gain',delta=example.delta||10;
+      intro.puzzleScore={kind:gain?'gain':'loss',from:gain?10:100,to:gain?20:100-delta,delta:gain?20:delta,copy:{}};
+      for(const lang of ['ca','es','eng']){
+        const label=local('Puntuació','Puntuación','Scoring')[lang];
+        const rule=example.rule[lang],penalty=example.penalty[lang],detail=example.detail?.[lang]||'';
+        intro.puzzleScore.copy[lang]={label,eyebrow:label.toUpperCase(),
+          stake:(gain?local('PUNTS PER PREGUNTA','PUNTOS POR PREGUNTA','POINTS PER QUESTION'):local('PUNTS EN JOC','PUNTOS EN JUEGO','POINTS AT STAKE'))[lang],
+          rule,penalty,detail,
+          note:scoringRules[id][lang]+' '+rule+' '+penalty+' '+detail+' '+local('Exemple il·lustratiu, no són punts de la partida. El GM decideix quan començar.','Ejemplo ilustrativo, no son puntos de la partida. El GM decide cuándo comenzar.','Illustrative example, not the game score. The GM decides when to start.')[lang]};
+      }
+    }
     intro.incremental=true;
     intro.steps.splice(id===tutorialId?1:0,0,'title');
     if(id===tutorialId)intro.steps.unshift('equipment-title');
@@ -299,24 +325,24 @@
         t.footers.push('');
       }
       if(id===3){
-        const timingNote=local(' Les preguntes 6, 12, 18… són daurades, comptant tots els intents, també els fallits. Abans de mostrar-les, hi ha un avís de 4 segons amb el rellotge pausat i sense acceptar respostes. El rellotge també es pausa durant els 7 segons de resultats, tant si la resposta és correcta com incorrecta. Es reprèn amb la pregunta següent, després de l’avís si és daurada. No hi ha un límit de preguntes ni un objectiu de ratxa. Quan el temps arriba a zero, la prova acaba amb els punts acumulats, encara que siguin 0, i segueix la transició habitual de nivell completat.',
-          ' Las preguntas 6, 12, 18… son doradas, contando todos los intentos, también los fallidos. Antes de mostrarlas, hay un aviso de 4 segundos con el reloj pausado y sin aceptar respuestas. El reloj también se pausa durante los 7 segundos de resultados, tanto si la respuesta es correcta como incorrecta. Se reanuda con la siguiente pregunta, después del aviso si es dorada. No hay límite de preguntas ni objetivo de racha. Cuando el tiempo llega a cero, la prueba termina con los puntos acumulados, aunque sean 0, y sigue la transición habitual de nivel completado.',
-          ' Questions 6, 12, 18… are golden, counting every attempt, including wrong answers. Before they appear, a 4-second announcement pauses the clock and answers are not accepted. The clock also pauses during the 7-second results, whether the answer is correct or incorrect. It resumes with the next question, after the announcement if it is golden. There is no question limit or streak goal. At zero, the challenge ends with the accumulated points, even 0, and follows the normal level-completed transition.')[lang];
+        const timingNote=local(' Les preguntes 6, 12, 18… són daurades, comptant tots els intents, també els fallits. Abans de mostrar-les, hi ha un avís de 4 segons amb el rellotge pausat i sense acceptar respostes. El rellotge també es pausa durant els 7 segons de resultats, tant si la resposta és correcta com incorrecta. Es reprèn amb la pregunta següent, després de l’avís si és daurada. No hi ha un límit de preguntes ni un objectiu de ratxa. Quan el temps arriba a zero, la prova acaba amb els punts acumulats i segueix la transició habitual de nivell completat.',
+          ' Las preguntas 6, 12, 18… son doradas, contando todos los intentos, también los fallidos. Antes de mostrarlas, hay un aviso de 4 segundos con el reloj pausado y sin aceptar respuestas. El reloj también se pausa durante los 7 segundos de resultados, tanto si la respuesta es correcta como incorrecta. Se reanuda con la siguiente pregunta, después del aviso si es dorada. No hay límite de preguntas ni objetivo de racha. Cuando el tiempo llega a cero, la prueba termina con los puntos acumulados y sigue la transición habitual de nivel completado.',
+          ' Questions 6, 12, 18… are golden, counting every attempt, including wrong answers. Before they appear, a 4-second announcement pauses the clock and answers are not accepted. The clock also pauses during the 7-second results, whether the answer is correct or incorrect. It resumes with the next question, after the announcement if it is golden. There is no question limit or streak goal. At zero, the challenge ends with the accumulated points and follows the normal level-completed transition.')[lang];
         t.notes[t.notes.length-1]+=timingNote;
         t.guidance.rhythm+=' '+intro.attentionCopy[lang].text+timingNote;
       }
       if(id===5) {
         t.notes[t.notes.length-1]+=local(' En iniciar, s’obre la preparació: memoritzeu el temps objectiu durant el compte enrere i comenceu a comptar quan s’encengui el vostre terminal.',' Al iniciar se abre la preparación: memorizad el tiempo objetivo durante la cuenta atrás y empezad a contar cuando se encienda vuestro terminal.',' Starting opens preparation: memorise the target time during the countdown and start counting when your terminal lights up.')[lang];
-        const scoreNote=local(' Una única ronda de 30 segons, amb 5 segons de preparació inicial i 9 en cada reintent. El marge inicial és de 10 segons d’error absolut acumulat i augmenta 4 segons després de cada intent fallit. El primer intent dona 100 punts; cada reintent resta 10 punts, fins a 10 punts al desè. Si fallen els 10 intents, es mostren els resultats durant 5 segons i després «INTENTS ESGOTATS» durant 5 segons. Es passa automàticament a la següent presentació amb 0 punts, sense marcar el repte com a superat.',
-          ' Una única ronda de 30 segundos, con 5 segundos de preparación inicial y 9 en cada reintento. El margen inicial es de 10 segundos de error absoluto acumulado y aumenta 4 segundos tras cada intento fallido. El primer intento da 100 puntos; cada reintento resta 10 puntos, hasta 10 puntos en el décimo. Si fallan los 10 intentos, se muestran los resultados durante 5 segundos y después «INTENTOS AGOTADOS» durante 5 segundos. Se pasa automáticamente a la siguiente presentación con 0 puntos, sin marcar el reto como superado.',
-          ' One 30-second round, with 5 seconds of initial preparation and 9 before each retry. The initial margin is 10 seconds of accumulated absolute error and increases by 4 seconds after each failed attempt. The first attempt awards 100 points; each retry subtracts 10 points, down to 10 on attempt ten. If all 10 attempts fail, results remain visible for 5 seconds, then «NO ATTEMPTS LEFT» appears for 5 seconds. The next briefing opens automatically with 0 points, without awarding completion.')[lang];
+        const scoreNote=local(' Una única ronda de 30 segons, amb 5 segons de preparació inicial i 9 en cada reintent. El marge inicial és de 10 segons d’error absolut acumulat i augmenta 4 segons després de cada intent fallit. El primer intent dona 100 punts; cada reintent resta 10 punts. Si fallen els 10 intents, es mostren els resultats durant 5 segons i després «INTENTS ESGOTATS» durant 5 segons. Es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
+          ' Una única ronda de 30 segundos, con 5 segundos de preparación inicial y 9 en cada reintento. El margen inicial es de 10 segundos de error absoluto acumulado y aumenta 4 segundos tras cada intento fallido. El primer intento da 100 puntos; cada reintento resta 10 puntos. Si fallan los 10 intentos, se muestran los resultados durante 5 segundos y después «INTENTOS AGOTADOS» durante 5 segundos. Se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
+          ' One 30-second round, with 5 seconds of initial preparation and 9 before each retry. The initial margin is 10 seconds of accumulated absolute error and increases by 4 seconds after each failed attempt. The first attempt awards 100 points; each retry subtracts 10 points. If all 10 attempts fail, results remain visible for 5 seconds, then «NO ATTEMPTS LEFT» appears for 5 seconds. The next briefing opens automatically, without awarding completion.')[lang];
         t.notes[t.notes.length-1]+=scoreNote;
         t.guidance.rhythm+=scoreNote;
       }
       if(id===8) {
-        const scoreNote=local(' Els contenidors amb les dues formes i colors correctes es conserven. El primer intent dona 100 punts; cada nou intent resta 10 punts. Hi ha un màxim de 10 intents: encertar al desè dona 10 punts. Si també falla, es mostra «INTENTS ESGOTATS» durant 5 segons i es passa automàticament a la següent presentació amb 0 punts, sense marcar el repte com a superat.',
-          ' Los contenedores con las dos formas y colores correctos se conservan. El primer intento da 100 puntos; cada nuevo intento resta 10 puntos. Hay un máximo de 10 intentos: acertar al décimo da 10 puntos. Si también falla, se muestra «INTENTOS AGOTADOS» durante 5 segundos y se pasa automáticamente a la siguiente presentación con 0 puntos, sin marcar el reto como superado.',
-          ' Containers with both correct shapes and colours stay confirmed. The first attempt awards 100 points; each new attempt subtracts 10 points. There are at most 10 attempts: success on attempt ten awards 10 points. If it also fails, «NO ATTEMPTS LEFT» appears for 5 seconds before automatically opening the next briefing with 0 points, without awarding completion.')[lang];
+        const scoreNote=local(' Els contenidors amb les dues formes i colors correctes es conserven. El primer intent dona 100 punts; cada nou intent resta 10 punts. Hi ha un màxim de 10 intents. Si fallen tots, es mostra «INTENTS ESGOTATS» durant 5 segons i es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
+          ' Los contenedores con las dos formas y colores correctos se conservan. El primer intento da 100 puntos; cada nuevo intento resta 10 puntos. Hay un máximo de 10 intentos. Si fallan todos, se muestra «INTENTOS AGOTADOS» durante 5 segundos y se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
+          ' Containers with both correct shapes and colours stay confirmed. The first attempt awards 100 points; each new attempt subtracts 10 points. There are at most 10 attempts. If all attempts fail, «NO ATTEMPTS LEFT» appears for 5 seconds before automatically opening the next briefing, without awarding completion.')[lang];
         t.notes[t.notes.length-1]+=scoreNote;
         t.guidance.rhythm+=scoreNote;
       }
@@ -442,6 +468,10 @@
             n===0?g.lead+' '+g.availableText:g.earnedText+' '+g.end));
         }else add(key,old.labels[i],old.notes[i],old.footers[i]);
       });
+      if(intro.puzzleScore){
+        const s=intro.puzzleScore.copy[lang];
+        add('score',s.label,s.note);
+      }
       intro.localizedSteps[lang]=steps;
       t.stepLabels=labels;t.notes=notes;t.footers=footers;
     }

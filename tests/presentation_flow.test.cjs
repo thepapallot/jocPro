@@ -14,9 +14,9 @@ function flow(order){
 test('the journey has a manual lobby, compact briefings and a final earned summit',()=>{
   const scenes=flow(),games=scenes.filter(s=>s.kind==='puzzle');
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
-  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),64);
+  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),72);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),93);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
@@ -136,7 +136,7 @@ test('journey blocks follow the configured order, including empty and unequal bl
     const scenes=flow(order),quiz=scenes.find(s=>s.puzzleId===3);
     assert.deepEqual(quiz.journey.pre,pre);
     assert.deepEqual(quiz.journey.post,post);
-    assert.deepEqual(quiz.steps.filter(step=>!step.startsWith('scoring-guide-')),['title','journey','objective','card-1','card-2','card-3','attention']);
+    assert.deepEqual(quiz.steps.filter(step=>!step.startsWith('scoring-guide-')),['title','journey','objective','card-1','card-2','card-3','attention','score']);
     assert.deepEqual(scenes[1].journey,quiz.journey);
     assert.equal(quiz.autoAdvanceMs.every((ms,i)=>quiz.steps[i]==='title'?ms===4200:ms===0),true);
   }
@@ -228,10 +228,10 @@ test('practice starts with equipment and teamwork before the action cards',()=>{
 
 test('snake briefing always includes the alarm warning before its final start step',()=>{
   const snake=flow().find(s=>s.puzzleId===2&&s.kind==='puzzle');
-  assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention']);
-  assert.equal(snake.copy.es.stepLabels.at(-1),'Atención');
-  assert.match(snake.copy.es.notes.at(-1),/pantalla no cambian/);
-  assert.match(snake.copy.es.notes.at(-1),/colores invertidos/);
+  assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention','score']);
+  assert.equal(snake.copy.es.stepLabels.at(-2),'Atención');
+  assert.match(snake.copy.es.notes.at(-2),/pantalla no cambian/);
+  assert.match(snake.copy.es.notes.at(-2),/colores invertidos/);
   assert.doesNotMatch(snake.copy.es.notes.join(' '),/memoriz/i);
   assert.equal(snake.attentionCopy.es.before,4);
   assert.equal(snake.attentionCopy.es.after,5);
@@ -247,13 +247,13 @@ test('snake briefing always includes the alarm warning before its final start st
 
 test('QUIZ keeps its journey and requires the answer-change warning before starting',()=>{
   const quiz=flow().find(s=>s.puzzleId===3&&s.kind==='puzzle');
-  assert.deepEqual(quiz.steps.filter(step=>!step.startsWith('scoring-guide-')),['title','journey','objective','card-1','card-2','card-3','attention']);
+  assert.deepEqual(quiz.steps.filter(step=>!step.startsWith('scoring-guide-')),['title','journey','objective','card-1','card-2','card-3','attention','score']);
   for(const lang of ['ca','es','eng']){
-    assert.equal(quiz.copy[lang].stepLabels.at(-1),{ca:'Atenció',es:'Atención',eng:'Attention'}[lang]);
+    assert.equal(quiz.copy[lang].stepLabels.at(-2),{ca:'Atenció',es:'Atención',eng:'Attention'}[lang]);
     const attention=quiz.attentionCopy[lang].text;
-    assert.ok(quiz.copy[lang].notes.at(-1).startsWith(attention));
+    assert.ok(quiz.copy[lang].notes.at(-2).startsWith(attention));
     assert.ok(quiz.copy[lang].guidance.rhythm.includes(attention));
-    assert.match(quiz.copy[lang].notes.at(-1),/7/,'GM notes also explain the timed result window');
+    assert.match(quiz.copy[lang].notes.at(-2),/7/,'GM notes also explain the timed result window');
   }
   const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
   vm.runInContext(script('presentation-briefing.js'),context);
@@ -272,38 +272,39 @@ test('QUIZ explains every sixth double-points question and both server pauses in
     assert.match(golden,/20/);
     assert.match(golden,lang==='ca'?/doble.*pausa/:lang==='es'?/doble.*pausa/:/double.*pauses/);
     assert.match(golden,lang==='ca'?/resultats/:lang==='es'?/resultados/:/results/);
-    assert.match(quiz.copy[lang].notes.at(-1),/6, 12, 18/);
-    assert.match(quiz.copy[lang].notes.at(-1),/4/);
+    assert.match(quiz.copy[lang].notes.at(-2),/6, 12, 18/);
+    assert.match(quiz.copy[lang].notes.at(-2),/4/);
     assert.ok(quiz.copy[lang].guidance.rhythm.includes(golden));
     assert.ok(quiz.attentionCopy[lang].paragraphs.every(p=>p.length<200),'compact player paragraphs');
   }
 });
 
-test('reviewed Spanish briefings require their warnings; the final stops after its last card',()=>{
+test('reviewed Spanish briefings keep their warnings before the scoring screen',()=>{
   const scenes=flow();
   const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
   vm.runInContext(script('presentation-briefing.js'),context);
   for(const id of [8,1,5,12,4,6]){
     const scene=scenes.find(s=>s.puzzleId===id&&s.kind==='puzzle');
-    assert.deepEqual(scene.steps,['title','objective',...Array.from({length:scene.copy.es.cardActions.length},(_,i)=>'card-'+(i+1)),...(id===6?[]:['attention'])]);
+    assert.deepEqual(scene.steps,['title','objective',...Array.from({length:scene.copy.es.cardActions.length},(_,i)=>'card-'+(i+1)),...(id===6?[]:['attention']),'score']);
     assert.ok(scene.copy.es.stepLabels[3].startsWith('Tarjeta 2'));
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy.es,'es');
     assert.ok(markup.includes('c-briefing'));
     assert.equal((markup.match(/class="c-card"/g)||[]).length,id===1?3:4);
     for(const action of scene.copy.es.coordinateLead.split(' → '))assert.ok(markup.replace(/<[^>]*>/g,'').includes((action.charAt(0).toUpperCase()+action.slice(1)).replace(/\.$/,'')));
     assert.ok(markup.includes(scene.copy.es.objectiveTitle));
-    assert.ok(markup.includes(scene.copy.es.scoringRule));
+    assert.ok(!markup.includes('c-score'),'scoring moves to its dedicated screen');
     if(id===8)assert.equal((markup.match(/alpha-red-pedestal\.png/g)||[]).length,1);
     if(id===6)assert.ok(!markup.includes('role="dialog"'));
     else{
       if(id===5) {
-        assert.ok(scene.copy.es.notes.at(-1).startsWith(scene.attentionCopy.es.text));
-        assert.match(scene.copy.es.notes.at(-1),/memorizad el tiempo objetivo.*cuando se encienda vuestro terminal/);
+        assert.ok(scene.copy.es.notes.at(-2).startsWith(scene.attentionCopy.es.text));
+        assert.match(scene.copy.es.notes.at(-2),/memorizad el tiempo objetivo.*cuando se encienda vuestro terminal/);
       } else if(id===8) {
-        assert.ok(scene.copy.es.notes.at(-1).startsWith(scene.attentionCopy.es.text));
-        assert.match(scene.copy.es.notes.at(-1),/100 puntos.*cada nuevo intento resta 10 puntos.*máximo de 10 intentos/);
-        assert.match(scene.copy.es.notes.at(-1),/INTENTOS AGOTADOS.*0 puntos.*sin marcar el reto como superado/);
-      } else assert.equal(scene.copy.es.notes.at(-1),scene.attentionCopy.es.text);
+        assert.ok(scene.copy.es.notes.at(-2).startsWith(scene.attentionCopy.es.text));
+        assert.match(scene.copy.es.notes.at(-2),/100 puntos.*cada nuevo intento resta 10 puntos.*máximo de 10 intentos/);
+        assert.match(scene.copy.es.notes.at(-2),/INTENTOS AGOTADOS.*sin marcar el reto como superado/);
+        assert.equal(scene.copy.es.notes.at(-1),scene.puzzleScore.copy.es.note);
+      } else assert.equal(scene.copy.es.notes.at(-2),scene.attentionCopy.es.text);
       assert.ok(markup.includes('role="dialog"'));
       assert.ok(!markup.includes('b-attention-example'));
       for(const text of scene.attentionCopy.es.paragraphs)assert.ok(markup.includes(`<p>${text}</p>`));
@@ -332,4 +333,80 @@ test('score explanation follows practice even when the first scored challenge ch
    }
   }
  }
+});
+
+test('Memory shows its scoring rule on a dedicated screen before the countdown',()=>{
+  const memory=flow().find(s=>s.puzzleId===8&&s.kind==='puzzle');
+  assert.equal(memory.steps.at(-1),'score');
+  for(const lang of ['ca','es','eng']){
+    const s=memory.puzzleScore.copy[lang];
+    assert.ok(s.rule.length>10);
+    assert.match(s.penalty,/10/);
+    assert.equal(memory.copy[lang].stepLabels.at(-1),s.label);
+    assert.ok(memory.copy[lang].notes.at(-1).includes('10'));
+  }
+  const context=vm.createContext({window:{}});
+  vm.runInContext(script('presentation-memory-score.js'),context);
+  const markup=context.window.PyramidMemoryScore.markup('ca',memory.puzzleScore);
+  assert.match(markup,/class="mscore"/);
+  assert.match(markup,/>100</);
+  assert.match(markup,/>90</);
+  assert.ok(markup.includes(memory.puzzleScore.copy.ca.rule));
+  assert.doesNotMatch(markup,/undefined/);
+});
+
+test('every scored briefing ends with a localized manual example matching its scoring rule',()=>{
+  const context=vm.createContext({window:{}});
+  vm.runInContext(script('presentation-memory-score.js'),context);
+  for(const order of [undefined,'8,1','3,2','6']){
+    for(const game of flow(order).filter(s=>s.kind==='puzzle')){
+      if(game.puzzleId===11){
+        assert.equal(game.puzzleScore,undefined);
+        assert.ok(!game.steps.includes('score'));
+        continue;
+      }
+      const example=game.puzzleScore,id=game.puzzleId;
+      assert.equal(example.from,id===3?10:100);
+      assert.equal(example.to,id===3?20:id===1?97:90);
+      assert.equal(example.kind,id===3?'gain':'loss');
+      assert.equal(example.delta,id===3?20:id===1?3:10);
+      for(const lang of ['ca','es','eng']){
+        assert.equal(game.localizedSteps[lang].at(-1),'score');
+        assert.equal(game.copy[lang].notes.at(-1),example.copy[lang].note);
+        assert.ok(example.copy[lang].note.includes(game.copy[lang].scoringRule));
+        assert.equal(game.autoAdvanceMs.at(-1),0);
+        const markup=context.window.PyramidMemoryScore.markup(lang,example);
+        for(const key of ['rule','penalty','detail','stake'])assert.ok(markup.includes(example.copy[lang][key]));
+        assert.doesNotMatch(markup,/undefined/);
+        if([2,4].includes(id)){
+          assert.match(example.copy[lang].rule,/3/);
+          assert.match(example.copy[lang].penalty,/10/);
+        }
+        assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
+        assert.equal(markup.includes('class="mscore-detail"'),id===3,'no empty minimum-score footer');
+        if(id===3)assert.match(example.copy[lang].penalty,/6.*20/);
+      }
+    }
+  }
+});
+
+test('score examples play once, restart cleanly and settle without motion when requested',()=>{
+  let reduced=false,nextId=0;
+  const timers=new Map();
+  const context=vm.createContext({window:{},matchMedia:()=>({matches:reduced}),
+    setTimeout:(fn,ms)=>{timers.set(++nextId,{fn,ms});return nextId;},clearTimeout:id=>timers.delete(id)});
+  vm.runInContext(script('presentation-memory-score.js'),context);
+  const score=context.window.PyramidMemoryScore,root={dataset:{}};
+  score.mount(root);
+  assert.equal(root.dataset.state,'points');
+  assert.deepEqual([...timers.values()].map(t=>t.ms),[1500,2900,4000]);
+  score.mount(root);
+  assert.equal(timers.size,3,'re-entering cancels the previous sequence');
+  for(const [id,timer] of [...timers]){timers.delete(id);timer.fn();}
+  assert.equal(root.dataset.state,'settled');
+  score.mount(root);score.stop(root);
+  assert.equal(timers.size,0,'leaving cancels pending updates');
+  reduced=true;score.mount(root);
+  assert.equal(root.dataset.state,'settled');
+  assert.equal(timers.size,0);
 });

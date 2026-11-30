@@ -41,7 +41,7 @@ test('Catalan briefings use the approved layout, warnings and button duration',(
     assert.ok(scene.copy.ca.coordinateLead.includes(' → '),scene.id);
     if(scene.attentionCopy){
       assert.ok(scene.attentionCopy.ca,scene.id);
-      assert.equal(scene.copy.ca.notes.at(-1).startsWith(scene.attentionCopy.ca.text),true,scene.id);
+      assert.equal(scene.copy.ca.notes[scene.localizedSteps.ca.indexOf('attention')].startsWith(scene.attentionCopy.ca.text),true,scene.id);
     }
   }
   assert.match(games.find(scene=>scene.puzzleId===12).copy.ca.coordinateLead,/durant 3 segons/);

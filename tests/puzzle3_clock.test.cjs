@@ -238,7 +238,7 @@ test('ca/es/en briefings explain the same timed, additive scoring and seven-seco
         assert.match(quiz.copy[lang].objectiveLead, /5/);
         const attention = quiz.attentionCopy[lang].text;
         for (const number of [10, 4, 6, 5]) assert.match(attention, new RegExp('\\b' + number + '\\b'));
-        assert.match(quiz.copy[lang].notes.at(-1), /7/);
+        assert.match(quiz.copy[lang].notes[quiz.localizedSteps[lang].indexOf('attention')], /7/);
     }
     assert.match(quiz.attentionCopy.ca.text, /errors no resten/);
     assert.match(quiz.attentionCopy.es.text, /errores no restan/);

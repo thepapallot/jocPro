@@ -1,0 +1,237 @@
+/* Shared scoring screen based on Memory. Each example plays once.
+   The authorized coin retains its continuous eight-second spin. */
+.p-stage .mscore {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 70px 120px;
+    text-align: center;
+    color: var(--a-paper);
+    background: radial-gradient(ellipse at 50% 38%, #39263524, transparent 58%), #101012;
+}
+.p-stage .mscore::before {
+    content: '';
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    top: 56px;
+    height: 1px;
+    background: linear-gradient(90deg, #dc68a780, #62616b44 22%, #62616b44 78%, #dc68a780);
+}
+.mscore-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 47%, #dc68a70d, transparent 52%);
+}
+.mscore-eyebrow {
+    font: 500 26px/1.4 var(--a-data);
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--a-accent);
+}
+.mscore-tally {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 68px;
+}
+
+/* Authorized points coin: continuous 8s spin, no flashes or pulses. */
+.mscore-coin {
+    width: 236px;
+    height: 236px;
+    flex: none;
+    perspective: 620px;
+}
+.mscore-coin-body {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: mscore-coin-turn 8s linear infinite;
+}
+.mscore-coin-face,
+.mscore-coin-edge {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+.mscore-coin-edge {
+    inset: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    background: linear-gradient(135deg, #D0E8EB, #426C7C 30%, #14232C 55%, #39D6E5 78%, #8FAFBD);
+    border: 1px solid #668691;
+    transform: translateZ(var(--coin-depth));
+}
+.mscore-coin-face { backface-visibility: hidden; }
+.mscore-coin-front { transform: translateZ(5px); }
+.mscore-coin-back { transform: rotateY(180deg) translateZ(5px); }
+@keyframes mscore-coin-turn {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+.mscore-value {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+.mscore-numbers {
+    position: relative;
+    width: 560px;
+    height: 340px;
+}
+.mscore-number,
+.mscore-number-next {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 500 250px/1 var(--a-data);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+    color: var(--a-paper);
+}
+.mscore-number-next {
+    opacity: 0;
+    transform: scale(.6);
+}
+.mscore-unit {
+    margin-top: 6px;
+    font: 500 24px/1.4 var(--a-data);
+    letter-spacing: .26em;
+    color: var(--a-muted);
+    text-transform: uppercase;
+}
+.mscore-crack {
+    position: absolute;
+    inset: -5% -4%;
+    width: 108%;
+    height: 110%;
+    opacity: 0;
+    pointer-events: none;
+}
+.mscore-crack path {
+    fill: none;
+    stroke: #f15c68;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 10px #f15c6880);
+}
+.mscore-shards { position: absolute; inset: 0; pointer-events: none; }
+.mscore-shards i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: #f3eee4;
+    opacity: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* The rule and penalty fade up in sequence; the coin keeps spinning. */
+.mscore-message {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 140px;
+}
+.mscore-rule,
+.mscore-penalty,
+.mscore-detail {
+    margin: 0;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 420ms ease, transform 420ms cubic-bezier(.22, 1, .36, 1);
+}
+.mscore-rule { font: 500 40px/1.3 var(--a-text); color: var(--a-paper); }
+.mscore-penalty {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 18px;
+    font: 500 34px/1.3 var(--a-text);
+    color: #f15c68;
+}
+.mscore-penalty-delta { font: 500 46px/1.3 var(--a-data); color: #f15c68; }
+.mscore-detail { margin: 6px 0 0; font: 400 30px/1.4 var(--a-text); color: var(--a-muted); }
+.mscore[data-kind="gain"] .mscore-penalty,
+.mscore[data-kind="gain"] .mscore-penalty-delta,
+.mscore[data-kind="gain"] .mscore-number-next { color: #71e7db; }
+.mscore[data-kind="gain"] .mscore-crack,
+.mscore[data-kind="gain"] .mscore-shards { display: none; }
+.mscore[data-kind="gain"][data-state="break"] .mscore-number { animation: mscore-rise 820ms ease forwards; }
+@keyframes mscore-rise {
+    to { opacity: 0; transform: translateY(-35px); }
+}
+
+.mscore[data-state="error"] .mscore-rule,
+.mscore[data-state="break"] .mscore-rule,
+.mscore[data-state="settled"] .mscore-rule { opacity: 1; transform: none; }
+.mscore[data-state="break"] .mscore-penalty,
+.mscore[data-state="settled"] .mscore-penalty,
+.mscore[data-state="settled"] .mscore-detail { opacity: 1; transform: none; }
+
+.mscore[data-state="break"] .mscore-number { animation: mscore-shatter 820ms cubic-bezier(.5, 0, .75, .4) forwards; }
+.mscore[data-state="break"] .mscore-crack { animation: mscore-crack 480ms ease-out forwards; }
+.mscore[data-state="break"] .mscore-shards i { animation: mscore-shard 640ms cubic-bezier(.2, .8, .3, 1) forwards; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(1) { --dx: -110px; --dy: -130px; animation-delay: 120ms; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(2) { --dx: 120px; --dy: -90px; animation-delay: 160ms; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(3) { --dx: 140px; --dy: 60px; animation-delay: 90ms; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(4) { --dx: -130px; --dy: 70px; animation-delay: 200ms; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(5) { --dx: 30px; --dy: -150px; animation-delay: 60ms; }
+.mscore[data-state="break"] .mscore-shards i:nth-child(6) { --dx: -40px; --dy: 130px; animation-delay: 140ms; }
+
+.mscore[data-state="settled"] .mscore-number { opacity: 0; }
+.mscore[data-state="settled"] .mscore-number-next { animation: mscore-pop 520ms cubic-bezier(.34, 1.56, .64, 1) forwards; }
+
+@keyframes mscore-shatter {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }
+    12% { transform: translate(-10px, 0) rotate(-1deg) scale(1.02); }
+    24% { transform: translate(10px, 0) rotate(1.2deg) scale(1.03); }
+    38% { transform: translate(-6px, 0) rotate(-.6deg) scale(1.04); }
+    55% { transform: translate(0, 0) scale(1.12); opacity: 1; filter: blur(0); }
+    100% { transform: translate(0, -6px) scale(1.3); opacity: 0; filter: blur(8px); }
+}
+@keyframes mscore-crack {
+    from { opacity: 0; }
+    30% { opacity: 1; }
+    to { opacity: 0; }
+}
+@keyframes mscore-shard {
+    from { transform: translate(0, 0) scale(1); opacity: 0; }
+    20% { opacity: 1; }
+    to { transform: translate(var(--dx), var(--dy)) scale(.4) rotate(40deg); opacity: 0; }
+}
+@keyframes mscore-pop {
+    from { opacity: 0; transform: scale(.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mscore-coin-body { animation: none; transform: rotateY(-12deg); }
+    .mscore-number { opacity: 0; }
+    .mscore-number-next { opacity: 1; transform: none; }
+    .mscore-rule,
+    .mscore-penalty,
+    .mscore-detail { opacity: 1; transform: none; transition: none; }
+    .mscore[data-state="settled"] .mscore-number-next { animation: none; opacity: 1; transform: none; }
+    .mscore-crack,
+    .mscore-shards { display: none; }
+}

@@ -231,6 +231,15 @@ respuestas sí/no, acierto/fallo, estados contestados y logros. Las imágenes de
 terminal y sus botones no se recolorean. La variante está acotada al puzzle 3
 en su presentación y tablero; el mapa general mantiene sus otras etapas.
 
+Decisión del 29 noviembre 2026, implementada: durante la pregunta dorada (cada
+sexta), todo el tablero del QUIZ pasa a ámbar `#EDB970` para anunciar el valor
+doble, con un resplandor suave y un barrido de luz diagonal único al abrirse.
+Los acentos magenta de la etapa se sustituyen por ámbar solo mientras dura la
+pregunta dorada; las respuestas verde/rojo, los botones, los aciertos y los
+errores conservan sus colores funcionales. Sin bucles nuevos: el barrido se
+reproduce una vez y queda un estado dorado estable. Con movimiento reducido se
+muestra directamente el estado dorado, sin barrido.
+
 Decisión del 9 octubre 2026, implementada: la entrada del QUIZ se diferencia
 de las otras pruebas con cuatro paneles magenta y las letras **Q · U · I · Z**
 que entran sucesivamente. «Canvi de ritme» / «Cambio de ritmo» / «A change of pace»
@@ -1026,6 +1035,7 @@ revelados (objetivo, herramientas, acción) descrito en las revisiones históric
 1. Objetivo del reto.
 2. Una tarjeta completa por avance del GM, de izquierda a derecha.
 3. Atención, si la prueba la incluye, después de la última tarjeta.
+4. Puntuación en una pantalla propia para las ocho pruebas puntuables.
 
 Mantener en su sitio lo que ya apareció. El GM avanza, retrocede y repite. No poner
 toda la explicación de golpe ni añadir un tutorial de «ejemplo en acción».
@@ -1143,6 +1153,81 @@ Pantalla real comprobada con estados simulados en navegador a 1920 × 1080 y
 1280 × 720, con etiqueta de puntos en los tres idiomas, giro y movimiento
 reducido. Sin conexión al broker ni al hardware; validación en sala pendiente.
 
+### Pantalla de puntuación antes de empezar
+
+**Acordado e implementado el 29 noviembre 2026:** la regla de puntuación de
+Memory deja de mostrarse en la franja inferior de las tarjetas de la
+explicación y pasa a una pantalla propia, entre el último paso de la
+explicación (Atención) y la cuenta atrás de inicio. El GM la lee y pulsa
+«Comenzar» para abrir el 3, 2, 1.
+
+- La pantalla muestra el **100** grande, con la moneda autorizada
+  `points-medallion.svg` girando a su lado (giro continuo de 8 s, sin
+  destellos ni pulsaciones).
+- Después entra «Si cometeu un error, la ronda es reiniciarà.» y, a
+  continuación, el **100 se rompe y se transforma en 90** con «Perdreu
+  10 punts.», para ilustrar la pérdida de un intento fallido.
+- La secuencia se reproduce una sola vez al entrar y queda estable. Con
+  movimiento reducido se muestra directamente el estado estable (90 y los
+  dos mensajes), sin animar. No se añaden bucles nuevos.
+- Textos en los tres idiomas, con el mismo significado: catalán
+  «PUNTS EN JOC · Si cometeu un error, la ronda es reiniciarà · Perdreu
+  10 punts», castellano «PUNTOS EN JUEGO · Si cometéis un error, la ronda
+  se reiniciará · Perderéis 10 puntos» e inglés «POINTS AT STAKE · If you
+  make a mistake, the round restarts · You lose 10 points».
+- La regla de backend no cambia: 100 en el primer intento, menos 10 por
+  fallo, diez fallos 0. Las notas del GM conservan la regla completa.
+
+Implementación en `static/js/presentation-memory-score.js` y
+`static/css/presentation-memory-score.css`, integrada en las plantillas de
+presentación. Verificado con pruebas unitarias de flujo (estructura de pasos,
+copia y marcado) y una previsualización aislada a 1920 × 1080 en Chrome
+headless sin MQTT ni hardware; queda pendiente la comprobación completa de
+navegador a 1280 × 720 y con movimiento reducido, y la lectura en sala.
+
+**Ampliación acordada el 29 noviembre 2026:** aplicar el mismo formato a las
+ocho pruebas puntuables del recorrido. La práctica sigue sin puntuar; las
+pruebas fuera del recorrido no reciben reglas nuevas. La pantalla aparece
+después de Atención o, en Carga Final, después de la última tarjeta. Sustituye
+la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
+
+- Cálculo: ejemplo de **100 → 97**, por respuesta incorrecta, repetida o fuera
+  de tiempo.
+- Serpiente y Código Sonoro: **100 → 90** al llegar a tres minutos; se explica
+  el descuento de diez cada minuto.
+- Memoria y Pulso de Tiempo: **100 → 90** por intento fallido. Pulso vincula
+  el fallo al margen de error común, no a cada segundo o respuesta individual.
+- Conexión Simultánea: **100 → 90** por cuenta atrás agotada.
+- Carga Final: **100 → 90** cuando se apagan los terminales y se reinicia la
+  carga.
+- QUIZ: **+10 → +20**, con la etiqueta «Puntos por pregunta». La pregunta
+  dorada es cada sexta; deben acertarse los diez terminales y los errores
+  no restan. El incremento se revela en menta, sin rotura roja ni penalización
+  ficticia. No representa un total acumulado ni un máximo de cien puntos.
+
+**Implementado en frontend:** moneda autorizada con giro de ocho segundos,
+cifra grande y mensajes secuenciales en los tres idiomas. La animación se
+reproduce una vez por entrada; volver o repetir reinicia el ejemplo.
+Movimiento reducido muestra el resultado y todos los textos sin animaciones.
+Los ejemplos no leen ni escriben resultados. El GM conserva las reglas
+completas y decide cuándo iniciar; Pulso mantiene su preparación propia,
+sin añadirle la cuenta atrás de presentación.
+
+**Corrección editorial del 29 noviembre 2026:** no mostrar en ningún caso
+el mínimo que puede conseguir el equipo en las explicaciones de puntuación.
+Se retiran «mínimo 0», «hasta 40» y los ejemplos de puntuación mínima por
+agotamiento. Solo se explican los puntos iniciales y qué suma o resta puntos.
+Se aplica a los tres idiomas y a las notas de esos pasos del GM. No cambia
+el cálculo ni oculta un resultado real ya conseguido durante la partida.
+
+Se reutilizan `presentation-memory-score.js` y `presentation-memory-score.css`
+como componente común, tanto en las plantillas reales como en el visor estático.
+Verificado con fixtures aislados a 1920 × 1080 y 1280 × 720: textos de los
+tres idiomas, cifras visibles, ausencia de mínimos y recursos presentes.
+Movimiento reducido comprobado en los tres idiomas; animación completa en
+catalán a ambas resoluciones. Sin MQTT ni hardware; la validación en sala y
+el despliegue siguen pendientes.
+
 ### Cierre final común de los niveles
 
 **Aprobado e integrado el 8 octubre 2026:** los puzzles comparten el cierre
@@ -1195,13 +1280,14 @@ son de todo el equipo», sin avance automático. Distingue los puntos en juego
 puntúa y que los resultados se suman al total final. Esta pantalla sigue el
 primer reto del orden configurado, también si cambia el recorrido.
 
-Cada objetivo incorpora una regla breve de puntuación. Cálculo: 100 menos 3
-por respuesta incorrecta, repetida o fuera de tiempo, mínimo 0. Serpiente y
+Cada presentación termina con una pantalla de puntuación; la antigua franja
+del objetivo queda sustituida según la ampliación del 29 noviembre. Cálculo: 100 menos 3
+por respuesta incorrecta, repetida o fuera de tiempo. Serpiente y
 Código Sonoro: 100, menos 10 cada minuto desde los 3 minutos transcurridos,
-hasta 40; sin resolver a los 10 minutos, 0. Memoria y Pulso de Tiempo: 100 en
-el primer intento, menos 10 por fallo; diez fallos, 0. Conexión Simultánea:
-100 menos 10 por cuenta atrás agotada, mínimo 0. Carga Final: 100 menos 10
-por reinicio de carga al apagarse los terminales, mínimo 0. QUIZ: 10 por
+sin anunciar mínimos. Memoria y Pulso de Tiempo: 100 en
+el primer intento, menos 10 por fallo. Conexión Simultánea:
+100 menos 10 por cuenta atrás agotada. Carga Final: 100 menos 10
+por reinicio de carga al apagarse los terminales. QUIZ: 10 por
 pregunta correcta, 20 en cada sexta pregunta; los errores no restan. Su
 indicador se llama «Puntos ganados», para distinguirlo de «Puntos en juego».
 
