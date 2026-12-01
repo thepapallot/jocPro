@@ -1,45 +1,68 @@
 /* Solved banner styles (matching puzzle8 green) */
-/* An opaque board-only warning keeps the shared timer and score visible. */
+/* The gold identifies double points. Answer colours still carry their usual meaning. */
+#puzzle3-shell {
+    --quiz-gold-pale: #fff3bb;
+    --quiz-gold-edge: #e8ad42;
+}
 #golden-announcement[hidden],
 #golden-question-badge[hidden] { display: none; }
 #golden-announcement {
     position: absolute;
     inset: 22px 28px 28px;
     z-index: 4;
+    isolation: isolate;
+    overflow: hidden;
     display: grid;
     place-items: center;
     padding: 48px;
-    border: 3px solid #edb970;
-    border-radius: 26px;
-    background: radial-gradient(ellipse at 50% 35%, #49351e, #0a1016 72%);
-    color: #f3eee4;
+    border: 3px solid #ffdc7f;
+    border-radius: 12px;
+    background:
+        linear-gradient(112deg, transparent 14%, #ffdb7024 14% 15%, #cc86151c 15% 23%, transparent 23% 77%, #f1a62524 77% 86%, #ffdb7024 86% 87%, transparent 87%),
+        radial-gradient(ellipse at 50% 32%, #87500d 0%, #4f2c07 42%, #231805 76%, #100d08 100%);
+    color: #fff9e6;
     text-align: center;
-    box-shadow: inset 0 0 100px #edb97018, 0 0 36px #edb97030;
+    box-shadow: inset 0 0 92px #ffbd3c55, 0 0 36px #f4bb5266;
+}
+#golden-announcement::before {
+    content: '';
+    position: absolute;
+    inset: 18px;
+    border: 1px solid #ffdf826d;
+    border-radius: 8px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 0%, #fff2a54d, transparent 25%) top / 100% 80px no-repeat;
 }
 .is-golden-announcement #quiz-stage { visibility: hidden; }
-.golden-announcement-card { max-width: 1400px; }
+.golden-announcement-card { position: relative; z-index: 1; max-width: 1400px; }
 .golden-multiplier {
-    color: #edb970;
-    font: 900 150px/1 ArchitectureText, Arial, sans-serif;
-    text-shadow: 0 0 60px #edb97060;
+    display: inline-block;
+    color: var(--quiz-gold);
+    background: var(--quiz-gold-metal);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font: 900 166px/1 ArchitectureText, Arial, sans-serif;
+    filter: drop-shadow(0 5px 0 #462608) drop-shadow(0 0 32px #ffca5570);
 }
 #golden-announcement h2 {
     margin: 16px 0;
-    color: #edb970;
-    font: 900 96px/1.08 ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
+    color: var(--quiz-gold-pale);
+    font: 900 104px/1.08 ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
+    text-shadow: 0 3px #8d510a, 0 0 34px #ffca5560;
     overflow-wrap: anywhere;
 }
 #golden-announcement p { margin: 20px 0; font: 700 40px/1.3 ArchitectureText, Arial, sans-serif; }
 .golden-clock-paused {
     display: inline-block;
     margin-top: 20px;
-    padding: 16px 36px;
-    border: 2px solid #edb970;
+    padding: 14px 36px;
+    border: 1px solid #ffde82;
     border-radius: 999px;
-    color: #edb970;
+    background: #2a190d;
+    color: var(--quiz-gold-pale);
     font: 700 32px/1.2 ArchitectureText, Arial, sans-serif;
 }
-#golden-announcement .golden-wait { color: #a8bbc5; font-size: 28px; }
+#golden-announcement .golden-wait { color: #ffe8ad; font-size: 28px; }
 #golden-question-badge {
     position: absolute;
     z-index: 3;
@@ -48,73 +71,81 @@
     display: flex;
     gap: 12px;
     padding: 4px 18px;
-    border: 1px solid #edb970;
-    border-radius: 999px;
-    background: #0a1016;
-    color: #edb970;
-    font: 700 24px/1.2 ArchitectureText, Arial, sans-serif;
+    border: 1px solid #fff0ab;
+    border-radius: 6px;
+    background: var(--quiz-gold-metal);
+    color: #2b1907;
+    box-shadow: 0 0 22px #ffc44d8a, inset 0 1px #fff3c9;
+    font: 800 24px/1.2 ArchitectureText, Arial, sans-serif;
 }
-/* Golden question: the whole board warms to amber and shines once on entry.
-   Functional green/red answer states stay intact. */
-body.pyramid-game[data-puzzle="3"] .is-golden-question #quiz-stage {
-    border-color: #edb9707a;
-    border-top-color: #edb970;
+#game-stage:has(#puzzle3-shell:is(.is-golden-question,.is-golden-announcement)) .game-corner-identity h1 {
+    color: #ffd05f;
+    text-shadow: 0 0 18px #ffbe4350;
+}
+#puzzle3-shell.is-golden-question::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, #ffc4479c, #e99b3145 64%, transparent 89%);
+}
+#puzzle3-shell.is-golden-question #quiz-stage {
+    border-color: var(--quiz-gold-edge);
+    border-top-color: var(--quiz-gold-pale);
+    background: radial-gradient(ellipse at 50% -18%, #ffc34f 0%, #ad6816 32%, #5e3309 70%, #27190b 100%);
+    box-shadow: 0 0 34px #ffba4666, inset 0 0 34px #ffe2a140, inset 0 1px #fff0a8;
+}
+#puzzle3-shell.is-golden-question #question-area {
     background:
-        radial-gradient(ellipse at 50% 0%, #edb9701c, transparent 58%),
-        var(--trivial-panel);
-    box-shadow:
-        0 0 44px #edb97022,
-        0 0 90px #edb97012,
-        inset 0 0 30px #edb9700e;
+        linear-gradient(119deg, transparent 48%, #ffcd5726 48% 49%, transparent 49% 84%, #ffcd5726 84% 85%, transparent 85%),
+        linear-gradient(132deg, #5d350d 0%, #382308 40%, #241705 69%, #60390c 100%);
+    border-color: var(--quiz-gold-edge);
+    border-left-color: var(--quiz-gold-pale);
+    box-shadow: inset 0 1px #fff3bb59, inset 0 -1px #e9a23c55, 0 0 16px #f8b74550;
 }
-body.pyramid-game[data-puzzle="3"] .is-golden-question #puzzle3-shell::before {
+#puzzle3-shell.is-golden-question #question-text {
+    color: #fff8df;
+    text-shadow: 0 2px #241705;
+}
+#puzzle3-shell.is-golden-question .answer-row:not(.correct):not(.wrong) {
+    background: linear-gradient(106deg, #512e0b, #302009 26%, #211609 68%, #36230c);
+    border-color: var(--quiz-gold-edge);
+    box-shadow: inset 0 1px #ffeab650, 0 3px 8px #2c160c50;
+}
+#puzzle3-shell.is-golden-question .answer-row:not(.correct):not(.wrong) .answer-index {
+    color: #301b05;
+    background: var(--quiz-gold-metal);
+    border-color: #ffe792;
+    box-shadow: 0 0 14px #ffbd446b, inset 0 1px #fff4bd;
+    text-shadow: none;
+}
+#puzzle3-shell.is-golden-question #answer-change-hint {
+    color: #fff3cc;
+    text-shadow: 0 1px 5px #261409;
+}
+/* Separate passes for the warning and live board so the opening sweep starts on reveal. */
+#golden-announcement::after,
+#puzzle3-shell.is-golden-question:not(.is-golden-announcement) #quiz-stage::after {
     content: '';
     position: absolute;
-    inset: -30px;
+    z-index: 2;
+    inset: -10% auto -10% 0;
+    width: 35%;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 35%, #edb9701a, transparent 60%);
+    background: linear-gradient(100deg, transparent 12%, #ffda6120 34%, #fff1b43d 49%, #fff9e126 57%, transparent 78%);
+    animation: p3-golden-sweep 1.3s cubic-bezier(.2,.7,.25,1) both;
 }
-body.pyramid-game[data-puzzle="3"] .is-golden-question #question-area {
-    background: linear-gradient(110deg, #edb97033, transparent 75%), var(--trivial-bg);
-    border-color: #edb97088;
-    border-left-color: #edb970;
-}
-body.pyramid-game[data-puzzle="3"] .is-golden-question #question-text {
-    color: #fdf2d3;
-    text-shadow: 0 0 18px #edb9702e;
-}
-body.pyramid-game[data-puzzle="3"] .is-golden-question .answer-row:not(.correct):not(.wrong) {
-    border-color: #edb97050;
-    box-shadow: inset 0 0 16px #edb9700c;
-}
-body.pyramid-game[data-puzzle="3"] .is-golden-question .answer-row:not(.correct):not(.wrong) .answer-index {
-    color: #edb970;
-    border-color: #edb97066;
-    box-shadow: inset 0 0 12px #edb9700a, 0 0 14px #edb97016;
-    text-shadow: 0 0 12px #edb97030;
-}
-body.pyramid-game[data-puzzle="3"] .is-golden-question .answer-row:not(.correct):not(.wrong) .answer-text {
-    color: #f3eee4;
-}
-/* A single diagonal light sweep marks the moment the golden question opens. */
-body.pyramid-game[data-puzzle="3"] .is-golden-question #quiz-stage::after {
-    content: '';
-    position: absolute;
-    top: -6%;
-    bottom: -6%;
-    left: 0;
-    width: 32%;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent, #fff4c82b, #fff9dc14, transparent);
-    transform: translateX(-112%) skewX(-16deg);
-    animation: p3-golden-sweep 1.15s ease-out forwards;
-}
+#golden-announcement::after { z-index: 0; }
 @keyframes p3-golden-sweep {
-    from { transform: translateX(-112%) skewX(-16deg); }
-    to   { transform: translateX(322%) skewX(-16deg); }
+    0% { opacity: 0; transform: translateX(-120%) skewX(-17deg); }
+    18% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(320%) skewX(-17deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-    body.pyramid-game[data-puzzle="3"] .is-golden-question #quiz-stage::after { animation: none; display: none; }
+    #golden-announcement::after,
+    #puzzle3-shell.is-golden-question:not(.is-golden-announcement) #quiz-stage::after { display: none; }
 }
 #timer.is-clock-paused { outline: 2px solid #edb970; outline-offset: 6px; border-radius: 6px; }
 

@@ -164,6 +164,24 @@
 .mscore[data-kind="gain"] .mscore-penalty,
 .mscore[data-kind="gain"] .mscore-penalty-delta,
 .mscore[data-kind="gain"] .mscore-number-next { color: #71e7db; }
+.p-stage[data-puzzle="3"] .mscore-aura::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 57% 47%, #ffc64827 0%, #ba741618 35%, transparent 68%);
+    opacity: 0;
+    transition: opacity 660ms ease-out;
+}
+.p-stage[data-puzzle="3"] .mscore:is([data-state="break"], [data-state="settled"]) .mscore-aura::after {
+    opacity: 1;
+}
+.p-stage[data-puzzle="3"] :is(.mscore-number-next, .mscore-penalty-delta) {
+    color: var(--quiz-gold);
+    background: var(--quiz-gold-metal);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 16px #ffbd4440);
+}
 .mscore[data-kind="gain"][data-state="break"] .mscore-number-from { animation: mscore-rise 820ms ease forwards; }
 @keyframes mscore-rise {
     to { opacity: 0; transform: translateY(-35px); }
@@ -212,6 +230,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .p-stage[data-puzzle="3"] .mscore-aura::after { transition: none; }
     .mscore-coin-body { animation: none; transform: rotateY(-12deg); }
     .mscore-number-from,.mscore-fragments { display: none; }
     .mscore-number-next { visibility: visible; }

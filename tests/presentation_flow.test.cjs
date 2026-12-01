@@ -14,7 +14,7 @@ function flow(order){
 test('the journey has a manual lobby, compact briefings and a final earned summit',()=>{
   const scenes=flow(),games=scenes.filter(s=>s.kind==='puzzle');
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
-  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),72);
+  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
   assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
   assert.ok(games.every(g=>!g.steps.includes('example')));
@@ -255,7 +255,7 @@ test('snake briefing always includes the alarm warning before its final start st
   const snake=flow().find(s=>s.puzzleId===2&&s.kind==='puzzle');
   assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention','score']);
   assert.equal(snake.copy.es.stepLabels.at(-2),'Atención');
-  assert.match(snake.copy.es.notes.at(-2),/pantalla no cambian/);
+  assert.match(snake.copy.es.notes.at(-2),/alarma.*serpientes se vuelven rojas/);
   assert.match(snake.copy.es.notes.at(-2),/colores invertidos/);
   assert.doesNotMatch(snake.copy.es.notes.join(' '),/memoriz/i);
   assert.equal(snake.attentionCopy.es.before,4);
@@ -289,28 +289,39 @@ test('QUIZ keeps its journey and requires the answer-change warning before start
   assert.ok(!markup.includes('symbol_undefined'),'no missing image references');
 });
 
-test('QUIZ explains every sixth double-points question and both server pauses in every language',()=>{
+test('QUIZ splits the score rule from the short notice about server pauses',()=>{
   const quiz=flow().find(s=>s.puzzleId===3&&s.kind==='puzzle');
   for(const lang of ['ca','es','eng']){
-    const golden=quiz.attentionCopy[lang].paragraphs.at(-1);
+    const pause=quiz.attentionCopy[lang].paragraphs.at(-1);
+    const golden=quiz.puzzleScore.copy[lang].penalty;
     assert.match(golden,/6/);
     assert.match(golden,/20/);
-    assert.match(golden,lang==='ca'?/doble.*pausa/:lang==='es'?/doble.*pausa/:/double.*pauses/);
-    assert.match(golden,lang==='ca'?/resultats/:lang==='es'?/resultados/:/results/);
+    assert.match(pause,lang==='ca'?/pausa.*resultats/:lang==='es'?/pausa.*resultados/:/pauses.*results/);
+    assert.doesNotMatch(quiz.attentionCopy[lang].text,/\b(?:10|20)\b/);
     assert.match(quiz.copy[lang].notes.at(-2),/6, 12, 18/);
     assert.match(quiz.copy[lang].notes.at(-2),/4/);
-    assert.ok(quiz.copy[lang].guidance.rhythm.includes(golden));
-    assert.ok(quiz.attentionCopy[lang].paragraphs.every(p=>p.length<200),'compact player paragraphs');
+    assert.ok(quiz.copy[lang].guidance.rhythm.includes(pause));
   }
 });
 
-test('reviewed Spanish briefings keep their warnings before the scoring screen',()=>{
+test('the flow and rendered briefings only include nonempty, localized warnings',()=>{
   const scenes=flow();
+  const withAttention=[2,3,5,8,12];
   const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
   vm.runInContext(script('presentation-briefing.js'),context);
+  for(const scene of scenes.filter(s=>s.kind==='puzzle'))for(const lang of ['ca','es','eng']){
+    const hasWarning=withAttention.includes(scene.puzzleId);
+    const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
+    assert.equal(scene.localizedSteps[lang].includes('attention'),hasWarning);
+    assert.equal(markup.includes('role="dialog"'),hasWarning);
+    if(hasWarning){
+      assert.equal(scene.localizedSteps[lang].at(-2),'attention');
+      assert.ok(scene.attentionCopy[lang].paragraphs.every(p=>p.trim()&&p.length<=112));
+    }
+  }
   for(const id of [8,1,5,12,4,6]){
     const scene=scenes.find(s=>s.puzzleId===id&&s.kind==='puzzle');
-    assert.deepEqual(scene.steps,['title','objective',...Array.from({length:scene.copy.es.cardActions.length},(_,i)=>'card-'+(i+1)),...(id===6?[]:['attention']),'score']);
+    assert.deepEqual(scene.steps,['title','objective',...Array.from({length:scene.copy.es.cardActions.length},(_,i)=>'card-'+(i+1)),...(withAttention.includes(id)?['attention']:[]),'score']);
     assert.ok(scene.copy.es.stepLabels[3].startsWith('Tarjeta 2'));
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy.es,'es');
     assert.ok(markup.includes('c-briefing'));
@@ -319,8 +330,7 @@ test('reviewed Spanish briefings keep their warnings before the scoring screen',
     assert.ok(markup.includes(scene.copy.es.objectiveTitle));
     assert.ok(!markup.includes('c-score'),'scoring moves to its dedicated screen');
     if(id===8)assert.equal((markup.match(/alpha-red-pedestal\.png/g)||[]).length,1);
-    if(id===6)assert.ok(!markup.includes('role="dialog"'));
-    else{
+    if(withAttention.includes(id)){
       if(id===5) {
         assert.ok(scene.copy.es.notes.at(-2).startsWith(scene.attentionCopy.es.text));
         assert.match(scene.copy.es.notes.at(-2),/memorizad el tiempo objetivo.*cuando se encienda vuestro terminal/);
@@ -334,6 +344,7 @@ test('reviewed Spanish briefings keep their warnings before the scoring screen',
       assert.ok(!markup.includes('b-attention-example'));
       for(const text of scene.attentionCopy.es.paragraphs)assert.ok(markup.includes(`<p>${text}</p>`));
     }
+    if(id===1)assert.match(scene.puzzleScore.copy.es.penalty,/3 puntos.*ronda puede reiniciarse/);
   }
 });
 

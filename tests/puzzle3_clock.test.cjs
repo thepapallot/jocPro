@@ -236,11 +236,12 @@ test('ca/es/en briefings explain the same timed, additive scoring and seven-seco
     const quiz = context.window.PyramidFlow.find(scene => scene.puzzleId === 3);
     for (const lang of ['ca', 'es', 'eng']) {
         assert.match(quiz.copy[lang].objectiveLead, /5/);
-        const attention = quiz.attentionCopy[lang].text;
-        for (const number of [10, 4, 6, 5]) assert.match(attention, new RegExp('\\b' + number + '\\b'));
+        const score = quiz.puzzleScore.copy[lang];
+        assert.match(score.rule, /\b10\b/);
+        assert.match(score.penalty, /\b6.*\b20\b/);
         assert.match(quiz.copy[lang].notes[quiz.localizedSteps[lang].indexOf('attention')], /7/);
     }
-    assert.match(quiz.attentionCopy.ca.text, /errors no resten/);
-    assert.match(quiz.attentionCopy.es.text, /errores no restan/);
-    assert.match(quiz.attentionCopy.eng.text, /do not deduct/);
+    assert.match(quiz.puzzleScore.copy.ca.detail, /errors no resten/i);
+    assert.match(quiz.puzzleScore.copy.es.detail, /errores no restan/i);
+    assert.match(quiz.puzzleScore.copy.eng.detail, /never deduct/);
 });
