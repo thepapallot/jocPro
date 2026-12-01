@@ -247,7 +247,6 @@
       }
       if(Object.keys(intro.attentionCopy).length)intro.steps.push('attention');
     }
-    if(id===tutorialId)intro.elementsCopy={es:{title:'LA MISIÓN ESTÁ EN VUESTRAS MANOS',tokenTitle:'VUESTRO TOKEN ES PERSONAL',tokenLead:'Conservad el vuestro hasta el final de la experiencia.',terminalTitle:'LOS TERMINALES',terminalLead:'Botones, luces y símbolos para resolver los retos.',action:'Acercad vuestro token al lector del terminal para interactuar.',team:'Un único equipo: compartid información y coordinaos.',notes:'El token es personal: cada persona conserva el suyo hasta el final de la experiencia. Mostrad el lector de un terminal y cómo acercar el token para interactuar. Los terminales contienen botones, luces y símbolos. El nivel requiere trabajar en equipo: compartid lo que encontréis y coordinaos. Después explicad el Simulacro Inicial; esta pantalla no inicia la práctica.'}};
     if(id===2){
       Object.assign(intro.copy.es,{objectiveTitle:'Completar la serpiente correspondiente a cada token.',objectiveLead:'Completar la serpiente correspondiente a cada token.',exampleLead:'Tokens y símbolos de los terminales.',warning:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.',coordinateLead:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.'});
     }
@@ -264,11 +263,66 @@
     if(catalan){
       Object.assign(intro.copy.ca,{objectiveTitle:catalan.objective,objectiveLead:catalan.objective,exampleLead:catalan.tools,warning:catalan.action,coordinateLead:catalan.action});
     }
-    if(id===tutorialId)intro.elementsCopy.ca={title:'LA MISSIÓ ÉS A LES VOSTRES MANS',tokenTitle:'EL VOSTRE TOKEN ÉS PERSONAL',tokenLead:'Conserveu el vostre fins al final de l’experiència.',terminalTitle:'ELS TERMINALS',terminalLead:'Botons, llums i símbols per resoldre els reptes.',action:'Acosteu el vostre token al lector del terminal per interactuar.',team:'Un únic equip: compartiu informació i coordineu-vos.',notes:'El token és personal: cada persona conserva el seu fins al final de l’experiència. Mostra el lector, els botons, els llums i els símbols del terminal. Per interactuar, cal acostar el token al lector.'};
     if(id===tutorialId){
-      Object.assign(intro.elementsCopy.es,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veréis los ensayos, las pistas y las instrucciones.',screenItems:['ENSAYOS','PISTAS','INSTRUCCIONES'],parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],notes:'Explicad primero la pantalla compartida: muestra los juegos, las pistas y las instrucciones. Cada persona conserva su token hasta el final de la experiencia. Mostrad en un terminal real el lector del token, los botones, las luces y los símbolos; explicad que su uso cambia según el reto. Acercad un token al lector para mostrar cómo se interactúa. Todo el grupo es un único equipo: compartid información y coordinaos. Después avanzad al título del Simulacro Inicial y explicad la práctica.'});
-      Object.assign(intro.elementsCopy.ca,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veureu els assaigs, les pistes i les instruccions.',screenItems:['ASSAIGS','PISTES','INSTRUCCIONS'],parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],notes:'Explica primer la pantalla compartida: mostra els jocs, les pistes i les instruccions. Cada persona conserva el seu token fins al final de l’experiència. Mostra en un terminal real el lector del token, els botons, els llums i els símbols; explica que el seu ús canvia segons el repte. Acosta un token al lector per mostrar com s’interactua. Tot el grup és un únic equip: compartiu informació i coordineu-vos. Després avança al títol del Simulacre Inicial i explica la pràctica.'});
-      intro.elementsCopy.eng={title:'THE MISSION IS IN YOUR HANDS',screenTitle:'THE SHARED SCREEN',screenLead:'Here you will see the tests, clues and instructions.',screenItems:['TESTS','CLUES','INSTRUCTIONS'],tokenTitle:'YOUR TOKEN IS PERSONAL',tokenLead:'Keep yours throughout the experience.',terminalTitle:'THE TERMINALS',terminalLead:'Buttons, lights and symbols to solve the challenges.',parts:['TOKEN READER','BUTTONS','LIGHTS','SYMBOLS'],action:'Scan your token at the terminal reader to interact.',team:'One team: share information and coordinate your actions.',notes:'Explain the shared screen first: it shows the games, clues and instructions. Each person keeps their token throughout the experience. Point out the token reader, buttons, lights and symbols on a real terminal; their use changes with each challenge. Show how to scan a token at the reader. Everyone is on one team: share information and coordinate your actions. Then advance to the Initial Simulation title and explain the practice.'};
+      intro.elementsCopy={
+        es:{
+          title:'LA MISIÓN ESTÁ EN VUESTRAS MANOS',
+          screenTitle:'LA PANTALLA COMPARTIDA',screenVerb:'Observad la pantalla.',
+          screenLead:'Aquí encontraréis las instrucciones y las pistas de cada ensayo.',
+          screenItems:['TIEMPO','MARCADOR','INSTRUCCIONES Y PISTAS'],
+          terminalTitle:'LOS DIEZ TERMINALES',terminalVerb:'Explorad los terminales.',
+          terminalLead:'Sus componentes os servirán para resolver los retos.',
+          parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],
+          tokenTitle:'VUESTRO TOKEN',tokenVerb:'Uno por persona.',
+          tokenLead:'Conservad el vuestro hasta el final.',
+          action:'Acercadlo al lector cuando se indique.',readerLabel:'LECTOR',
+          team:'Un único equipo: compartid información y coordinaos.',
+          notes:'Explicad pantalla → terminales → tokens. Después presentad el Simulacro Inicial; la práctica solo empieza cuando lo ordenéis.',
+          stepNotes:[
+            'Señalad la pantalla real. Explicad dónde aparecen las instrucciones y las pistas, el tiempo y el marcador; su disposición puede cambiar según el ensayo. El Simulacro no puntúa. Todo el grupo comparte un único resultado.',
+            'Mostrad un terminal físico e identificad el lector del token, los botones, las luces y los símbolos. Su uso cambia según el reto. Compartid la información que encontréis y coordinaos como un único equipo.',
+            'Repartid un token por persona y recordad que es personal: cada participante conserva el suyo hasta el final. Mostrad cómo acercarlo al lector cuando la instrucción lo pida. Permaneced en esta tarjeta durante el reparto. Cuando todos tengan el suyo, avanzad al título del Simulacro Inicial; este paso no inicia la práctica.'
+          ]
+        },
+        ca:{
+          title:'LA MISSIÓ ÉS A LES VOSTRES MANS',
+          screenTitle:'LA PANTALLA COMPARTIDA',screenVerb:'Observeu la pantalla.',
+          screenLead:'Aquí trobareu les instruccions i les pistes de cada assaig.',
+          screenItems:['TEMPS','MARCADOR','INSTRUCCIONS I PISTES'],
+          terminalTitle:'ELS DEU TERMINALS',terminalVerb:'Exploreu els terminals.',
+          terminalLead:'Els seus components us serviran per resoldre els reptes.',
+          parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],
+          tokenTitle:'EL VOSTRE TOKEN',tokenVerb:'Un per persona.',
+          tokenLead:'Conserveu el vostre fins al final.',
+          action:'Acosteu-lo al lector quan s’indiqui.',readerLabel:'LECTOR',
+          team:'Un únic equip: compartiu informació i coordineu-vos.',
+          notes:'Explica pantalla → terminals → tokens. Després presenta el Simulacre Inicial; la pràctica només comença quan ho ordenis.',
+          stepNotes:[
+            'Assenyala la pantalla real. Explica on apareixen les instruccions i les pistes, el temps i el marcador; la distribució pot canviar segons l’assaig. El Simulacre no puntua. Tot el grup comparteix un únic resultat.',
+            'Mostra un terminal físic i identifica el lector del token, els botons, els llums i els símbols. L’ús canvia segons el repte. Compartiu la informació que trobeu i coordineu-vos com un únic equip.',
+            'Reparteix un token per persona i recorda que és personal: cada participant conserva el seu fins al final. Mostra com acostar-lo al lector quan la instrucció ho demani. Mantén aquesta targeta durant el repartiment. Quan tothom tingui el seu, avança al títol del Simulacre Inicial; aquest pas no inicia la pràctica.'
+          ]
+        },
+        eng:{
+          title:'THE MISSION IS IN YOUR HANDS',
+          screenTitle:'THE SHARED SCREEN',screenVerb:'Watch the screen.',
+          screenLead:'Find the instructions and clues for each test here.',
+          screenItems:['TIME','SCORE','INSTRUCTIONS AND CLUES'],
+          terminalTitle:'THE TEN TERMINALS',terminalVerb:'Explore the terminals.',
+          terminalLead:'Use their components to solve the challenges.',
+          parts:['TOKEN READER','BUTTONS','LIGHTS','SYMBOLS'],
+          tokenTitle:'YOUR TOKEN',tokenVerb:'One per person.',
+          tokenLead:'Keep yours until the end.',
+          action:'Hold it near the reader when instructed.',readerLabel:'READER',
+          team:'One team: share information and coordinate your actions.',
+          notes:'Explain the screen → terminals → tokens. Then introduce the Initial Simulation; practice only starts on your command.',
+          stepNotes:[
+            'Point to the real screen. Explain where instructions and clues, time and score appear; the layout may change with each test. The Initial Simulation does not award points. Everyone shares one result.',
+            'Show a physical terminal and identify the token reader, buttons, lights and symbols. Their use changes with each challenge. Share information and coordinate your actions as one team.',
+            'Hand out one personal token per person. Everyone keeps their own until the end. Demonstrate holding it near the reader when instructed. Stay on this card while handing out tokens. When everyone has theirs, advance to the Initial Simulation title; this step does not start practice.'
+          ]
+        }
+      };
     }
     intro.journey=journey;
     if(id===3)intro.accent='#dc68a7';
@@ -358,7 +412,7 @@
       intro.copy[lang].footers.splice(id===tutorialId?1:0,0,'');
       if(id===tutorialId){
         intro.copy[lang].stepLabels.unshift(local('Com funciona el joc','Cómo funciona el juego','How the game works')[lang]);
-        intro.copy[lang].notes.unshift(local('Entrada de 4,2 segons per presentar el funcionament del joc. Després apareix el diagrama de pantalla, token i terminal i es manté fins que avancis.','Entrada de 4,2 segundos para presentar el funcionamiento del juego. Después aparece el diagrama de pantalla, token y terminal y permanece hasta que avances.','A 4.2-second introduction to how the game works. The screen, token and terminal diagram follows and waits for your command.')[lang]);
+        intro.copy[lang].notes.unshift(local('Entrada de 4,2 segons per presentar el funcionament del joc. Després apareix la pantalla compartida; explica els terminals i reparteix els tokens amb els següents avanços manuals.','Entrada de 4,2 segundos para presentar el funcionamiento del juego. Después aparece la pantalla compartida; explicad los terminales y repartid los tokens con los siguientes avances manuales.','A 4.2-second introduction to how the game works. The shared screen card follows; explain the terminals and hand out tokens with the next manual advances.')[lang]);
         intro.copy[lang].footers.unshift('');
       }
     }
@@ -444,8 +498,7 @@
           });
         }else if(key==='elements'){
           const e=intro.elementsCopy[lang];
-          [e.screenTitle,e.tokenTitle,e.terminalTitle].forEach((label,n)=>add('elements-'+(n+1),label,
-            [e.screenLead,e.tokenLead,e.parts.join(' · ')+' '+e.action][n]+' '+old.notes[i]));
+          [e.screenTitle,e.terminalTitle,e.tokenTitle].forEach((label,n)=>add('elements-'+(n+1),label,e.stepNotes[n]));
         }else if(key==='scoring-guide'){
           const g=intro.scoringGuide[lang];
           [g.available,g.earned].forEach((label,n)=>add('scoring-guide-'+(n+1),label,

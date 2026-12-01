@@ -157,7 +157,11 @@
   }
   function elements(c,lang){
     const t=c.elementsCopy[lang]||c.elementsCopy.es;
-    return `<div class="b-elements" data-sequence="elements"><h1>${t.title}</h1><div class="b-elements-items"><section class="b-elements-screen" data-card="1" aria-hidden="true" inert><div class="b-elements-monitor" role="img" aria-label="${t.screenTitle}"><div>${t.screenItems.map(item=>`<span>${item}</span>`).join('')}</div></div><h2>${t.screenTitle}</h2><p>${t.screenLead}</p></section><section class="b-elements-token" data-card="2" aria-hidden="true" inert><img src="${c.assets.token}" alt="${L(lang,'Token personal','Token personal','Personal token')}"><h2>${t.tokenTitle}</h2><p>${t.tokenLead}</p></section><section class="b-elements-terminal" data-card="3" aria-hidden="true" inert><img src="${c.assets.terminal}" alt="Terminal"><h2>${t.terminalTitle}</h2><ul class="b-elements-parts">${t.parts.map(part=>`<li>${part}</li>`).join('')}</ul></section></div><p class="b-elements-action" data-card="3" aria-hidden="true" inert>${t.action}</p></div>`;
+    const number=(n,label)=>`<div class="b-equipment-number"><b>0${n}</b><span>${label}</span></div>`;
+    const copy=(verb,lead)=>`<div class="b-equipment-copy"><h2>${verb}</h2><p>${lead}</p></div>`;
+    const monitor=`<div class="b-equipment-monitor" role="img" aria-label="${t.screenTitle}"><div class="b-equipment-hud">${t.screenItems.slice(0,2).map(item=>`<div><span>${item}</span><i aria-hidden="true"></i></div>`).join('')}</div><div class="b-equipment-instructions">${t.screenItems[2]}<i aria-hidden="true"></i><i aria-hidden="true"></i></div><div class="b-equipment-board" aria-hidden="true">${'<i></i>'.repeat(10)}</div></div>`;
+    const reader=`<div class="b-equipment-scan" role="img" aria-label="${t.action}"><img src="${c.assets.token}" alt=""><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M5 20H80M64 5L80 20 64 35"/></svg><div><img src="${c.assets.terminal}" alt=""><span>${t.readerLabel}</span></div></div>`;
+    return `<div class="b-elements b-equipment" data-sequence="elements"><h1>${t.title}</h1><div class="b-elements-items"><section class="b-elements-screen" data-card="1" aria-hidden="true" inert>${number(1,t.screenTitle)}<div class="b-equipment-art">${monitor}</div>${copy(t.screenVerb,t.screenLead)}</section><section class="b-elements-terminal" data-card="2" aria-hidden="true" inert>${number(2,t.terminalTitle)}<div class="b-equipment-art"><img src="${c.assets.terminal}" alt="Terminal"></div>${copy(t.terminalVerb,t.terminalLead)}<ul class="b-elements-parts">${t.parts.map(part=>`<li>${part}</li>`).join('')}</ul></section><section class="b-elements-token" data-card="3" aria-hidden="true" inert>${number(3,t.tokenTitle)}<div class="b-equipment-art b-equipment-token"><img src="${c.assets.token}" alt="${L(lang,'Token personal','Token personal','Personal token')}">${reader}</div>${copy(t.tokenVerb,t.tokenLead)}<p class="b-equipment-action">${t.action}</p></section></div></div>`;
   }
   function revealIndex(c,screen,lang){
     if(screen==='objective')return 0;
@@ -174,6 +178,7 @@
       cards.forEach(el=>{
         const visible=Number(el.dataset.card)<=index;
         el.classList.toggle('is-visible',visible);
+        el.classList.toggle('is-current',Number(el.dataset.card)===index);
         el.setAttribute('aria-hidden',String(!visible));el.inert=!visible;
       });
       const overlay=root.querySelector('.b-attention');

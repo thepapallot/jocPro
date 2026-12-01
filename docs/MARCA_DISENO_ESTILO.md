@@ -549,7 +549,7 @@ organización anterior de herramientas a la izquierda y acciones a la derecha.
   imágenes ni se separa su texto en otro paso. Retroceder oculta las tarjetas
   posteriores; repetir vuelve al inicio. Movimiento reducido elimina el fundido.
 - El mismo criterio se aplica a los tres bloques de funcionamiento del juego
-  (pantalla, token, terminal) y a las dos tarjetas de explicación de puntos.
+  (pantalla, terminales, token) y a las dos tarjetas de explicación de puntos.
   Los controles y las notas del GM siguen cada tarjeta; el inicio del juego
   solo está disponible al completar la explicación y su Atención, si existe.
 - Se conserva un solo ejemplo de alfa con pedestal, en la presentación de
@@ -984,12 +984,32 @@ el conjunto el 7 octubre 2026 y autoriza la versión catalana completa, mantenie
 el diseño y las reglas aprobadas.
 Decisión del 9 octubre 2026, implementada: **La misión está en vuestras manos**
 se muestra tras la elección del nombre del equipo y **antes del título Simulacro Inicial**.
-Es una explicación manual del funcionamiento general del juego. Tres bloques
-muestran la pantalla compartida (juegos, pistas e instrucciones), el token
-personal que se conserva durante la partida y el terminal completo con sus
-cuatro elementos identificados: lector del token, botones, luces y símbolos.
-El recordatorio inferior explica acercar el token al lector para interactuar.
-La cabecera dice «Funcionamiento del juego», sin anunciar aún el Simulacro.
+Es una explicación manual del funcionamiento general del juego.
+
+**Revisión del 1 diciembre de 2026, solicitada e implementada:** tres tarjetas
+grandes se revelan en este orden: **pantalla → terminales → token**. Se mantiene
+«La misión está en vuestras manos» y el acabado grafito, blanco cálido, azul y
+lila de las explicaciones. La tarjeta actual tiene borde azul; las anteriores
+permanecen visibles y en su posición, y las posteriores están ocultas. Un fundido
+breve acompaña el revelado; movimiento reducido muestra el estado estable.
+
+La primera tarjeta representa las zonas de instrucciones y pistas, tiempo y
+marcador, sin cifras ni resultados ficticios. El GM señala la pantalla real y
+explica que la distribución puede cambiar entre ensayos. La segunda utiliza
+el render autorizado del terminal, con etiquetas de lector, botones, luces y
+símbolos. La tercera presenta el token maestro, «Uno por persona», la instrucción
+de conservar el propio hasta el final y un esquema estático token → lector.
+El GM reparte los tokens en este último paso y demuestra el gesto cuando se
+indique. Se espera su avance durante todo el reparto; después aparece el título
+del Simulacro, sin iniciar la práctica. Las notas del GM acompañan cada tarjeta
+en los tres idiomas. No se añade otra pantalla de espera.
+
+Verificado mediante simulación aislada a 1920 × 1080 y 1280 × 720: 72 estados
+en tres idiomas, avance y retorno, espera manual durante el reparto, movimiento
+reducido y transiciones normales con el nombre del equipo visible. Sin desbordes,
+errores JavaScript, imágenes ausentes ni escrituras de juego. Pasan las 22 pruebas
+de flujo. Capturas y resultados: `output/funcionamiento-componentes/`.
+Sin MQTT, hardware ni despliegue; lectura en sala pendiente.
 
 Decisión del 9 octubre 2026, implementada: esta explicación tiene una entrada
 propia de 4,2 segundos, **«COM FUNCIONA EL JOC»** en catalán, **«CÓMO FUNCIONA
