@@ -66,6 +66,11 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
     await delay(600);
     const rule=await fit('.mscore','.p-screen');
     for(const selector of ['.mscore-eyebrow','.mscore-tally','.mscore-unit','.mscore-rule','.mscore-penalty',...(puzzle===3?['.mscore-detail']:[])])await fit(selector,'.mscore');
+    const penalty=await inner(`(()=>{const panel=w.document.querySelector('.mscore-penalty'),delta=panel.querySelector('.mscore-penalty-delta'),style=w.getComputedStyle(panel);
+      return {delta:delta.textContent,font:parseFloat(w.getComputedStyle(delta).fontSize),copy:parseFloat(style.fontSize),border:parseFloat(style.borderTopWidth),fits:panel.scrollWidth<=panel.clientWidth+2};})()`);
+    assert.deepEqual(penalty,puzzle===3
+      ?{delta:'+20',font:46,copy:34,border:0,fits:true}
+      :{delta:puzzle===1?'−3':'−10',font:104,copy:48,border:2,fits:true});
     assert.doesNotMatch(rule.text,/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
     const state=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {value:root.querySelector('.mscore-number-next').textContent,visible:[...root.querySelectorAll('.mscore-number-next,.mscore-rule,.mscore-penalty,.mscore-detail')].every(e=>w.getComputedStyle(e).opacity==='1'&&w.getComputedStyle(e).visibility==='visible'),animations:root.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,requests:w.auditRequests};})()`);
     assert.equal(state.value,puzzle===3?'+20':puzzle===1?'97':'90');

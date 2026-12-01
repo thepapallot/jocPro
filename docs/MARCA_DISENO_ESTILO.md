@@ -1427,10 +1427,17 @@ cifra inicial se separa en seis fragmentos de sus propios dígitos, se dispersa
 con un pulso rojo y desaparece antes de que entre la cifra resultante. La
 separación permite leer cada valor por sí solo. QUIZ conserva su transición
 de ganancia en menta y la moneda conserva su giro.
+En las pantallas de pérdida, `static/audios/effects/punts_trencats.wav` suena
+una vez justo al romperse el 100. No suena en QUIZ ni con movimiento reducido,
+que muestra el resultado directamente. El archivo se distribuye con el resto
+de los audios por USB.
 
 La frase principal de la regla se presenta en Inter seminegrita a 56 px en
-el canvas de 1080p. El texto se reparte en líneas equilibradas cuando hace
-falta y la línea de puntos mantiene su jerarquía secundaria.
+el canvas de 1080p y se reparte en líneas equilibradas cuando hace falta.
+En todas las pruebas con pérdida de puntos, el descuento destaca en un
+recuadro rojo de alto contraste con la cifra a 104 px y el mensaje a 48 px.
+Se conserva el descuento real de cada prueba y no se añaden destellos ni
+animaciones. QUIZ conserva su tratamiento de ganancia.
 
 **Corrección editorial del 29 noviembre 2026:** no mostrar en ningún caso
 el mínimo que puede conseguir el equipo en las explicaciones de puntuación.

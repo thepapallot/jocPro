@@ -465,7 +465,7 @@
   });
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&phase==='countdown')choose(config.steps.length-1);size();});
   addEventListener('resize',size);
-  addEventListener('pagehide',()=>{pauseNarration();stopCountdown();stopOpening();window.PyramidScore?.stop();window.PyramidOpening?.stop();window.PyramidClosing?.stop();});
+  addEventListener('pagehide',()=>{pauseNarration();stopCountdown();stopOpening();stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));window.PyramidScore?.stop();window.PyramidOpening?.stop();window.PyramidClosing?.stop();});
   render();
   document.fonts.ready.then(size);
 })();
