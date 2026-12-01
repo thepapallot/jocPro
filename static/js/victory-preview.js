@@ -12,9 +12,9 @@
   $('preview-reduced').checked=reducedPreference.matches;
   let frame=0,timeout=0,run=0,playing=false,view=null,celebrationStart=0;
   const text={
-    ca:{name:'Càlcul Extrem',time:'TEMPS RESTANT',done:'COMPLETATS'},
-    es:{name:'Cálculo Extremo',time:'TIEMPO RESTANTE',done:'COMPLETADOS'},
-    en:{name:'Extreme Calculation',time:'TIME REMAINING',done:'COMPLETED'}
+    ca:{name:'Càlcul Extrem',time:'TEMPS RESTANT'},
+    es:{name:'Cálculo Extremo',time:'TIEMPO RESTANTE'},
+    en:{name:'Extreme Calculation',time:'TIME REMAINING'}
   };
   function scale(){stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;}
   addEventListener('resize',scale);scale();
@@ -22,7 +22,6 @@
     const language=$('preview-language').value,copy=text[language];
     document.documentElement.lang=language;
     $('puzzle-name').textContent=copy.name;$('time-label').textContent=copy.time;
-    $('p1-progress').textContent=`15/16 ${copy.done}`;
     $('objective-formula').classList.remove('is-success');
     $('puzzle-container').innerHTML=Array.from({length:16},(_,i)=>`<div class="grid-cell"><div class="op ${i<15?'correct':''}" ${i===15?'id="last-target"':''}><span class="${i<15?'tick':''}">${i<15?'✓':'21'}</span></div></div>`).join('');
     $('preview-progress').innerHTML=PyramidLogo.markup({progress:12.5,cyan:'#79ccfb',pink:'#bc9cef',bloom:.18});
@@ -45,7 +44,6 @@
     timeout=setTimeout(async()=>{
       if(current!==run)return;
       $('last-target').classList.add('correct');$('last-target').innerHTML='<span class="tick">✓</span>';
-      $('p1-progress').textContent=`16/16 ${text[$('preview-language').value].done}`;
       victory.hidden=false;board.hidden=true;
       view=PyramidVictory.create(victory,{previous:1,completed:2,total:8,puzzleId:1,language:$('preview-language').value,reduced:$('preview-reduced').checked});
       celebrationStart=performance.now();

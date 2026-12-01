@@ -43,6 +43,9 @@
 .b-clock{display:grid;justify-items:center;gap:6px;max-width:100%;text-align:center}
 .b-clock svg{display:block;width:244px;max-width:100%;height:auto;filter:drop-shadow(0 9px 10px #0005)}
 .b-clock>span{font:650 22px/1.25 var(--a-text);letter-spacing:.08em;color:#edb970}
+.p-token-numbered{display:block;width:100%;height:100%}
+.p-token-numbered img{display:block;width:100%;height:100%;object-fit:contain}
+.p-object>.p-token-numbered{width:365px;height:365px}
 .b-colour-token{position:relative}.b-colour-token>.b-dot{position:absolute;left:40%;top:40%}
 .b-ball-pattern{display:grid;grid-template-columns:repeat(3,1fr);gap:25px 40px;padding:20px}.b-ball-pattern>div{display:flex;align-items:center;justify-content:center;gap:14px;min-width:140px;border:1px solid #567381;padding:18px}.b-ball-pattern .b-dot{width:47px;height:47px}
 .b-wave{display:flex;gap:14px;align-items:center;justify-content:center;height:135px;width:100%;color:#dc68a7}.b-wave i{height:var(--h);width:17px;background:currentColor;border-radius:3px}.j-blueprint[data-reveal="2"] .b-wave i{animation:b-wave 1s ease-in-out 4 alternate;animation-delay:calc(var(--i)*.08s)}

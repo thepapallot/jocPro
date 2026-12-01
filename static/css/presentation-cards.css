@@ -39,6 +39,8 @@
 .p-stage .j-blueprint.c-briefing .c-card-art .b-device b { font: 500 56px/1.25 var(--a-data); }
 .p-stage .j-blueprint.c-briefing .c-card-art .b-buttons-panel { width: 100%; height: 100%; }
 .p-stage .c-card-art .c-pedestal { width: 112%; max-width: none; }
+.c-memory-recall { display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 100%; }
+.p-stage .c-memory-recall .c-pedestal { width: 100%; }
 .c-card-copy { padding-top: 24px; border-top: 1px solid #ffffff1a; flex: 1; }
 .p-stage .c-card-copy h2 { display: block; font: 650 36px/1.23 var(--a-text); letter-spacing: -.025em; margin: 0; color: var(--a-paper); text-transform: none; text-wrap: pretty; }
 .c-score { grid-area: 3 / 1; display: flex; align-items: center; gap: 20px; border-top: 1px solid #ffffff1b; color: #d0ccd6; }
@@ -58,9 +60,8 @@
 .c-device-pair { display: flex; align-items: center; width: 100%; height: 100%; }
 .p-stage .j-blueprint.c-briefing .c-device-pair .b-token { width: 42%; height: 70%; }
 .p-stage .j-blueprint.c-briefing .c-device-pair .b-terminal { width: 58%; height: 90%; }
-.c-find-shape { position: relative; width: 100%; height: 100%; }
-.p-stage .j-blueprint.c-briefing .c-find-shape .b-terminal { position: absolute; width: 88%; height: 95%; right: -17px; bottom: 10px; }
-.p-stage .j-blueprint.c-briefing .c-find-shape .b-greek { position: absolute; width: 33%; height: 44%; left: -6px; top: 14px; }
+.c-sum-scan { display: grid; grid-template-rows: auto minmax(0,1fr); justify-items: center; width: 100%; height: 100%; }
+.c-sum-equation { font: 500 54px/1.2 var(--a-data); color: var(--a-paper); white-space: nowrap; }
 .c-card-art > :is(.b-terminal-light,.b-colour-token) { width: 100%; height: 100%; }
 .c-screen-art { width: 100%; max-width: 440px; height: 250px; display: flex; align-items: center; justify-content: center; padding: 20px; border: 1px solid #77717b; border-radius: 10px; background: #15151c; box-shadow: inset 0 1px #ffffff24, 0 8px 20px #0004; }
 .c-screen-art .b-instruction { transform: scale(.65); flex: none; }

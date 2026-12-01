@@ -256,6 +256,64 @@ test('practice starts with equipment and teamwork before the action cards',()=>{
  assert.equal(practice.copy.ca.stepLabels[1],practice.elementsCopy.ca.screenTitle);
 });
 
+function briefingContext(){
+  const context=vm.createContext({window:{},document:{documentElement:{lang:'ca'}},PyramidLogo:{markup:()=>'<svg></svg>'}});
+  vm.runInContext(script('presentation-visuals.js'),context);
+  vm.runInContext(script('presentation-briefing.js'),context);
+  return context;
+}
+
+test('numbered token animations match the examples in Snake, Memory and Sums',()=>{
+  const scenes=flow();
+  const {PyramidBriefing,PyramidVisuals}=briefingContext().window;
+  const snake=scenes.find(s=>s.puzzleId===2&&s.kind==='puzzle');
+  const practice=scenes.find(s=>s.puzzleId===11&&s.kind==='puzzle');
+  const sums=scenes.find(s=>s.puzzleId===1&&s.kind==='puzzle');
+  const memory=scenes.find(s=>s.puzzleId===8&&s.kind==='puzzle');
+  const five=/<picture class="p-token-numbered"><source media="\(prefers-reduced-motion: reduce\)" srcset="[^"]*token-base-05\.webp"><img src="[^"]*token-base-05\.gif" alt="Token 5"><\/picture><\/div>/;
+  const thirteen=/<picture class="p-token-numbered"><source media="\(prefers-reduced-motion: reduce\)" srcset="[^"]*token-base-13\.webp"><img src="[^"]*token-base-13\.gif" alt="Token 13"><\/picture><\/div>/;
+  for(const lang of ['ca','es','eng']){
+    assert.match(PyramidBriefing.markup(snake,snake.copy[lang],lang),five);
+    for(const scene of [snake,practice])assert.match(PyramidVisuals.body(scene,'example',scene.copy[lang],lang,true),five);
+    for(const [scene,animation] of [[memory,five],[sums,thirteen]]){
+      const markup=PyramidBriefing.markup(scene,scene.copy[lang],lang);
+      const firstCard=markup.match(/<article\b[^>]*data-card="1"[^>]*>([\s\S]*?)<\/article>/)[1];
+      assert.match(firstCard,animation);
+      assert.doesNotMatch(firstCard,/<b>13<\/b>/);
+    }
+    const example=PyramidVisuals.body(sums,'example',sums.copy[lang],lang,true);
+    assert.match(example,thirteen);
+    assert.match(example,/terminal_box\.png" alt="Terminal"><b>5<\/b>.*>18<small>/);
+  }
+});
+
+test('Sums shows the sky-blue 5 on the terminal front without an overlay',()=>{
+  const sums=flow().find(s=>s.puzzleId===1&&s.kind==='puzzle');
+  const {PyramidBriefing}=briefingContext().window;
+  for(const lang of ['ca','es','eng']){
+    const markup=PyramidBriefing.markup(sums,sums.copy[lang],lang);
+    const card=lang==='eng'?1:2;
+    const artwork=markup.match(new RegExp(`<article\\b[^>]*data-card="${card}"[^>]*>([\\s\\S]*?)<\\/article>`))[1];
+    assert.match(artwork,/<img src="[^"]*\/terminal_box_05_sky_blue\.png" alt="Terminal 5"><\/div>/);
+    assert.doesNotMatch(artwork,/<b>5<\/b>/);
+  }
+});
+
+test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3',()=>{
+  const sums=flow().find(s=>s.puzzleId===1&&s.kind==='puzzle');
+  const {PyramidBriefing}=briefingContext().window;
+  for(const [lang,action] of [
+    ['ca','Busqueu el número que completi una de les sumes de la pantalla.'],
+    ['es','Buscad el número que complete una de las sumas de la pantalla.']
+  ]){
+    const markup=PyramidBriefing.markup(sums,sums.copy[lang],lang);
+    const second=markup.match(/<article\b[^>]*data-card="2"[^>]*>([\s\S]*?)<\/article>/)[1];
+    assert.ok(second.replace(/<[^>]*>/g,'').includes(action));
+    const third=markup.match(/<article\b[^>]*data-card="3"[^>]*>([\s\S]*?)<\/article>/)[1];
+    assert.match(third,/<span class="c-sum-equation">13 \+ 5<\/span><div class="c-device-pair">.*b-token.*b-terminal/);
+  }
+});
+
 test('snake briefing always includes the alarm warning before its final start step',()=>{
   const snake=flow().find(s=>s.puzzleId===2&&s.kind==='puzzle');
   assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention','score']);
@@ -267,8 +325,7 @@ test('snake briefing always includes the alarm warning before its final start st
   assert.equal(snake.attentionCopy.es.after,5);
   assert.equal(snake.attentionCopy.ca.before,4);
   assert.equal(snake.attentionCopy.ca.after,5);
-  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
-  vm.runInContext(script('presentation-briefing.js'),context);
+  const context=briefingContext();
   const markup=context.window.PyramidBriefing.markup(snake,snake.copy.ca,'ca');
   assert.match(markup,/symbol_4\.svg/);
   assert.match(markup,/symbol_5\.svg/);
@@ -285,8 +342,7 @@ test('QUIZ keeps its journey and requires the answer-change warning before start
     assert.ok(quiz.copy[lang].guidance.rhythm.includes(attention));
     assert.match(quiz.copy[lang].notes.at(-2),/7/,'GM notes also explain the timed result window');
   }
-  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
-  vm.runInContext(script('presentation-briefing.js'),context);
+  const context=briefingContext();
   const markup=context.window.PyramidBriefing.markup(quiz,quiz.copy.es,'es');
   assert.ok(markup.includes('role="dialog"'));
   assert.ok(markup.includes('b-buttons-panel'));
@@ -311,9 +367,7 @@ test('QUIZ splits the score rule from the short notice about server pauses',()=>
 
 test('Pulse of Time and Final Charge use the lit terminal only for the light signal',()=>{
   const scenes=flow();
-  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
-  vm.runInContext(script('presentation-briefing.js'),context);
-  vm.runInContext(script('presentation-visuals.js'),context);
+  const context=briefingContext();
   for(const id of [5,6]){
     const scene=scenes.find(s=>s.puzzleId===id&&s.kind==='puzzle');
     for(const lang of ['ca','es','eng']){
@@ -331,8 +385,7 @@ test('Pulse of Time and Final Charge use the lit terminal only for the light sig
 
 test('Memory directs players to the terminals and only explains input order in Attention',()=>{
   const scene=flow().find(s=>s.puzzleId===8&&s.kind==='puzzle');
-  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
-  vm.runInContext(script('presentation-briefing.js'),context);
+  const context=briefingContext();
   const expected={
     ca:['Busqueu les formes als terminals','Podeu introduir les formes en qualsevol ordre.'],
     es:['Buscad las formas en los terminales','Podéis introducir las formas en cualquier orden.'],
@@ -342,6 +395,12 @@ test('Memory directs players to the terminals and only explains input order in A
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
     const card=markup.match(/<article\b[^>]*data-card="3"[^>]*>([\s\S]*?)<\/article>/)[1];
     assert.ok(card.replace(/<[^>]*>/g,'').includes(step));
+    assert.match(card,/terminal_box_alpha_sky_blue\.png/);
+    assert.doesNotMatch(card,/memory-3d\/alpha-red\.png/);
+    const example=context.window.PyramidVisuals.body(scene,'example',scene.copy[lang],lang,true);
+    const terminals=example.slice(example.indexOf('j-memory-response'));
+    assert.match(terminals,/terminal_box_beta_sky_blue\.png.*terminal_box_alpha_sky_blue\.png/);
+    assert.doesNotMatch(terminals,/class="j-shape"/);
     const dialog=markup.match(/<section\b[^>]*role="dialog"[^>]*>([\s\S]*?)<\/section>/)[1];
     assert.deepEqual([...dialog.matchAll(/<p>(.*?)<\/p>/g)].map(match=>match[1]),[notice]);
   }
@@ -350,8 +409,7 @@ test('Memory directs players to the terminals and only explains input order in A
 test('the flow and rendered briefings only include nonempty, localized warnings',()=>{
   const scenes=flow();
   const withAttention=[2,3,5,8,12];
-  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
-  vm.runInContext(script('presentation-briefing.js'),context);
+  const context=briefingContext();
   for(const scene of scenes.filter(s=>s.kind==='puzzle'))for(const lang of ['ca','es','eng']){
     const hasWarning=withAttention.includes(scene.puzzleId);
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
@@ -387,7 +445,11 @@ test('the flow and rendered briefings only include nonempty, localized warnings'
       assert.ok(!markup.includes('b-attention-example'));
       for(const text of scene.attentionCopy.es.paragraphs)assert.ok(markup.includes(`<p>${text}</p>`));
     }
-    if(id===1)assert.match(scene.puzzleScore.copy.es.penalty,/3 puntos.*ronda puede reiniciarse/);
+    if(id===1){
+      assert.match(scene.puzzleScore.copy.ca.penalty,/3 punts.*la ronda es reiniciarà/);
+      assert.match(scene.puzzleScore.copy.es.penalty,/3 puntos.*la ronda se reiniciará/);
+      assert.match(scene.puzzleScore.copy.eng.penalty,/3 points.*the round will restart/);
+    }
   }
 });
 
