@@ -14,6 +14,33 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-01 — Memory: sortear también los colores en cada reintento
+
+Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.
+
+- `mqtt/puzzles/puzzle8.py`: cada letra reasignada en un contenedor pendiente
+  recibe un color sorteado de la paleta. La validación y el simulador usan el
+  color del contenedor, incluso cuando una letra coincide con otra confirmada.
+- El SSE y su instantánea conservan `colors` y añaden `colors_by_box` dentro de
+  cada `symbol_sets` en los reintentos. `static/js/puzzle8.js` usa ese campo
+  cuando está presente. No cambian los tópicos MQTT, los tiempos ni los puntos.
+- Pep debe revisar en sala que la vista de juego y el simulador coincidan
+  también cuando queda un único contenedor pendiente.
+
+## 2026-12-01 — Memory: mostrar las letras al terminar la cuenta atrás del reintento
+
+Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.
+
+- `mqtt/puzzles/puzzle8.py`: `_resume_retry` pasa de `retry` a `tokens` bajo
+  el mismo bloqueo, sin publicar `numbers` ni esperar otros cinco segundos.
+  Se mantienen los diez segundos del resumen, los seis de memorización, la
+  puntuación, la renovación de letras pendientes y los aciertos confirmados.
+  Las rondas nuevas conservan la cuenta de preparación. Sin cambios de
+  campos SSE ni de tópicos MQTT.
+- Pep debe revisar en sala que el ritmo del paso directo del resumen a las
+  letras sea el esperado. La transición se cubre en pruebas con estado y
+  temporizadores simulados.
+
 ## 2026-11-30 — Nombre del equipo en la sesión activa
 
 Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.

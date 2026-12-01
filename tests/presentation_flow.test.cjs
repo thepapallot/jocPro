@@ -304,6 +304,24 @@ test('QUIZ splits the score rule from the short notice about server pauses',()=>
   }
 });
 
+test('Memory directs players to the terminals and only explains input order in Attention',()=>{
+  const scene=flow().find(s=>s.puzzleId===8&&s.kind==='puzzle');
+  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
+  vm.runInContext(script('presentation-briefing.js'),context);
+  const expected={
+    ca:['Busqueu les formes als terminals','Podeu introduir les formes en qualsevol ordre.'],
+    es:['Buscad las formas en los terminales','Podéis introducir las formas en cualquier orden.'],
+    eng:['Find the shapes at the terminals and scan your token','You can enter the shapes in either order.']
+  };
+  for(const [lang,[step,notice]] of Object.entries(expected)){
+    const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
+    const card=markup.match(/<article\b[^>]*data-card="3"[^>]*>([\s\S]*?)<\/article>/)[1];
+    assert.ok(card.replace(/<[^>]*>/g,'').includes(step));
+    const dialog=markup.match(/<section\b[^>]*role="dialog"[^>]*>([\s\S]*?)<\/section>/)[1];
+    assert.deepEqual([...dialog.matchAll(/<p>(.*?)<\/p>/g)].map(match=>match[1]),[notice]);
+  }
+});
+
 test('the flow and rendered briefings only include nonempty, localized warnings',()=>{
   const scenes=flow();
   const withAttention=[2,3,5,8,12];
