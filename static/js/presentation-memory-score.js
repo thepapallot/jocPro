@@ -2,6 +2,7 @@
    These figures illustrate rules; they never read or write game scores. */
 (() => {
   const medallion = '/static/images/redesign-v2/objects/points-medallion.svg';
+  const breakSound = '/static/audios/effects/punts_trencats.wav';
   const sequence = [['error', 1500], ['break', 2900], ['settled', 4000]];
   const fragments = [
     ['0 0, 32% 0, 29% 23%, 35% 49%, 0 56%', -176, -105, -24],
@@ -48,6 +49,8 @@
   function stop(root) {
     (root.mscoreTimers || []).forEach(clearTimeout);
     root.mscoreTimers = [];
+    root.mscoreAudio?.pause();
+    delete root.mscoreAudio;
   }
 
   function mount(root) {
@@ -58,7 +61,19 @@
       return;
     }
     root.dataset.state = 'points';
-    root.mscoreTimers = sequence.map(([state, at]) => setTimeout(() => { root.dataset.state = state; }, at));
+    const audio = root.dataset.kind === 'loss' ? new Audio(breakSound) : null;
+    if (audio) {
+      audio.preload = 'auto';
+      root.mscoreAudio = audio;
+    }
+    root.mscoreTimers = sequence.map(([state, at]) => setTimeout(() => {
+      root.dataset.state = state;
+      if (state === 'break' && audio) {
+        audio.play().catch(error => {
+          if (root.mscoreAudio === audio) console.warn('[presentation-memory-score] Could not play the points break effect:', error);
+        });
+      }
+    }, at));
   }
 
   window.PyramidMemoryScore = { markup, mount, stop };

@@ -534,20 +534,39 @@ test('every scored briefing ends with a localized manual example matching its sc
 test('score examples play once, restart cleanly and settle without motion when requested',()=>{
   let reduced=false,nextId=0;
   const timers=new Map();
-  const context=vm.createContext({window:{},matchMedia:()=>({matches:reduced}),
+  const clips=[],heard=[];
+  class Audio {
+    constructor(src){this.src=src;this.paused=true;clips.push(this);}
+    play(){this.paused=false;heard.push([this.src,root.dataset.state]);return Promise.resolve();}
+    pause(){this.paused=true;}
+  }
+  const context=vm.createContext({window:{},Audio,matchMedia:()=>({matches:reduced}),
     setTimeout:(fn,ms)=>{timers.set(++nextId,{fn,ms});return nextId;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(script('presentation-memory-score.js'),context);
-  const score=context.window.PyramidMemoryScore,root={dataset:{}};
+  const score=context.window.PyramidMemoryScore,root={dataset:{kind:'loss'}};
+  function advance(){
+    for(const [id,timer] of [...timers]){timers.delete(id);timer.fn();}
+  }
   score.mount(root);
   assert.equal(root.dataset.state,'points');
   assert.deepEqual([...timers.values()].map(t=>t.ms),[1500,2900,4000]);
+  assert.equal(clips[0].preload,'auto');
+  assert.equal(heard.length,0);
   score.mount(root);
   assert.equal(timers.size,3,'re-entering cancels the previous sequence');
-  for(const [id,timer] of [...timers]){timers.delete(id);timer.fn();}
+  advance();
   assert.equal(root.dataset.state,'settled');
+  assert.deepEqual(heard,[['/static/audios/effects/punts_trencats.wav','break']]);
+  assert.equal(clips[1].paused,false);
+  score.stop(root);
+  assert.equal(clips[1].paused,true,'leaving during the sound stops it');
   score.mount(root);score.stop(root);
   assert.equal(timers.size,0,'leaving cancels pending updates');
   reduced=true;score.mount(root);
   assert.equal(root.dataset.state,'settled');
   assert.equal(timers.size,0);
+  assert.equal(clips.length,3,'reduced motion does not load the sound');
+  reduced=false;root.dataset.kind='gain';score.mount(root);advance();
+  assert.equal(heard.length,1,'QUIZ does not play the break sound');
+  assert.equal(clips.length,3);
 });
