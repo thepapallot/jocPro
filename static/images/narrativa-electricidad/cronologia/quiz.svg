@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>QUIZ en cuatro paneles</title>
+  <defs>
+    <linearGradient id="tile" x2=".8" y2="1"><stop stop-color="#67415f"/><stop offset=".4" stop-color="#342334"/><stop offset="1" stop-color="#15151d"/></linearGradient>
+    <linearGradient id="letter" x2="0" y2="1"><stop stop-color="#fff5fd"/><stop offset=".5" stop-color="#edb6da"/><stop offset="1" stop-color="#dc68a7"/></linearGradient>
+  </defs>
+  <g stroke="#080d13" stroke-width="8" fill="#080d13"><rect x="24" y="31" width="96" height="96" rx="13"/><rect x="142" y="31" width="96" height="96" rx="13"/><rect x="24" y="149" width="96" height="96" rx="13"/><rect x="142" y="149" width="96" height="96" rx="13"/></g>
+  <g fill="url(#tile)" stroke="#dc68a7" stroke-width="2"><rect x="19" y="22" width="96" height="96" rx="13"/><rect x="137" y="22" width="96" height="96" rx="13"/><rect x="19" y="140" width="96" height="96" rx="13"/><rect x="137" y="140" width="96" height="96" rx="13"/></g>
+  <g fill="none" stroke="#edc8e3" stroke-opacity=".35" stroke-width="2"><path d="M26 104V35a6 6 0 0 1 6-6h69M144 104V35a6 6 0 0 1 6-6h69M26 222v-69a6 6 0 0 1 6-6h69M144 222v-69a6 6 0 0 1 6-6h69"/></g>
+  <g fill="url(#letter)" font-family="Arial,sans-serif" font-size="66" font-weight="900" text-anchor="middle"><text x="67" y="94">Q</text><text x="185" y="94">U</text><text x="67" y="212">I</text><text x="185" y="212">Z</text></g>
+</svg>

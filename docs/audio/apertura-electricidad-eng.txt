@@ -6,16 +6,18 @@ Until now, its components have been tested separately. It is time to find out ho
 
 Your mission is to start the Pyramid. First, you will carry out a series of tests to see how the system responds when you work with its ten terminals.
 
-You will need ingenuity, memory, observation and precision. Above all, you will need to communicate. Information will be shared across the terminals. You might find the signal someone else is looking for, or discover where a token is needed and alert its owner.
+You will need ingenuity, memory, observation and precision. Above all, you will need to communicate.
 
-You have ten terminals to carry out your mission. Each of you will receive a token to keep throughout the experience.
+Information will be shared across the terminals. You might find the signal someone else is looking for,
 
-The shared screen will show what each test needs. Share what you find, divide the tasks and coordinate your actions. You are one team, and every contribution counts towards the same result.
+Or discover key information to complete the challenge.
 
-You will begin with Initial Simulation to get familiar with the controls. This first practice has no score.
+You will begin with an Initial Simulation to get familiar with the controls.
 
-Then the tests begin. Your points will add up on one shared scoreboard: the whole team’s result. Each completed test will light up another part of the Pyramid.
+Then the first tests begin. When you complete them, you will earn points that add up on one shared scoreboard: the whole team’s result. Halfway through comes the QUIZ: a change of pace to share what you know and decide together.
 
-The last test is Final Charge. You will need to keep all ten terminals active for a full minute to start the prototype.
+Further on, new challenges will take you to the “final push”, where the whole team will need to give it everything.
 
-At the end, you will see your shared result. This is as far as the laboratory checks can take us. Now it is your turn.
+At the end, you will see your result. Now it is time to act!
+
+You must make your first decision as a team: choose a name.

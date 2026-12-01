@@ -229,9 +229,8 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
  assert.equal(await evaluate('document.getElementById("director-team-form").hidden'),true);
  await evaluate('PyramidGM.open("/videoIntro")');
  await until('PyramidGM.snapshot().state?.kind==="opening"');
- await evaluate('PyramidGM.command("step",PyramidGM.snapshot().state.labels.length-3)');
- await until('PyramidGM.snapshot().state?.screen==="hold" && !document.getElementById("director-team-form").hidden');
- await evaluate('document.querySelector("#director-navigation [data-director-command=next]").click()');
+ await evaluate('PyramidGM.command("step",PyramidGM.snapshot().state.labels.length-2)');
+ await until('PyramidGM.snapshot().state?.screen==="team-name" && !document.getElementById("director-team-form").hidden');
  await until('PyramidGM.snapshot().state?.screen==="team-name"');
  const promptStep=await evaluate('PyramidGM.snapshot().state.step');
  assert.equal(await evaluate('PyramidGM.snapshot().state.canNext'),false);

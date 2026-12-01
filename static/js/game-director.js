@@ -26,7 +26,7 @@
     const {connected,state:s}=player.snapshot(),game=api.snapshot(),playing=connected&&s?.phase==='game';
     const blocked=busy||game.busy||teamSaving;
     const session=api.session();
-    teamForm.hidden=!(session?.startedAt&&connected&&s.kind==='opening'&&['hold','team-name','team-name-shown'].includes(s.screen));
+    teamForm.hidden=!(session?.startedAt&&connected&&s.kind==='opening'&&['team-name','team-name-shown'].includes(s.screen));
     if(teamSessionId!==(session?.dbSessionId??null)){
       teamSessionId=session?.dbSessionId??null;
       teamName=teamInput.value=session?.teamName||'';

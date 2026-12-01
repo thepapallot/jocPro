@@ -112,7 +112,7 @@
     scene('opening','opening',local('EL REPTE<br>ÉS DE TOTS.','EL RETO<br>ES DE TODOS.','ONE TEAM.<br>ONE CHALLENGE.'),local('Compartiu informació. Combineu les vostres habilitats.','Compartid información. Combinad vuestras habilidades.','Share information. Combine your skills.'),window.PyramidOpeningStory.forJourney(journey).map(b=>b.id))];
   flow[1].journey=journey;
   flow[1].story=window.PyramidOpeningStory.forJourney(journey);
-  flow[1].autoAdvanceMs=flow[1].story.map(b=>b.seconds*1000);
+  flow[1].autoAdvanceMs=flow[1].story.map(b=>Math.round(b.seconds*1000));
   const acts=[
     {id:1,colour:'#39d6e5',name:local('Descobrir','Descubrir','Discover'),role:local('Repartiu qui observa, qui comunica i qui actua.','Repartid quién observa, quién comunica y quién actúa.','Share observing, communicating and acting.')},
     {id:2,colour:'#dc68a7',name:local('Organitzar-se','Organizarse','Organise'),role:local('Canvieu els papers perquè tothom tingui una aportació.','Cambiad los papeles para que todos tengan una aportación.','Switch roles so everyone has a part to play.')},
@@ -406,9 +406,8 @@
   for(const lang of ['ca','es','eng']) {
     const t=flow[1].copy[lang];
     t.stepLabels=flow[1].story.map(b=>b.label[lang]);
-    t.notes=flow[1].story.map(b=>!b.seconds?b.voice[lang]:window.PyramidOpeningStory.recording(lang)?'Locució: '+b.voice[lang]:local('Guió de veu (gravació pendent): ','Guion de voz (grabación pendiente): ','Voice script (recording pending): ')[lang]+b.voice[lang]);
+    t.notes=flow[1].story.map(b=>(!b.seconds?'':window.PyramidOpeningStory.recording(lang,journey)?local('Locució: ','Locución: ','Narration: ')[lang]:local('Guió de veu (gravació pendent): ','Guion de voz (grabación pendiente): ','Voice script (recording pending): ')[lang])+b.voice[lang]+(b.holdAfter?local(' En acabar la veu, espera el nom del grup. Desa’l per mostrar-lo; després avança a l’explicació. Reparteix un token per persona abans del Simulacre.',' Al terminar la voz, espera el nombre del grupo. Guárdalo para mostrarlo; después avanza a la explicación. Reparte un token por persona antes del Simulacro.','After the narration, wait for the team name. Save it to show it, then continue to the briefing. Hand out one token per person before the Initial Simulation.')[lang]:''));
     t.nextLabels={
-      hold:local('Tokens repartits · triar el nom →','Tokens repartidos · elegir el nombre →','Tokens handed out · choose a name →')[lang],
       'team-name':local('Mostrar el nom →','Mostrar el nombre →','Show the name →')[lang],
       'team-name-shown':local('Explicar el funcionament →','Explicar el funcionamiento →','Explain the equipment →')[lang]
     };

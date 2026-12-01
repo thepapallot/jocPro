@@ -1,4 +1,4 @@
-/* Catalan recording supplied by the team. Cues aligned to the approved script. */
+/* Team-supplied recordings. Historical Catalan profile; active Spanish profile below. */
 (() => {
   const recording={
   "durationMs": 115487,
@@ -276,4 +276,219 @@
   recording.beats.tools.visuals={tools:{buttons:[1260,2000],lights:[2300,2740],symbols:[2820,3790]}};
   recording.src=new URL("../audios/intro/intro-ca.mp3",document.currentScript.src).href;
   window.PyramidOpeningRecordings={ca:recording};
+})();
+
+/* Spanish field-test narration supplied on 1 December 2026. MP3 preserved intact. */
+(() => {
+  const recording={
+  "story": "electricity-2026-12-01",
+  "durationMs": 102426,
+  "beats": {
+    "need": {
+      "startMs": 0,
+      "endMs": 9600,
+      "cues": [
+        {
+          "startMs": 0,
+          "text": "Hay lugares donde encender una luz todavía depende\nde que llegue combustible, de que vuelva la red…",
+          "endMs": 6800
+        },
+        {
+          "startMs": 6800,
+          "text": "o de que alguien encuentre otra solución.",
+          "endMs": 9600
+        }
+      ]
+    },
+    "prototype": {
+      "startMs": 9600,
+      "endMs": 22500,
+      "cues": [
+        {
+          "startMs": 9600,
+          "text": "La Pirámide se ha construido para eso: para\nllevar electricidad allí donde hace falta.",
+          "endMs": 16340
+        },
+        {
+          "startMs": 16340,
+          "text": "Un prototipo diseñado para ser transportado,\ndesplegado y puesto en marcha sobre el terreno.",
+          "endMs": 22500
+        }
+      ]
+    },
+    "terminals": {
+      "startMs": 22500,
+      "endMs": 33200,
+      "cues": [
+        {
+          "startMs": 22500,
+          "text": "Hasta ahora, sus componentes\nse han probado por separado.",
+          "endMs": 26340
+        },
+        {
+          "startMs": 26340,
+          "text": "Ha llegado el momento de comprobar\ncómo funciona el conjunto.",
+          "endMs": 30340
+        },
+        {
+          "startMs": 30340,
+          "text": "Y vosotros vais a estar a los mandos.",
+          "endMs": 33200
+        }
+      ]
+    },
+    "mission": {
+      "startMs": 33200,
+      "endMs": 44350,
+      "cues": [
+        {
+          "startMs": 33200,
+          "text": "Vuestra misión es poner en marcha La Pirámide.",
+          "endMs": 36840
+        },
+        {
+          "startMs": 36840,
+          "text": "Antes, realizaréis una serie de ensayos para comprobar\ncómo responde el sistema cuando trabajáis con",
+          "endMs": 42760
+        },
+        {
+          "startMs": 42760,
+          "text": "sus diez terminales.",
+          "endMs": 44350
+        }
+      ]
+    },
+    "cooperation": {
+      "startMs": 44350,
+      "endMs": 52640,
+      "cues": [
+        {
+          "startMs": 44350,
+          "text": "Necesitaréis ingenio, memoria,\nobservación y precisión.",
+          "endMs": 49360
+        },
+        {
+          "startMs": 49360,
+          "text": "Pero, sobre todo, tendréis que comunicaros.",
+          "endMs": 52640
+        }
+      ]
+    },
+    "cooperation-share": {
+      "startMs": 52640,
+      "endMs": 58880,
+      "cues": [
+        {
+          "startMs": 52640,
+          "text": "La información estará repartida.",
+          "endMs": 55040
+        },
+        {
+          "startMs": 55040,
+          "text": "Puede que encontréis la señal\nque otra persona lleva buscando.",
+          "endMs": 58880
+        }
+      ]
+    },
+    "cooperation-alert": {
+      "startMs": 58880,
+      "endMs": 62600,
+      "cues": [
+        {
+          "startMs": 58880,
+          "text": "O que descubráis información\nclave para superar el reto.",
+          "endMs": 62600
+        }
+      ]
+    },
+    "journey": {
+      "startMs": 62600,
+      "endMs": 67350,
+      "cues": [
+        {
+          "startMs": 62600,
+          "text": "Comenzaréis con un Simulacro Inicial\npara familiarizaros con los controles.",
+          "endMs": 67350
+        }
+      ]
+    },
+    "points": {
+      "startMs": 67350,
+      "endMs": 84420,
+      "cues": [
+        {
+          "startMs": 67350,
+          "text": "Después empezarán las primeras pruebas.",
+          "endMs": 70600
+        },
+        {
+          "startMs": 70600,
+          "text": "Cuando las superéis, ganaréis puntos\nque se sumarán a un único marcador:",
+          "endMs": 75160
+        },
+        {
+          "startMs": 75160,
+          "text": "el resultado de todo el equipo.",
+          "endMs": 77680
+        },
+        {
+          "startMs": 77680,
+          "text": "A mitad de camino, llegará el QUIZ:",
+          "endMs": 80260
+        },
+        {
+          "startMs": 80260,
+          "text": "un cambio de ritmo para compartir\nlo que sabéis y decidir juntos.",
+          "endMs": 84420
+        }
+      ],
+      "quizStartMs": 77680
+    },
+    "finale": {
+      "startMs": 84420,
+      "endMs": 92700,
+      "cues": [
+        {
+          "startMs": 84420,
+          "text": "Más adelante, os esperan nuevos retos\nque os llevarán hasta el «empujón final»,",
+          "endMs": 89480
+        },
+        {
+          "startMs": 89480,
+          "text": "donde todo el equipo tendrá que darlo todo.",
+          "endMs": 92700
+        }
+      ]
+    },
+    "call": {
+      "startMs": 92700,
+      "endMs": 98350,
+      "cues": [
+        {
+          "startMs": 92700,
+          "text": "Al terminar, conoceréis vuestro resultado.",
+          "endMs": 96340
+        },
+        {
+          "startMs": 96340,
+          "text": "¡Ahora os toca actuar!",
+          "endMs": 98350
+        }
+      ]
+    },
+    "team-name": {
+      "startMs": 98350,
+      "endMs": 102426,
+      "cues": [
+        {
+          "startMs": 98350,
+          "text": "Deberéis tomar vuestra primera\ndecisión en equipo: Escoger un nombre.",
+          "endMs": 102426
+        }
+      ]
+    }
+  }
+};
+  recording.src=new URL("../audios/intro/intro-es.mp3",document.currentScript.src).href;
+  window.PyramidOpeningRecordings.es=recording;
 })();
