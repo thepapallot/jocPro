@@ -304,6 +304,26 @@ test('QUIZ splits the score rule from the short notice about server pauses',()=>
   }
 });
 
+test('Pulse of Time and Final Charge use the lit terminal only for the light signal',()=>{
+  const scenes=flow();
+  const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});
+  vm.runInContext(script('presentation-briefing.js'),context);
+  vm.runInContext(script('presentation-visuals.js'),context);
+  for(const id of [5,6]){
+    const scene=scenes.find(s=>s.puzzleId===id&&s.kind==='puzzle');
+    for(const lang of ['ca','es','eng']){
+      const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
+      assert.match(markup,/<div class="b-terminal-light"><div class="b-device b-terminal"><img src="[^"]*\/terminal_box_sky_blue\.png" alt="Terminal"><\/div><\/div>/);
+      assert.equal((markup.match(/terminal_box_sky_blue\.png/g)||[]).length,1);
+      assert.match(markup,/terminal_box\.png/);
+    }
+    if(id===6){
+      const demonstration=context.window.PyramidVisuals.body(scene,'example',scene.copy.es,'es',true);
+      assert.match(demonstration,/<div class="j-energy-terminal"><div class="j-device "><img src="[^"]*\/terminal_box_sky_blue\.png" alt="Terminal"><\/div><\/div>/);
+    }
+  }
+});
+
 test('Memory directs players to the terminals and only explains input order in Attention',()=>{
   const scene=flow().find(s=>s.puzzleId===8&&s.kind==='puzzle');
   const context=vm.createContext({window:{},PyramidLogo:{markup:()=>'<svg></svg>'}});

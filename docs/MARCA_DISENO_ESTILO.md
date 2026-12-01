@@ -1160,8 +1160,12 @@ contenido de Atención.
 - Herramientas: token y terminal.
 - Acción: «Memorizad el tiempo → esperad a que se encienda vuestro terminal →
   contad el tiempo → acercad el token al terminal».
+- En las tarjetas, el cronómetro tiene esfera grafito y aguja ámbar; la
+  etiqueta «Tiempo objetivo» queda debajo, sin tapar la esfera.
 - Atención: «Los segundos de más y de menos se suman al error del equipo».
   La pantalla de puntuación explica el reinicio al superar el margen.
+- En la preparación y el tablero, el límite aparece con la etiqueta
+  «Margen de error máximo».
 
 **Conexión Simultánea (Botones):**
 
@@ -1682,14 +1686,17 @@ en CSS para mejorar su legibilidad, sin modificar el PNG ni su color funcional.
 | --- | --- | --- |
 | Token | `static/images/shared/piramide/token-principal.webp` | Presentaciones, tableros y ayudas; render del modelo impreso |
 | Terminal | `static/images/redesign-v2/objects/terminal_box.png` | Misma familia que el token |
+| Terminal encendido | `static/images/redesign-v2/objects/terminal_box_sky_blue.png` | Integrado en las explicaciones de Pols del Temps y Carga Final en lugar de la franja CSS superpuesta. No cambia el terminal de las pantallas de juego |
 
 ![Token](../static/images/shared/piramide/token-principal.webp)
 ![Terminal](../static/images/redesign-v2/objects/terminal_box.png)
 
 Token: WebP transparente de 960 × 960 procedente del modelo físico. Terminal
 y botonera: PNG transparentes de 1024 × 1024. Mostrar una vista principal por
-explicación y no añadir halos. Son renders e ilustraciones de apoyo, no fotos
-del montaje que se ofrece al cliente.
+explicación y no añadir halos alrededor del objeto. En la variante encendida,
+la franja central tiene un núcleo casi blanco y un resplandor azul intenso
+sobre la carcasa para que se distinga incluso a tamaño de icono. Son renders
+e ilustraciones de apoyo, no fotos del montaje que se ofrece al cliente.
 
 ### Ocho iconos de apoyo
 

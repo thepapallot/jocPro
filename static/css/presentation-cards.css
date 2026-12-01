@@ -46,6 +46,7 @@
 .c-score p { font: 400 26px/1.4 var(--a-text); margin: 0; }
 .c-action-rule { grid-area: 3 / 1; font: 400 25px/1.35 var(--a-text); margin: 0; display: flex; align-items: center; justify-content: center; gap: 16px; color: #d0ccd6; }
 .c-with-rule .c-card-art { height: 266px; }
+.c-with-rule .c-card-art .b-clock svg { width: 224px; }
 /* Reveal the whole card at once; hidden cards retain their final position. */
 .p-stage [data-sequence] [data-card] { visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 400ms ease; }
 .p-stage [data-sequence] [data-card].is-visible { visibility: visible; opacity: 1; pointer-events: auto; }

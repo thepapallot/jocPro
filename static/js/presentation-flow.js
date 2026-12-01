@@ -11,7 +11,7 @@
     gamePath: '/puzzle/1',
     steps: ['cover', 'objective', 'example', 'coordination', 'ready'],
     example: Object.freeze({token: 13, terminal: 5, result: 18, targets: [18, 23, 31, 40]}),
-    assets: Object.freeze({token: asset('shared/piramide/token-principal.webp'), symbol: asset('shared/piramide/simbol.svg'), terminal: asset('redesign-v2/objects/terminal_box.png'), buttonsPanel: asset('redesign-v2/objects/buttons_panel_front.png')}),
+    assets: Object.freeze({token: asset('shared/piramide/token-principal.webp'), symbol: asset('shared/piramide/simbol.svg'), terminal: asset('redesign-v2/objects/terminal_box.png'), terminalLit: asset('redesign-v2/objects/terminal_box_sky_blue.png'), buttonsPanel: asset('redesign-v2/objects/buttons_panel_front.png')}),
     copy: {
       ca: {
         name: window.PyramidPuzzleNames.name(1,'ca'), nextChallenge: 'La següent prova', brand: 'La Piràmide',
