@@ -147,7 +147,8 @@
             const answers = slot.querySelectorAll('.p8-answer');
             symbolSets.slice(0, 2).forEach((symbolSet, step) => {
                 const symbol = symbolSet?.symbols?.[index];
-                fillAnswer(answers[step], symbol, symbolSet?.colors?.[symbol]);
+                const color = symbolSet?.colors_by_box?.[index] ?? symbolSet?.colors?.[symbol];
+                fillAnswer(answers[step], symbol, color);
             });
         });
         renderConfirmedAnswers();

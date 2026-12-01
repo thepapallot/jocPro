@@ -40,7 +40,7 @@ class Puzzle8(BasePuzzle):
         # Target data shown during "tokens" phase
         self.target_symbols_order = []      # Box order symbols (round 1 compatibility)
         self.target_colors_per_symbol = {}  # symbol -> color (round 1)
-        self.target_sets = []               # Multi-part tokens: [{symbols: [...], colors: {...}}, ...]
+        self.target_sets = []
         self._tokens_part = 0               # Current part displayed in tokens phase
         
         # Player inputs during "input" phase
@@ -162,6 +162,21 @@ class Puzzle8(BasePuzzle):
             self.confirmed_boxes.clear()
             self._input_result = None
 
+    @staticmethod
+    def _target_color(target, box):
+        if "colors_by_box" in target:
+            return target["colors_by_box"][box]
+        return target["colors"].get(target["symbols"][box])
+
+    def _symbol_sets_payload_locked(self):
+        sets = []
+        for target in self.target_sets:
+            entry = {"symbols": target["symbols"][:], "colors": target["colors"].copy()}
+            if "colors_by_box" in target:
+                entry["colors_by_box"] = target["colors_by_box"][:]
+            sets.append(entry)
+        return sets
+
     def _build_solution_rows_locked(self):
         """Build a per-terminal solution snapshot for the simulator."""
         rows = []
@@ -171,7 +186,7 @@ class Puzzle8(BasePuzzle):
                 if box >= len(target_set.get("symbols", [])):
                     continue
                 symbol_name = target_set["symbols"][box]
-                color_name = target_set["colors"].get(symbol_name)
+                color_name = self._target_color(target_set, box)
                 entries.append({
                     "part": part_index + 1,
                     "symbol": symbol_name,
@@ -197,7 +212,7 @@ class Puzzle8(BasePuzzle):
                 if box >= len(target_set.get("symbols", [])):
                     continue
                 symbol_name = target_set["symbols"][box]
-                expected[(symbol_name, target_set["colors"].get(symbol_name))] += 1
+                expected[(symbol_name, self._target_color(target_set, box))] += 1
 
             actual_symbols = self.player_symbols.get(box, [])
             actual_colors = self.player_colors.get(box, [])
@@ -238,13 +253,7 @@ class Puzzle8(BasePuzzle):
                 
             elif self.phase == "tokens":
                 if self.target_sets:
-                    state["symbol_sets"] = [
-                        {
-                            "symbols": target_set["symbols"][:],
-                            "colors": target_set["colors"].copy()
-                        }
-                        for target_set in self.target_sets
-                    ]
+                    state["symbol_sets"] = self._symbol_sets_payload_locked()
                     # Keep the original fields for older displays and tools.
                     state["symbols"] = self.target_sets[0]["symbols"][:]
                     state["colors"] = self.target_sets[0]["colors"].copy()
@@ -302,17 +311,14 @@ class Puzzle8(BasePuzzle):
                 return
             self._show_numbers_locked()
 
-    def _show_numbers_locked(self, retry=False):
-        """Start or retry immediately, without an empty-screen interval."""
+    def _show_numbers_locked(self):
+        """Start a fresh round with the preparation countdown."""
         self.phase = "numbers"
         self._input_result = None
-        if not retry:
-            self.confirmed_boxes.clear()
-            self.target_symbols_order = []
-            self.target_colors_per_symbol = {}
-            self.target_sets = []
-        else:
-            self._reroll_unconfirmed_targets_locked()
+        self.confirmed_boxes.clear()
+        self.target_symbols_order = []
+        self.target_colors_per_symbol = {}
+        self.target_sets = []
         self._tokens_part = 0
         self._clear_unconfirmed_inputs_locked()
         self._set_phase_timing_locked(self.NUMBERS_DURATION_SECONDS)
@@ -331,7 +337,7 @@ class Puzzle8(BasePuzzle):
                                if box in self.confirmed_boxes}
 
     def _reroll_unconfirmed_targets_locked(self):
-        """Change the letters shown on containers that are still unresolved.
+        """Redistribute letters and draw new colors for unresolved containers.
 
         Confirmed containers keep the exact symbol/color pairs and player
         entries. The remaining containers receive a different letter from the
@@ -376,10 +382,17 @@ class Puzzle8(BasePuzzle):
                 replacements = [random.choice(choices) if choices else old_symbols[0]]
 
             updated = target["symbols"][:]
+            colors_by_box = [self._target_color(target, box) for box in range(len(updated))]
             for box, symbol in zip(pending, replacements):
                 updated[box] = symbol
+                colors_by_box[box] = random.choice(self.palette)
                 assigned[set_index][box] = symbol
             target["symbols"] = updated
+            target["colors_by_box"] = colors_by_box
+            # A repeated letter can have two colors. The legacy map favors the
+            # pending hint; confirmed answers and validation use per-box data.
+            target["colors"] = dict(zip(updated, colors_by_box))
+            target["colors"].update((updated[box], colors_by_box[box]) for box in pending)
 
     @staticmethod
     def _matching_replacements(symbols, forbidden):
@@ -422,44 +435,40 @@ class Puzzle8(BasePuzzle):
     def _show_tokens(self):
         """Phase 2: Show both symbol/color combinations at the same time."""
         with self.lock:
-            if self.mqtt_client.current_puzzle_id != self.id:
-                return
-                
-            self.phase = "tokens"
-            self._tokens_part = 0
-            if not self.target_sets:
-                symbols1 = random.sample(self.symbols, len(self.symbols))
+            if self.mqtt_client.current_puzzle_id == self.id:
+                self._show_tokens_locked()
 
-                # Avoid showing the same Greek letter twice on a single token.
+    def _show_tokens_locked(self):
+        self.phase = "tokens"
+        self._tokens_part = 0
+        if not self.target_sets:
+            symbols1 = random.sample(self.symbols, len(self.symbols))
+
+            # Avoid showing the same Greek letter twice on a single token.
+            symbols2 = random.sample(self.symbols, len(self.symbols))
+            while any(first == second for first, second in zip(symbols1, symbols2)):
                 symbols2 = random.sample(self.symbols, len(self.symbols))
-                while any(first == second for first, second in zip(symbols1, symbols2)):
-                    symbols2 = random.sample(self.symbols, len(self.symbols))
 
-                colors1 = {symbol: random.choice(self.palette) for symbol in symbols1}
-                colors2 = {symbol: random.choice(self.palette) for symbol in symbols2}
-                self.target_sets = [
-                    {"symbols": symbols1, "colors": colors1},
-                    {"symbols": symbols2, "colors": colors2}
-                ]
-            symbols1, colors1 = self.target_sets[0]["symbols"], self.target_sets[0]["colors"]
-            self.target_symbols_order = symbols1[:]
-            self.target_colors_per_symbol = colors1.copy()
-
-            symbol_sets = [
-                {"symbols": target["symbols"][:], "colors": target["colors"].copy()}
-                for target in self.target_sets
+            colors1 = {symbol: random.choice(self.palette) for symbol in symbols1}
+            colors2 = {symbol: random.choice(self.palette) for symbol in symbols2}
+            self.target_sets = [
+                {"symbols": symbols1, "colors": colors1},
+                {"symbols": symbols2, "colors": colors2}
             ]
-            self._set_phase_timing_locked(self.TOKENS_DURATION_SECONDS)
-            self._push({
-                "round": self.round,
-                "phase": self.phase,
-                "symbol_sets": symbol_sets,
-                # Compatibility fields for the simulator and older clients.
-                "symbols": symbols1,
-                "colors": colors1
-            })
-            # Preserve the previous six-second memorisation time.
-            self._schedule(self._enter_input_phase, self.TOKENS_DURATION_SECONDS)
+        symbols1, colors1 = self.target_sets[0]["symbols"], self.target_sets[0]["colors"]
+        self.target_symbols_order = symbols1[:]
+        self.target_colors_per_symbol = colors1.copy()
+
+        self._set_phase_timing_locked(self.TOKENS_DURATION_SECONDS)
+        self._push({
+            "round": self.round,
+            "phase": self.phase,
+            "symbol_sets": self._symbol_sets_payload_locked(),
+            # Compatibility fields for the simulator and older clients.
+            "symbols": symbols1,
+            "colors": colors1
+        })
+        self._schedule(self._enter_input_phase, self.TOKENS_DURATION_SECONDS)
                 
     def _show_tokens_part2(self):
         """Show second set of symbols/colors"""
@@ -593,7 +602,7 @@ class Puzzle8(BasePuzzle):
                     self.round += 1
                     self.mqtt_client.start_next_round(self.id, self.round)
 
-                self._show_numbers_locked(retry=not success)
+                self._show_numbers_locked()
                 
         threading.Thread(target=_flow, daemon=True).start()
 
@@ -605,7 +614,10 @@ class Puzzle8(BasePuzzle):
             if self.attempt >= self.max_attempts:
                 return
             self.attempt += 1
-            self._show_numbers_locked(retry=True)
+            self._input_result = None
+            self._reroll_unconfirmed_targets_locked()
+            self._clear_unconfirmed_inputs_locked()
+            self._show_tokens_locked()
 
     def _finish_exhausted(self):
         """Authorize navigation after showing exhaustion; never award a victory."""

@@ -184,10 +184,18 @@ const inspect = () => inner(`(()=>{
             await push({phase: 'retry', retry_summary: {errors: 9, accumulated_correct: 1},
                 phase_duration_ms: 10000, phase_remaining_ms: 3400});
             assert.equal(await inner("w.document.getElementById('p8-retry-countdown-value').textContent"), '4');
-            await push({phase: 'numbers', clear: true, confirmed_boxes: [], confirmed_entries: {}});
+            const retrySets = sets.map(set => ({
+                ...set, colors_by_box: set.symbols.map((symbol, box) => box === 0 ? 'green' : set.colors[symbol])
+            }));
+            await push({phase: 'tokens', symbol_sets: retrySets, attempt: 4, available_points: 70,
+                phase_duration_ms: 6000, phase_remaining_ms: 6000});
             assert.equal(await inner("w.document.getElementById('p8-retry-screen').hidden"), true);
             assert.equal(await inner("w.document.getElementById('p8-grid-wrap').hidden"), false);
-            assert.ok((await inspect()).every(frame => frame.filled === 0 && !frame.correct && !frame.wrong));
+            const resumed = await inspect();
+            assert.ok(resumed.every((frame, box) =>
+                frame.filled === 2 && frame.correct === (box === 1) && !frame.wrong));
+            assert.deepEqual(resumed[0].colors, ['green', 'green']);
+            assert.deepEqual(resumed[1].colors, saved[1].map(entry => entry.color));
             const earned = await evaluate('PyramidRun.snapshot().completedIds');
             await push({phase: 'exhausted', puzzle_exhausted: true, attempt: 10, max_attempts: 10,
                 available_points: 0, total_points: 0, auto_advance: false,

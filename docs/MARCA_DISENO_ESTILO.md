@@ -581,6 +581,11 @@ Las diez tarjetas conservan cinco columnas y dos filas, con el número del token
 arriba y sus dos formas debajo. Bordes de 18 px, grafito satinado y separadores
 finos. Los resultados de reintento se agrupan en dos tarjetas de errores y
 aciertos acumulados, seguidas por la cuenta atrás existente.
+Al terminar esa cuenta atrás, se muestran directamente las letras: la
+cuenta de preparación se reserva para el inicio de una ronda nueva.
+En cada reintento se vuelven a sortear las letras y los colores de las tarjetas
+pendientes. Un color puede volver a salir por azar; las tarjetas acertadas
+conservan sus letras y colores.
 
 Se mantienen las instrucciones en los tres idiomas, el orden de los símbolos,
 las seis variantes de color, las respuestas conservadas y las señales de acierto
@@ -1129,10 +1134,9 @@ contenido de Atención.
   notas del GM aclaran que es un ejemplo de forma y color, no una pista de partida.
   Verificado en los tres idiomas a 1920 × 1080 y 1280 × 720 mediante
   simulación aislada, sin MQTT ni hardware: `output/memoria-letra/`.
-- Acción: «Buscad vuestro token → memorizad las formas y sus colores → buscad las
-  formas → introducid los colores».
-- Atención: «Todos debéis acertar las dos formas y sus colores. Podéis
-  introducirlas en cualquier orden».
+- Acción: «Buscad el número de vuestro token en la pantalla → memorizad las formas
+  y sus colores → buscad las formas en los terminales → introducid los colores».
+- Atención: «Podéis introducir las formas en cualquier orden».
 
 **Cálculo Extremo (Sumas):**
 

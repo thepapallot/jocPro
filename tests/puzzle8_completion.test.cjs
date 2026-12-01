@@ -170,9 +170,12 @@ test('a failed attempt shows container totals and the ten-second retry countdown
         retry_summary: {errors: 2, accumulated_correct: 8}});
     assert.equal(game.elements.get('p8-retry-countdown-value').textContent, '5');
     assert.equal(game.sounds.length, 1);
-    game.update({phase: 'numbers'});
+    game.update({phase: 'tokens', symbol_sets: [], attempt: 2,
+        phase_duration_ms: 6000, phase_remaining_ms: 6000});
     assert.equal(game.elements.get('p8-retry-screen').hidden, true);
     assert.equal(game.elements.get('p8-grid-wrap').hidden, false);
+    assert.equal(game.elements.get('p8-instruction-title').textContent, 'MEMORIZAD LAS DOS FORMAS');
+    assert.equal(game.elements.get('p8-countdown-value').textContent, '6');
 });
 
 test('a result snapshot restores the board without repeating its failure sound', () => {

@@ -26,10 +26,12 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
         self.enterContext(patch('builtins.print'))
 
     def expected(self, box):
-        return [
-            (target['symbols'][box], target['colors'][target['symbols'][box]])
-            for target in self.puzzle.target_sets
-        ]
+        pairs = []
+        for target in self.puzzle.target_sets:
+            symbol = target['symbols'][box]
+            color = target['colors_by_box'][box] if 'colors_by_box' in target else target['colors'][symbol]
+            pairs.append((symbol, color))
+        return pairs
 
     def submit(self, box, pair):
         symbol, color = pair
@@ -214,16 +216,16 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
         self.assertTrue(all(result['box_results'][box] for box in range(1, 10)))
         self.assertFalse(self.puzzle.solved)
         self.client.send_message.assert_not_called()
-        self.assertEqual(self.puzzle.phase, 'numbers')
+        self.assertEqual(self.puzzle.phase, 'tokens')
         self.assertEqual(set(self.puzzle.player_symbols), set(range(1, 10)))
         self.assertEqual(self.puzzle.confirmed_boxes, set(range(1, 10)))
         self.assertEqual(len(self.puzzle.target_sets), 2)
         retry = self.client.push_update.call_args.args[0]
-        self.assertEqual(retry['phase'], 'numbers')
+        self.assertEqual(retry['phase'], 'tokens')
         self.assertEqual(retry['confirmed_boxes'], list(range(1, 10)))
         self.assertEqual(retry['token_numbers'], self.puzzle.token_numbers)
         self.puzzle._schedule.assert_any_call(self.puzzle._resume_retry, 10)
-        self.puzzle._schedule.assert_called_with(self.puzzle._show_tokens, 5)
+        self.puzzle._schedule.assert_called_with(self.puzzle._enter_input_phase, 6)
 
     def test_failed_attempt_waits_ten_seconds_with_container_summary(self):
         first = self.expected(0)[0]
@@ -246,9 +248,19 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
             self.submit(0, self.expected(0)[1])
             self.assertEqual(self.client.push_update.call_count, before)
             clock.return_value = 110
-            self.puzzle._schedule.call_args.args[0]()
-            self.assertEqual(self.puzzle.phase, 'numbers')
-            self.assertEqual(self.puzzle.get_state()['phase_remaining_ms'], 5000)
+            resume = self.puzzle._schedule.call_args.args[0]
+            self.client.push_update.reset_mock()
+            self.puzzle._schedule.reset_mock()
+            resume()
+            self.assertEqual(self.puzzle.phase, 'tokens')
+            self.assertEqual(self.puzzle.get_state()['phase_remaining_ms'], 6000)
+            self.client.push_update.assert_called_once()
+            resumed = self.client.push_update.call_args.args[0]
+            self.assertEqual(resumed['phase'], 'tokens')
+            self.assertEqual(resumed['attempt'], 2)
+            self.assertEqual(len(resumed['symbol_sets']), 2)
+            self.assertNotIn('input_result', resumed)
+            self.puzzle._schedule.assert_called_once_with(self.puzzle._enter_input_phase, 6)
             self.assertNotIn(0, self.puzzle.player_symbols)
             self.assertEqual(self.puzzle.confirmed_boxes, set(range(1, 10)))
 
@@ -329,7 +341,6 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
         self.client.push_update.assert_not_called()
 
     def retry_input(self):
-        self.puzzle._show_tokens()
         self.puzzle._enter_input_phase()
         self.thread.reset_mock()
 
@@ -339,10 +350,8 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
         self.fill_round(reverse=True, override_first=[first, first])
         self.assertFalse(self.finish_evaluation()['success'])
         rerolled_pairs = None
-        for phase in ['numbers', 'tokens', 'input']:
-            if phase == 'tokens':
-                self.puzzle._show_tokens()
-            elif phase == 'input':
+        for phase in ['tokens', 'input']:
+            if phase == 'input':
                 self.puzzle._enter_input_phase()
             state = self.puzzle.get_state()
             self.assertEqual(state['phase'], phase)
@@ -396,6 +405,37 @@ class Puzzle8UnorderedAnswersTest(unittest.TestCase):
             {'symbol': symbol, 'color': color}
             for symbol, color in original_pairs[2]
         ])
+
+    def test_retry_draws_colors_per_pending_box_even_when_a_letter_is_reused(self):
+        original_pairs = [self.expected(box) for box in range(10)]
+        first = original_pairs[0][0]
+        self.fill_round(override_first=[first, first])
+
+        def draw(choices):
+            return 'green' if choices is self.puzzle.palette else choices[0]
+
+        with patch('mqtt.puzzles.puzzle8.random.choice', side_effect=draw) as choose:
+            self.assertFalse(self.finish_evaluation()['success'])
+        self.assertEqual(
+            [call.args[0] for call in choose.call_args_list if call.args[0] is self.puzzle.palette],
+            [self.puzzle.palette, self.puzzle.palette],
+        )
+        state = self.puzzle.get_state()
+        payload = self.client.push_update.call_args.args[0]
+        self.assertEqual(payload['symbol_sets'], state['symbol_sets'])
+        for part, target in enumerate(state['symbol_sets']):
+            symbol = target['symbols'][0]
+            confirmed_box = target['symbols'].index(symbol, 1)
+            self.assertNotEqual(symbol, original_pairs[0][part][0])
+            self.assertEqual(target['colors_by_box'][0], 'green')
+            self.assertEqual(target['colors_by_box'][confirmed_box], original_pairs[confirmed_box][part][1])
+        pending = self.expected(0)
+        self.assertEqual([(entry['symbol'], entry['color']) for entry in state['solution_rows'][0]['entries']], pending)
+        self.assertEqual([self.expected(box) for box in range(1, 10)], original_pairs[1:])
+        self.retry_input()
+        for pair in reversed(pending):
+            self.submit(0, pair)
+        self.assertTrue(self.finish_evaluation()['success'])
 
     def test_confirmations_accumulate_across_multiple_retries(self):
         for box in range(10):
