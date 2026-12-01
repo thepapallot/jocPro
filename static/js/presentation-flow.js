@@ -11,7 +11,7 @@
     gamePath: '/puzzle/1',
     steps: ['cover', 'objective', 'example', 'coordination', 'ready'],
     example: Object.freeze({token: 13, terminal: 5, result: 18, targets: [18, 23, 31, 40]}),
-    assets: Object.freeze({token: asset('shared/piramide/token-principal.webp'), symbol: asset('shared/piramide/simbol.svg'), terminal: asset('redesign-v2/objects/terminal_box.png'), terminalLit: asset('redesign-v2/objects/terminal_box_sky_blue.png'), buttonsPanel: asset('redesign-v2/objects/buttons_panel_front.png')}),
+    assets: Object.freeze({token: asset('shared/piramide/token-principal.webp'), tokenFive: asset('shared/piramide/token-base-05.gif'), tokenFiveStill: asset('shared/piramide/token-base-05.webp'), tokenThirteen: asset('shared/piramide/token-base-13.gif'), tokenThirteenStill: asset('shared/piramide/token-base-13.webp'), symbol: asset('shared/piramide/simbol.svg'), terminal: asset('redesign-v2/objects/terminal_box.png'), terminalFive: asset('redesign-v2/objects/terminal_box_05_sky_blue.png'), terminalLit: asset('redesign-v2/objects/terminal_box_sky_blue.png'), terminalAlpha: asset('redesign-v2/objects/terminal_box_alpha_sky_blue.png'), terminalBeta: asset('redesign-v2/objects/terminal_box_beta_sky_blue.png'), buttonsPanel: asset('redesign-v2/objects/buttons_panel_front.png')}),
     copy: {
       ca: {
         name: window.PyramidPuzzleNames.name(1,'ca'), nextChallenge: 'La següent prova', brand: 'La Piràmide',
@@ -124,7 +124,7 @@
   // Approved Spanish briefings and their complete Catalan equivalents.
   const reviewedCopy={
     8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las formas y sus colores → buscad las formas en los terminales → introducid los colores.'},
-    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad el número que completa la suma → acercad el token al terminal.'},
+    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsar tantos botones como aparezcan en pantalla antes de que se acabe el tiempo.',tools:'Botones de los terminales.',action:'Contad las bolas → coordinad al equipo → pulsad el número exacto de botones → mantenedlos pulsados durante 3 segundos.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
@@ -154,7 +154,7 @@
   "1": {
     "objective": "Resoldre les sumes abans que el compte enrere arribi a 0.",
     "tools": "Tokens i números dels terminals.",
-    "action": "Identifiqueu el número del vostre token → busqueu el número que completa la suma → acosteu el token al terminal."
+    "action": "Identifiqueu el número del vostre token → busqueu el número que completi una de les sumes de la pantalla. → acosteu el token al terminal."
   },
   "5": {
     "objective": "Comptar el temps exacte que apareix a la pantalla.",
@@ -226,7 +226,7 @@
   };
   const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
   const scoringExamples={
-    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts i es pot reiniciar la ronda.','Perderéis 3 puntos y la ronda puede reiniciarse.','You lose 3 points, and the round may restart.')},
+    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts i la ronda es reiniciarà.','Perderéis 3 puntos y la ronda se reiniciará.','You lose 3 points, and the round will restart.')},
     2:timedExample,4:timedExample,
     3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),penalty:local('Cada 6a pregunta és daurada: val 20 punts.','Cada 6.ª pregunta es dorada: vale 20 puntos.','Every 6th question is golden: worth 20 points.'),detail:local('Cal encertar els 10 terminals. Els errors no resten.','Hay que acertar los 10 terminales. Los errores no restan.','All 10 terminals must be correct. Errors never deduct points.')},
     5:{rule:local('Si supereu el marge d’error, repetireu la ronda.','Si superáis el margen de error, repetiréis la ronda.','If you exceed the error margin, you repeat the round.'),penalty:loseTen},
@@ -431,7 +431,7 @@
     intro.localizedSteps={};
     for(const lang of ['ca','es','eng']){
       const t=intro.copy[lang],old={labels:t.stepLabels,notes:t.notes,footers:t.footers};
-      t.cardActions=lang==='eng'?englishCardActions[intro.puzzleId]:t.coordinateLead.split(' → ').map(s=>s.replace(/\.$/,''));
+      t.cardActions=lang==='eng'?englishCardActions[intro.puzzleId]:t.coordinateLead.replace(/\.$/,'').split(' → ');
       const steps=[],labels=[],notes=[],footers=[];
       const add=(key,label,note,footer='')=>{steps.push(key);labels.push(label);notes.push(note);footers.push(footer);};
       originalSteps.forEach((key,i)=>{

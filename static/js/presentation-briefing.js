@@ -7,7 +7,12 @@
   const dot=(colour)=>`<i class="b-dot" style="--ink:${colours[colour]}"></i>`;
   const sym=id=>`<img class="b-symbol" src="/static/images/redesign-v2/snakes/symbol_${id}.svg" alt="${id}">`;
   const greek=(name,colour)=>`<img class="b-greek" src="/static/images/redesign-v2/memory-3d/${name}-${colour}.png" alt="${name} ${colour}">`;
-  const device=(c,type,value='',src=c.assets[type])=>`<div class="b-device b-${type}"><img src="${src}" alt="${type==='token'?'Token':'Terminal'}">${value?`<b>${value}</b>`:''}</div>`;
+  const device=(c,type,value='',src=c.assets[type])=>{
+    const terminalFive=type==='terminal'&&c.puzzleId===1&&value==='5';
+    const art=terminalFive?`<img src="${c.assets.terminalFive}" alt="Terminal 5">`
+      : (type==='token'&&window.PyramidVisuals.numberedToken(c,value))||`<img src="${src}" alt="${type==='token'?'Token':'Terminal'}">${value?`<b>${value}</b>`:''}`;
+    return `<div class="b-device b-${type}">${art}</div>`;
+  };
   const litTerminal=c=>`<div class="b-terminal-light">${device(c,'terminal','',c.assets.terminalLit)}</div>`;
   const terminalButtons=(c,lang)=>`<img class="b-buttons-panel" src="${c.assets.buttonsPanel}" alt="${L(lang,'Panell frontal de sis botons de colors','Panel frontal de seis botones de colores','Front panel with six coloured buttons')}">`;
   const button=(colour,label)=>`<span class="b-press" style="--ink:${colours[colour]}">${label}</span>`;
@@ -35,7 +40,7 @@
         interaction:route(action('3',text('La vostra opció','Vuestra opción','Your option'))+arrow+action('?',text('Decidiu en equip','Decidid en equipo','Decide together'))+arrow+action('✓ / ×',text('Respon cada terminal','Responde cada terminal','Each terminal answers'))),
         rule:text('Número de l’opció = número del terminal. Verd: sí. Vermell: no.','Número de la opción = número del terminal. Verde: sí. Rojo: no.','Option number = terminal number. Green: yes. Red: no.')};
       case 8:return {
-        screen:`<div class="b-memory-card"><span>TOKEN <b>13</b></span><div>${greek('alpha','red')}${greek('beta','blue')}</div></div>${label(text('Recordeu les dues formes i els colors','Recordad las dos formas y los colores','Remember both shapes and their colours'))}`,
+        screen:`<div class="b-memory-card"><span>TOKEN <b>5</b></span><div>${greek('alpha','red')}${greek('beta','blue')}</div></div>${label(text('Recordeu les dues formes i els colors','Recordad las dos formas y los colores','Remember both shapes and their colours'))}`,
         tools:row(device(c,'token')+terminalButtons(c,lang)+`<span class="b-memory-example">${greek('alpha','red')}</span>`),
         interaction:route(action('α β',text('Mireu i memoritzeu','Mirad y memorizad','Look and remember'))+arrow+action('? ?',text('Les formes desapareixen','Las formas desaparecen','The shapes disappear'))+arrow+action('◎ ◎',text('Token als dos terminals','Token en los dos terminales','Scan at both terminals'))),
         rule:text('Busqueu cada forma i el seu color.','Buscad cada forma y su color.','Match each shape and its colour.')};
@@ -85,7 +90,7 @@
     const pair=()=>`<div class="c-device-pair">${token()}${terminal()}</div>`;
     const panel=()=>terminalButtons(c,lang);
     const pedestal=`<img class="c-pedestal" src="/static/images/redesign-v2/memory-3d/alpha-red-pedestal.png" alt="">`;
-    const findShape=`<div class="c-find-shape">${terminal()}${greek('alpha','red')}</div>`;
+    const findShape=`<div class="b-device b-terminal"><img src="${c.assets.terminalAlpha}" alt="${L(lang,'Terminal amb una alfa de color blau cel','Terminal con una alfa de color azul cielo','Terminal with a sky-blue alpha')}"></div>`;
     const lit=litTerminal(c);
     const colourToken=()=>`<div class="b-colour-token">${token()}${dot('blue')}</div>`;
     const clock=g.screen;
@@ -95,8 +100,8 @@
     const arts={
       11:[screen(g.screen),pair(),screen('<span class="c-wait-dots">…</span>')],
       2:[`<div class="c-snake-example">${token('5')}<div class="b-snake"><b>5</b>${[4,0,9,6,2].map(sym).join('')}</div></div>`,sym(4),pair()],
-      1:[token('13'),terminal('5'),pair()],
-      8:[token(),pedestal,findShape,panel()],
+      1:[token('13'),terminal('5'),`<div class="c-sum-scan"><span class="c-sum-equation">13 + 5</span>${pair()}</div>`],
+      8:[token('5'),pedestal,findShape,panel()],
       3:[screen('<span class="c-question-mark">?</span>'),`<div class="c-decisions">${button('green','✓')}${button('red','×')}</div>`,panel()],
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,`<div class="c-shared-panels">${panel()}${panel()}</div>`,panel(),`<div class="c-hold">${panel()}<b>3 <small>s</small></b></div>`],
@@ -106,7 +111,7 @@
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
-      8:[pedestal,screen('<span class="c-wait-dots">? ?</span>'),pair()],
+      8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`],
       5:[lit,clock,pair()],12:[sampleBalls,arts[12][1],panel()],4:[pair(),register],6:[colourToken(),lit,pair()]
     };
     return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:g.rule};
@@ -119,7 +124,7 @@
     };
     const actionCards=content.actions.map((txt,i)=>`<article class="c-card" data-card="${i+1}" aria-hidden="true" inert>
       <div class="c-card-number"><b>${String(i+1).padStart(2,'0')}</b><span>${L(lang,'PAS','PASO','STEP')}</span></div>
-      <div class="c-card-art" aria-hidden="true">${content.arts[i]}</div>
+      <div class="c-card-art"${c.puzzleId===1&&i===2?'':' aria-hidden="true"'}>${content.arts[i]}</div>
       <div class="c-card-copy"><h2>${instruction(txt)}</h2></div>
     </article>`).join('');
     return `<div class="j-blueprint c-briefing${content.rule?' c-with-rule':''}" data-reveal="0" data-puzzle="${c.puzzleId}" data-sequence="cards">

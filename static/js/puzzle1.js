@@ -14,26 +14,7 @@
         bottomArea.appendChild(solvedContainer);
     }
 
-    let roundIndicator = document.getElementById('round-indicator');
-    if (!roundIndicator) {
-        roundIndicator = document.createElement('div');
-        roundIndicator.id = 'round-indicator';
-        roundIndicator.setAttribute('aria-label', tr('singleRound', 'Ronda única'));
-        roundIndicator.innerHTML = `
-            <span class="phase-step is-active"></span>
-            <span id="p1-progress" role="status" aria-live="polite" aria-atomic="true">0/16 COMPLETADOS</span>
-        `;
-
-        const objectivePanel = document.getElementById('objective-panel');
-        if (objectivePanel) {
-            objectivePanel.prepend(roundIndicator);
-        } else {
-            bottomArea.appendChild(roundIndicator);
-        }
-    }
-
     const timerElement = document.getElementById('timer');
-    const progressElement = document.getElementById('p1-progress');
     const objectivePanel = document.getElementById('objective-panel');
     const objectiveFormula = document.getElementById('objective-formula');
     const formulaLeftImage = document.getElementById('formula-left-image');
@@ -97,15 +78,6 @@
 
     function clearSolvedContainer() {
         solvedContainer.innerHTML = '';
-    }
-
-    function updateProgress() {
-        const completed = puzzleContainer.querySelectorAll('.op.correct').length;
-        const total = puzzleContainer.querySelectorAll('.op').length || currentRoundSize || 16;
-        if (progressElement) {
-            const label = tr('objectivesCompleted', '{count}/{total} COMPLETADOS', {count: completed, total});
-            if (progressElement.textContent !== label) progressElement.textContent = label;
-        }
     }
 
     function setDangerScreenActive(isActive) {
@@ -239,21 +211,8 @@
         }, timeoutMs);
     }
 
-    function setRoundIndicator(round, count = null) {
+    function setRoundBodyClass(round) {
         if (!round) return;
-
-        const phaseSteps = Array.from(roundIndicator.querySelectorAll('.phase-step'));
-        const phaseLinks = Array.from(roundIndicator.querySelectorAll('.phase-link'));
-
-        phaseSteps.forEach((step, index) => {
-            const phaseNumber = index + 1;
-            step.classList.toggle('is-complete', phaseNumber < round);
-            step.classList.toggle('is-active', phaseNumber === round);
-        });
-
-        phaseLinks.forEach((link, index) => {
-            link.classList.toggle('is-complete', index < round - 1);
-        });
 
         document.body.classList.remove(
             'round-1-active',
@@ -313,7 +272,7 @@
         const round = currentRound;
         const recentSolvedResult = pendingSolvedResult;
 
-        setRoundIndicator(round, list.length);
+        setRoundBodyClass(round);
         setPuzzleGridClass(round);
 
         puzzleContainer.innerHTML = '';
@@ -340,7 +299,6 @@
             puzzleContainer.appendChild(wrapper);
         });
 
-        updateProgress();
         if (!recentSolvedResult) animateGridIn();
         pendingSolvedResult = null;
     }
@@ -363,7 +321,7 @@
 
                 if (data.round !== undefined) {
                     currentRound = data.round;
-                    setRoundIndicator(currentRound);
+                    setRoundBodyClass(currentRound);
                     setPuzzleGridClass(currentRound);
                 }
 
@@ -398,7 +356,6 @@
                 window.PyramidCountdownAudio?.reset('p1-round');
                 window.PyramidCountdownAudio?.reset('p1-next');
                 if (data.operations) renderOperations(data.operations);
-                updateProgress();
                 clearInterval(timerInterval);
                 timerRunning = false;
                 window.PyramidLevelVictory.complete(1, data);
@@ -444,11 +401,11 @@
             if (data.round !== undefined) {
                 if (currentRound === null) {
                     currentRound = data.round;
-                    setRoundIndicator(currentRound);
+                    setRoundBodyClass(currentRound);
                     setPuzzleGridClass(currentRound);
                 } else if (data.round !== currentRound) {
                     currentRound = data.round;
-                    setRoundIndicator(currentRound);
+                    setRoundBodyClass(currentRound);
                     setPuzzleGridClass(currentRound);
 
                     solvedContainer.innerHTML = '';
@@ -482,8 +439,6 @@
                     solvedOperation.classList.add('correct', 'is-latest');
                     animateCorrect(solvedOperation);
                 }
-                updateProgress();
-
                 const roundTarget = currentRoundSize;
                 const completedCount = document.querySelectorAll('.op.correct').length;
                 console.log('Round target:', roundTarget);

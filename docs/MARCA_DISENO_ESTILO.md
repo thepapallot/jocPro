@@ -1136,6 +1136,13 @@ contenido de Atención.
   simulación aislada, sin MQTT ni hardware: `output/memoria-letra/`.
 - Acción: «Buscad el número de vuestro token en la pantalla → memorizad las formas
   y sus colores → buscad las formas en los terminales → introducid los colores».
+- La primera tarjeta muestra el [token que gira y revela el 5 en su base](../static/images/shared/piramide/token-base-05.gif).
+  Con movimiento reducido se muestra su base fija.
+- La tarjeta que indica buscar las formas muestra el [terminal con una alfa
+  azul cielo en el lugar de la almohadilla (#)](../static/images/redesign-v2/objects/terminal_box_alpha_sky_blue.png),
+  en la cara frontal, no en la pantalla. Se sustituye la almohadilla por
+  completo, incluido su relieve y su sombra. El azul cielo identifica la forma
+  en la ilustración del terminal; no sustituye al color que se debe memorizar.
 - Atención: «Podéis introducir las formas en cualquier orden».
 
 **Cálculo Extremo (Sumas):**
@@ -1143,16 +1150,24 @@ contenido de Atención.
 - Objetivo: «Resolver las sumas antes de que la cuenta atrás llegue a 0».
 - Herramientas: tokens y números de los terminales; token y terminal con números
   ilustrativos, sin mostrar una solución.
+- El [GIF del token con el 13 en la base](../static/images/shared/piramide/token-base-13.gif)
+  sustituye el rótulo superpuesto sin cambiar el ejemplo 13 + 5 = 18. Con
+  movimiento reducido se muestra la base fija.
+- En las tarjetas, el [terminal del ejemplo](../static/images/redesign-v2/objects/terminal_box_05_sky_blue.png)
+  muestra un 5 grande en azul cielo en el lugar de la almohadilla (#) de la
+  cara frontal, sin restos de su relieve ni de su sombra.
 - En el tablero, la operación muestra **token + número del terminal**. Decisión
   implementada el 7 octubre 2026: sustituir la pirámide SVG del primer operando
   por la ilustración del token (actualizada el 28 noviembre a
   `static/images/shared/piramide/token-principal.webp`). La pirámide de la cabecera
   conserva su función de progreso. Verificación visual aislada en ambas
   resoluciones: `output/sumas-token/`, sin MQTT ni hardware.
-- Acción: «Identificad el número de vuestro token → buscad el número que completa
-  la suma → acercad el token al terminal».
-- La pantalla de puntuación indica la pérdida de tres puntos y el posible
-  reinicio de la ronda tras un error.
+- Acción: «Identificad el número de vuestro token → buscad el número que
+  complete una de las sumas de la pantalla. → acercad el token al terminal».
+  El tercer paso muestra «13 + 5» encima de los iconos del token y del terminal.
+- La pantalla de puntuación indica: «Perderéis 3 puntos y la ronda se reiniciará».
+  En el tablero, se amplía el indicador de puntos disponibles y se elimina
+  el contador de sumas `x/16`. Las marcas de acierto siguen en cada objetivo.
 
 **Pulso de Tiempo (Cronómetro):**
 

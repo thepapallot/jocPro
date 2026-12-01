@@ -1236,8 +1236,9 @@ body #puzzle-container .tick {
 }
 
 #p1-points {
+    --p1-points-coin-size: clamp(52px, 3.75vw, 72px);
     display: grid;
-    grid-template-columns: 48px auto;
+    grid-template-columns: var(--p1-points-coin-size) auto;
     align-items: center;
     column-gap: 12px;
     margin-top: 6px;
@@ -1252,21 +1253,21 @@ body #puzzle-container .tick {
 
 #p1-points strong {
     color: #F3EEE4;
-    font: 900 38px/1.1 ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
+    font: 900 clamp(46px, 3.34vw, 64px)/1 ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
 }
 
 #p1-points .points-hud-label {
     color: #BBCCD4;
-    font-size: 15px;
+    font-size: clamp(18px, 1.15vw, 22px);
     line-height: 1.2;
     letter-spacing: 0.025em;
     white-space: nowrap;
 }
 
 #p1-points .points-coin {
-    width: 48px;
-    height: 48px;
+    width: var(--p1-points-coin-size);
+    height: var(--p1-points-coin-size);
     perspective: 400px;
 }
 
