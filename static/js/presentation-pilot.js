@@ -30,13 +30,14 @@
   selectLanguageSteps();
   let mode = page ? 'live' : params.get('mode') === 'live' && location.protocol !== 'file:' ? 'live' : 'preview';
   // Cinematic earned victories continue into the film; /final-loop remains the photo.
-  let step = page?.sceneId==='closing'&&params.get('celebrated')==='1'&&!window.PyramidClosing?.active(config,language)?1:(page?.initialStep||0), revealed = false, phase = 'slides', countdownStart = 0, countdownTimer = null, lastCount = null;
+  let step = page?.sceneId==='closing'&&params.get('celebrated')==='1'&&!window.PyramidClosing?.active(config,language)?1:(page?.sceneId==='closing'&&page.initialStep===2?config.steps.indexOf('thanks'):(page?.initialStep||0)), revealed = false, phase = 'slides', countdownStart = 0, countdownTimer = null, lastCount = null;
   let subtitleTimer=null,openingTimer=null,autoPaused=false,autoDeadline=0,autoRemaining=null,leaving=false;
   let narration=null,recording=null,narrationBlocked=false,narrationIssue='',playRequest=0;
   const endingMs=2600;let ending=false;
   let closingChargeDone=false;
   const text = () => config.copy[language];
   const cinematicClosing=()=>window.PyramidClosing?.active(config,language);
+  const summaryScreen=()=>config.kind==='closing'&&config.steps[step]==='summary';
   const scoreScreen=()=>config.kind==='closing'&&config.steps[step]==='score';
   const narrationScreen=()=>!!config.autoAdvanceMs?.[step];
   let teamName=run?.snapshot().teamName||'',checkingTeamName=false;
@@ -139,7 +140,7 @@
     if(subtitleTimer!==null)clearInterval(subtitleTimer);subtitleTimer=null;
   }
   function updateOpeningSubtitle(){
-    if(scoreScreen())return;
+    if(scoreScreen()||summaryScreen())return;
     if(cinematicClosing()){
       if(recording&&config.steps[step]!=='thanks'){
         const remaining=autoPaused?(autoRemaining??PyramidClosing.chargeMs):Math.max(0,autoDeadline-performance.now());
@@ -170,7 +171,7 @@
   }
   function scheduleOpening(){
     stopOpening();
-    if(scoreScreen())return;
+    if(scoreScreen()||summaryScreen())return;
     if(cinematicClosing()&&recording){
       if(config.steps[step]!=='thanks'&&!autoPaused){
         if(closingChargeDone){subtitleTimer=setInterval(tickNarration,1000/60);playNarration();}
@@ -253,14 +254,14 @@
       labels: text().stepLabels, kind: config.kind || 'puzzle',
       sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:c.kind==='success'?c.copy[language].name:c.copy[language].stepLabels[0]})),
       canNext: !waitingForTeamName() && (flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1),
-      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : (scoreScreen()&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||(ending?'Cierre musical. La Pirámide permanece 2,6 segundos antes del reparto de tokens.':text().notes[step])
+      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||(ending?'Cierre musical. La Pirámide permanece 2,6 segundos antes del reparto de tokens.':text().notes[step])
     }, location.origin);
   }
   function render(preserveNarration=false) {
     window.PyramidScore?.stop();
     stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));
     restoreProgress();
-    if(config.kind==='closing')config.autoAdvanceMs=[cinematicClosing()?PyramidClosing.durationFor(language):11000,0,0];
+    if(config.kind==='closing')config.autoAdvanceMs=[cinematicClosing()?PyramidClosing.durationFor(language):11000,0,0,0];
     document.title=text().name;
     document.getElementById('p-viewport')?.setAttribute('aria-label', {ca:'Pantalla compartida dels jugadors',es:'Pantalla compartida de los jugadores',eng:'Shared player screen'}[language]);
     stage.hidden = false;
@@ -290,7 +291,7 @@
     }
     const section=document.createElement('section');section.className='p-screen'+(immersive?' j-immersive':'');
     section.dataset.scene=config.id;section.dataset.language=language;
-    section.innerHTML=`${immersive?'':header(config.steps[step].startsWith('elements-')?{ca:'Funcionament del joc',es:'Funcionamiento del juego',eng:'How the game works'}[language]:(config.act?config.act.name[language]+' · ':'')+text().name)}${body()}${immersive?'':footer(text().footers[step])}`;
+    section.innerHTML=`${immersive?'':header(config.steps[step].startsWith('elements-')?{ca:'Els controls',es:'Los controles',eng:'The controls'}[language]:(config.act?config.act.name[language]+' · ':'')+text().name)}${body()}${immersive?'':footer(text().footers[step])}`;
     const teamTitle=section.querySelector('.o-team-name--reveal h1');
     if(teamTitle){
       const name=displayedTeamName();
@@ -302,6 +303,7 @@
     if(old){const subtitle=old.querySelector('.o-subtitle,.f-subtitle');if(subtitle)subtitle.textContent='';old.classList.add('j-leaving');old.setAttribute('aria-hidden','true');}
     stage.append(section);
     if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
+    if(summaryScreen())PyramidScore.mountSummary(section.querySelector('.e-recap'),sessionId,page?.tutorialId||11,[...(config.journey?.pre||[]),...(config.journey?.trivialId?[config.journey.trivialId]:[]),...(config.journey?.post||[]),config.journey?.finalId||6],language,updateControls);
     if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls,config.puzzleOrder);
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.

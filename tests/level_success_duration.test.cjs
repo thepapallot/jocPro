@@ -24,16 +24,12 @@ test('duplicate completion and replay never award a second challenge',async()=>{
 test('practice and off-route puzzles preserve the scored pyramid',()=>{
  for(const id of [11,7,9,10]){const h=runtime(id);h.complete();assert.equal(h.draws[0].previous,1);assert.equal(h.draws[0].completed,1);assert.equal(h.draws[0].practice,id===11);}
 });
-test('Catalan and Spanish finals record the win once and let the finale own its fill and sound',()=>{
- for(const language of ['ca','es']){
+test('All languages record the final win once and let the finale own its fill and sound',()=>{
+ for(const language of ['ca','es','eng']){
  const h=runtime(6,[2,1,8,3,5,12,4],language);h.complete();h.complete();
  assert.equal(h.records(),1);assert.equal(h.draws.length,0);
  assert.deepEqual(h.navigation,['http://test/final?charge=1&lang='+language]);
  }
-});
-test('English keeps its existing final celebration and photo',async()=>{
- const h=runtime(6,[2,1,8,3,5,12,4],'eng');h.complete();await new Promise(setImmediate);h.tick(8.4);
- assert.equal(h.draws[0].completed,8);assert.equal(h.navigation[0],'http://test/final?celebrated=1&lang=eng');
 });
 test('slow loading never consumes or silences the animation',async()=>{
  const h=runtime();let start;h.audio.play=()=>new Promise(resolve=>{start=resolve});

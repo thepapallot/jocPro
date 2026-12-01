@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>La Pirámide · Luz sobre el token real</title>
+  <link rel="stylesheet" href="token-progreso-real.css">
+  <style>
+    @font-face{font-family:Rajdhani;src:url('../fonts/Rajdhani-Bold.ttf');font-weight:700}
+    *{box-sizing:border-box}body{margin:0;background:#101012;color:#f3eee4;font-family:Arial,sans-serif}
+    main{min-height:100vh;display:grid;grid-template-columns:42% 58%;align-items:center;padding:5vw;gap:0}
+    .copy{position:relative;z-index:1}.eyebrow{font-size:13px;letter-spacing:.18em;color:#a8bbc5}
+    h1{font:700 clamp(46px,5.4vw,108px)/.95 Rajdhani,Arial;margin:28px 0}
+    .lead{font-size:clamp(18px,1.5vw,28px);line-height:1.5;max-width:520px;color:#a8bbc5}
+    .object{width:100%;height:min(58vw,80vh)}.controls{margin-top:42px;max-width:430px}
+    label{display:flex;justify-content:space-between;font-size:16px;margin-bottom:16px}output{color:#79ccfb;font-variant-numeric:tabular-nums}
+    input{width:100%;accent-color:#79ccfb;cursor:pointer}button,a{color:#f3eee4;font:14px Arial}
+    button{padding:12px 16px;border:1px solid #48505a;border-radius:6px;background:#1b2028;cursor:pointer;margin:16px 8px 0 0}
+    a{display:inline-block;margin-top:24px;color:#79ccfb}.note{font-size:12px;color:#a8bbc5;margin-top:32px;line-height:1.6;max-width:450px}
+    @media(max-width:700px){main{grid-template-columns:1fr;padding:8vw}.object{grid-row:1;max-height:48vh}.controls{margin-top:24px}}
+  </style>
+</head>
+<body><main>
+  <div class="copy">
+    <p class="eyebrow">LA PIRÁMIDE · MUESTRA VISUAL</p>
+    <h1>La Pirámide<br>cobra luz.</h1>
+    <p class="lead">Cada ensayo superado ilumina una nueva zona. Lo conseguido permanece encendido.</p>
+    <div class="controls">
+      <label for="progress">Pruebas superadas <output id="count">4 de 8</output></label>
+      <input id="progress" type="range" min="0" max="8" value="4" step="1">
+      <button id="advance">Superar otra prueba</button><button id="reset">Volver al inicio</button>
+    </div>
+    <p class="note">Simulación independiente. La luz representa progreso, no puntos ni potencia. El Simulacro no suma. La bombilla se enciende al terminar la Carga Final.</p>
+    <a href="prueba-campo.html#resultado">Verlo en la presentación →</a>
+  </div>
+  <div id="object" class="object"></div>
+</main>
+<script src="token-progreso-real.js"></script>
+<script>
+  const object = document.getElementById('object');
+  object.innerHTML = RealTokenPreview.markup('../images/shared/piramide/token-principal.webp');
+  const svg = object.querySelector('svg'), slider = document.getElementById('progress');
+  function update(animate=true){const value=Number(slider.value);RealTokenPreview.set(svg,value,8,animate);document.getElementById('count').textContent=value+' de 8';document.getElementById('advance').disabled=value===8;}
+  slider.addEventListener('input',()=>update());
+  document.getElementById('advance').onclick=()=>{slider.value=Math.min(8,Number(slider.value)+1);update();};
+  document.getElementById('reset').onclick=()=>{slider.value=0;update();};
+  update(false);
+</script>
+</body></html>
