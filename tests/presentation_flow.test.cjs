@@ -16,14 +16,14 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
   assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),99);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),96);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
-  assert.equal(scenes[1].steps.length,16);
-  assert.deepEqual(scenes[1].steps.slice(-3),['hold','team-name','team-name-shown']);
-  assert.deepEqual(scenes[1].autoAdvanceMs.slice(-3),[0,0,0]);
-  assert.equal(scenes[1].autoAdvanceMs.reduce((sum,ms)=>sum+ms,0),153000);
+  assert.equal(scenes[1].steps.length,13);
+  assert.deepEqual(scenes[1].steps.slice(-3),['call','team-name','team-name-shown']);
+  assert.deepEqual(scenes[1].autoAdvanceMs.slice(-3),[5650,4076,0]);
+  assert.equal(scenes[1].autoAdvanceMs.reduce((sum,ms)=>sum+ms,0),102426);
   for(const lang of ['ca','es','eng']){
     assert.equal(scenes[1].copy[lang].stepLabels.length,scenes[1].steps.length);
     assert.equal(scenes[1].copy[lang].notes.length,scenes[1].steps.length);
@@ -168,8 +168,8 @@ test('journey blocks follow the configured order, including empty and unequal bl
   const noQuiz=flow('2,8');
   assert.equal(noQuiz[1].journey.trivialId,null);
   assert.ok(!noQuiz[1].steps.includes('quiz'),'do not narrate an absent QUIZ stage');
-  assert.deepEqual(noQuiz[1].steps.slice(-3),['hold','team-name','team-name-shown']);
-  assert.deepEqual(noQuiz[1].autoAdvanceMs.slice(-3),[0,0,0]);
+  assert.deepEqual(noQuiz[1].steps.slice(-3),['call','team-name','team-name-shown']);
+  assert.deepEqual(noQuiz[1].autoAdvanceMs.slice(-3),[5650,4076,0]);
   assert.deepEqual(noQuiz[1].journey.pre,[2,8]);
 });
 
@@ -221,7 +221,7 @@ test('opening subtitles preserve the narration and cover each beat without gaps'
     }
     assert.equal(normalize(cues.map(c=>c.text).join(' ')),normalize(beat.voice[lang]));
     assert.equal(cues[0].startMs,0);
-    assert.equal(cues.at(-1).endMs,beat.seconds*1000);
+    assert.equal(cues.at(-1).endMs,Math.round(beat.seconds*1000));
     cues.forEach((cue,i)=>{
       assert.ok(cue.endMs>cue.startMs);
       assert.ok(cue.text.split('\n').length<=2);
@@ -230,7 +230,7 @@ test('opening subtitles preserve the narration and cover each beat without gaps'
       assert.equal(story.subtitleAt(beat,lang,cue.startMs),cue.text);
       assert.equal(story.subtitleAt(beat,lang,cue.endMs-1),cue.text);
     });
-    assert.equal(story.subtitleAt(beat,lang,beat.seconds*1000),'');
+    assert.equal(story.subtitleAt(beat,lang,Math.round(beat.seconds*1000)),'');
     if(lang==='eng')assert.equal(story.subtitleAt(beat,'en',0),cues[0].text);
   }
 });

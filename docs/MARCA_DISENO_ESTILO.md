@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **30 noviembre
+Referencia editorial vigente del proyecto. Última actualización: **1 diciembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -28,7 +28,7 @@ históricas de consulta. No recuperar automáticamente sus recursos descartados.
 
 ### Dirección narrativa acordada el 30 noviembre de 2026
 
-**Integrado en las pantallas; nuevas locuciones pendientes de grabación:** La
+**Integrado en las pantallas; apertura castellana con la locución aportada por el equipo:** La
 Pirámide es, dentro de la ficción, un prototipo portátil para llevar electricidad
 a lugares aislados. Sus diez terminales se han probado por separado en el
 laboratorio; el grupo realiza su primera prueba de campo con el conjunto. El
@@ -62,9 +62,53 @@ explican antes de cada ensayo, sin prometer un QUIZ ilimitado. La introducción
 termina con «Al terminar, conoceréis vuestro resultado conjunto», las
 comprobaciones del laboratorio y «Ahora os toca a vosotros». Sin lenguaje de
 evaluación empresarial ni condición ficticia de superar todos los ensayos.
-La apertura y el cierre presentan el nuevo guion mediante subtítulos y música.
-Las grabaciones anteriores se conservan, pero no se reproducen con la nueva
-historia. Los tres idiomas esperan sus nuevas locuciones.
+**Revisión del 1 diciembre de 2026, solicitada e implementada:** se retiran de
+la apertura las pantallas «Un token por persona», «Un único equipo» y la espera
+de reparto de tokens (08, 09 y 14 del resumen anterior). La explicación del
+token personal permanece en el funcionamiento general que sigue a la intro;
+el GM lo reparte antes del Simulacro, sin una pantalla de espera adicional.
+El texto aprobado sustituye el ejemplo de avisar a quien lleva un token por
+«O que descubráis información clave para superar el reto».
+
+Desde el Simulacro hasta el resultado, una misma línea horizontal central
+explica el recorrido: Simulacro Inicial → primeras pruebas → QUIZ → nuevos
+retos → empujón final → resultado. La voz señala sucesivamente las etapas;
+la línea representa el orden explicado, sin checks, logros ni puntos ficticios.
+Se conserva el magenta del QUIZ. La denominación «empujón final» pertenece a
+esta narración; la prueba sigue llamándose **Carga Final** en su presentación
+y en el juego. La narración ya no explica su minuto de duración.
+
+**Revisión gráfica del mismo día, solicitada e implementada:** la línea no
+utiliza puntos ni círculos como marcadores. Cada etapa tiene una ilustración
+grande: terminal para el Simulacro, tarjetas azules para las primeras pruebas,
+paneles Q · U · I · Z para el QUIZ, tarjetas lilas para los nuevos retos,
+token maestro para el empujón final y moneda para el resultado. La línea pasa
+por debajo de las imágenes y avanza con la voz. La imagen de la etapa explicada
+destaca; las demás conservan su posición. La retirada de «puntos» se refiere a
+los marcadores circulares, sin modificar la puntuación ni el guion aprobado.
+
+**Refuerzo solicitado e implementado el mismo día:** la estación narrada destaca
+con un marco luminoso, una superficie teñida con el acento de su etapa, imagen
+ampliada y título mayor. Las demás estaciones se atenúan para dar prioridad a
+la actual, manteniendo sus posiciones. Al explicar el empujón final, tres arcos
+eléctricos azules y lilas se dibujan sobre la cúspide del token y quedan estables.
+El efecto sigue la voz y se congela con la pausa; retroceder o repetir lo restaura.
+Con movimiento reducido se muestra su estado estático. No hay destellos rápidos,
+nuevos logros ni alteración del render maestro, la puntuación o el puzzle real.
+
+La apertura castellana reproduce intacto el MP3 aportado el 1 diciembre,
+con subtítulos y cambios de plano ajustados a su voz. Termina con «Al terminar,
+conoceréis vuestro resultado. ¡Ahora os toca actuar! Deberéis tomar vuestra
+primera decisión en equipo: Escoger un nombre». La pantalla del nombre acompaña
+la última frase y permanece esperando al grupo; guardar el nombre lo revela y
+el avance a la explicación sigue siendo una acción del GM. No hay un cierre
+musical adicional antes de elegirlo.
+
+Catalán e inglés incorporan el mismo recorrido y significado mediante
+subtítulos; sus nuevas voces siguen pendientes. También siguen pendientes
+las voces del cierre en los tres idiomas. Las grabaciones anteriores se
+conservan sin reproducirse con la historia nueva. El MP3 castellano y su VTT
+permanecen en `static/audios/intro/`, fuera de Git y distribuidos por USB.
 
 **Dirección visual revisada y aceptada:** una bombilla de vidrio ahumado en 3D
 sustituye el refugio fotográfico de la primera propuesta. Aparece apagada en
@@ -83,9 +127,9 @@ Maqueta independiente: [Prueba de campo](../static/previews/prueba-campo.html).
 conductores de cobre y conector sobre grafito, como ilustraciones 3D de ambiente.
 Conservan reflejos azul y lila; el cobre muestra su material, sin emitir luz.
 No representan instrucciones, pistas ni componentes exactos del equipamiento.
-El tramo de colaboración se presenta en tres planos: «Encontrad» (7 s),
-«Compartid» (8 s) y «Avisad» (8 s), cada uno con su propio fondo. La locución
-conserva sus palabras y la apertura su duración provisional de 153 segundos.
+El tramo de colaboración se presenta en tres planos: «Encontrad»,
+«Compartid» y, tras la revisión del 1 diciembre, «Descubrid», cada uno con su
+propio fondo. La apertura castellana sigue los tiempos de la voz aportada.
 Estos recursos amplían el catálogo narrativo autorizado y se guardan en
 `static/images/narrativa-electricidad/`; no sustituyen los objetos funcionales.
 
@@ -702,11 +746,13 @@ Verificado en simulación aislada a 1920 × 1080 y 1280 × 720, en los tres
 idiomas, incluido movimiento reducido y avance manual del GM. Capturas en
 `output/repartiment-tokens/`.
 
-Decisión del 30 noviembre 2026, implementada: tras el reparto, la pantalla
+Decisión del 30 noviembre 2026, revisada el 1 diciembre como se indica al inicio
+de esta guía: al terminar la narración, la pantalla
 compartida pide al grupo que elija un nombre de equipo. En catalán muestra
 «Heu d'escollir un nom per l'equip», con versiones en castellano e inglés.
-Es una instrucción centrada, sin locución ni avance automático. El campo
-«Nombre del equipo» aparece en el control desde el reparto y el GM pulsa
+Es una instrucción centrada, que acompaña la última frase de la voz y después
+espera sin avance automático. El campo
+«Nombre del equipo» aparece en el control al llegar a esta pantalla y el GM pulsa
 «Guardar nombre» cuando el grupo lo ha elegido. Al confirmar el guardado, la
 pantalla compartida avanza a una pantalla propia con el nombre elegido en grande.
 El GM decide cuándo continuar con la explicación. A partir de ahí el nombre
@@ -1576,6 +1622,16 @@ y con variante estática cuando se solicite movimiento reducido.
 
 ## Catálogo gráfico autorizado
 
+### Ilustraciones de la cronología
+
+Solicitadas e incorporadas el 1 diciembre de 2026: tarjetas de primeras pruebas,
+icono de QUIZ y tarjetas de nuevos retos, en
+`static/images/narrativa-electricidad/cronologia/`. SVG sobre fondo transparente,
+con superficies grafito, biseles y acentos azul, magenta y lila. Las tarjetas
+identifican bloques de la narración; no son pistas ni cantidades de pruebas.
+El terminal, el token y la moneda reutilizan sus archivos maestros vigentes.
+No se recuperan iconos descartados ni se alteran imágenes de los puzzles.
+
 ### Recursos «Arquitectura de luz»
 
 **Aprobado e integrado el 25 noviembre 2026:** versiones mejoradas de los
@@ -1769,8 +1825,9 @@ conserva el castellano; no cambia el idioma ni las señales de los jugadores.
 objetos en las entradas de ensayo, token real iluminado y resumen final,
 en castellano, catalán e inglés. Verificado en simulación aislada a 1920 × 1080
 y 1280 × 720, con resultados ficticios servidos por el fixture. Las reglas,
-los colores funcionales y el control del GM se conservan. Pendientes las nuevas
-locuciones, la validación en sala y el despliegue. Detalles y verificación:
+los colores funcionales y el control del GM se conservan. La revisión de apertura
+del 1 diciembre incorpora la voz castellana y la cronología descritas al inicio.
+Pendientes las otras voces, la validación en sala y el despliegue. Detalles y verificación:
 [Integración de la prueba de campo](INTEGRACION_ELECTRICIDAD.md).
 
 Implementado: base visual, SVG editable, presentaciones progresivas y control en

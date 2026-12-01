@@ -6,16 +6,18 @@ Hasta ahora, sus componentes se han probado por separado. Ha llegado el momento 
 
 Vuestra misión es poner en marcha La Pirámide. Antes, realizaréis una serie de ensayos para comprobar cómo responde el sistema cuando trabajáis con sus diez terminales.
 
-Necesitaréis ingenio, memoria, observación y precisión. Pero, sobre todo, tendréis que comunicaros. La información estará repartida. Puede que encontréis la señal que otra persona lleva buscando. O que descubráis dónde hace falta un token y tengáis que avisar a quien lo lleva.
+Necesitaréis ingenio, memoria, observación y precisión. Pero, sobre todo, tendréis que comunicaros.
 
-Para llevar a cabo vuestra misión disponéis de diez terminales. Cada uno de vosotros recibirá un token, que deberá conservar durante toda la experiencia.
+La información estará repartida. Puede que encontréis la señal que otra persona lleva buscando.
 
-La pantalla compartida os indicará qué necesita cada ensayo. Compartid lo que encontréis, repartid las tareas y coordinad vuestras acciones. Formáis un único equipo y todas vuestras aportaciones cuentan para el mismo resultado.
+O que descubráis información clave para superar el reto.
 
-Comenzaréis con un Simulacro Inicial para familiarizaros con los controles. Esta primera práctica no tendrá puntuación.
+Comenzaréis con un Simulacro Inicial para familiarizaros con los controles.
 
-Después empezarán los ensayos. Los puntos que consigáis se sumarán a un único marcador: el resultado de todo el equipo. Cada ensayo superado iluminará una nueva parte de La Pirámide.
+Después empezarán las primeras pruebas. Cuando las superéis, ganaréis puntos que se sumarán a un único marcador: el resultado de todo el equipo. A mitad de camino, llegará el QUIZ: un cambio de ritmo para compartir lo que sabéis y decidir juntos.
 
-La última prueba será la Carga Final. Tendréis que mantener los diez terminales activos durante un minuto completo para poner en marcha el prototipo.
+Más adelante, os esperan nuevos retos que os llevarán hasta el «empujón final», donde todo el equipo tendrá que darlo todo.
 
-Al terminar, conoceréis vuestro resultado conjunto. Hasta aquí llegan las comprobaciones del laboratorio. Ahora os toca a vosotros.
+Al terminar, conoceréis vuestro resultado. ¡Ahora os toca actuar!
+
+Deberéis tomar vuestra primera decisión en equipo: Escoger un nombre.

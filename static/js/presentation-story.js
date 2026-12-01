@@ -1,10 +1,9 @@
-/* Electricity field-test story. New voice recordings are pending; old recordings
-   belong to the previous narrative and must not run against these subtitles. */
+/* Field-test opening. Spanish narration follows the supplied recording; other voices are pending. */
 (() => {
   const beats=[
   {
     "id": "need",
-    "seconds": 14,
+    "seconds": 9.6,
     "label": {
       "es": "Allí donde hace falta",
       "ca": "Allà on cal",
@@ -18,7 +17,7 @@
   },
   {
     "id": "prototype",
-    "seconds": 14,
+    "seconds": 12.9,
     "label": {
       "es": "Un prototipo portátil",
       "ca": "Un prototip portàtil",
@@ -32,7 +31,7 @@
   },
   {
     "id": "terminals",
-    "seconds": 12,
+    "seconds": 10.7,
     "label": {
       "es": "Diez terminales. Un sistema.",
       "ca": "Deu terminals. Un sistema.",
@@ -46,7 +45,7 @@
   },
   {
     "id": "mission",
-    "seconds": 16,
+    "seconds": 11.15,
     "label": {
       "es": "Vuestra misión",
       "ca": "La vostra missió",
@@ -60,7 +59,7 @@
   },
   {
     "id": "cooperation",
-    "seconds": 7,
+    "seconds": 8.29,
     "label": {
       "es": "Encontrad.",
       "ca": "Trobeu.",
@@ -74,7 +73,7 @@
   },
   {
     "id": "cooperation-share",
-    "seconds": 8,
+    "seconds": 6.24,
     "label": {
       "es": "Compartid.",
       "ca": "Compartiu.",
@@ -88,129 +87,94 @@
   },
   {
     "id": "cooperation-alert",
-    "seconds": 8,
+    "seconds": 3.72,
     "label": {
-      "es": "Avisad.",
-      "ca": "Aviseu.",
-      "eng": "Let others know."
+      "ca": "Descobriu.",
+      "es": "Descubrid.",
+      "eng": "Discover."
     },
     "voice": {
-      "es": "O que descubráis dónde hace falta un token y tengáis que avisar a quien lo lleva.",
-      "ca": "O descobrireu on cal un token i haureu d’avisar qui el porta.",
-      "eng": "or discover where a token is needed and alert its owner."
-    }
-  },
-  {
-    "id": "tokens",
-    "seconds": 12,
-    "label": {
-      "es": "Un token por persona",
-      "ca": "Un token per persona",
-      "eng": "One token per person"
-    },
-    "voice": {
-      "es": "Para llevar a cabo vuestra misión disponéis de diez terminales. Cada uno de vosotros recibirá un token, que deberá conservar durante toda la experiencia.",
-      "ca": "Per dur a terme la missió disposeu de deu terminals. Cadascun de vosaltres rebrà un token, que haurà de conservar durant tota l’experiència.",
-      "eng": "You have ten terminals to carry out your mission. Each of you will receive a token to keep throughout the experience."
-    }
-  },
-  {
-    "id": "tools",
-    "seconds": 14,
-    "label": {
-      "es": "Un único equipo",
-      "ca": "Un únic equip",
-      "eng": "One team"
-    },
-    "voice": {
-      "es": "La pantalla compartida os indicará qué necesita cada ensayo. Compartid lo que encontréis, repartid las tareas y coordinad vuestras acciones. Formáis un único equipo y todas vuestras aportaciones cuentan para el mismo resultado.",
-      "ca": "La pantalla compartida us indicarà què necessita cada assaig. Compartiu el que trobeu, repartiu les tasques i coordineu les accions. Formeu un únic equip i totes les aportacions compten per al mateix resultat.",
-      "eng": "The shared screen will show what each test needs. Share what you find, divide the tasks and coordinate your actions. You are one team, and every contribution counts towards the same result."
+      "ca": "O que descobriu informació clau per superar el repte.",
+      "es": "O que descubráis información clave para superar el reto.",
+      "eng": "Or discover key information to complete the challenge."
     }
   },
   {
     "id": "journey",
-    "seconds": 11,
+    "seconds": 4.75,
     "label": {
       "es": "Primero, los controles",
       "ca": "Primer, els controls",
       "eng": "First, the controls"
     },
     "voice": {
-      "es": "Comenzaréis con un Simulacro Inicial para familiarizaros con los controles. Esta primera práctica no tendrá puntuación.",
-      "ca": "Començareu amb un Simulacre Inicial per familiaritzar-vos amb els controls. Aquesta primera pràctica no tindrà puntuació.",
-      "eng": "You will begin with Initial Simulation to get familiar with the controls. This first practice has no score."
+      "ca": "Començareu amb un Simulacre Inicial per familiaritzar-vos amb els controls.",
+      "es": "Comenzaréis con un Simulacro Inicial para familiarizaros con los controles.",
+      "eng": "You will begin with an Initial Simulation to get familiar with the controls."
     }
   },
   {
     "id": "points",
-    "seconds": 12,
+    "seconds": 17.07,
     "label": {
       "es": "Un único marcador",
       "ca": "Un únic marcador",
       "eng": "One shared score"
     },
     "voice": {
-      "es": "Después empezarán los ensayos. Los puntos que consigáis se sumarán a un único marcador: el resultado de todo el equipo. Cada ensayo superado iluminará una nueva parte de La Pirámide.",
-      "ca": "Després començaran els assaigs. Els punts que aconseguiu se sumaran en un únic marcador: el resultat de tot l’equip. Cada assaig superat il·luminarà una nova part de La Piràmide.",
-      "eng": "Then the tests begin. Your points will add up on one shared scoreboard: the whole team’s result. Each completed test will light up another part of the Pyramid."
+      "ca": "Després començaran les primeres proves. Quan les supereu, guanyareu punts que se sumaran en un únic marcador: el resultat de tot l’equip. A mig camí, arribarà el QUIZ: un canvi de ritme per compartir el que sabeu i decidir junts.",
+      "es": "Después empezarán las primeras pruebas. Cuando las superéis, ganaréis puntos que se sumarán a un único marcador: el resultado de todo el equipo. A mitad de camino, llegará el QUIZ: un cambio de ritmo para compartir lo que sabéis y decidir juntos.",
+      "eng": "Then the first tests begin. When you complete them, you will earn points that add up on one shared scoreboard: the whole team’s result. Halfway through comes the QUIZ: a change of pace to share what you know and decide together."
+    },
+    "quizAtMs": 10330,
+    "quizVoice": {
+      "ca": "A mig camí, arribarà el QUIZ: un canvi de ritme per compartir el que sabeu i decidir junts.",
+      "es": "A mitad de camino, llegará el QUIZ: un cambio de ritmo para compartir lo que sabéis y decidir juntos.",
+      "eng": "Halfway through comes the QUIZ: a change of pace to share what you know and decide together."
     }
   },
   {
     "id": "finale",
-    "seconds": 13,
+    "seconds": 8.28,
     "label": {
-      "es": "Un minuto. Diez terminales.",
-      "ca": "Un minut. Deu terminals.",
-      "eng": "One minute. Ten terminals."
+      "ca": "L’empenta final",
+      "es": "El empujón final",
+      "eng": "The final push"
     },
     "voice": {
-      "es": "La última prueba será la Carga Final. Tendréis que mantener los diez terminales activos durante un minuto completo para poner en marcha el prototipo.",
-      "ca": "L’última prova serà la Càrrega Final. Haureu de mantenir els deu terminals actius durant un minut complet per posar en marxa el prototip.",
-      "eng": "The last test is Final Charge. You will need to keep all ten terminals active for a full minute to start the prototype."
+      "ca": "Més endavant, us esperen nous reptes que us portaran fins a l’«empenta final», on tot l’equip ho haurà de donar tot.",
+      "es": "Más adelante, os esperan nuevos retos que os llevarán hasta el «empujón final», donde todo el equipo tendrá que darlo todo.",
+      "eng": "Further on, new challenges will take you to the “final push”, where the whole team will need to give it everything."
     }
   },
   {
     "id": "call",
-    "seconds": 12,
+    "seconds": 5.65,
     "label": {
-      "es": "Ahora os toca a vosotros",
-      "ca": "Ara us toca a vosaltres",
-      "eng": "Now it is your turn"
+      "ca": "Ara us toca actuar",
+      "es": "Ahora os toca actuar",
+      "eng": "Now it is time to act"
     },
     "voice": {
-      "es": "Al terminar, conoceréis vuestro resultado conjunto. Hasta aquí llegan las comprobaciones del laboratorio. Ahora os toca a vosotros.",
-      "ca": "En acabar, coneixereu el vostre resultat conjunt. Fins aquí arriben les comprovacions del laboratori. Ara us toca a vosaltres.",
-      "eng": "At the end, you will see your shared result. This is as far as the laboratory checks can take us. Now it is your turn."
-    }
-  },
-  {
-    "id": "hold",
-    "seconds": 0,
-    "label": {
-      "es": "Reparto de tokens",
-      "ca": "Repartiment de tokens",
-      "eng": "Token handout"
-    },
-    "voice": {
-      "es": "Reparte un token por persona. Cada cual lo conserva hasta el final. Cuando todos lo tengan, abre la elección del nombre del equipo.",
-      "ca": "Reparteix un token per persona. Cadascú el conserva fins al final. Quan tothom en tingui, obre la tria del nom de l’equip.",
-      "eng": "Hand out one token per person to keep until the end. Once everyone has one, open the team name screen."
+      "ca": "En acabar, coneixereu el vostre resultat. Ara us toca actuar!",
+      "es": "Al terminar, conoceréis vuestro resultado. ¡Ahora os toca actuar!",
+      "eng": "At the end, you will see your result. Now it is time to act!"
     }
   },
   {
     "id": "team-name",
-    "seconds": 0,
+    "seconds": 4.076,
     "label": {
       "es": "Elegir el nombre",
       "ca": "Triar el nom",
       "eng": "Choose a name"
     },
     "voice": {
-      "es": "Guarda el nombre elegido por el equipo para mostrarlo en pantalla.",
-      "ca": "Desa el nom triat per l’equip per mostrar-lo a la pantalla.",
-      "eng": "Save the team’s chosen name to show it on screen."
-    }
+      "ca": "Haureu de prendre la primera decisió en equip: escollir un nom.",
+      "es": "Deberéis tomar vuestra primera decisión en equipo: Escoger un nombre.",
+      "eng": "You must make your first decision as a team: choose a name."
+    },
+    "holdAfter": true
   },
   {
     "id": "team-name-shown",
@@ -228,7 +192,7 @@
   }
 ];
   // Editorial subtitle groups preserve every word of the approved voice script.
-  // Timings are provisional, weighted by reading length inside each visual beat.
+  // Other languages use provisional reading times; Spanish follows the supplied MP3.
   function splitSubtitle(text){
     const sentences=text.match(/[^.!?…]+(?:[.!?…]+|$)/g)||[];
     const chunks=[];
@@ -251,22 +215,45 @@
       return cut===undefined?chunk:chunk.slice(0,cut)+'\n'+chunk.slice(cut+1);
     });
   }
-  for(const b of beats){
-    b.subtitles={};
-    for(const lang of ['es','ca','eng']){
-      const groups=b.seconds?splitSubtitle(b.voice[lang]):[];
+  function provisionalCues(text,durationMs){
+      const groups=durationMs?splitSubtitle(text):[];
       const weights=groups.map(t=>Math.max(32,t.length)),total=weights.reduce((n,w)=>n+w,0);
       let elapsed=0;
-      b.subtitles[lang]=groups.map((text,i)=>{
-        const startMs=Math.round(elapsed);elapsed+=b.seconds*1000*weights[i]/total;
-        return {startMs,endMs:i===groups.length-1?b.seconds*1000:Math.round(elapsed),text};
+      return groups.map((text,i)=>{
+        const startMs=Math.round(elapsed);elapsed+=durationMs*weights[i]/total;
+        return {startMs,endMs:i===groups.length-1?durationMs:Math.round(elapsed),text};
       });
-    }
   }
-  const recording=()=>null;
-  window.PyramidOpeningStory={beats,recording,
-    duration:beat=>beat.seconds*1000,
-    subtitleAt(beat,language,elapsedMs){return beat?.subtitles?.[language==='en'?'eng':language]?.find(c=>elapsedMs>=c.startMs&&elapsedMs<c.endMs)?.text||'';},
-    forJourney:()=>beats.map(b=>({...b}))
+  for(const b of beats)b.subtitles=Object.fromEntries(['es','ca','eng'].map(lang=>{
+    const timing=recording(lang)?.beats[b.id];
+    return [lang,timing?timing.cues.map(c=>({...c,startMs:c.startMs-timing.startMs,endMs:c.endMs-timing.startMs})):provisionalCues(b.voice[lang],Math.round(b.seconds*1000))];
+  }));
+  const withoutQuiz=new WeakMap();
+  function recording(language,journey){
+    const profile=window.PyramidOpeningRecordings?.[language==='en'?'eng':language];
+    if(profile?.story!=='electricity-2026-12-01')return null;
+    if(!journey||journey.trivialId)return profile;
+    if(!withoutQuiz.has(profile)){
+      const points=profile.beats.points;
+      withoutQuiz.set(profile,{...profile,beats:{...profile.beats,points:{...points,endMs:points.quizStartMs,cues:points.cues.filter(c=>c.startMs<points.quizStartMs)}}});
+    }
+    return withoutQuiz.get(profile);
+  }
+  function forJourney(journey){
+    return beats.map(b=>{
+      if(b.id!=='points'||!journey||journey.trivialId)return {...b};
+      const voice=Object.fromEntries(Object.entries(b.voice).map(([lang,text])=>[lang,text.replace(' '+b.quizVoice[lang],'')]));
+      return {...b,seconds:b.quizAtMs/1000,quizAtMs:null,voice,
+        subtitles:Object.fromEntries(Object.entries(voice).map(([lang,text])=>[lang,recording(lang)?b.subtitles[lang].filter(c=>c.startMs<b.quizAtMs).map(c=>({...c,endMs:Math.min(c.endMs,b.quizAtMs)})):provisionalCues(text,b.quizAtMs)]))};
+    });
+  }
+  window.PyramidOpeningStory={beats,recording,forJourney,
+    duration:beat=>Math.round(beat.seconds*1000),
+    subtitleAt(beat,language,elapsedMs){
+      const lang=language==='en'?'eng':language,profile=recording(lang),timing=profile?.beats[beat?.id];
+      const cues=timing?timing.cues.map(c=>({...c,startMs:c.startMs-timing.startMs,endMs:c.endMs-timing.startMs})):beat?.subtitles?.[lang];
+      if(elapsedMs>=Math.round((beat?.seconds||0)*1000))return '';
+      return cues?.find(c=>elapsedMs>=c.startMs&&elapsedMs<c.endMs)?.text||'';
+    }
   };
 })();

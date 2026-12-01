@@ -33,17 +33,17 @@
   let step = page?.sceneId==='closing'&&params.get('celebrated')==='1'&&!window.PyramidClosing?.active(config,language)?1:(page?.sceneId==='closing'&&page.initialStep===2?config.steps.indexOf('thanks'):(page?.initialStep||0)), revealed = false, phase = 'slides', countdownStart = 0, countdownTimer = null, lastCount = null;
   let subtitleTimer=null,openingTimer=null,autoPaused=false,autoDeadline=0,autoRemaining=null,leaving=false;
   let narration=null,recording=null,narrationBlocked=false,narrationIssue='',playRequest=0;
-  const endingMs=2600;let ending=false;
+  let openingHeld=false;
   let closingChargeDone=false;
   const text = () => config.copy[language];
   const cinematicClosing=()=>window.PyramidClosing?.active(config,language);
   const summaryScreen=()=>config.kind==='closing'&&config.steps[step]==='summary';
   const scoreScreen=()=>config.kind==='closing'&&config.steps[step]==='score';
-  const narrationScreen=()=>!!config.autoAdvanceMs?.[step];
+  const narrationScreen=()=>!!config.autoAdvanceMs?.[step]&&!openingHeld;
   let teamName=run?.snapshot().teamName||'',checkingTeamName=false;
   const displayedTeamName=()=>config.steps[step]==='team-name-shown'?teamName:'';
   const waitingForTeamName=()=>sessionId&&config.steps[step]==='team-name'&&!teamName;
-  const teamNamingScreen=()=>!leaving&&phase==='slides'&&config.kind==='opening'&&['hold','team-name','team-name-shown'].includes(config.steps[step]);
+  const teamNamingScreen=()=>!leaving&&phase==='slides'&&config.kind==='opening'&&['team-name','team-name-shown'].includes(config.steps[step]);
   function showTeamName(name){
     if(!teamNamingScreen()||typeof name!=='string'||!name)return;
     if(name===teamName&&config.steps[step]==='team-name-shown')return;
@@ -72,13 +72,13 @@
       PyramidClosing.sound(config,step,autoPaused,reset,language);
     }else{
       window.PyramidClosing?.stop();
-      window.PyramidOpening?.sound(config,step,autoPaused,reset,language);
+      window.PyramidOpening?.sound(config,step,autoPaused,reset,language,openingHeld);
     }
   }
   const timing=()=>recording?.beats[config.steps[step]];
   function pauseNarration(){playRequest++;narration?.pause();stage.dataset.narrationWaiting='false';}
   function prepareNarration(preserve){
-    const profile=config.kind==='opening'?window.PyramidOpeningStory.recording(language):cinematicClosing()?PyramidClosing.recording(language):null;
+    const profile=config.kind==='opening'?window.PyramidOpeningStory.recording(language,config.journey):cinematicClosing()?PyramidClosing.recording(language):null;
     narrationBlocked=false;narrationIssue='';stage.querySelector('.o-audio-retry')?.remove();
     if(profile!==recording){
       pauseNarration();recording=profile;
@@ -122,8 +122,8 @@
       updateOpeningSubtitle();return;
     }
     const current=timing(),clock=narration.currentTime*1000;
-    if(config.steps[step]==='call'&&narration.ended){finishCall();return;}
-    if(config.steps[step]!=='call'&&(clock>=current.endMs-10||narration.ended)){
+    if(clock>=current.endMs-10||narration.ended){
+      if(config.story?.[step]?.holdAfter){finishOpeningHold();return;}
       const following=recording.beats[config.steps[step+1]];
       // A customised route without QUIZ also skips its spoken passage.
       if(following&&following.startMs>current.endMs)narration.currentTime=following.startMs/1000;
@@ -131,9 +131,11 @@
     }
     updateOpeningSubtitle();
   }
-  function finishCall(){
-    if(ending)return;
-    ending=true;autoRemaining=endingMs;scheduleOpening();updateControls();
+  function finishOpeningHold(){
+    openingHeld=true;autoPaused=false;autoRemaining=null;
+    stopOpening();pauseNarration();window.PyramidOpening?.setSubtitle('');
+    stage.dataset.openingHeld='true';stage.dataset.autoPaused='false';
+    soundtrack();updateControls();
   }
   function stopOpening(){
     if(openingTimer!==null)clearTimeout(openingTimer);openingTimer=null;
@@ -150,12 +152,6 @@
       const duration=config.autoAdvanceMs?.[step]||0;
       const remaining=autoPaused?(autoRemaining??duration):Math.max(0,autoDeadline-performance.now());
       PyramidClosing.update(Math.max(0,duration-remaining),config.steps[step]==='thanks');
-      return;
-    }
-    if(ending){
-      const remaining=autoPaused?(autoRemaining??endingMs):Math.max(0,autoDeadline-performance.now());
-      window.PyramidOpening?.setSubtitle('');
-      window.PyramidOpening?.fade(1-remaining/endingMs);
       return;
     }
     if(recording){
@@ -184,15 +180,7 @@
       }
       updateOpeningSubtitle();return;
     }
-    if(ending){
-      const duration=autoRemaining??endingMs;
-      if(!autoPaused){
-        autoDeadline=performance.now()+duration;
-        subtitleTimer=setInterval(updateOpeningSubtitle,40);
-        openingTimer=setTimeout(()=>{autoRemaining=null;next();},duration);
-      }
-      updateOpeningSubtitle();return;
-    }
+    if(openingHeld)return;
     if(recording){
       if(!narrationScreen())return;
       if(phase==='slides'&&!autoPaused){subtitleTimer=setInterval(tickNarration,50);playNarration();}
@@ -202,7 +190,7 @@
     if(phase==='slides'&&!autoPaused&&duration>0){
       autoDeadline=performance.now()+duration;
       if(config.kind==='opening'||cinematicClosing())subtitleTimer=setInterval(updateOpeningSubtitle,cinematicClosing()?1000/60:80);
-      openingTimer=setTimeout(()=>{openingTimer=null;autoRemaining=null;if(config.kind==='opening'&&config.steps[step]==='call')finishCall();else next();},duration);
+      openingTimer=setTimeout(()=>{openingTimer=null;autoRemaining=null;if(config.kind==='opening'&&config.story?.[step]?.holdAfter)finishOpeningHold();else next();},duration);
     }
     updateOpeningSubtitle();
   }
@@ -211,7 +199,7 @@
       autoPaused=!autoPaused;PyramidScore.pause(autoPaused);
       stage.dataset.autoPaused=String(autoPaused);soundtrack();updateControls();return;
     }
-    if(phase!=='slides'||!config.autoAdvanceMs?.[step])return;
+    if(phase!=='slides'||!narrationScreen())return;
     if(autoPaused){autoPaused=false;narrationBlocked=false;narrationIssue='';stage.querySelector('.o-audio-retry')?.remove();scheduleOpening();}else{autoRemaining=Math.max(1,autoDeadline-performance.now());autoPaused=true;pauseNarration();stopOpening();}
     stage.dataset.autoPaused=String(autoPaused);
     updateOpeningSubtitle();
@@ -248,13 +236,13 @@
     $('p-announcement').textContent = teamName || (phase === 'game' ? text().name : `${text().name}. ${text().stepLabels[step]}`);
     const host=page&&window.parent!==window?window.parent:window.opener;
     if (host && !host.closed) host.postMessage({
-      type: 'pyramid-presentation-state', sessionId, realPage:!!page, step, revealed, phase, language, mode, automatic:scoreScreen()||!!config.autoAdvanceMs?.[step], autoPaused, guidance:text().guidance||null, act:config.act?.name[language],
+      type: 'pyramid-presentation-state', sessionId, realPage:!!page, step, revealed, phase, language, mode, automatic:scoreScreen()||narrationScreen(), autoPaused, guidance:text().guidance||null, act:config.act?.name[language],
       incremental:!!config.incremental,nextLabel:text().nextLabels?.[nextLabelKey]||(config.incremental&&text().stepLabels[step+1]?text().stepLabels[step+1]+' →':null),
       name: text().name, screen, teamName: teamName||undefined, puzzleId: config.puzzleId,
       labels: text().stepLabels, kind: config.kind || 'puzzle',
       sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:c.kind==='success'?c.copy[language].name:c.copy[language].stepLabels[0]})),
       canNext: !waitingForTeamName() && (flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1),
-      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||(ending?'Cierre musical. La Pirámide permanece 2,6 segundos antes del reparto de tokens.':text().notes[step])
+      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||text().notes[step]
     }, location.origin);
   }
   function render(preserveNarration=false) {
@@ -268,6 +256,7 @@
     stage.dataset.flow = String(!!flow);
     stage.dataset.kind = config.kind || 'puzzle';
     stage.dataset.autoPaused=String(autoPaused);
+    stage.dataset.openingHeld=String(openingHeld);
     prepareNarration(preserveNarration);
     soundtrack(!preserveNarration);
     stage.dataset.step = config.steps[step];
@@ -281,6 +270,9 @@
     const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')||config.steps[step]==='score'));
     // Keep the same diagram nodes in place while revealing the next layer.
     const current=stage.querySelector('.p-screen:not(.j-leaving)');
+    if(config.kind==='opening'&&window.PyramidOpening.timelineScreens.includes(config.steps[step])&&current?.dataset.language===language&&current.querySelector('.e-timeline')){
+      updateControls();size();scheduleOpening();return;
+    }
     const revealStep=window.PyramidBriefing?.revealIndex(config,config.steps[step],language)??-1;
     const sequence=config.steps[step].startsWith('elements-')?'elements':config.steps[step].startsWith('scoring-guide-')?'scoring-guide':'cards';
     const persistent=config.incremental&&revealStep>=0&&phase==='slides'&&current?.dataset.scene===config.id&&current.dataset.language===language&&current.querySelector(`[data-sequence="${sequence}"]`);
@@ -334,7 +326,7 @@
   function choose(index,preserveNarration=false) {
     if (flow && phase==='game' && mode==='live') return;
     if(leaving)return;
-    stopCountdown();stopOpening();ending=false;autoPaused=false;autoRemaining=null;
+    stopCountdown();stopOpening();openingHeld=false;autoPaused=false;autoRemaining=null;
     phase = 'slides';
     step = Math.max(0,Math.min(config.steps.length-1,index));
     if(config.steps[step]==='team-name-shown'&&!teamName)step--;

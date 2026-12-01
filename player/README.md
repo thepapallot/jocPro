@@ -17,7 +17,7 @@ completa dels textos dels puzzles queda pendent. Vegeu
 [idioma i preparació de la sessió](../docs/IDIOMAS_SESION.md).
 
 1. Obrir la pantalla de jugadors des de Test. A la pantalla compartida, clicar per entrar en pantalla completa.
-2. La benvinguda espera que el GM premi **Comenzar presentación inicial**. «Despertar la Piràmide» té 16 moments narratius i acaba amb el repartiment de tokens. La veu catalana dura 115,5 s. En castellà i anglès, la seqüència dura 169 s provisionals. El tancament musical de 2,6 s precedeix el repartiment. La pausa atura l’avanç, l’animació i la música. El guió és a `presentation-story.js` i els temps de la locució catalana a `presentation-recordings.js`.
+2. La benvinguda espera que el GM premi **Comenzar presentación inicial**. L’obertura vigent explica la prova de camp d’electricitat. La veu castellana aportada l’1 de desembre dura 102,426 s i governa subtítols, plans i cronologia. Acaba demanant el nom de l’equip i espera que el GM el desi. No hi ha pantalla de repartiment ni tancament musical addicional; el GM reparteix un token per persona abans del Simulacre. Català i anglès tenen el guió equivalent amb veu pendent.
    Quan tothom tingui un token, el GM obre la tria del nom amb **Tokens repartidos · elegir el nombre** o el botó equivalent en l’idioma de la sessió. El GM escriu el nom acordat al camp **Nombre del equipo** i prem **Guardar nombre** per mostrar-lo en gran a la pantalla compartida. Quan el grup estigui a punt, prem **Explicar el funcionamiento**. El nom es manté a la part superior durant la resta de la partida. Utilitza **Anterior / Siguiente** i els passos del panell per conduir la pràctica.
 3. A l’últim pas de cada presentació (objectiu o regla), prémer **Comenzar**. El compte enrere es pot cancel·lar; en acabar, s’obre el puzzle real.
 4. Quan el puzzle es completa, apareix una transició. El GM decideix quan continuar.
@@ -172,7 +172,41 @@ comprovacions visuals amb `tests/scoring_explanation_browser.cjs`, fent servir
 el fixture aïllat `tests/victory_runtime_fixture.py`, mai el servidor amb MQTT.
 
 
-### Obertura narrativa
+### Obertura narrativa vigent · 1 desembre 2026
+
+Tretze pantalles: necessitat, prototip, terminals, missió, tres plans de
+col·laboració, Simulacre, punts i QUIZ, reptes i empenta final, resultat,
+tria del nom i nom desat. Les pantalles anteriors 08, 09 i 14 (token, equip i
+repartiment) s’han retirat. El GM reparteix un token per persona abans del
+Simulacre; el funcionament general continua explicant-ne l’ús personal.
+
+Des del Simulacre fins al resultat es conserva una sola línia horitzontal,
+amb sis etapes que la veu assenyala: Simulacre → primeres proves → QUIZ →
+nous reptes → empenta final → resultat. La línia explica l’ordre; no concedeix
+assoliments ni representa resultats reals. Si no hi ha QUIZ al recorregut,
+s’omet de la línia, dels subtítols i del passatge corresponent de la veu.
+La línia utilitza il·lustracions grans en lloc de punts: terminal, targetes,
+QUIZ, noves targetes, token i moneda. Les tres il·lustracions vectorials noves
+viuen a `static/images/narrativa-electricidad/cronologia/`; els objectes restants
+reutilitzen els seus mestres actius.
+
+La locució castellana és `static/audios/intro/intro-es.mp3`, intacta i de
+102,426 s. Cues a `presentation-recordings.js`, guió a `presentation-story.js`
+i VTT al costat del MP3. Àudio i VTT es distribueixen per USB; no són a Git.
+Les veus catalana i anglesa de la història vigent continuen pendents.
+
+L’última frase acompanya la pantalla de triar nom, que espera quan acaba la
+veu. Desar-lo mostra el nom gran; el GM decideix quan explicar els controls.
+La pausa atura veu, subtítols i cronologia. Anar enrere o repetir restaura el
+mateix moment. Un bloqueig o error d’àudio pausa el muntatge i ofereix reintentar.
+
+Verificació aïllada: `tests/opening_spanish_browser.cjs` amb el fixture
+`tests/victory_runtime_fixture.py`, sense importar l’arrencada amb MQTT.
+Captures i comprovacions a `output/intro-es-audio/`. Sense desplegament ni
+validació d’altaveus o lectura a la sala.
+
+### Antecedents de l’obertura (substituïts)
+
 
 La pantalla dona suport a la història amb gràfics i titulars breus. El guió es
 mostra per frases a la banda inferior de subtítols i es conserva complet a les

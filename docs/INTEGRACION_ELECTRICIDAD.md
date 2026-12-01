@@ -1,5 +1,66 @@
 # Prueba de campo · Integración del 30 noviembre de 2026
 
+## Apertura revisada el 1 diciembre de 2026
+
+La revisión vigente retira las pantallas 08, 09 y 14 del resumen anterior:
+token personal, equipo y espera de reparto. Quedan trece pantallas, con la
+elección del nombre narrada al final y la revelación del nombre guardado como
+último paso manual. El GM reparte un token por persona antes del Simulacro;
+la explicación del funcionamiento conserva el token personal.
+
+Las antiguas pantallas 10–13 comparten ahora una única cronología horizontal:
+Simulacro → primeras pruebas → QUIZ → nuevos retos → empujón final → resultado.
+La composición y sus nodos se conservan entre los pasos. Cambia la etapa
+señalada siguiendo la voz; retroceder o repetir restaura el estado del relato,
+sin otorgar logros. El QUIZ se omite de la línea y de la voz si no está en el
+recorrido configurado. No se modifican las reglas ni los nombres de los puzzles.
+
+Revisión visual posterior del mismo día: los círculos se sustituyen por
+ilustraciones grandes sobre la línea: terminal, tarjetas de pruebas, paneles
+QUIZ, tarjetas de nuevos retos, token y moneda. Los tres SVG nuevos están en
+`static/images/narrativa-electricidad/cronologia/`; los otros objetos usan sus
+archivos activos originales. Las imágenes permanecen en su sitio al avanzar
+y la etapa narrada se destaca por contraste y tamaño. La puntuación y el MP3
+no cambian.
+
+El refuerzo posterior destaca la estación actual con marco luminoso, panel,
+imagen ampliada y mayor contraste frente al resto. En el empujón final se dibuja
+una corona de tres arcos eléctricos sobre la cúspide del token, mediante SVG
+superpuesto sin editar la imagen. Se reproduce una vez siguiendo el reloj del
+audio y queda estable; pausa y navegación conservan el estado exacto. Movimiento
+reducido muestra la corona fija. El efecto se limita a la cronología de la intro.
+
+Locución castellana de 102,426 segundos, conservada intacta como
+`static/audios/intro/intro-es.mp3`. Archivo de origen:
+`ElevenLabs_2026-12-01T13_07_35_Juanjo Relatos_pvc_s100_v3 (1).mp3`.
+SHA-256: `26c09848e2ef61afe3201c816bbf1b5ba31f05c2d0a8e625c6cae3a49422f991`.
+Los 26 cues y cortes están en `presentation-recordings.js`; el VTT exportado
+vive junto al MP3. Ambos se distribuyen por USB, con el resto de audios.
+Las marcas se han ajustado con análisis local de palabras y pausas, conservando
+el texto aprobado en lugar de los errores del reconocimiento automático.
+
+El reloj del audio gobierna voz, subtítulos y cronología. La pantalla de elegir
+nombre acompaña la frase final y permanece esperando cuando termina la voz;
+no avanza sola a la explicación. Pausa, reanudación, navegación y repetición
+conservan el control del GM. Un bloqueo o fallo de sonido pausa el relato y
+ofrece reintento. Los textos catalanes e ingleses se han actualizado; sus voces
+nuevas siguen pendientes y sus tiempos son provisionales. El cierre no cambia.
+
+Prueba reproducible: `tests/opening_spanish_browser.cjs`, con
+`tests/victory_runtime_fixture.py` aislado. Capturas y resultados en
+`output/intro-es-audio/`. Sin MQTT, hardware ni despliegue.
+
+Verificado: 132 revisiones de pantalla en tres idiomas a 1920 × 1080 y
+1280 × 720, con movimiento reducido y comprobaciones adicionales de movimiento
+normal. Sin desbordes, errores JavaScript ni recursos ausentes. Reproducción
+completa del MP3 con su reloj real, pausa/reanudación/repetición, espera y
+guardado del nombre, recuperación de sonido bloqueado y recorrido sin QUIZ
+correctos. Pasan 33 pruebas unitarias relacionadas, cinco pruebas de rutas y
+la suite de sesiones del GM (once capturas, sin errores). Todo con simulación;
+pendientes la escucha y lectura en sala y el despliegue.
+
+## Integración anterior y antecedentes
+
 El conjunto visual aprobado está integrado en las pantallas reales del frontend,
 en castellano, catalán e inglés. No se ha desplegado ni probado con hardware.
 

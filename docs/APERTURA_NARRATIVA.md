@@ -1,4 +1,8 @@
-> **Actualización del 30 noviembre de 2026:** la narrativa y las pantallas
+> **Actualización del 1 diciembre de 2026:** la apertura vigente incorpora la
+> locución castellana aportada por el equipo y una cronología horizontal desde
+> el Simulacro hasta el resultado. Se retiran token, equipo y reparto del montaje
+> anterior. La elección del nombre acompaña el final de la voz y espera al GM.
+> La narrativa y las pantallas
 > vigentes corresponden a la prueba de campo de electricidad. Véase
 > [integración y estado de las locuciones](INTEGRACION_ELECTRICIDAD.md).
 > Las descripciones anteriores del montaje se conservan como referencia histórica.

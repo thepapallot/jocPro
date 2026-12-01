@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Un nuevo bloque de retos</title>
+  <defs>
+    <linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#485260"/><stop offset=".4" stop-color="#292e3a"/><stop offset="1" stop-color="#11161e"/></linearGradient>
+    <linearGradient id="accent" x2=".7" y2="1"><stop stop-color="#d9c6fb"/><stop offset="1" stop-color="#8d73c7"/></linearGradient>
+  </defs>
+  <g transform="rotate(-9 92 128)"><rect x="26" y="34" width="151" height="179" rx="13" fill="#080d13"/><rect x="21" y="25" width="151" height="179" rx="13" fill="url(#metal)" stroke="#738091" stroke-width="2"/><path d="M38 43h117" stroke="#79ccfb" stroke-width="5"/></g>
+  <g transform="rotate(8 163 134)"><rect x="85" y="50" width="151" height="179" rx="13" fill="#080d13"/><rect x="80" y="41" width="151" height="179" rx="13" fill="url(#metal)" stroke="#738091" stroke-width="2"/>
+  <path d="M97 59h117" stroke="url(#accent)" stroke-width="5"/>
+  <g fill="#bc9cef" fill-opacity=".7" stroke="#d8c6f6" stroke-width="1.5"><rect x="101" y="83" width="38" height="38" rx="5"/><rect x="168" y="83" width="38" height="38" rx="5"/><rect x="101" y="143" width="38" height="38" rx="5"/><rect x="168" y="143" width="38" height="38" rx="5"/></g>
+  <path d="M139 102h29m-48 19v22m67-22v22m-48 19h29" stroke="#a8bbc5" stroke-width="4"/>
+  <path d="M88 208V54a6 6 0 0 1 6-6h123" fill="none" stroke="#e8dff8" opacity=".25" stroke-width="2"/>
+  </g>
+</svg>
