@@ -7,7 +7,8 @@
   const dot=(colour)=>`<i class="b-dot" style="--ink:${colours[colour]}"></i>`;
   const sym=id=>`<img class="b-symbol" src="/static/images/redesign-v2/snakes/symbol_${id}.svg" alt="${id}">`;
   const greek=(name,colour)=>`<img class="b-greek" src="/static/images/redesign-v2/memory-3d/${name}-${colour}.png" alt="${name} ${colour}">`;
-  const device=(c,type,value='')=>`<div class="b-device b-${type}"><img src="${c.assets[type]}" alt="${type==='token'?'Token':'Terminal'}">${value?`<b>${value}</b>`:''}</div>`;
+  const device=(c,type,value='',src=c.assets[type])=>`<div class="b-device b-${type}"><img src="${src}" alt="${type==='token'?'Token':'Terminal'}">${value?`<b>${value}</b>`:''}</div>`;
+  const litTerminal=c=>`<div class="b-terminal-light">${device(c,'terminal','',c.assets.terminalLit)}</div>`;
   const terminalButtons=(c,lang)=>`<img class="b-buttons-panel" src="${c.assets.buttonsPanel}" alt="${L(lang,'Panell frontal de sis botons de colors','Panel frontal de seis botones de colores','Front panel with six coloured buttons')}">`;
   const button=(colour,label)=>`<span class="b-press" style="--ink:${colours[colour]}">${label}</span>`;
   const wave=()=>`<div class="b-wave" aria-hidden="true">${[25,55,90,40,70,110,65,35,85,50,100,45].map((h,i)=>`<i style="--h:${h}px;--i:${i}"></i>`).join('')}</div>`;
@@ -44,8 +45,18 @@
         interaction:`<div class="b-sum-link"><b>13 <span>+</span> 5 <span>=</span> <strong>18</strong></b><span>${text('Una combinació → un resultat pendent','Una combinación → un resultado pendiente','One combination → one pending target')}</span></div>`,
         rule:text('Cada resultat, una sola vegada.','Cada resultado, una sola vez.','Each target once.')};
       case 5:return {
-        screen:`<div class="b-clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="123" fill="none" stroke="#425a68" stroke-width="4"/><path d="M140 140V55M140 140L205 175" stroke="#edb970" stroke-width="9" stroke-linecap="round"/>${Array.from({length:12},(_,i)=>`<path d="M140 27V40" stroke="#92aab6" stroke-width="4" transform="rotate(${i*30} 140 140)"/>`).join('')}</svg><span>${text('TEMPS<br>OBJECTIU','TIEMPO<br>OBJETIVO','TARGET<br>TIME')}</span></div>`,
-        tools:row(`<div class="b-terminal-light">${device(c,'terminal')}<i></i></div>`+device(c,'token'))+label(text('La llum dona el vostre senyal','La luz da vuestra señal','Your light gives the starting signal')),
+        screen:`<div class="b-clock"><svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+          <path d="M120 43V26M177 57l10-12" fill="none" stroke="#82929d" stroke-width="8" stroke-linecap="round"/>
+          <rect x="101" y="12" width="38" height="16" rx="5" fill="#4a505b" stroke="#aab5bf" stroke-width="2"/>
+          <circle cx="120" cy="132" r="93" fill="#282b35" stroke="#758494" stroke-width="3"/>
+          <circle cx="120" cy="132" r="81" fill="#171c26" stroke="#3b4657" stroke-width="2"/>
+          <path d="M120 51a81 81 0 0 1 77 57" fill="none" stroke="#edb970" stroke-width="4" stroke-linecap="round"/>
+          ${Array.from({length:12},(_,i)=>`<path d="M120 61v${i%3===0?12:6}" stroke="${i%3===0?'#d7e1ea':'#7f91a4'}" stroke-width="${i%3===0?3:2}" stroke-linecap="round" transform="rotate(${i*30} 120 132)"/>`).join('')}
+          <path d="M120 132l-32 19" stroke="#d7e1ea" stroke-width="6" stroke-linecap="round"/>
+          <path d="M120 132l35-43" stroke="#edb970" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="120" cy="132" r="6" fill="#edb970" stroke="#171c26" stroke-width="2"/>
+        </svg><span>${text('TEMPS OBJECTIU','TIEMPO OBJETIVO','TARGET TIME')}</span></div>`,
+        tools:row(litTerminal(c)+device(c,'token'))+label(text('La llum dona el vostre senyal','La luz da vuestra señal','Your light gives the starting signal')),
         interaction:route(action('●',text('S’encén la vostra llum','Se enciende vuestra luz','Your light turns on'))+arrow+action('…',text('Compteu mentalment','Contad mentalmente','Count in your head'))+arrow+action('◎',text('Passeu el token','Pasad el token','Scan your token'))),
         rule:text('Comenceu amb el vostre senyal.','Empezad con vuestra señal.','Start on your own signal.')};
       case 12:return {
@@ -60,7 +71,7 @@
         rule:text('Exploreu els fragments abans de registrar-los en l’ordre de la cançó.','Explorad los fragmentos antes de registrarlos en el orden de la canción.','Explore the fragments before recording them in song order.')};
       case 6:return {
         screen:`<div class="b-energy-screen"><div class="b-energy-bars">${Array.from({length:7},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><strong>${text('FINS<br>AL FINAL','HASTA<br>EL FINAL','UNTIL<br>THE END')}</strong></div>`,
-        tools:row(`<div class="b-colour-token">${device(c,'token')}${dot('blue')}</div>`+arrow+`<div class="b-terminal-light blue">${device(c,'terminal')}<i></i></div>`)+label(text('Cada token té un color assignat','Cada token tiene un color asignado','Each token has an assigned colour')),
+        tools:row(`<div class="b-colour-token">${device(c,'token')}${dot('blue')}</div>`+arrow+litTerminal(c))+label(text('Cada token té un color assignat','Cada token tiene un color asignado','Each token has an assigned colour')),
         interaction:route(action(dot('blue'),text('S’encén el vostre color','Se enciende vuestro color','Your colour lights up'))+arrow+action('↗',text('Aneu al terminal','Id al terminal','Reach the terminal'))+arrow+action('◎',text('Passeu el token','Pasad el token','Scan your token'))),
         rule:text('Moveu-vos i coordineu-vos per evitar que s’apagui cap terminal.','Moveos y coordinaos para evitar que se apague ningún terminal.','Move and coordinate to keep every terminal lit.')};
       default:return {screen:'<div class="b-question">● ● ●</div>',tools:row(device(c,'token')+arrow+device(c,'terminal')),interaction:route(action('◎',text('Combineu els tokens','Combinad los tokens','Combine your tokens'))),rule:c.copy[lang].warning};
@@ -75,9 +86,9 @@
     const panel=()=>terminalButtons(c,lang);
     const pedestal=`<img class="c-pedestal" src="/static/images/redesign-v2/memory-3d/alpha-red-pedestal.png" alt="">`;
     const findShape=`<div class="c-find-shape">${terminal()}${greek('alpha','red')}</div>`;
-    const lit=colour=>`<div class="b-terminal-light ${colour||''}">${terminal()}<i></i></div>`;
+    const lit=litTerminal(c);
     const colourToken=()=>`<div class="b-colour-token">${token()}${dot('blue')}</div>`;
-    const clock=g.screen.split('<span class="b-art-label">')[0];
+    const clock=g.screen;
     const sampleBalls=`<div class="c-sample-balls">${['red','yellow','yellow','blue','green','white'].map(dot).join('')}</div>`;
     const register=`<div class="c-register">${button('green','✓')}${arrow}${pair()}</div>`;
     const screen=content=>`<div class="c-screen-art">${content}</div>`;
@@ -87,16 +98,16 @@
       1:[token('13'),terminal('5'),pair()],
       8:[token(),pedestal,findShape,panel()],
       3:[screen('<span class="c-question-mark">?</span>'),`<div class="c-decisions">${button('green','✓')}${button('red','×')}</div>`,panel()],
-      5:[clock,lit(''),clock,pair()],
+      5:[clock,lit,clock,pair()],
       12:[sampleBalls,`<div class="c-shared-panels">${panel()}${panel()}</div>`,panel(),`<div class="c-hold">${panel()}<b>3 <small>s</small></b></div>`],
       4:[wave(),terminal(),register,pair()],
-      6:[colourToken(),lit('blue'),pair(),colourToken()]
+      6:[colourToken(),lit,pair(),colourToken()]
     };
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
       8:[pedestal,screen('<span class="c-wait-dots">? ?</span>'),pair()],
-      5:[lit(''),clock,pair()],12:[sampleBalls,arts[12][1],panel()],4:[pair(),register],6:[colourToken(),lit('blue'),pair()]
+      5:[lit,clock,pair()],12:[sampleBalls,arts[12][1],panel()],4:[pair(),register],6:[colourToken(),lit,pair()]
     };
     return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:g.rule};
   }
@@ -129,7 +140,7 @@
       if([3,12].includes(c.puzzleId))g.tools=terminalButtons(c,lang);
       else if(c.puzzleId===8)g.tools=`<div class="b-art-row">${device(c,'token')}${terminalButtons(c,lang)}<span class="b-memory-example">${greek('alpha','red')}</span></div>`;
       else if(c.puzzleId===1)g.tools=`<div class="b-art-row">${device(c,'token','13')}${device(c,'terminal','5')}</div>`;
-      else if(c.puzzleId===6)g.tools=`<div class="b-art-row"><div class="b-colour-token">${device(c,'token')}${dot('blue')}</div><div class="b-terminal-light blue">${device(c,'terminal')}<i></i></div></div>`;
+      else if(c.puzzleId===6)g.tools=`<div class="b-art-row"><div class="b-colour-token">${device(c,'token')}${dot('blue')}</div>${litTerminal(c)}</div>`;
       else g.tools=`<div class="b-art-row">${device(c,'token')}${device(c,'terminal')}${c.puzzleId===2?sym(4):''}</div>`;
       const actions=t.coordinateLead.split(' → ');
       g.interaction=`<div class="b-action-route${actions.length===4?' b-action-four':''}">${actions.map(txt=>`<span class="b-action"><span>${txt.replace(/\.$/,'')}</span></span>`).join(arrow)}</div>`;

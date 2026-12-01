@@ -106,9 +106,9 @@ async function inspect(lang, width, height, phase, selectors) {
 const header = ['.game-corner-identity h1', '#streak', '#p5-points', '#p5-points-value'];
 const countdown = ['.game-corner-identity h1', '#objective-card', '#p5-preparation-title', '#objective-text',
     '#objective-subtext', '#p5-preparation-countdown', '#p5-countdown-value',
-    '#p5-preparation-hint', '#p5-preparation-margin', '#p5-preparation-limit'];
+    '#p5-preparation-hint', '#p5-preparation-margin', '#p5-preparation-margin [data-i18n]', '#p5-preparation-limit'];
 const board = [...header, '#brief-objective', '#players-section', '.player-box', '.box-label',
-    '.brief-label', '.box-time', '.box-error', '#error-section', '.error-meta', '#error-limit-text', '#error-text'];
+    '.brief-label', '.box-time', '.box-error', '#error-section', '.error-meta', '.error-label-inline', '#error-limit-text', '#error-text'];
 (async () => {
     try {
         assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'local isolated fixture only');
@@ -142,6 +142,9 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             await until('!!document.getElementById("game-shell-frame")?.contentWindow.auditStreams?.length');
             await inner('w.document.fonts.ready');
             assert.equal(await inner("w.document.querySelector('.game-corner-identity h1').textContent"), names[lang]);
+            const marginLabel = {ca: 'Marge d’error màxim:', es: 'Margen de error máximo:', eng: 'Maximum error margin:'}[lang];
+            assert.deepEqual(await inner(`[...w.document.querySelectorAll('[data-i18n="game.errorMargin"]')].map(n=>n.textContent)`),
+                [marginLabel, marginLabel]);
             const earned = await evaluate('PyramidRun.snapshot().completedIds');
             await push({round: 0, waiting: true, active_round: false, waiting_seconds: 5,
                 countdown_deadline: (Date.now() + 5000) / 1000});
