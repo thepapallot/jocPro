@@ -16,7 +16,7 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
   assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),99);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
