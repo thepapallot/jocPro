@@ -18,7 +18,7 @@ completa dels textos dels puzzles queda pendent. Vegeu
 
 1. Obrir la pantalla de jugadors des de Test. A la pantalla compartida, clicar per entrar en pantalla completa.
 2. La benvinguda espera que el GM premi **Comenzar presentación inicial**. L’obertura vigent explica la prova de camp d’electricitat. La veu castellana aportada l’1 de desembre dura 102,426 s i governa subtítols, plans i cronologia. Acaba demanant el nom de l’equip i espera que el GM el desi. No hi ha pantalla de repartiment ni tancament musical addicional; el GM reparteix un token per persona abans del Simulacre. Català i anglès tenen el guió equivalent amb veu pendent.
-   Quan tothom tingui un token, el GM obre la tria del nom amb **Tokens repartidos · elegir el nombre** o el botó equivalent en l’idioma de la sessió. El GM escriu el nom acordat al camp **Nombre del equipo** i prem **Guardar nombre** per mostrar-lo en gran a la pantalla compartida. Quan el grup estigui a punt, prem **Explicar el funcionamiento**. El nom es manté a la part superior durant la resta de la partida. Utilitza **Anterior / Siguiente** i els passos del panell per conduir la pràctica.
+   El GM escriu el nom acordat al camp **Nombre del equipo** i prem **Guardar nombre** per mostrar-lo en gran. Després prem **Explicar el funcionamiento**. La pantalla «La misión está en vuestras manos» revela, amb cada avanç manual, pantalla → terminals → token. El GM reparteix un token per persona a l’última targeta i hi roman fins que tothom tingui el seu; després avança al títol del Simulacre. El nom de l’equip es manté a la part superior durant la resta de la partida. Utilitza **Anterior / Siguiente** i els passos del panell per conduir la pràctica.
 3. A l’últim pas de cada presentació (objectiu o regla), prémer **Comenzar**. El compte enrere es pot cancel·lar; en acabar, s’obre el puzzle real.
 4. Quan el puzzle es completa, apareix una transició. El GM decideix quan continuar.
 
@@ -267,12 +267,16 @@ La intro comparteix aquest reproductor i manté pausa i fundit final. El player
 independent d’assaig conserva la seva música local. Verificació amb fixtures
 a `output/musica-fondo/`, sense MQTT ni hardware.
 
-La presentación del Simulacro Inicial empieza con «La misión está en vuestras manos»,
-una pantalla manual para explicar el token personal, los terminales, el lector
-y el trabajo en equipo. Después siguen los tres revelados habituales. Los textos
-nuevos se revisan primero en castellano (`elementsCopy.es`); la traducción al
-catalán se hará al aprobar el conjunto. La nueva pantalla no inicia hardware ni
-otorga progreso. Verificación aislada: `output/simulacro-elementos/`.
+La explicación «La misión está en vuestras manos» aparece antes del título del
+Simulacro Inicial. Revela tres tarjetas manuales en este orden: pantalla compartida,
+diez terminales y token personal. La primera muestra las zonas de instrucciones y
+pistas, tiempo y marcador sin cifras ficticias; la segunda identifica los cuatro
+componentes del terminal. La tercera recuerda «Uno por persona», conservar el propio
+y acercarlo al lector cuando se indique. El GM reparte los tokens durante ese paso,
+que espera su avance. Las anteriores permanecen visibles y en su posición; el borde
+azul identifica la actual. Notas específicas y textos equivalentes en los tres idiomas.
+La explicación no inicia hardware ni otorga progreso. Verificación aislada:
+`output/funcionamiento-componentes/`.
 
 Las pantallas de presentación ya no muestran frases de apoyo en el pie ni su
 línea de separación. El espacio queda disponible para el contenido; las ayudas

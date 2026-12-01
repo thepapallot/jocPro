@@ -239,15 +239,20 @@ test('practice starts with equipment and teamwork before the action cards',()=>{
  const practice=flow().find(s=>s.puzzleId===11);
  assert.deepEqual(practice.steps,['equipment-title','elements-1','elements-2','elements-3','title','objective','card-1','card-2','card-3']);
  assert.equal(practice.autoAdvanceMs[1],0,'the GM advances equipment manually');
- assert.ok(practice.elementsCopy.es.tokenTitle.includes('PERSONAL'));
- assert.ok(practice.elementsCopy.es.action.includes('lector del terminal'));
+ assert.match(practice.elementsCopy.es.tokenVerb,/por persona/);
+ assert.match(practice.elementsCopy.es.stepNotes[2],/personal.*conserva el suyo hasta el final/);
+ assert.match(practice.elementsCopy.es.action,/lector/);
  assert.ok(practice.elementsCopy.es.team.includes('coordinaos'));
  assert.equal(practice.autoAdvanceMs[4],4200,'the practice title follows the manual equipment briefing');
- assert.ok(practice.copy.ca.notes[1].includes(practice.elementsCopy.ca.notes));
- assert.ok(practice.copy.eng.notes[1].includes(practice.elementsCopy.eng.notes));
+ for(const lang of ['ca','es','eng']){
+  const e=practice.elementsCopy[lang];
+  assert.deepEqual(practice.copy[lang].stepLabels.slice(1,4),[e.screenTitle,e.terminalTitle,e.tokenTitle]);
+  assert.deepEqual(practice.copy[lang].notes.slice(1,4),e.stepNotes);
+  assert.deepEqual(practice.autoAdvanceMs.slice(1,4),[0,0,0],'the distribution waits for the GM');
+ }
  assert.equal(practice.completed,0);
- assert.match(practice.elementsCopy.ca.tokenTitle,/PERSONAL/);
- assert.match(practice.elementsCopy.ca.action,/lector del terminal/);
+ assert.match(practice.elementsCopy.ca.tokenVerb,/per persona/);
+ assert.match(practice.elementsCopy.ca.action,/lector/);
  assert.equal(practice.copy.ca.stepLabels[1],practice.elementsCopy.ca.screenTitle);
 });
 
