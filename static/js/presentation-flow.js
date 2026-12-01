@@ -123,11 +123,11 @@
   const total=order.length+1; // The final challenge earns the summit; practice earns confidence.
   // Approved Spanish briefings and their complete Catalan equivalents.
   const reviewedCopy={
-    8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad vuestro token → memorizad las formas y sus colores → buscad las formas → introducid los colores.',attention:['Las formas se pueden introducir en cualquier orden.','Para superar el reto, todos debéis acertar las formas y sus colores.']},
-    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad el número que completa la suma → acercad el token al terminal.',attention:['Si resolvéis una suma incorrectamente, la ronda se reiniciará.','Si resolvéis una suma que ya ha sido completada, la ronda se reiniciará.']},
-    5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.',attention:['Los segundos de más o de menos se sumarán al error común. Si se supera el margen de error permitido, la ronda se reiniciará.']},
-    12:{objective:'Pulsar tantos botones como aparezcan en pantalla antes de que se acabe el tiempo.',tools:'Botones de los terminales.',action:'Contad las bolas → coordinad al equipo → pulsad el número exacto de botones → mantenedlos pulsados durante 3 segundos.',attention:['Si la cuenta atrás llega a 0, los botones indicados en pantalla cambiarán.']},
-    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.',attention:[]},
+    8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad vuestro token → memorizad las formas y sus colores → buscad las formas → introducid los colores.'},
+    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad el número que completa la suma → acercad el token al terminal.'},
+    5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
+    12:{objective:'Pulsar tantos botones como aparezcan en pantalla antes de que se acabe el tiempo.',tools:'Botones de los terminales.',action:'Contad las bolas → coordinad al equipo → pulsad el número exacto de botones → mantenedlos pulsados durante 3 segundos.'},
+    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el color de vuestro token → buscad la luz del mismo color → acercad el token → continuad con el siguiente color.'}
   };
   const reviewedCatalan={
@@ -139,59 +139,37 @@
   "2": {
     "objective": "Completar la serp corresponent a cada token.",
     "tools": "Tokens i símbols dels terminals.",
-    "action": "Identifiqueu la vostra serp → busqueu els símbols en l’ordre indicat → passeu el token per cada terminal.",
-    "attention": [
-      "Quan soni l’alarma, les serps es tornaran vermelles. Els símbols de la pantalla no canvien: busqueu als terminals el mateix símbol amb els colors invertits."
-    ]
+    "action": "Identifiqueu la vostra serp → busqueu els símbols en l’ordre indicat → passeu el token per cada terminal."
   },
   "3": {
     "objective": "Sumar punts durant 5 minuts.",
     "tools": "Botons dels terminals.",
-    "action": "Llegiu la pregunta → identifiqueu les respostes correctes → marqueu cada resposta al seu terminal.",
-    "attention": [
-      "Els 10 terminals correctes sumen 10 punts: 4 respostes amb el verd i 6 amb el vermell. Amb errors no se sumen punts; els errors no resten punts.",
-      "Podeu canviar amb l’altre botó fins que tots els terminals hagin respost. Continueu amb noves preguntes fins que acabin els 5 minuts."
-    ]
+    "action": "Llegiu la pregunta → identifiqueu les respostes correctes → marqueu cada resposta al seu terminal."
   },
   "8": {
     "objective": "Recordar les formes i els seus colors.",
     "tools": "Tokens i botons de colors.",
-    "action": "Busqueu el vostre token → memoritzeu les formes i els seus colors → busqueu les formes → introduïu els colors.",
-    "attention": [
-      "Les formes es poden introduir en qualsevol ordre.",
-      "Per superar el repte, tots heu d’encertar les formes i els colors."
-    ]
+    "action": "Busqueu el vostre token → memoritzeu les formes i els seus colors → busqueu les formes → introduïu els colors."
   },
   "1": {
     "objective": "Resoldre les sumes abans que el compte enrere arribi a 0.",
     "tools": "Tokens i números dels terminals.",
-    "action": "Identifiqueu el número del vostre token → busqueu el número que completa la suma → acosteu el token al terminal.",
-    "attention": [
-      "Si resoleu una suma incorrectament, la ronda es reiniciarà.",
-      "Si resoleu una suma que ja s’ha completat, la ronda es reiniciarà."
-    ]
+    "action": "Identifiqueu el número del vostre token → busqueu el número que completa la suma → acosteu el token al terminal."
   },
   "5": {
     "objective": "Comptar el temps exacte que apareix a la pantalla.",
     "tools": "Token i terminal.",
-    "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → compteu el temps → acosteu el token al terminal.",
-    "attention": [
-      "Els segons de més o de menys se sumaran a l’error comú. Si se supera el marge d’error permès, la ronda es reiniciarà."
-    ]
+    "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → compteu el temps → acosteu el token al terminal."
   },
   "12": {
     "objective": "Prémer tants botons com apareguin a la pantalla abans que s’acabi el temps.",
     "tools": "Botons dels terminals.",
-    "action": "Compteu les boles → coordineu l’equip → premeu el nombre exacte de botons → manteniu-los premuts durant 3 segons.",
-    "attention": [
-      "Si el compte enrere arriba a 0, els botons indicats a la pantalla canviaran."
-    ]
+    "action": "Compteu les boles → coordineu l’equip → premeu el nombre exacte de botons → manteniu-los premuts durant 3 segons."
   },
   "4": {
     "objective": "Reconstruir i ordenar els fragments de la cançó.",
     "tools": "Tokens i terminals.",
-    "action": "Escolteu la cançó → identifiqueu el fragment → marqueu-lo → busqueu el següent.",
-    "attention": []
+    "action": "Escolteu la cançó → identifiqueu el fragment → marqueu-lo → busqueu el següent."
   },
   "6": {
     "objective": "Mantenir els llums encesos fins que el compte enrere arribi a 0.",
@@ -200,6 +178,28 @@
   }
 };
   // Player copy and GM notes share the same scoring rules.
+  const attentionByPuzzle={
+    2:{before:4,after:5,copy:local(
+      ['Amb l’alarma, les serps es tornen vermelles. Busqueu el mateix símbol amb els colors invertits.'],
+      ['Con la alarma, las serpientes se vuelven rojas. Buscad el mismo símbolo con los colores invertidos.'],
+      ['When the alarm sounds, the snakes turn red. Find the same symbol with its colours reversed.'])},
+    3:{copy:local(
+      ['Podeu canviar la resposta fins que hagin respost tots els terminals.', 'El rellotge es pausa durant l’avís de pregunta daurada i els resultats.'],
+      ['Podéis cambiar la respuesta hasta que respondan todos los terminales.', 'El reloj se pausa durante el aviso de pregunta dorada y los resultados.'],
+      ['You can change your answer until every terminal has answered.', 'The clock pauses during the golden-question announcement and the results.'])},
+    5:{copy:local(
+      ['Els segons de més i de menys se sumen a l’error de l’equip.'],
+      ['Los segundos de más y de menos se suman al error del equipo.'],
+      ['Seconds over and under the target both add to the team’s error.'])},
+    8:{copy:local(
+      ['Tothom ha d’encertar les dues formes i els colors. Podeu introduir-les en qualsevol ordre.'],
+      ['Todos debéis acertar las dos formas y sus colores. Podéis introducirlas en cualquier orden.'],
+      ['Everyone must get both shapes and their colours right. Enter them in either order.'])},
+    12:{copy:local(
+      ['Quan s’acaba el temps, canvia el patró de botons.'],
+      ['Cuando se acaba el tiempo, cambia el patrón de botones.'],
+      ['When time runs out, the button pattern changes.'])}
+  };
   const timedScore=local(
     '100 punts. Des de 3:00 de joc, −10 cada minut.',
     '100 puntos. Desde 3:00 de juego, −10 cada minuto.',
@@ -226,7 +226,7 @@
   };
   const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
   const scoringExamples={
-    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts.','Perderéis 3 puntos.','You lose 3 points.')},
+    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts i es pot reiniciar la ronda.','Perderéis 3 puntos y la ronda puede reiniciarse.','You lose 3 points, and the round may restart.')},
     2:timedExample,4:timedExample,
     3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),penalty:local('Cada 6a pregunta és daurada: val 20 punts.','Cada 6.ª pregunta es dorada: vale 20 puntos.','Every 6th question is golden: worth 20 points.'),detail:local('Cal encertar els 10 terminals. Els errors no resten.','Hay que acertar los 10 terminales. Los errores no restan.','All 10 terminals must be correct. Errors never deduct points.')},
     5:{rule:local('Si supereu el marge d’error, repetireu la ronda.','Si superáis el margen de error, repetiréis la ronda.','If you exceed the error margin, you repeat the round.'),penalty:loseTen},
@@ -238,17 +238,20 @@
     const intro=byId.get(id);intro.completed=completed;intro.total=total;
     intro.act=actFor(id);intro.isFinal=id===finalId;
     intro.steps=id===tutorialId?['elements','objective','tools','interaction']:id===journey.trivialId?['journey','objective','tools','interaction']:['objective','tools','interaction'];
+    const attention=attentionByPuzzle[id];
+    if(attention){
+      intro.attentionCopy={};
+      for(const lang of ['ca','es','eng']){
+        const paragraphs=attention.copy[lang].map(text=>text.trim()).filter(Boolean);
+        if(paragraphs.length)intro.attentionCopy[lang]={paragraphs,text:paragraphs.join(' '),before:attention.before,after:attention.after};
+      }
+      if(Object.keys(intro.attentionCopy).length)intro.steps.push('attention');
+    }
     if(id===tutorialId)intro.elementsCopy={es:{title:'LA MISIÓN ESTÁ EN VUESTRAS MANOS',tokenTitle:'VUESTRO TOKEN ES PERSONAL',tokenLead:'Conservad el vuestro durante toda la partida.',terminalTitle:'LOS TERMINALES',terminalLead:'Botones, luces y símbolos para resolver los retos.',action:'Acercad vuestro token al lector del terminal para interactuar.',team:'Un único equipo: compartid información y coordinaos.',notes:'El token es personal: cada persona o pareja conserva el suyo durante toda la partida. Mostrad el lector de un terminal y cómo acercar el token para interactuar. Los terminales contienen botones, luces y símbolos. El nivel requiere trabajar en equipo: compartid lo que encontréis y coordinaos. Después explicad el Simulacro Inicial; esta pantalla no inicia la práctica.'}};
     if(id===2){
-      intro.attentionCopy={es:{text:'Cuando suene la alarma, las serpientes se pondrán rojas. Los símbolos de la pantalla no cambian: buscad en los terminales el mismo símbolo con los colores invertidos.',before:4,after:5}};
-      intro.steps.push('attention');
       Object.assign(intro.copy.es,{objectiveTitle:'Completar la serpiente correspondiente a cada token.',objectiveLead:'Completar la serpiente correspondiente a cada token.',exampleLead:'Tokens y símbolos de los terminales.',warning:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.',coordinateLead:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.'});
     }
     if(id===3){
-      const paragraphs=['Los 10 terminales correctos suman 10 puntos: 4 respuestas con el verde y 6 con el rojo. Con errores no se suman puntos; los errores no restan puntos.','Podéis cambiar con el otro botón hasta que todos los terminales hayan respondido. Continuad con nuevas preguntas hasta que terminen los 5 minutos.'];
-      const englishParagraphs=['All 10 terminals correct earn 10 points: 4 green answers and 6 red. Wrong answers earn no points, but do not deduct any either.','You can change with the other button until all terminals have answered. Keep answering new questions until the 5 minutes are up.'];
-      intro.attentionCopy={es:{text:paragraphs.join(' '),paragraphs},eng:{text:englishParagraphs.join(' '),paragraphs:englishParagraphs}};
-      intro.steps.push('attention');
       Object.assign(intro.copy.es,{objectiveTitle:'Sumar puntos durante 5 minutos.',objectiveLead:'Sumar puntos durante 5 minutos.',exampleLead:'Botones de los terminales.',warning:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.',coordinateLead:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.'});
       Object.assign(intro.copy.eng,{objectiveTitle:'Score points over 5 minutes.',objectiveLead:'Score points over 5 minutes.'});
     }
@@ -256,25 +259,12 @@
       const approved=reviewedCopy[id];
       intro.reviewedBriefing=true;
       Object.assign(intro.copy.es,{objectiveTitle:approved.objective,objectiveLead:approved.objective,exampleLead:approved.tools,warning:approved.action,coordinateLead:approved.action});
-      if(approved.attention){
-        intro.attentionCopy={es:{text:approved.attention.join(' '),paragraphs:approved.attention}};
-        intro.steps.push('attention');
-      }
     }
     const catalan = reviewedCatalan[id];
     if(catalan){
       Object.assign(intro.copy.ca,{objectiveTitle:catalan.objective,objectiveLead:catalan.objective,exampleLead:catalan.tools,warning:catalan.action,coordinateLead:catalan.action});
-      if(catalan.attention)intro.attentionCopy.ca={text:catalan.attention.join(' '),paragraphs:catalan.attention,...(id===2?{before:4,after:5}:{})};
     }
     if(id===tutorialId)intro.elementsCopy.ca={title:'LA MISSIÓ ÉS A LES VOSTRES MANS',tokenTitle:'EL VOSTRE TOKEN ÉS PERSONAL',tokenLead:'Conserveu el vostre durant tota la partida.',terminalTitle:'ELS TERMINALS',terminalLead:'Botons, llums i símbols per resoldre els reptes.',action:'Acosteu el vostre token al lector del terminal per interactuar.',team:'Un únic equip: compartiu informació i coordineu-vos.',notes:'El token és personal: cada persona o parella conserva el seu durant tota la partida. Mostra el lector, els botons, els llums i els símbols del terminal. Per interactuar, cal acostar el token al lector.'};
-    if(id===3)for(const lang of ['ca','es','eng']){
-      const golden=local('Cada 6a pregunta és daurada: val el doble (20 punts). El temps es pausa durant l’avís i els resultats.',
-        'Cada 6.ª pregunta es dorada: vale el doble (20 puntos). El tiempo se pausa durante el aviso y los resultados.',
-        'Every 6th question is golden: double points (20). Time pauses for the announcement and results.')[lang];
-      const attention=intro.attentionCopy[lang];
-      attention.paragraphs.push(golden);
-      attention.text=attention.paragraphs.join(' ');
-    }
     if(id===tutorialId){
       Object.assign(intro.elementsCopy.es,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veréis los juegos, las pistas y las instrucciones.',screenItems:['JUEGOS','PISTAS','INSTRUCCIONES'],parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],notes:'Explicad primero la pantalla compartida: muestra los juegos, las pistas y las instrucciones. Cada persona o pareja conserva su token durante toda la partida. Mostrad en un terminal real el lector del token, los botones, las luces y los símbolos; explicad que su uso cambia según el reto. Acercad un token al lector para mostrar cómo se interactúa. Todo el grupo es un único equipo: compartid información y coordinaos. Después avanzad al título del Simulacro Inicial y explicad la práctica.'});
       Object.assign(intro.elementsCopy.ca,{screenTitle:'LA PANTALLA COMPARTIDA',screenLead:'Aquí veureu els jocs, les pistes i les instruccions.',screenItems:['JOCS','PISTES','INSTRUCCIONS'],parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],notes:'Explica primer la pantalla compartida: mostra els jocs, les pistes i les instruccions. Cada persona o parella conserva el seu token durant tota la partida. Mostra en un terminal real el lector del token, els botons, els llums i els símbols; explica que el seu ús canvia segons el repte. Acosta un token al lector per mostrar com s’interactua. Tot el grup és un únic equip: compartiu informació i coordineu-vos. Després avança al títol del Simulacre Inicial i explica la pràctica.'});
@@ -318,10 +308,10 @@
         t.guidance.hints[2]+=' '+registrationNote;
       }
       if(['es','ca'].includes(lang)&&intro.reviewedBriefing)t.stepLabels=lang==='ca'?['Objectiu','Eines','Acció']:['Objetivo','Herramientas','Acción'];
-      if(intro.attentionCopy){
+      if(intro.steps.includes('attention')){
         if(['es','ca'].includes(lang))t.stepLabels=lang==='ca'?['Objectiu','Eines','Acció']:['Objetivo','Herramientas','Acción'];
         t.stepLabels.push(local('Atenció','Atención','Attention')[lang]);
-        t.notes.push((intro.attentionCopy[lang]||intro.attentionCopy.es).text);
+        t.notes.push(intro.attentionCopy[lang]?.text||'');
         t.footers.push('');
       }
       if(id===3){
@@ -461,6 +451,7 @@
       const add=(key,label,note,footer='')=>{steps.push(key);labels.push(label);notes.push(note);footers.push(footer);};
       originalSteps.forEach((key,i)=>{
         if(key==='interaction')return;
+        if(key==='attention'&&!intro.attentionCopy[lang])return;
         if(key==='tools'){
           t.cardActions.forEach((action,n)=>{
             const extra=n===0?old.notes[i]:n===t.cardActions.length-1?old.notes[originalSteps.indexOf('interaction')]:'';

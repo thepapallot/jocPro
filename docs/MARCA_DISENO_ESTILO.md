@@ -231,14 +231,17 @@ respuestas sí/no, acierto/fallo, estados contestados y logros. Las imágenes de
 terminal y sus botones no se recolorean. La variante está acotada al puzzle 3
 en su presentación y tablero; el mapa general mantiene sus otras etapas.
 
-Decisión del 29 noviembre 2026, implementada: durante la pregunta dorada (cada
-sexta), todo el tablero del QUIZ pasa a ámbar `#EDB970` para anunciar el valor
-doble, con un resplandor suave y un barrido de luz diagonal único al abrirse.
-Los acentos magenta de la etapa se sustituyen por ámbar solo mientras dura la
-pregunta dorada; las respuestas verde/rojo, los botones, los aciertos y los
-errores conservan sus colores funcionales. Sin bucles nuevos: el barrido se
-reproduce una vez y queda un estado dorado estable. Con movimiento reducido se
-muestra directamente el estado dorado, sin barrido.
+Decisión del 29 noviembre 2026, ampliada el 30 noviembre e implementada: la
+pregunta dorada (cada sexta) distingue el valor doble con un acabado de oro
+metálico. El aviso destaca el «×2» y el tablero aplica el dorado al marco, la
+insignia y los identificadores de terminal, con superficies bronce bajo el
+texto claro. Un barrido diagonal recorre el aviso al aparecer y el tablero al
+abrirse la pregunta. Después la composición queda estable. Con movimiento
+reducido se muestra directamente esa composición. Los indicadores de
+selección verde y roja y las señales de acierto y error conservan su código.
+La explicación de puntuación del QUIZ comparte el acabado de oro en el «+20»,
+acompañado por un reflejo dorado tenue sobre el fondo grafito cuando se revela
+el valor de la pregunta dorada.
 
 Decisión del 9 octubre 2026, implementada: la entrada del QUIZ se diferencia
 de las otras pruebas con cuatro paneles magenta y las letras **Q · U · I · Z**
@@ -893,10 +896,10 @@ la herramienta concreta, y añadir el token cuando se utilice. Las instrucciones
 se explican en Acción. Las pistas funcionales de los otros puzzles se mantienen
 hasta revisar cada presentación. No se anticipan sus herramientas ni traducciones.
 
-Criterio acordado para las siguientes revisiones: cuando un puzzle incluya
-«Atención», será un paso obligatorio antes del inicio. Su contenido y la ventana
-superpuesta se implementarán al aprobar la presentación correspondiente; no
-se añade a puzzles que no tengan ese apartado.
+Decisión del 30 noviembre 2026, implementada: «Atención» se reserva para
+indicaciones que aportan información nueva al terminar las tarjetas. El paso
+se muestra antes de la puntuación cuando hay contenido en el idioma de la
+sesión. Cálculo Extremo y Código Sonoro pasan directamente a la puntuación.
 
 Composición aprobada e implementada para el Simulacro en castellano: cabecera
 con título y logo en la misma fila, sin repetir «Descubrir · Simulacro Inicial».
@@ -917,9 +920,8 @@ Tras la Serpiente, revisión en castellano implementada con el formato del Simul
 - Acción: «Identificad vuestra serpiente → buscad los símbolos en el orden indicado
   → pasad el token por cada terminal». La secuencia permanece visible en el juego;
   no se pide memorizarla.
-- Atención: «Cuando suene la alarma, las serpientes se pondrán rojas. Los símbolos
-  de la pantalla no cambian: buscad en los terminales el mismo símbolo con los
-  colores invertidos».
+- Atención: «Con la alarma, las serpientes se vuelven rojas. Buscad el mismo
+  símbolo con los colores invertidos».
 
 Atención es el cuarto paso obligatorio, en una ventana superpuesta sin cierre
 opcional. El GM puede retroceder y volver a mostrarlo; el inicio solo se habilita
@@ -929,8 +931,7 @@ El ejemplo distingue «Símbolo en pantalla» de «Símbolo que debéis buscar»
 Durante la alarma, el tablero conserva los iconos originales y solo cambia la
 señal visual de las serpientes a rojo; la inversión debe resolverla el equipo.
 La correspondencia que valida el backend se conserva sin cambios.
-Las notas del GM acompañan cada paso. El contenido nuevo y Atención están
-traducidos al catalán; el inglés sigue usando el borrador castellano.
+Las notas del GM acompañan cada paso. Atención está disponible en los tres idiomas.
 Verificación aislada a 1920 × 1080 y 1280 × 720: `output/serpiente-presentacion/`.
 
 QUIZ, revisión en castellano implementada con el formato del Simulacro el
@@ -942,15 +943,16 @@ QUIZ, revisión en castellano implementada con el formato del Simulacro el
   inferior y conservando sus seis colores originales.
 - **Acción:** «Leed la pregunta → identificad las respuestas correctas → marcad
   cada respuesta en su terminal».
-- **Atención:** «Las respuestas de cada terminal se pueden cambiar hasta que se
-  haya introducido una respuesta en todos los terminales».
+- **Atención:** Se puede cambiar la respuesta hasta que respondan todos los
+  terminales. El reloj se pausa durante el aviso de pregunta dorada y los
+  resultados. El valor doble y la frecuencia de la pregunta dorada se explican
+  en la pantalla de puntuación.
 
 Se conserva el mapa previo del recorrido y el acento magenta de la etapa.
 Atención es el cuarto revelado del esquema, en una ventana superpuesta sin
 cierre opcional ni ejemplo de símbolos. El GM puede retroceder y repetirla;
 el inicio solo se habilita al llegar a ese paso. Las notas del GM usan el mismo
-texto. El catalán incorpora el contenido aprobado y su aviso equivalente.
-El inglés conserva su contenido anterior y usa el borrador castellano para el aviso.
+texto y conservan los tiempos detallados. El aviso está disponible en los tres idiomas.
 Verificación con fixture aislado a 1920 × 1080 y 1280 × 720:
 `output/quiz-presentacion/`. Solo simulación, sin MQTT ni hardware.
 
@@ -960,11 +962,10 @@ Textos aprobados e implementados el 7 octubre 2026. Las seis presentaciones
 adoptan la composición del Simulacro: objetivo en el panel, herramientas sin
 rótulo inferior y acción con flechas. Las acciones de cuatro partes mantienen
 las cuatro instrucciones en una misma franja. Las notas del GM usan el mismo
-contenido. Los avisos aparecen en el cuarto revelado obligatorio antes del
-inicio; cuando hay dos, se muestran como dos párrafos de una única ventana.
-Carga Final no añade Atención. El catalán incorpora el mismo contenido,
-composición y avisos; el inglés conserva sus textos anteriores y usa el borrador
-castellano para los avisos nuevos.
+contenido. Las pruebas con aviso lo muestran después de la última tarjeta.
+Cálculo Extremo, Código Sonoro y Carga Final pasan directamente a la
+puntuación. Las versiones catalana, castellana e inglesa comparten el
+contenido de Atención.
 
 **Memoria Extrema (Memory):**
 
@@ -986,12 +987,8 @@ castellano para los avisos nuevos.
   simulación aislada, sin MQTT ni hardware: `output/memoria-letra/`.
 - Acción: «Buscad vuestro token → memorizad las formas y sus colores → buscad las
   formas → introducid los colores».
-- Atención: «Las formas se pueden introducir en cualquier orden» y «Para superar
-  el reto, todos debéis acertar las formas y sus colores».
-  Decisión del 9 octubre 2026, implementada: expresar la condición de éxito en
-  positivo, con responsabilidad compartida. Catalán: «Per superar el repte, tots
-  heu d’encertar les formes i els colors». Presentación y notas del GM comparten
-  el texto; las reglas del puzzle se conservan.
+- Atención: «Todos debéis acertar las dos formas y sus colores. Podéis
+  introducirlas en cualquier orden».
 
 **Cálculo Extremo (Sumas):**
 
@@ -1006,8 +1003,8 @@ castellano para los avisos nuevos.
   resoluciones: `output/sumas-token/`, sin MQTT ni hardware.
 - Acción: «Identificad el número de vuestro token → buscad el número que completa
   la suma → acercad el token al terminal».
-- Atención: «Si resolvéis una suma incorrectamente, la ronda se reiniciará» y
-  «Si resolvéis una suma que ya ha sido completada, la ronda se reiniciará».
+- La pantalla de puntuación indica la pérdida de tres puntos y el posible
+  reinicio de la ronda tras un error.
 
 **Pulso de Tiempo (Cronómetro):**
 
@@ -1015,8 +1012,8 @@ castellano para los avisos nuevos.
 - Herramientas: token y terminal.
 - Acción: «Memorizad el tiempo → esperad a que se encienda vuestro terminal →
   contad el tiempo → acercad el token al terminal».
-- Atención: «Los segundos de más o de menos se sumarán al error común. Si se supera
-  el margen de error permitido, la ronda se reiniciará».
+- Atención: «Los segundos de más y de menos se suman al error del equipo».
+  La pantalla de puntuación explica el reinicio al superar el margen.
 
 **Conexión Simultánea (Botones):**
 
@@ -1026,14 +1023,13 @@ castellano para los avisos nuevos.
   recurso autorizado que usa el QUIZ, con sus seis colores originales.
 - Acción: «Contad las bolas → coordinad al equipo → pulsad el número exacto de
   botones → mantenedlos pulsados durante 3 segundos».
-- Atención: «Si la cuenta atrás llega a 0, los botones indicados en pantalla cambiarán».
+- Atención: «Cuando se acaba el tiempo, cambia el patrón de botones».
 
 **Código Sonoro (Música):**
 
 - Objetivo: «Reconstruir y ordenar los fragmentos de la canción».
 - Herramientas: tokens y terminales.
 - Acción: «Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente».
-- Atención: «Esta prueba tiene dos rondas».
 
 Aclaración acordada e implementada el 9 octubre 2026 en las notas y ayudas del
 GM, en los tres idiomas: «marcadlo» significa pulsar el botón verde y después

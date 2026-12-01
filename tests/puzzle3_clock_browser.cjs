@@ -6,7 +6,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const {WebSocket} = require('undici');
 const base = process.argv[2] || 'http://127.0.0.1:8766';
-const out = path.resolve(__dirname, '../output/quiz-clock');
+const out = process.env.QUIZ_CLOCK_EVIDENCE || path.resolve(__dirname, '../output/quiz-clock');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const expected = [5, 1, 5, 1, 5, 1, 5, 1, 1, 1];
 const question = id => ({id, q: '¿Qué países forman parte de Europa?',
@@ -37,7 +37,8 @@ async function until(expression) {
     throw Error('Timeout: ' + expression);
 }
 async function navigate(route, lang) {
-    await command('Page.navigate', {url: base + '/?shell_target=' + encodeURIComponent(route) + '&lang=' + lang});
+    const target = route + '?session_id=1&lang=' + lang;
+    await command('Page.navigate', {url: base + '/?shell_target=' + encodeURIComponent(target)});
     await until(`document.getElementById('game-shell-frame')?.contentWindow.location.pathname===${JSON.stringify(route)}`);
     await until(`!!document.getElementById('game-shell-frame').contentWindow.${route === '/puzzle/3' ? 'puzzle3Debug' : 'PyramidBriefing'}`);
     await inner('w.document.fonts.ready');
@@ -120,7 +121,7 @@ async function inspect(lang, width, height, phase, selectors) {
             assert.deepEqual(await inner("[...w.document.querySelectorAll('.answer-reminder strong')].map(n=>n.textContent)"),
                 {ca: ['CORRECTES', 'INCORRECTES'], es: ['CORRECTAS', 'INCORRECTAS'], eng: ['CORRECT', 'INCORRECT']}[lang]);
             assert.equal(await inner("w.document.querySelectorAll('.answer-row.green,.answer-row.red').length"), 2);
-            assert.equal(await inner('w.document.getAnimations().length'), 0, 'snapshot restoration is stable');
+            assert.equal(await inner("w.document.getAnimations().some(animation => animation.animationName === 'p3-golden-sweep')"), false);
             await push({remaining: 299});
             assert.equal(await inner("w.document.querySelectorAll('.answer-row.green,.answer-row.red').length"), 2, 'ticks preserve choices');
             await inspect(lang, width, height, 'playing', ['.game-corner-identity h1', '.quiz-hud-stat', '#question-text', '.answer-index', '.answer-text', '#answer-change-hint']);
@@ -153,6 +154,7 @@ async function inspect(lang, width, height, phase, selectors) {
             assert.equal(await inner("w.document.getElementById('golden-announcement').hidden"), false);
             assert.equal(await inner("w.getComputedStyle(w.document.getElementById('quiz-stage')).visibility"), 'hidden');
             assert.equal(await inner("w.document.getElementById('quiz-stage').inert"), true);
+            assert.equal(await inner("w.getComputedStyle(w.document.getElementById('quiz-stage'),'::after').animationName"), 'none');
             await push({remaining: 190});
             await recover(goldenWarning);
             assert.equal(await inner("w.document.getElementById('timer').textContent"), '03:10');
@@ -164,7 +166,11 @@ async function inspect(lang, width, height, phase, selectors) {
             assert.equal(await inner("w.document.getElementById('golden-question-badge').hidden"), false);
             assert.equal(await inner("w.document.getElementById('quiz-stage').inert"), false);
             assert.equal(await inner("w.document.getElementById('timer').classList.contains('is-clock-paused')"), false);
+            assert.equal(await inner("w.getComputedStyle(w.document.getElementById('quiz-stage'),'::after').animationName"), 'p3-golden-sweep');
             await inspect(lang, width, height, 'golden-question', ['#golden-question-badge', '#question-text', '.answer-text']);
+            await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+            assert.equal(await inner("w.getComputedStyle(w.document.getElementById('quiz-stage'),'::after').display"), 'none');
+            await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
             await push({question_result: result(true), total_points: 60, correct_count: 5, clock_paused: true});
             assert.equal(await inner("w.document.getElementById('streak').textContent"), '60');
             await push({question: question(7), question_number: 7, question_result: null,

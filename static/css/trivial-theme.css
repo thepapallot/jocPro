@@ -7,6 +7,8 @@
   --trivial-panel:#14232c;
   --trivial-text:#f3eee4;
   --trivial-secondary:#a8bbc5;
+  --quiz-gold:#ffce58;
+  --quiz-gold-metal:linear-gradient(132deg, #fff4bd 0%, #ffc648 31%, #ba7416 56%, #f6bc40 78%, #fff1b1 100%);
 }
 
 /* Player introduction, including its route map and three briefing reveals. */
