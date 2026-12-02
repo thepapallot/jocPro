@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game-theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game-surface.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/level-success.css') }}">
+    {% if puzzle_id in [2, 4, 5, 8] %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/level-exhaustion.css') }}">
+    {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/victory-celebration.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/player-finish.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/architecture-pilot.css') }}">
@@ -51,6 +54,15 @@
             <p data-i18n="game.lastAttempt">ÚLTIMO INTENTO</p>
         </div>
         {% endif %}
+        {% if puzzle_id in [2, 4, 5, 8] %}
+        {% set attempts = puzzle_id in [5, 8] %}
+        <section id="p{{ puzzle_id }}-exhausted-screen" class="level-exhaustion" role="status" aria-atomic="true" hidden>
+            <span class="level-exhaustion-mark" aria-hidden="true">×</span>
+            <h2 id="p{{ puzzle_id }}-exhausted-title" data-i18n="game.{{ 'memoryExhausted' if attempts else 'levelTimeExhausted' }}">{{ 'INTENTOS AGOTADOS' if attempts else 'TIEMPO AGOTADO' }}</h2>
+            <p id="p{{ puzzle_id }}-exhausted-score" class="level-exhaustion-score" data-i18n="game.memoryExhaustedScore">0 puntos</p>
+            <p class="level-exhaustion-next" data-i18n="game.memoryExhaustedNext">Continuamos con el siguiente nivel</p>
+        </section>
+        {% endif %}
     </div>
 
     <script>window.PYRAMID_GAME = {
@@ -72,6 +84,9 @@
     <script src="{{ url_for('static', filename='js/level-success.js') }}"></script>
     <script src="{{ url_for('static', filename='js/victory-celebration.js') }}"></script>
     <script src="{{ url_for('static', filename='js/level-victory.js') }}"></script>
+    {% if puzzle_id in [2, 4, 5, 8] %}
+    <script src="{{ url_for('static', filename='js/level-exhaustion.js') }}"></script>
+    {% endif %}
     {% block extra_js %}{% endblock %}
     {% block after_body %}{% endblock %}
     <script>

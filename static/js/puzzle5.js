@@ -12,11 +12,9 @@
     const lastAttemptWarning = document.getElementById('last-attempt-warning');
     const pointsValueEl = document.getElementById('p5-points-value');
     const preparationLimitEl = document.getElementById('p5-preparation-limit');
-    const exhaustedScreen = document.getElementById('p5-exhausted-screen');
     let attempt = 1;
     let maxAttempts = 10;
     let availablePoints = 100;
-    let leaving = false;
     const playerBoxes = document.querySelectorAll('.player-box');
     const playersSection = document.getElementById('players-section');
     const errorSection = document.getElementById('error-section');
@@ -256,11 +254,11 @@
         if (d.puzzle_exhausted) {
             clearCountdown();
             puzzleShellEl.style.display = 'none';
-            exhaustedScreen.hidden = false;
-            if (d.auto_advance) advanceAfterExhaustion();
+            window.PyramidLevelExhaustion.show();
+            if (d.auto_advance) window.PyramidLevelExhaustion.advance();
             return;
         }
-        exhaustedScreen.hidden = true;
+        window.PyramidLevelExhaustion.hide();
         puzzleShellEl.style.display = '';
 
         // If backend snapshot says we're waiting but didn't include countdown_message,
@@ -382,16 +380,6 @@
             clearCountdown();
             window.PyramidLevelVictory.complete(5, d);
         }
-    }
-
-    function advanceAfterExhaustion() {
-        const nextId = window.NEXT_PUZZLE_ID ?? window.PYRAMID_GAME?.finalId;
-        if (leaving || !Number.isInteger(nextId)) return;
-        const path = '/presentacio/' + nextId;
-        const language = window.PyramidLanguage?.current?.() || window.PYRAMID_GAME?.language || 'es';
-        const url = window.PyramidLanguage?.path?.(path, language) || path + '?lang=' + encodeURIComponent(language);
-        leaving = true;
-        window.location.assign(url);
     }
 
     function installDebugHelpers() {

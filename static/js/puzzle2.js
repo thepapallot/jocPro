@@ -439,16 +439,7 @@
             clearErrorMarkers();
             setAlarmMode(false);
             if (movementFrame !== null) cancelAnimationFrame(movementFrame);
-            const nextId = window.NEXT_PUZZLE_ID ?? window.PYRAMID_GAME?.finalId;
-            if (!Number.isInteger(nextId)) {
-                console.error('Cannot advance exhausted puzzle 2: missing next puzzle ID');
-                return;
-            }
-            const path = '/presentacio/' + nextId;
-            const language = window.PyramidLanguage?.current?.() || window.PYRAMID_GAME?.language || 'es';
-            const url = window.PyramidLanguage?.path?.(path, language) || path + '?lang=' + encodeURIComponent(language);
-            redirected = true;
-            window.location.assign(url);
+            window.PyramidLevelExhaustion.advance();
             return;
         }
 

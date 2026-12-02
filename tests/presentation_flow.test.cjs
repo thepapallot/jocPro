@@ -302,13 +302,13 @@ test('Sums shows the sky-blue 5 on the terminal front without an overlay',()=>{
 test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3',()=>{
   const sums=flow().find(s=>s.puzzleId===1&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;
-  for(const [lang,action] of [
-    ['ca','Busqueu el número que completi una de les sumes de la pantalla.'],
-    ['es','Buscad el número que complete una de las sumas de la pantalla.']
+  for(const [lang,heading,action] of [
+    ['ca','Busqueu als terminals…','Busqueu el número que completi una de les sumes de la pantalla.'],
+    ['es','Buscad en los terminales…','Buscad el número que complete una de las sumas de la pantalla.']
   ]){
     const markup=PyramidBriefing.markup(sums,sums.copy[lang],lang);
     const second=markup.match(/<article\b[^>]*data-card="2"[^>]*>([\s\S]*?)<\/article>/)[1];
-    assert.ok(second.replace(/<[^>]*>/g,'').includes(action));
+    assert.ok(second.includes(`<h2><strong>${heading}</strong></h2><p class="c-card-detail">${action}</p>`));
     const third=markup.match(/<article\b[^>]*data-card="3"[^>]*>([\s\S]*?)<\/article>/)[1];
     assert.match(third,/<span class="c-sum-equation">13 \+ 5<\/span><div class="c-device-pair">.*b-token.*b-terminal/);
   }

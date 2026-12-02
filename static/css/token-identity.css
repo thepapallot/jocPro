@@ -34,12 +34,11 @@
 .p-stage[data-puzzle="3"] .c-objective{border-left-color:#dc68a7}
 
 /* Side-by-side celebration; the existing runtime still owns every cue. */
-.v-stage{background:#101012}
+.v-stage{background:#101012;--v-reward-travel:0px}
 .v-stage .v-hero{left:900px;top:180px;width:950px;height:694px}
 .v-stage .v-floor{left:970px;top:842px;width:820px;height:100px}
 .v-stage .v-wave{left:1375px;top:590px}
-.v-stage .v-title,.v-stage.v-has-score .v-title{left:112px;right:auto;top:330px;width:750px;font:700 112px/1.15 ArchitectureDisplay,'Arial Narrow',Arial,sans-serif;text-align:left;letter-spacing:0;text-wrap:balance}
-.v-stage .v-earned-points{left:112px;right:auto;top:755px;width:750px;text-align:left;font-size:36px}
+.v-stage:not(.v-has-score) .v-title{left:112px;right:auto;top:330px;width:750px;font:700 112px/1.15 ArchitectureDisplay,'Arial Narrow',Arial,sans-serif;text-align:left;letter-spacing:0;text-wrap:balance}
 .v-stage .v-progress{left:112px;right:auto;top:885px;width:750px;text-align:left}
 .v-stage .v-progress-marks{justify-content:flex-start}
 .v-stage .v-progress p{font-size:23px;letter-spacing:.04em}

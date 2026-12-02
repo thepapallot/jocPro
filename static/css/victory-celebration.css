@@ -6,7 +6,7 @@ body.pyramid-game.level-success-visible{contain:paint}
 .victory-preview #objective-panel{animation:none}
 .v-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#0a1016;--v-light:0;--v-title:0;--v-progress:0}
 .v-atmosphere{position:absolute;inset:-15%;background:radial-gradient(ellipse at 50% 63%,#32655b90,transparent 45%),radial-gradient(ellipse at 75% 60%,#39d6e516,transparent 45%);opacity:var(--v-light)}
-.v-floor{position:absolute;left:450px;top:746px;width:1020px;height:80px;border-radius:50%;background:radial-gradient(ellipse,#71e7db55,transparent 68%);filter:blur(20px);opacity:var(--v-light)}
+.v-floor{position:absolute;left:450px;top:746px;width:1020px;height:80px;border-radius:50%;background:radial-gradient(ellipse,#71e7db55,transparent 68%);filter:blur(20px);opacity:var(--v-light);transform:translateX(var(--v-hero-shift,0px))}
 .v-hero{position:absolute;left:410px;top:12px;width:1100px;height:804px;transform-origin:50% 82%}
 .v-hero svg{width:100%;height:100%;overflow:visible}
 .v-stage .pyramid-vector .progress-fill{transition:none}
@@ -16,6 +16,7 @@ body.pyramid-game.level-success-visible{contain:paint}
 .v-wave{position:absolute;left:960px;top:600px;width:800px;height:800px;border:3px solid #71e7db;border-radius:50%;box-shadow:0 0 80px #71e7db38,inset 0 0 60px #71e7db18;opacity:0;transform:translate(-50%,-50%) scale(.15);pointer-events:none}
 .v-impact{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,#71e7db77,transparent 75%);opacity:0;pointer-events:none}
 .v-title{position:absolute;left:80px;right:80px;top:812px;margin:0;text-align:center;font:900 124px/1.13 ArchitectureDisplay,'Arial Narrow',ArchitectureText, Arial,sans-serif;letter-spacing:.015em;color:#f3eee4;opacity:var(--v-title);text-shadow:0 6px 26px #0005}
+.v-has-score .v-title{top:50%;translate:0 -50%;text-shadow:0 4px 12px #0a1016,0 0 42px #0a1016}
 .v-progress{position:absolute;top:978px;left:0;right:0;text-align:center;opacity:var(--v-progress)}
 .v-progress-marks{display:flex;gap:12px;justify-content:center;margin-bottom:15px}
 .v-progress-marks i{display:block;width:52px;height:5px;background:#3b505a}
@@ -44,5 +45,15 @@ body.pyramid-game.level-success-visible{contain:paint}
 .victory-preview button:focus-visible,.victory-preview select:focus-visible,.victory-preview input:focus-visible{outline:3px solid #f3eee4;outline-offset:4px}
 .v-stage.v-reduced .v-wave,.v-stage.v-reduced .v-particles,.v-stage.v-reduced .v-impact{display:none}
 
-.v-has-score .v-title{top:798px;font-size:100px}
-.v-earned-points{position:absolute;top:920px;left:80px;right:80px;margin:0;text-align:center;color:#71e7db;font:700 42px/1.2 ArchitectureText, Arial,sans-serif;opacity:var(--v-progress);z-index:3}
+.v-earned-points[hidden]{display:none}
+.v-earned-points{
+    position:absolute;z-index:3;top:50%;left:105px;translate:0 -50%;width:790px;margin:0;
+    display:grid;grid-template-columns:200px minmax(0,1fr);
+    grid-template-areas:'label label' 'coin value' '. unit';
+    column-gap:22px;align-items:center;color:#fff1d8;opacity:0;
+}
+.v-reward-coin{grid-area:coin;width:200px;height:200px;filter:drop-shadow(0 0 24px #79ccfb50)}
+.v-reward-label,.v-reward-unit{font:700 36px/1.25 ArchitectureText,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.v-reward-label{grid-area:label;margin:0 0 12px 222px}
+.v-reward-unit{grid-area:unit;color:#a8bbc5}
+.v-reward-value{grid-area:value;font:900 var(--v-value-size,194px)/1 ArchitectureDisplay,ArchitectureText,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe1a0;text-shadow:0 0 30px #edb97066;transform-origin:left center}

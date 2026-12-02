@@ -43,6 +43,10 @@
 .p-stage .c-memory-recall .c-pedestal { width: 100%; }
 .c-card-copy { padding-top: 24px; border-top: 1px solid #ffffff1a; flex: 1; }
 .p-stage .c-card-copy h2 { display: block; font: 650 36px/1.23 var(--a-text); letter-spacing: -.025em; margin: 0; color: var(--a-paper); text-transform: none; text-wrap: pretty; }
+.c-card:has(.c-card-detail) .c-card-art { flex: 1 1 0; height: auto; min-height: 0; }
+.c-card-copy:has(.c-card-detail) { flex: none; }
+.p-stage .c-card-copy:has(.c-card-detail) h2 strong { display: block; font: 700 42px/1.2 var(--a-display); }
+.c-card-detail { margin: 8px 0 0; font: 400 28px/1.25 var(--a-text); color: var(--a-paper); text-wrap: pretty; }
 .c-score { grid-area: 3 / 1; display: flex; align-items: center; gap: 20px; border-top: 1px solid #ffffff1b; color: #d0ccd6; }
 .c-score img { width: 52px; height: 52px; flex: none; }
 .c-score p { font: 400 26px/1.4 var(--a-text); margin: 0; }
