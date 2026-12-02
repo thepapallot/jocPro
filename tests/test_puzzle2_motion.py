@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 CHECK_ALARM = """
 document.addEventListener('DOMContentLoaded', async () => {
     const stage = document.getElementById('p2-snake-stage');
+    const surface = document.getElementById('game-stage');
     const checks = [];
     const test = (name, ok) => checks.push({name, ok});
     const active = () => document.body.classList.contains('p2-alarm-sounding');
@@ -88,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.puzzle2Debug.push({play_alarm_sound: {url: '/fixture-alarm.wav'}});
         return window.previewAudios.at(-1);
     };
-    const normalBackground = getComputedStyle(stage).backgroundColor;
+    const normalBackground = getComputedStyle(surface).background;
     test('initially normal', !active());
     const symbolsBeforeAlarm = [...stage.querySelectorAll('.snake-segment')].map(el => el.src);
     window.puzzle2Debug.alarm(true);
@@ -97,18 +98,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         JSON.stringify(symbolsDuringAlarm) === JSON.stringify(symbolsBeforeAlarm));
     test('alarm still marks the snakes red', document.body.classList.contains('alarm-mode'));
     window.puzzle2Debug.alarm(false);
+    const symbolFilters = () => [...stage.querySelectorAll('.snake-segment')]
+        .map(el => getComputedStyle(el).filter);
+    const normalFilters = symbolFilters();
     const first = start();
-    test('red gradient during playback', active() && getComputedStyle(stage, '::before').backgroundImage.includes('radial-gradient'));
-    test('no rectangular background fill', getComputedStyle(stage).backgroundColor === normalBackground);
-    test('gradient fades out at edges', getComputedStyle(stage, '::before').backgroundImage.includes('rgba(0, 0, 0, 0) 72%'));
+    const alarmStyle = getComputedStyle(surface);
+    test('opaque red from centre to edge during playback', active() &&
+        alarmStyle.backgroundColor === 'rgb(128, 20, 34)' &&
+        alarmStyle.backgroundImage.includes('rgb(181, 35, 52)') &&
+        alarmStyle.backgroundImage.includes('rgb(128, 20, 34) 100%'));
+    const bounds = surface.getBoundingClientRect();
+    test('alarm covers the viewport', bounds.left <= 1 && bounds.top <= 1 &&
+        bounds.right >= innerWidth - 1 && bounds.bottom >= innerHeight - 1);
+    test('red background does not tint symbols', JSON.stringify(symbolFilters()) === JSON.stringify(normalFilters));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    test('motion preference respected', getComputedStyle(stage, '::before').animationName === (reduced ? 'none' : 'p2-alarm-background'));
+    test('red background does not pulse', alarmStyle.animationName === 'none');
     const second = start();
     test('previous audio stopped', first.paused && active());
     first.dispatchEvent(new Event('ended'));
     test('old ended event does not stop new effect', active());
     second.dispatchEvent(new Event('ended'));
-    test('normal immediately after audio ends', !active() && getComputedStyle(stage).backgroundColor === normalBackground);
+    test('normal immediately after audio ends', !active() && getComputedStyle(surface).background === normalBackground);
     start().dispatchEvent(new Event('error'));
     test('audio error clears effect', !active());
     window.rejectNextAudioPlay = true;
@@ -124,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     start();
     window.puzzle2Debug.solved();
     test('solved clears effect', !active());
-    document.body.dataset.alarmResult = JSON.stringify({width: innerWidth, height: innerHeight, checks});
+    document.body.dataset.alarmResult = JSON.stringify({width: innerWidth, height: innerHeight, reduced, checks});
 });
 """
 
@@ -191,6 +201,7 @@ class Puzzle2MotionTests(unittest.TestCase):
                     match = re.search(r'data-alarm-result="([^"]*)"', result.stdout)
                     self.assertIsNotNone(match, 'Browser did not finish the audio fixture')
                     data = json.loads(html.unescape(match[1]))
+                    self.assertEqual((data['width'], data['height'], data['reduced']), (width, height, reduced))
                     for check in data['checks']:
                         self.assertTrue(check['ok'], check['name'])
 

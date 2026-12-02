@@ -1396,22 +1396,8 @@ body.alarm-mode .snake-head {
     box-shadow: 0 0 18px rgba(255, 98, 98, 0.28);
 }
 
-body.pyramid-game.game-surface[data-puzzle="2"] #p2-snake-stage {
-    isolation: isolate;
-}
-
-body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #p2-snake-stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(ellipse at center,
-        rgba(241, 92, 104, 0.5) 0%,
-        rgba(241, 92, 104, 0.25) 32%,
-        rgba(241, 92, 104, 0.08) 52%,
-        transparent 72%);
-    animation: p2-alarm-background 1600ms ease-in-out infinite alternate;
+body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
+    background: radial-gradient(ellipse at center, #b52334, #801422 100%), #801422;
 }
 
 @keyframes snake-drift {
@@ -1483,17 +1469,6 @@ body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #p2-snake-stag
 
     #p2-snake-stage {
         min-height: 0;
-    }
-}
-
-@keyframes p2-alarm-background {
-    from { opacity: 0.3; }
-    to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #p2-snake-stage::before {
-        animation: none;
     }
 }
 

@@ -126,7 +126,7 @@
     8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las formas y sus colores → buscad las formas en los terminales → introducid los colores.'},
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
-    12:{objective:'Pulsar tantos botones como aparezcan en pantalla antes de que se acabe el tiempo.',tools:'Botones de los terminales.',action:'Contad las bolas → coordinad al equipo → pulsad el número exacto de botones → mantenedlos pulsados durante 3 segundos.'},
+    12:{objective:'Pulsad todos los botones de la pantalla.',tools:'Botones de los terminales.',action:'Contad las bolas de colores de la pantalla → coordinad el equipo → pulsad tantos botones de colores como bolas haya en pantalla → mantened todos los botones pulsados durante al menos 3 segundos.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el color de vuestro token → buscad la luz del mismo color → acercad el token → continuad con el siguiente color.'}
   };
@@ -162,9 +162,9 @@
     "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → compteu el temps → acosteu el token al terminal."
   },
   "12": {
-    "objective": "Prémer tants botons com apareguin a la pantalla abans que s’acabi el temps.",
+    "objective": "Premeu tots els botons de la pantalla.",
     "tools": "Botons dels terminals.",
-    "action": "Compteu les boles → coordineu l’equip → premeu el nombre exacte de botons → manteniu-los premuts durant 3 segons."
+    "action": "Compteu les boles de colors de la pantalla → coordineu l’equip → premeu tants botons de colors com boles hi hagi a la pantalla → manteniu tots els botons premuts durant almenys 3 segons."
   },
   "4": {
     "objective": "Reconstruir i ordenar els fragments de la cançó.",
@@ -180,9 +180,9 @@
   // Player copy and GM notes share the same scoring rules.
   const attentionByPuzzle={
     2:{before:4,after:5,copy:local(
-      ['Amb l’alarma, les serps es tornen vermelles. Busqueu el mateix símbol amb els colors invertits.'],
-      ['Con la alarma, las serpientes se vuelven rojas. Buscad el mismo símbolo con los colores invertidos.'],
-      ['When the alarm sounds, the snakes turn red. Find the same symbol with its colours reversed.'])},
+      ['En algun moment sonarà una alarma i la pantalla es tornarà vermella.', 'Quan això passi, busqueu el mateix símbol, però amb els colors invertits.'],
+      ['En algún momento sonará una alarma y la pantalla se volverá roja.', 'Cuando eso pase, buscad el mismo símbolo, pero con los colores invertidos.'],
+      ['At some point, an alarm will sound and the screen will turn red.', 'When that happens, find the same symbol, but with its colours reversed.'])},
     3:{copy:local(
       ['Podeu canviar la resposta fins que hagin respost tots els terminals.', 'Els errors no resten punts.'],
       ['Podéis cambiar la respuesta hasta que respondan todos los terminales.', 'Los errores no restan puntos.'],
@@ -201,9 +201,9 @@
       ['When time runs out, the button pattern changes.'])}
   };
   const timedScore=local(
-    '100 punts. Des de 3:00 de joc, −10 cada minut.',
-    '100 puntos. Desde 3:00 de juego, −10 cada minuto.',
-    '100 points. From 3:00 elapsed, −10 each minute.');
+    '100 punts. −5 cada 30 segons. Si no acabeu abans dels 10 minuts, 0 punts.',
+    '100 puntos. −5 cada 30 segundos. Si no termináis antes de los 10 minutos, 0 puntos.',
+    '100 points. −5 every 30 seconds. If you haven’t finished by 10 minutes, you get 0 points.');
   const attemptScore=local(
     '100 punts al primer intent. −10 per intent fallit.',
     '100 puntos al primer intento. −10 por intento fallido.',
@@ -221,8 +221,9 @@
     eng:{title:'THE POINTS BELONG TO THE WHOLE TEAM',lead:'Practice earns no points. From now on, each challenge contributes to your final score.',available:'AVAILABLE POINTS',availableText:'The points you can earn by completing the challenge. Time or errors may reduce them.',earned:'POINTS EARNED',earnedText:'The points you have already earned. In the QUIZ, they add up with each correct question.',end:'Each briefing explains its scoring rule. At the end, you will see the points earned.'}
   };
   const timedExample={
-    rule:local('Quan arribeu als 3 minuts de joc…','Cuando lleguéis a los 3 minutos de juego…','When you reach 3 minutes of play…'),
-    penalty:local('Perdreu 10 punts cada minut.','Perderéis 10 puntos cada minuto.','You lose 10 points each minute.')
+    delta:5,
+    rule:local('Cada 30 segons…','Cada 30 segundos…','Every 30 seconds…'),
+    penalty:local('Perdreu 5 punts.','Perderéis 5 puntos.','You lose 5 points.')
   };
   const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
   const scoringExamples={
@@ -260,6 +261,10 @@
       const approved=reviewedCopy[id];
       intro.reviewedBriefing=true;
       Object.assign(intro.copy.es,{objectiveTitle:approved.objective,objectiveLead:approved.objective,exampleLead:approved.tools,warning:approved.action,coordinateLead:approved.action});
+    }
+    if(id===12){
+      const objective='Press all the buttons on the screen.';
+      Object.assign(intro.copy.eng,{objectiveTitle:objective,objectiveLead:objective});
     }
     const catalan = reviewedCatalan[id];
     if(catalan){
@@ -479,7 +484,7 @@
     8:['Find your token number on the screen and remember the shapes and colours','The shapes disappear','Find the shapes at the terminals and scan your token'],
     3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
-    12:['Count by colour','Share the presses','Hold them together'],
+    12:['Count the coloured balls on the screen','Coordinate as a team','Press as many buttons of each colour as there are balls on screen','Hold all the buttons down for at least 3 seconds'],
     4:['LISTEN · Scan your token','REGISTER · Green → token → next fragment'],
     6:['Your colour lights up','Reach the terminal','Scan your token']
   };

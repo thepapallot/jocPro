@@ -78,13 +78,29 @@
 .p-stage .c-card-art > .b-symbol { width: 200px; height: 200px; border: 0; padding: 0; background: none; box-shadow: none; }
 .c-decisions { display: flex; align-items: center; justify-content: center; gap: 38px; }
 .c-decisions .b-press { width: 120px; height: 120px; font-size: 66px; }
-.c-sample-balls { display: grid; grid-template-columns: repeat(3,1fr); gap: 30px; }
-.c-sample-balls .b-dot { width: 70px; height: 70px; }
-.c-shared-panels { display: flex; align-items: center; width: 100%; height: 100%; gap: 4px; }
-.p-stage .j-blueprint.c-briefing .c-shared-panels .b-buttons-panel { width: calc(50% - 2px); height: 80%; }
-.c-hold { position: relative; width: 100%; height: 100%; }
-.c-hold > b { position: absolute; right: -4px; bottom: 12px; padding: 8px 18px; border-radius: 8px; border: 1px solid #b9a68d; background: #25232a; color: #edb970; font: 500 48px/1.3 var(--a-data); }
-.c-hold small { font-size: 28px; }
+.c-briefing[data-puzzle="12"] .c-card-art { flex: 1; min-height: 0; height: auto; }
+.c-briefing[data-puzzle="12"] .c-card-copy { flex: none; min-height: 194px; }
+.c-sample-balls { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.c-sample-balls .b-dot { width: 64px; height: 64px; }
+.c-team-talk { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.c-team-speaker { display: grid; justify-items: center; gap: 24px; color: var(--a-paper); }
+.c-team-speaker svg { display: block; width: 96px; height: 100px; }
+.c-team-bubble {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px; min-width: 108px; border: 2px solid #9faab5; border-radius: 16px;
+    background: #171d25;
+}
+.c-team-bubble::after {
+    content: ''; position: absolute; left: calc(50% - 7px); bottom: -8px; width: 13px; height: 13px;
+    border-right: 2px solid #9faab5; border-bottom: 2px solid #9faab5;
+    background: inherit; transform: rotate(45deg);
+}
+.c-team-bubble .b-press { width: 32px; height: 32px; flex: none; }
+.c-hold {
+    display: block; width: 220px; height: 234px; max-width: 100%; max-height: 100%;
+    color: #edb970;
+}
+.c-hold text { font: 500 65px var(--a-data); }
 .c-register { display: flex; align-items: center; width: 100%; height: 100%; gap: 10px; }
 .c-register > .b-press { width: 56px; height: 56px; font-size: 26px; flex: none; }
 .c-register > .b-arrow { font-size: 32px; }
@@ -97,7 +113,6 @@
 
 .c-with-rule .c-score { grid-area: 4 / 1; }
 .p-stage .c-card-copy h2 strong { font-weight: 750; color: #fff; }
-.c-hold > img { display: block; }
 
 /* GM briefing: screen → terminals → personal token and distribution. */
 .p-stage .b-equipment { padding: 18px 0 20px; gap: 24px; }

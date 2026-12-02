@@ -2,9 +2,9 @@
 (() => {
   const scriptURL=globalThis.document?.currentScript?.src;
   const L=(lang,ca,es,en)=>lang==='ca'?ca:lang==='es'?es:en;
-  const colours={green:'#44d87b',red:'#f15c68',blue:'#469dff',yellow:'#efd865',white:'#edf3f5',black:'#56616f'};
+  const colours={green:'#44d87b',red:'#f15c68',blue:'#469dff',yellow:'#efd865',white:'#edf3f5',black:'#17191e'};
   const arrow='<span class="b-arrow" aria-hidden="true">→</span>';
-  const dot=(colour)=>`<i class="b-dot" style="--ink:${colours[colour]}"></i>`;
+  const dot=(colour)=>`<i class="b-dot" data-colour="${colour}" style="--ink:${colours[colour]}"></i>`;
   const sym=id=>`<img class="b-symbol" src="/static/images/redesign-v2/snakes/symbol_${id}.svg" alt="${id}">`;
   const greek=(name,colour)=>`<img class="b-greek" src="/static/images/redesign-v2/memory-3d/${name}-${colour}.png" alt="${name} ${colour}">`;
   const device=(c,type,value='',src=c.assets[type])=>{
@@ -15,7 +15,7 @@
   };
   const litTerminal=c=>`<div class="b-terminal-light">${device(c,'terminal','',c.assets.terminalLit)}</div>`;
   const terminalButtons=(c,lang)=>`<img class="b-buttons-panel" src="${c.assets.buttonsPanel}" alt="${L(lang,'Panell frontal de sis botons de colors','Panel frontal de seis botones de colores','Front panel with six coloured buttons')}">`;
-  const button=(colour,label)=>`<span class="b-press" style="--ink:${colours[colour]}">${label}</span>`;
+  const button=(colour,label)=>`<span class="b-press" data-colour="${colour}" style="--ink:${colours[colour]}">${label}</span>`;
   const wave=()=>`<div class="b-wave" aria-hidden="true">${[25,55,90,40,70,110,65,35,85,50,100,45].map((h,i)=>`<i style="--h:${h}px;--i:${i}"></i>`).join('')}</div>`;
   function graphics(c,lang){
     const text=(ca,es,en)=>L(lang,ca,es,en);
@@ -87,6 +87,7 @@
   function cardContent(c,t,lang,g){
     const token=value=>device(c,'token',value);
     const terminal=value=>device(c,'terminal',value);
+    const snakeTerminal=()=>`<div class="b-device b-terminal"><img src="/static/images/redesign-v2/objects/terminal_box_snake_symbol_4.webp" alt="${L(lang,'Terminal amb el símbol cian i lila','Terminal con el símbolo cian y lila','Terminal with the cyan and purple symbol')}"></div>`;
     const pair=()=>`<div class="c-device-pair">${token()}${terminal()}</div>`;
     const panel=()=>terminalButtons(c,lang);
     const pedestal=`<img class="c-pedestal" src="/static/images/redesign-v2/memory-3d/alpha-red-pedestal.png" alt="">`;
@@ -94,17 +95,30 @@
     const lit=litTerminal(c);
     const colourToken=()=>`<div class="b-colour-token">${token()}${dot('blue')}</div>`;
     const clock=g.screen;
-    const sampleBalls=`<div class="c-sample-balls">${['red','yellow','yellow','blue','green','white'].map(dot).join('')}</div>`;
+    const sampleBalls=`<div class="c-sample-balls">${['red','green','blue','yellow','green','red','black','white','green'].map(dot).join('')}</div>`;
+    const speaker=buttons=>`<div class="c-team-speaker">
+      <div class="c-team-bubble">${buttons.map(colour=>button(colour,'')).join('')}</div>
+      <svg viewBox="0 0 96 100" focusable="false" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+        <circle cx="48" cy="27" r="18"/><path d="M12 89v-7a29 29 0 0 1 29-29h14a29 29 0 0 1 29 29v7"/>
+      </svg>
+    </div>`;
+    const coordination=`<div class="c-team-talk">${speaker(['green','blue'])}${speaker(['red','black','blue'])}</div>`;
+    const holdTimer=`<svg class="c-hold" viewBox="0 0 220 234" focusable="false">
+      <path d="M92 12h36m-18 0v18m69 15 13-13" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="110" cy="128" r="95" fill="#24232b" stroke="currentColor" stroke-width="5"/>
+      <circle cx="110" cy="128" r="82" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="2"/>
+      <text x="110" y="130" dominant-baseline="central" text-anchor="middle" fill="currentColor">3&#8239;s</text>
+    </svg>`;
     const register=`<div class="c-register">${button('green','✓')}${arrow}${pair()}</div>`;
     const screen=content=>`<div class="c-screen-art">${content}</div>`;
     const arts={
       11:[screen(g.screen),pair(),screen('<span class="c-wait-dots">…</span>')],
-      2:[`<div class="c-snake-example">${token('5')}<div class="b-snake"><b>5</b>${[4,0,9,6,2].map(sym).join('')}</div></div>`,sym(4),pair()],
+      2:[`<div class="c-snake-example">${token('5')}<div class="b-snake"><b>5</b>${[4,0,9,6,2].map(sym).join('')}</div></div>`,snakeTerminal(),pair()],
       1:[token('13'),terminal('5'),`<div class="c-sum-scan"><span class="c-sum-equation">13 + 5</span>${pair()}</div>`],
       8:[token('5'),pedestal,findShape,panel()],
       3:[screen('<span class="c-question-mark">?</span>'),`<div class="c-decisions">${button('green','✓')}${button('red','×')}</div>`,panel()],
       5:[clock,lit,clock,pair()],
-      12:[sampleBalls,`<div class="c-shared-panels">${panel()}${panel()}</div>`,panel(),`<div class="c-hold">${panel()}<b>3 <small>s</small></b></div>`],
+      12:[sampleBalls,coordination,panel(),holdTimer],
       4:[wave(),terminal(),register,pair()],
       6:[colourToken(),lit,pair(),colourToken()]
     };
@@ -112,7 +126,7 @@
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
       8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`],
-      5:[lit,clock,pair()],12:[sampleBalls,arts[12][1],panel()],4:[pair(),register],6:[colourToken(),lit,pair()]
+      5:[lit,clock,pair()],4:[pair(),register],6:[colourToken(),lit,pair()]
     };
     return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:g.rule};
   }
