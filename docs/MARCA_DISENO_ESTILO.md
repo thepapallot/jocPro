@@ -1238,10 +1238,12 @@ pasos; el GM demuestra la diferencia entre escuchar y registrar.
 **Carga Final (Energía):**
 
 - Objetivo: «Mantener las luces encendidas hasta que la cuenta atrás llegue a 0».
-- Herramientas: tokens y luces de los terminales; token con indicador de color y
-  terminal con luz del mismo color, sin recolorear la ilustración.
-- Acción: «Identificad el color de vuestro token → buscad la luz del mismo color
-  → acercad el token → continuad con el siguiente color».
+- Acción: «Identificad el número de vuestro token → buscad en la pantalla el
+  color asociado → acercad el token a un terminal encendido de ese mismo color
+  → buscad otro terminal encendido de ese color».
+- Las cuatro tarjetas muestran el GIF del token 5, su ficha circular roja como
+  en el tablero, el token junto al terminal con luz roja y otro terminal con luz
+  roja. El ejemplo mantiene el color asociado al token 5 en el juego.
 
 Verificación visual aislada a 1920 × 1080 y 1280 × 720:
 `output/presentaciones-restantes/`. Solo simulación, sin MQTT ni hardware.
@@ -1751,7 +1753,7 @@ en CSS para mejorar su legibilidad, sin modificar el PNG ni su color funcional.
 | --- | --- | --- |
 | Token | `static/images/shared/piramide/token-principal.webp` | Presentaciones, tableros y ayudas; render del modelo impreso |
 | Terminal | `static/images/redesign-v2/objects/terminal_box.png` | Misma familia que el token |
-| Terminal encendido | `static/images/redesign-v2/objects/terminal_box_sky_blue.png` | Integrado en las explicaciones de Pols del Temps y Carga Final en lugar de la franja CSS superpuesta. No cambia el terminal de las pantallas de juego |
+| Terminal encendido | `static/images/redesign-v2/objects/terminal_box_sky_blue.png`, `static/images/redesign-v2/objects/terminal_box_red_light.webp` | Pols del Temps conserva la luz azul; las tarjetas de Carga Final usan luz roja para el ejemplo del token 5. No cambia el terminal de las pantallas de juego |
 
 ![Token](../static/images/shared/piramide/token-principal.webp)
 ![Terminal](../static/images/redesign-v2/objects/terminal_box.png)

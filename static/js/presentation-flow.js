@@ -128,7 +128,7 @@
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsad todos los botones de la pantalla.',tools:'Botones de los terminales.',action:'Contad las bolas de colores de la pantalla → coordinad el equipo → pulsad tantos botones de colores como bolas haya en pantalla → mantened todos los botones pulsados durante al menos 3 segundos.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
-    6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el color de vuestro token → buscad la luz del mismo color → acercad el token → continuad con el siguiente color.'}
+    6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → acercad el token a un terminal encendido de ese mismo color → buscad otro terminal encendido de ese color.'}
   };
   const reviewedCatalan={
   "11": {
@@ -174,7 +174,7 @@
   "6": {
     "objective": "Mantenir els llums encesos fins que el compte enrere arribi a 0.",
     "tools": "Tokens i llums dels terminals.",
-    "action": "Identifiqueu el color del vostre token → busqueu el llum del mateix color → acosteu-hi el token → continueu amb el color següent."
+    "action": "Identifiqueu el número del vostre token → busqueu a la pantalla el color associat → acosteu el token a un terminal encès d’aquest mateix color → busqueu un altre terminal encès d’aquest color."
   }
 };
   // Player copy and GM notes share the same scoring rules.
@@ -486,7 +486,7 @@
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count the coloured balls on the screen','Coordinate as a team','Press as many buttons of each colour as there are balls on screen','Hold all the buttons down for at least 3 seconds'],
     4:['LISTEN · Scan your token','REGISTER · Green → token → next fragment'],
-    6:['Your colour lights up','Reach the terminal','Scan your token']
+    6:['Identify your token number','Find its colour on the screen','Hold your token near a terminal lit in that colour','Find another terminal lit in that colour']
   };
   for(const intro of flow.filter(c=>c.kind==='puzzle')){
     const originalSteps=intro.steps.slice();
