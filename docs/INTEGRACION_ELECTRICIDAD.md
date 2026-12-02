@@ -1,5 +1,23 @@
 # Prueba de campo · Integración del 30 noviembre de 2026
 
+## Cierre revisado el 2 diciembre de 2026
+
+El cierre vigente incorpora el montaje de recuerdos aprobado: letras griegas,
+reloj, números, QUIZ, serpientes, botonera y fragmentos sonoros, siguiendo el
+recorrido configurado. La revisión cinematográfica enlaza los recuerdos en movimiento, retira los
+titulares intermedios y reúne los objetos alrededor del token. La música baja
+antes de «Un único equipo». La duración del recorrido actual es
+de 40,35 segundos en castellano: diez de carga y 30,35 de locución final
+aportada el 2 diciembre. Sustituye el montaje provisional de 50 segundos.
+Catalán e inglés conservan ese montaje provisional, pendientes de sus voces. El resumen, el total registrado y la foto conservan su avance
+manual. La voz castellana de ElevenLabs está integrada, con cambios de plano y
+subtítulos sobre su reloj. Otros recorridos usan música y subtítulos adaptados. La introducción inicial
+conserva su guion, audio y tiempos; se ha retirado únicamente su rótulo «La prueba
+de campo», como se indica en la guía de marca.
+
+Implementación y verificación en [Cierre de recuerdos](PROPUESTA_CIERRE_RECUERDOS.md).
+Las secciones siguientes documentan la integración anterior.
+
 ## Apertura revisada el 1 diciembre de 2026
 
 La revisión vigente retira las pantallas 08, 09 y 14 del resumen anterior:
@@ -103,8 +121,10 @@ El resumen consulta la misma sesión y los mismos registros que el total. Excluy
 el Simulacro, agrupa registros de una misma prueba y sigue el orden configurado;
 incorpora también pruebas adicionales que tengan registros. Distingue cero de
 «Sin resultado registrado» y comunica los errores de lectura sin inventar datos.
-Las frases describen acciones de colaboración; no son calificaciones ni métricas
-de habilidades. No se infiere éxito a partir de los puntos.
+Revisión del 2 de diciembre: cada ensayo muestra su imagen representativa, nombre
+y puntos. Se retiran las frases de colaboración y el total del resumen. El GM
+revela el total en la pantalla posterior, ahora centrada en la cifra y la moneda.
+No se infiere éxito a partir de los puntos.
 
 ## Locuciones
 

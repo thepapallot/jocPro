@@ -30,7 +30,7 @@ test('the supplied mission, shared result and team decision are present without 
  assert.match(script,/poner en marcha La Pirámide/);assert.match(script,/Escoger un nombre/);
  assert.ok(s.beats.every(b=>!['tokens','tools','hold'].includes(b.id)));
  assert.doesNotMatch(script,/\b(pareja|ranking|clasificación|sin límite|partida|jugar)\b/);
- for(const lang of ['es','ca','eng']){assert.equal(closing.durationFor(lang),42000);assert.ok(closing.narrationFor(lang).length>120);}
+ for(const lang of ['es','ca','eng']){assert.equal(closing.durationFor(lang),50000);assert.ok(closing.narrationFor(lang).length>120);}
 });
 test('recorded Spanish cues preserve the approved script and follow one continuous audio clock',()=>{
  const {PyramidOpeningStory:s}=setup(),r=s.recording('es');let end=0;

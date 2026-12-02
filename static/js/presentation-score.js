@@ -40,10 +40,6 @@
           <p class="f-score-unit">${t.points}</p>
           <p class="f-score-status" role="status">${t.loading}</p>
         </section>
-        <section class="f-score-breakdown" hidden>
-          <h2>${t.breakdown}</h2>
-          <ul class="f-score-list"></ul>
-        </section>
       </div>
     </div>`;
   }
@@ -66,21 +62,11 @@
       if(!Number.isSafeInteger(id)||id<=0)throw new Error('No hay una partida identificada para consultar sus puntos.');
       const response=await fetch(`/test/session/${id}`,{cache:'no-store',signal:request.signal});
       if(!response.ok)throw new Error(`No se pueden consultar los puntos de la partida #${id} (HTTP ${response.status}).`);
-      const {total,rows}=resultsFor(await response.json(),id,tutorialId,order);
+      const {total}=resultsFor(await response.json(),id,tutorialId,order);
       if(request.signal.aborted)return;
       const number=current.querySelector('.f-score-value'),status=current.querySelector('.f-score-status');
       const format=new Intl.NumberFormat(language==='eng'?'en-GB':language,{maximumFractionDigits:0});
-      number.style.fontSize=`${Math.min(175,620/format.format(total).length)}px`;
-      const breakdown=current.querySelector('.f-score-breakdown');
-      const list=current.querySelector('.f-score-list');
-      list.innerHTML=rows.map(({puzzleId,points,best})=>{
-        const name=window.PyramidPuzzleNames.name(puzzleId,language);
-        return `<li class="f-score-row" data-puzzle="${puzzleId}" data-best="${best}">
-          <div><span class="f-score-row-name">${name}</span>${best?'<span class="f-score-best">'+t.best+'</span>':''}</div>
-          <span class="f-score-row-points${points===null?' f-score-missing':''}">${points===null?t.missing:format.format(points)}</span>
-        </li>`;
-      }).join('');
-      breakdown.hidden=rows.length===0;
+      number.style.fontSize=`${Math.min(300,1700/format.format(total).length)}px`;
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
       current.dataset.state='counting';status.textContent='';
       function tick(now){
@@ -118,11 +104,11 @@
     6:{es:'Avisaros y sostener el esfuerzo hasta el final.',ca:'Avisar-vos i mantenir l’esforç fins al final.',eng:'Alert each other and keep going to the end.'}
   };
   const recapCopy={
-    es:{title:'Vuestro recorrido.',lead:'El resultado de cada ensayo y vuestra forma de colaborar.',loading:'Recogiendo los resultados…',missing:'Sin resultado registrado',points:'puntos',total:'Total registrado',error:'No se han podido cargar los resultados.'},
-    ca:{title:'El vostre recorregut.',lead:'El resultat de cada assaig i la vostra manera de col·laborar.',loading:'Recollint els resultats…',missing:'Sense resultat registrat',points:'punts',total:'Total registrat',error:'No s’han pogut carregar els resultats.'},
-    eng:{title:'Your journey.',lead:'The result of each test and how you worked together.',loading:'Collecting results…',missing:'No recorded result',points:'points',total:'Recorded total',error:'The results could not be loaded.'}
+    es:{title:'Vuestro recorrido.',lead:'Cada ensayo, una aportación al equipo.',loading:'Recogiendo los resultados…',missing:'Sin resultado registrado',points:'puntos',error:'No se han podido cargar los resultados.'},
+    ca:{title:'El vostre recorregut.',lead:'Cada assaig, una aportació a l’equip.',loading:'Recollint els resultats…',missing:'Sense resultat registrat',points:'punts',error:'No s’han pogut carregar els resultats.'},
+    eng:{title:'Your journey.',lead:'Every test, a contribution to the team.',loading:'Collecting results…',missing:'No recorded result',points:'points',error:'The results could not be loaded.'}
   };
-  function summaryMarkup(language){const t=recapCopy[language];return `<div class="e-recap" data-state="loading"><h1>${t.title}</h1><p class="e-recap-intro">${t.lead}</p><p class="e-recap-status" role="status">${t.loading}</p><div class="e-recap-grid"></div><div class="e-recap-foot"></div></div>`;}
+  function summaryMarkup(language){const t=recapCopy[language];return `<div class="e-recap" data-state="loading"><h1>${t.title}</h1><p class="e-recap-intro">${t.lead}</p><p class="e-recap-status" role="status">${t.loading}</p><div class="e-recap-grid"></div></div>`;}
   const totalFor=(data,id,tutorialId)=>resultsFor(data,id,tutorialId).total;
   async function mountSummary(element,id,tutorialId,order,language,notify){
     stop();root=element;issue='';const current=root,t=recapCopy[language],request=new AbortController();controller=request;
@@ -133,17 +119,21 @@
       const result=resultsFor(await response.json(),id,tutorialId,order);
       if(request.signal.aborted||root!==current)return;
       const grid=current.querySelector('.e-recap-grid');
-      grid.style.gridTemplateColumns=`repeat(${result.rows.length>8?3:2},1fr)`;
+      grid.style.gridTemplateColumns=`repeat(${Math.min(4,Math.max(1,result.rows.length))},minmax(0,1fr))`;
+      current.dataset.dense=String(result.rows.length>8);
       for(const row of result.rows){
-        const article=document.createElement('article');article.className='e-recap-row';
-        const content=document.createElement('div'),name=document.createElement('h2'),action=document.createElement('p'),value=document.createElement('div'),unit=document.createElement('small');
-        name.textContent=PyramidPuzzleNames.name(row.puzzleId,language);
-        action.textContent=actions[row.puzzleId]?.[language]||'';
-        value.className='e-recap-points';value.textContent=row.points===null?'—':new Intl.NumberFormat(language==='eng'?'en-GB':language).format(row.points);
-        unit.textContent=row.points===null?t.missing:t.points;value.append(unit);content.append(name,action);article.append(content,value);grid.append(article);
+        const article=document.createElement('article');article.className='e-recap-row';article.dataset.puzzle=row.puzzleId;
+        const art=document.createElement('div'),name=document.createElement('h2'),value=document.createElement('div'),number=document.createElement('span'),unit=document.createElement('small');
+        art.className='e-recap-art';art.setAttribute('aria-hidden','true');
+        art.innerHTML=window.PyramidClosing.resultArt(row.puzzleId);
+        name.textContent=window.PyramidPuzzleNames.name(row.puzzleId,language);
+        value.className='e-recap-points';
+        number.textContent=row.points===null?'—':new Intl.NumberFormat(language==='eng'?'en-GB':language).format(row.points);
+        number.style.fontSize=`${Math.min(result.rows.length>8?50:68,500/number.textContent.length)}px`;
+        unit.textContent=row.points===null?t.missing:t.points;
+        value.append(number,unit);article.append(art,name,value);grid.append(article);
       }
       current.dataset.state='complete';current.querySelector('.e-recap-status').hidden=true;
-      current.querySelector('.e-recap-foot').textContent=`${t.total}: ${new Intl.NumberFormat(language==='eng'?'en-GB':language).format(result.total)} ${t.points}`;
       notify();
     }catch(error){if(request.signal.aborted)return;issue=error.message;current.dataset.state='error';current.querySelector('.e-recap-status').textContent=t.error;notify();}
   }

@@ -23,9 +23,12 @@ test('finale replaces the background; pause keeps position, replay restarts, pho
  api.sound(config,0,false,true,'ca');assert.equal(score.currentTime,0);
  api.stop();assert.equal(score.paused,true);assert.equal(h.background.paused,false);
 });
-test('field-test music stays restrained and missing audio is reported to the GM',()=>{
+test('cinematic music builds, breathes before the reveal and reports missing audio',()=>{
  const {api,config,audios}=setup();api.sound(config,0,false,true,'ca');
- assert.equal(api.musicLevel(12000),.18);
+ const story=api.storyFor('es'),team=story.teamTitleMs;
+ assert.ok(api.musicLevel(8000)>api.musicLevel(10000));
+ assert.ok(api.musicLevel(team-700)>api.musicLevel(team+350));
+ assert.ok(api.musicLevel(team+1700)>api.musicLevel(team+350));
  const score=audios.find(a=>a.src.endsWith('final-victoria.mp3'));
  score.events.error();assert.match(api.issue,/final-victoria.mp3/);
 });

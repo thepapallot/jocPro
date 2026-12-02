@@ -42,13 +42,63 @@ resumen y cierre. Usar frases que expliquen el momento: «Bienvenidos al equipo�
 el nombre de cada reto, «Vuestro recorrido» y «Diez terminales. Un único equipo».
 No sustituirla por otro término técnico recurrente. **Implementado en los textos
 del frontend y los guiones actuales del cierre**, con equivalentes en catalán e
-inglés; la nueva locución sigue pendiente y la preparará el equipo en ElevenLabs.
+inglés. La locución castellana final, preparada por el equipo en ElevenLabs,
+se incorpora en la revisión indicada a continuación; las otras voces siguen pendientes.
 Por petición posterior del mismo día, se elimina también el rótulo «La prueba
 de campo» de la introducción inicial, en los tres idiomas y sin sustituirlo por
 otra etiqueta. **Implementado en la apertura.** Su guion, subtítulos, grabación,
 tiempos y demás elementos aprobados se conservan. Las menciones históricas de
 esta guía y los nombres de archivos de referencia no son rótulos que deban
 recuperarse.
+
+**Cierre de recuerdos aprobado e integrado el 2 diciembre de 2026:** después de
+la culminación del token y del encendido de la bombilla, regresan los elementos
+de los retos: letras griegas, reloj, números, QUIZ, señales de serpiente,
+botonera y fragmentos sonoros. Los recuerdos siguen el orden del recorrido
+configurado y se omiten los retos ausentes. Las frases conservan el sentido
+del guion aprobado y se enlazan según ese orden. «Cada aportación cuenta» reúne
+los objetos antes de «Un único equipo» y de la entrada al resultado conjunto.
+Se mantienen después el resumen, los puntos registrados y la foto, con el
+avance manual del GM. No se convierte cada recuerdo en un reto superado.
+
+**Revisión cinematográfica aprobada e integrada el mismo día:** se sustituye
+la sucesión de titulares y objetos por un viaje continuo. Los recuerdos ocupan
+el encuadre con escalas distintas, desplazamientos sostenidos y solapamientos
+entre planos. Los únicos titulares del montaje son «Está en marcha» y «Un único
+equipo». La reunión de objetos revela progresivamente el token; después se
+retiran para dar protagonismo al equipo. El resumen real conserva su función.
+
+La duración provisional del recorrido actual pasa de 64 a **50 segundos**,
+incluidos diez de carga. El guion se abrevia para acompañar el montaje y la
+música baja antes de la revelación del equipo. Las pruebas conservan su orden
+configurado y los recuerdos ausentes se omiten. La cámara aparente puede
+recortar detalles de las ilustraciones durante el viaje; la pirámide conserva
+su contorno completo y su progreso real, también cuando es parcial. Los
+símbolos, letras y botones mantienen sus colores y diseños originales.
+
+Subtítulos en una zona inferior despejada, hasta dos líneas. Por corrección
+del usuario, se retira la franja opaca: el fondo continúa hasta el borde inferior
+y el texto usa una sombra suave para conservar la lectura. Implementado en el
+cierre, con los objetos de los retos fuera del área de texto. Animación y subtítulos comparten reloj; pausa, retroceso y
+repetición restauran el plano. Movimiento reducido usa composiciones estables
+sin solapamiento ni deriva. La voz de ElevenLabs y el ajuste a sus tiempos
+reales eran pendientes en esta primera revisión; quedan actualizados para el
+castellano por la integración siguiente. Integrado en frontend, sin despliegue
+ni prueba en sala. Diseño y alcance: [Cierre de recuerdos](PROPUESTA_CIERRE_RECUERDOS.md).
+
+**Locución final castellana aportada e integrada el 2 diciembre de 2026:** se
+conserva intacta la grabación de Juanjo Relatos de ElevenLabs. El montaje sigue
+las frases reales de la voz: diez segundos de carga y unos 30,35 segundos de
+locución, con una duración total de **40,35 segundos**. El titular «Un único
+equipo» aparece al pronunciarlo. Subtítulos, movimiento y volumen musical siguen
+el reloj del audio; las pausas de la voz dejan respirar la imagen.
+
+La voz corresponde al recorrido Memoria → Pulso → Cálculo → QUIZ → Serpiente →
+Conexión → Música. Para otra selección u orden, se mantiene el montaje adaptado
+con música y subtítulos, sin reproducir una narración que describa otro recorrido.
+Catalán e inglés mantienen su montaje provisional de 50 segundos para el
+recorrido completo, pendientes de sus grabaciones. El GM ve la disponibilidad
+de locución. La apertura inicial y los resultados conservan su funcionamiento.
 
 Cada persona recibe **un token propio**, que conserva hasta el final. Esta
 decisión sustituye editorialmente «por persona o pareja»; se aplica a las presentaciones y a las indicaciones del GM. La capacidad del
@@ -57,9 +107,9 @@ En la narración y los nuevos textos inmersivos se habla de pruebas, ensayos,
 terminales y equipo; se evitan «jugar», «juego» y «partida». Los nombres de las
 pruebas y las reglas permanecen.
 
-El cierre previsto recupera la introducción y presenta el resultado de cada una
-de las ocho pruebas, una acción concreta de colaboración asociada a cada ensayo
-y el total común. La clasificación histórica de **equipos** se conserva como
+El cierre recupera la introducción y presenta el resultado de cada una
+de las ocho pruebas con su imagen representativa. El total común se revela
+en una pantalla posterior por decisión del GM. La clasificación histórica de **equipos** se conserva como
 idea futura; la versión preparada para el viernes no la anuncia ni la muestra.
 No se evalúan personas ni se convierten puntos en porcentajes de habilidades.
 El resumen está integrado con los resultados registrados. La clasificación
@@ -120,7 +170,7 @@ musical adicional antes de elegirlo.
 
 Catalán e inglés incorporan el mismo recorrido y significado mediante
 subtítulos; sus nuevas voces siguen pendientes. También siguen pendientes
-las voces del cierre en los tres idiomas. Las grabaciones anteriores se
+las voces catalana e inglesa del cierre; la castellana final ya está integrada. Las grabaciones anteriores se
 conservan sin reproducirse con la historia nueva. El MP3 castellano y su VTT
 permanecen en `static/audios/intro/`, fuera de Git y distribuidos por USB.
 
@@ -958,12 +1008,20 @@ Sin MQTT ni hardware; pendiente escucharla con los altavoces de la sala.
 
 ### Puntuación colectiva después del desenlace
 
-**Actualización del 30 noviembre:** antes del recuento aparece un resumen
-de los ensayos del recorrido, con sus puntos registrados y una acción concreta
-de colaboración por prueba. Las frases no son mediciones de habilidades.
-Un resultado ausente se distingue de cero; los registros repetidos de una misma
-prueba se suman, en coherencia con el total de sesión. El GM decide cuándo pasar
-al recuento y a la foto. No hay clasificación.
+**Revisión del 2 diciembre, solicitada e implementada:** antes del recuento se
+muestra una galería visual de los ensayos, en el orden del recorrido. Cada pieza
+reúne la imagen representativa, el nombre y sus puntos registrados: letras
+griegas, reloj, sumas, QUIZ, señales de serpiente, botonera, fragmentos sonoros y
+token para la Carga Final. Se reutilizan los recursos del montaje, con sus colores
+funcionales intactos. Las imágenes son recuerdos del ensayo, no pistas activas
+ni resultados inventados. Sustituye el resumen con frases de colaboración.
+
+El total **no aparece en esta galería**. Solo se revela en la pantalla posterior,
+cuando el GM avanza a «Puntuación final». Esa pantalla dedica el espacio a la
+moneda y a la cifra común, sin repetir el desglose. La foto requiere otro avance
+manual. Un resultado ausente se distingue de cero; los registros repetidos de
+una misma prueba se suman, en coherencia con el total de sesión. El Simulacro
+queda excluido. No hay clasificación ni medición de habilidades.
 
 **Acordado e implementado el 28 octubre 2026:** después del montaje final y
 antes de la foto se presenta la puntuación del equipo. Una cifra grande sube
@@ -988,14 +1046,13 @@ recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
 
-Ampliación del 30 noviembre 2026, implementada: la pantalla de puntuación es
-también el desglose de puntos, bajo «Vuestro resultado conjunto». Conserva
-el resumen previo con las acciones de colaboración. Junto al total y a la moneda, cada prueba
-tiene una tarjeta grafito con el nombre y la suma de sus puntos registrados.
-Las tarjetas siguen el orden del recorrido y la puntuación más alta se destaca
-en lila con «Más puntos». En caso de empate positivo se destacan todas las
-pruebas que alcanzaron esa cifra. El 0 registrado se muestra como 0 y las
-pruebas sin puntuación registrada se indican como «Sin registro».
+La galería usa cuatro columnas y dos filas para el recorrido actual, con una
+composición más compacta si hay más resultados. El total posterior ocupa el
+centro de la pantalla. Esta revisión sustituye el diseño del 30 noviembre que
+mostraba el desglose junto al total y destacaba las pruebas con más puntos.
+Verificado en simulación aislada a 1920 × 1080 y 1280 × 720 en los tres
+idiomas, con movimiento normal y reducido. Sin imágenes ausentes ni desbordes
+detectados. Evidencias: `output/resultados-visuales/`. Pendiente validación en sala.
 
 ### Edición de las explicaciones de puzzles
 

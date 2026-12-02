@@ -74,14 +74,20 @@ test('summary groups points by challenge, preserves route order and includes tie
  ]);
  assert.equal(api.resultsFor(result([[2,0]]),7,11,[2,3]).rows.some(r=>r.best),false);
 });
-test('the summary shows recorded zero, missing scores and localized highlights',async()=>{
- for(const [language,best,missing] of [['ca','Més punts','Sense registre'],['es','Más puntos','Sin registro'],['eng','Most points','No score recorded']]){
-  const h=setup(ok(result([[2,0],[6,90]])),true);
-  await h.api.mount(h.root,7,11,language,()=>{},[2,3,6]);h.tick(0);
-  assert.equal(h.value.textContent,'90');assert.equal(h.breakdown.hidden,false);
-  assert.match(h.list.innerHTML,/data-puzzle="2" data-best="false"[\s\S]*?>0<\/span>/);
-  assert.match(h.list.innerHTML,new RegExp(missing));
-  assert.match(h.list.innerHTML,new RegExp(`data-puzzle="6" data-best="true"[\\s\\S]*?${best}`));
+test('visual summary displays each recorded result and missing state, but never the total',async()=>{
+ for(const [language,missing] of [['ca','Sense resultat registrat'],['es','Sin resultado registrado'],['eng','No recorded result']]){
+  const h=setup(ok(result([[2,0],[6,90],[6,10]])),true);
+  const node=()=>({children:[],dataset:{},style:{},textContent:'',append(...children){this.children.push(...children);},setAttribute(){}});
+  const grid=node(),status=node(),root={dataset:{},querySelector:s=>({'.e-recap-grid':grid,'.e-recap-status':status})[s]};
+  h.context.document={createElement:node};h.context.window.PyramidClosing={resultArt:id=>`<img data-art="${id}">`};
+  await h.api.mountSummary(root,7,11,[2,3,6],language,()=>{});
+  assert.equal(root.dataset.state,'complete');assert.equal(status.hidden,true);
+  assert.deepEqual(grid.children.map(r=>r.dataset.puzzle),[2,3,6]);
+  assert.deepEqual(grid.children.map(r=>r.children[2].children[0].textContent),['0','—','100']);
+  assert.equal(grid.children[1].children[2].children[1].textContent,missing);
+  assert.match(grid.children[0].children[0].innerHTML,/data-art="2"/);
+  assert.doesNotMatch(h.api.summaryMarkup(language),/e-recap-foot|[Tt]otal/);
+  assert.doesNotMatch(h.api.markup(language),/f-score-breakdown|f-score-list/);
  }
 });
 
