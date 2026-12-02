@@ -66,9 +66,10 @@ async function audit(label){
       assert.deepEqual(await inside('[...w.document.querySelectorAll(".e-recap-row")].map(e=>Number(e.dataset.puzzle))'),[8,5,1,3,2,12,4,6]);
       await gm('step',2);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
       assert.equal(await inside('w.document.querySelector(".f-score-value").textContent'),'749');
-      await gm('step',3);await audit(`photo-${lang}-${width}-${motion}`);assert.equal(await inside('w.document.querySelector(".o-subtitle").textContent'),'');
+      await gm('step',3);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-photo")?.dataset.state==="complete"');
+      assert.equal(await inside('w.document.querySelector(".f-photo-total").textContent'),'749');
       assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'thanks');
-      assert.equal(await inside('w.document.querySelector(".e-final-adn").naturalWidth>0'),true);
+      assert.equal(await inside('w.document.querySelector(".f-photo-header img").naturalWidth>0'),true);
       assert.deepEqual(await ev('PyramidRun.snapshot()'),before);assert.deepEqual(await inside('w.auditRequests'),[]);
       assert.equal(await inside('w.auditAudios.some(a=>a.src.includes("final-ca.mp3"))'),false);
     }

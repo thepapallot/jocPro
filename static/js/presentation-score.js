@@ -110,6 +110,39 @@
   };
   function summaryMarkup(language){const t=recapCopy[language];return `<div class="e-recap" data-state="loading"><h1>${t.title}</h1><p class="e-recap-intro">${t.lead}</p><p class="e-recap-status" role="status">${t.loading}</p><div class="e-recap-grid"></div></div>`;}
   const totalFor=(data,id,tutorialId)=>resultsFor(data,id,tutorialId).total;
+  async function mountPhoto(element,id,tutorialId,language,fallbackName,notify){
+    stop();root=element;issue='';
+    const request=new AbortController(),t=copy[language];
+    controller=request;
+    const name=element.querySelector('.f-photo-team'),number=element.querySelector('.f-photo-total');
+    const status=element.querySelector('.f-photo-status');
+    function showName(value){
+      if(typeof value==='string'&&value.trim())name.textContent=value.trim();
+      name.style.setProperty('--photo-name-size',`${Math.max(34,Math.min(126,2900/Array.from(name.textContent).length))}px`);
+    }
+    showName(fallbackName);
+    status.textContent=t.loading;
+    try{
+      if(!Number.isSafeInteger(id)||id<=0)throw new Error('No hay una sesión identificada para la foto.');
+      const response=await fetch(`/test/session/${id}`,{cache:'no-store',signal:request.signal});
+      if(!response.ok)throw new Error(`No se puede cargar el resultado de la foto (HTTP ${response.status}).`);
+      const data=await response.json();
+      const total=totalFor(data,id,tutorialId);
+      if(request.signal.aborted||root!==element)return;
+      showName(data.session.team_name);
+      const value=new Intl.NumberFormat(language==='eng'?'en-GB':language).format(total);
+      number.textContent=value;
+      number.style.fontSize=`${Math.min(164,960/value.length)}px`;
+      status.textContent='';
+      element.dataset.state='complete';
+    }catch(error){
+      if(request.signal.aborted)return;
+      issue=error.message;
+      element.dataset.state='error';
+      status.textContent=t.error;
+    }
+    notify();
+  }
   async function mountSummary(element,id,tutorialId,order,language,notify){
     stop();root=element;issue='';const current=root,t=recapCopy[language],request=new AbortController();controller=request;
     try{
@@ -137,5 +170,5 @@
       notify();
     }catch(error){if(request.signal.aborted)return;issue=error.message;current.dataset.state='error';current.querySelector('.e-recap-status').textContent=t.error;notify();}
   }
-  window.PyramidScore={markup,mount,summaryMarkup,mountSummary,resultsFor,actions,stop,pause,totalFor,valueAt,countMs,get issue(){return issue;}};
+  window.PyramidScore={markup,mount,summaryMarkup,mountSummary,mountPhoto,resultsFor,actions,stop,pause,totalFor,valueAt,countMs,get issue(){return issue;}};
 })();

@@ -1040,8 +1040,12 @@ disponibles. Repetir el recuento no concede puntos. Si no se puede recuperar el
 resultado, se muestra un aviso y se informa al GM, nunca un cero ficticio.
 
 El GM puede pausar el recuento, repetirlo seleccionando de nuevo el paso y
-avanzar a la foto cuando termine el aplauso. La foto conserva su composición
-y su acceso directo. Con movimiento reducido aparece el total exacto sin
+avanzar a la foto cuando termine el aplauso. La foto es una composición fija
+de celebración: nombre del equipo y total registrado en grande, con la moneda
+de puntos, la Pirámide iluminada según el progreso real y el logotipo ampliado
+de ADN Games en la esquina superior derecha, sin deformar el SVG.
+Conserva el acceso directo y no repite el recuento ni muestra clasificaciones.
+Con movimiento reducido aparece el total exacto sin
 recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
@@ -1297,14 +1301,13 @@ contenido de Atención.
 
 - Objetivo: «Reconstruir y ordenar los fragmentos de la canción».
 - Herramientas: tokens y terminales.
-- Acción: «Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente».
-
-Aclaración acordada e implementada el 9 octubre 2026 en las notas y ayudas del
-GM, en los tres idiomas: «marcadlo» significa pulsar el botón verde y después
-pasar el token por el terminal del fragmento elegido. Repetir el botón verde
-antes de registrar cada fragmento. Sin activar el registro, pasar el token solo
-reproduce el fragmento. La explicación breve de jugadores conserva sus cuatro
-pasos; el GM demuestra la diferencia entre escuchar y registrar.
+- La cuenta atrás arranca al terminar la muestra inicial. Si hay una segunda
+  ronda, conserva el tiempo restante y lo reanuda después de la nueva muestra.
+- Acción: el azul de cualquier terminal reproduce la canción completa;
+  acercar el token permite escuchar un fragmento sin registrarlo; el verde
+  registra directamente el fragmento de ese terminal; el rojo de cualquier
+  terminal borra el último registro. La presentación y las notas del GM
+  distinguen escuchar de registrar en los tres idiomas.
 
 **Carga Final (Energía):**
 
@@ -1314,7 +1317,10 @@ pasos; el GM demuestra la diferencia entre escuchar y registrar.
   → buscad otro terminal encendido de ese color».
 - Las cuatro tarjetas muestran el GIF del token 5, su ficha circular roja como
   en el tablero, el token junto al terminal con luz roja y otro terminal con luz
-  roja. El ejemplo mantiene el color asociado al token 5 en el juego.
+  roja. La ilustración del token mide 72 px en el tablero a resolución de sala
+  y 115 px en la ficha de ejemplo, sin cambiar el número, el color ni la órbita.
+- Atención, después de la cuarta tarjeta: «Las luces se irán apagando poco a
+  poco. ¡Daos prisa para mantenerlas encendidas!».
 
 Verificación visual aislada a 1920 × 1080 y 1280 × 720:
 `output/presentaciones-restantes/`. Solo simulación, sin MQTT ni hardware.
@@ -1500,7 +1506,7 @@ navegador a 1280 × 720 y con movimiento reducido, y la lectura en sala.
 **Ampliación acordada el 29 noviembre 2026:** aplicar el mismo formato a las
 ocho pruebas puntuables del recorrido. La práctica sigue sin puntuar; las
 pruebas fuera del recorrido no reciben reglas nuevas. La pantalla aparece
-después de Atención o, en Carga Final, después de la última tarjeta. Sustituye
+después de Atención o, si no hay aviso, después de la última tarjeta. Sustituye
 la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
 
 - Cálculo: ejemplo de **100 → 97**, por respuesta incorrecta, repetida o fuera

@@ -75,6 +75,7 @@ class Puzzle4(BasePuzzle):
         self._timers = set()
         self._active = False
         self._started_at = None
+        self._elapsed_before_round = 0.0
         self._completed_at = None
         self._frozen_elapsed = None
         self._validation_started = False
@@ -119,10 +120,12 @@ class Puzzle4(BasePuzzle):
             print(f"[Puzzle4] Failed to read audio duration for {full_fs_path}: {exc}")
             return 0
         
-    def _play_sample_with_delay(self, sample_url, duration):
+    def _play_sample_with_delay(self, duration):
         """Called with self.lock held, like all scheduling helpers."""
         def unblock():
             self.playing_sample = False
+            self._started_at = time.monotonic()
+            self._schedule_deadline_locked()
             self._push({
                 "playing_sample": False,
                 "streak": self.streak,
@@ -133,19 +136,23 @@ class Puzzle4(BasePuzzle):
             })
         self._schedule_locked(duration, unblock)
 
-    def _elapsed_locked(self):
+    def _elapsed_locked(self, at=None):
         if self._frozen_elapsed is not None:
             return self._frozen_elapsed
         if self._started_at is None:
-            return 0.0
-        end = self._completed_at if self._completed_at is not None else time.monotonic()
-        return max(0.0, end - self._started_at)
+            return self._elapsed_before_round
+        end = self._completed_at if self._completed_at is not None else at
+        if end is None:
+            end = time.monotonic()
+        return self._elapsed_before_round + max(0.0, end - self._started_at)
 
     def _scoring_state_locked(self):
         elapsed = self._elapsed_locked()
         state = {
             "puzzle_exhausted": self.exhausted,
             "elapsed_seconds": elapsed,
+            "clock_running": (self._active and self._started_at is not None
+                              and self._completed_at is None),
             "time_remaining_seconds": max(0.0, self.max_time_seconds - elapsed),
             "available_points": (self.total_points if self.total_points is not None
                                  else calculate_time_points("puzzle4", elapsed)),
@@ -206,11 +213,15 @@ class Puzzle4(BasePuzzle):
                     "storing": False})
         return True
 
-    def _deadline_locked(self):
-        # An early timer wakeup must not disable the hard deadline.
-        if self._completed_at is None:
-            self._schedule_locked(self.max_time_seconds - self._elapsed_locked(),
-                                  self._deadline_locked)
+    def _schedule_deadline_locked(self):
+        started_at = self._started_at
+
+        def deadline():
+            # Ignore a wakeup from an earlier round; _schedule_locked checks expiry.
+            if self._started_at == started_at and self._completed_at is None:
+                self._schedule_deadline_locked()
+
+        self._schedule_locked(self.max_time_seconds - self._elapsed_locked(), deadline)
 
     def timer_expired(self):
         with self.lock:
@@ -230,13 +241,14 @@ class Puzzle4(BasePuzzle):
             "sample_song": {"url": f"/static/{self.AUDIO_SUBDIR}{sample}"},
             "listening": True,
         })
-        self._play_sample_with_delay(sample, duration)
+        self._play_sample_with_delay(duration)
 
     def reset(self):
-        """Start one monotonic budget, including samples and both rounds."""
+        """Reset the shared budget; the first sample starts before the clock."""
         with self.lock:
             self._invalidate_locked()
-            self._started_at = time.monotonic()
+            self._started_at = None
+            self._elapsed_before_round = 0.0
             self._completed_at = self._frozen_elapsed = None
             self._active = True
             self.solved = self.exhausted = False
@@ -250,7 +262,6 @@ class Puzzle4(BasePuzzle):
             self.played_sequence = []
             self.history = []
             self.playing_sample = True
-            self._schedule_locked(self.max_time_seconds, self._deadline_locked)
             self._schedule_locked(3, self._start_sample_locked)
 
     def stop(self):
@@ -302,10 +313,10 @@ class Puzzle4(BasePuzzle):
             # cannot exhaust a valid submission that arrived strictly before it.
             now = time.monotonic()
             submitted_at = now if submitted_at is None else min(now, submitted_at)
-            if submitted_at - self._started_at >= self.max_time_seconds:
+            if self._elapsed_locked(submitted_at) >= self.max_time_seconds:
                 self._expire_locked()
                 return
-            self._completed_at = max(self._started_at, submitted_at)
+            self._completed_at = submitted_at
         self._schedule_locked(duration, lambda: self._finish_track_locked(is_correct))
 
     def _finish_track_locked(self, is_correct):
@@ -324,6 +335,8 @@ class Puzzle4(BasePuzzle):
         if self._completed_at is not None:
             self._schedule_locked(2, lambda: self._complete_locked(sequence))
             return
+        self._elapsed_before_round = self._elapsed_locked()
+        self._started_at = None
         self.mqtt_client.start_next_round(self.id, self.streak + 1)
         self._push({"show_completion": True, "streak": self.streak,
                     "total_required": self.total_required})
@@ -364,14 +377,16 @@ class Puzzle4(BasePuzzle):
         })
 
     def handle_message(self, parts):
-        """Handle MQTT message: P4,button,song"""
-        if len(parts) < 2:
+        """Handle P4,action,terminal; red and blue do not depend on the terminal."""
+        if len(parts) not in (2, 3):
+            print("[Puzzle4] Invalid MQTT field count")
             return
-            
+
         try:
             button = int(parts[1])
-            song = int(parts[2]) if len(parts) >= 3 else 0
+            song = int(parts[2]) if len(parts) == 3 else None
         except ValueError:
+            print("[Puzzle4] Invalid MQTT action or terminal")
             return
             
         with self.lock:
@@ -399,22 +414,6 @@ class Puzzle4(BasePuzzle):
                 })
                 return
                 
-            # Button 3: Start storing
-            if button == 3:
-                if self.storing:
-                    return
-
-                self.storing = True
-                self.current_progress = len(self.played_sequence)
-                self._push({
-                    "storing": True,
-                    "streak": self.streak,
-                    "total_required": self.total_required,
-                    "current_progress": self.current_progress,
-                    "played_sequence": self.played_sequence.copy()
-                })
-                return
-
             # Button 1: Delete last stored track
             if button == 1:
                 removed = False
@@ -441,12 +440,13 @@ class Puzzle4(BasePuzzle):
             if button == 2:
                 return
                 
-            # Button 0: Play track
-            if button == 0:
+            # Scan previews the track; green registers it directly.
+            if button in (0, 3):
                 track_map = self._get_current_track_map()
                 required_order = self._get_current_required_order()
                 
                 if song not in track_map:
+                    print("[Puzzle4] Missing or unknown terminal for preview/registration")
                     return
                     
                 track_name, rel_path = track_map[song]
@@ -461,13 +461,9 @@ class Puzzle4(BasePuzzle):
                     
                 self.history.append(track_name)
                 
-                # Add to sequence if storing
-                if self.storing:
-                    if len(self.played_sequence) < len(required_order):
-                        self.played_sequence.append(str(song))
-
-                    # One-shot recording: disarm after capturing one track.
-                    self.storing = False
+                registered = button == 3
+                if registered:
+                    self.played_sequence.append(str(song))
                     self.current_progress = len(self.played_sequence)
                         
                     # Check if sequence complete
@@ -490,6 +486,7 @@ class Puzzle4(BasePuzzle):
                                 "duration": duration
                             },
                             "current_progress": self.current_progress,
+                            "registered_fragment": True,
                             "storing": False,
                             "streak": self.streak,
                             "total_required": self.total_required,
@@ -508,6 +505,7 @@ class Puzzle4(BasePuzzle):
                         "duration": self._get_audio_duration(rel_path_full)
                     },
                     "current_progress": self.current_progress,
+                    "registered_fragment": registered,
                     "storing": self.storing,
                     "streak": self.streak,
                     "total_required": self.total_required,

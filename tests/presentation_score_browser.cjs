@@ -22,8 +22,8 @@ async function load(lang='es',order){
 }
 async function audit(label){
   await inside('Promise.all([...w.document.images].map(i=>i.decode()))');await delay(1000);
-  const result=await inside(`(()=>{const d=w.document,root=d.querySelector('.p-screen:not(.j-leaving) .e-recap,.p-screen:not(.j-leaving) .f-score'),b=root.getBoundingClientRect();
-    const bad=[...root.querySelectorAll('h1,h2,.e-recap-points,.e-recap-art,.f-score-tally,.f-score-value,.f-score-status')].flatMap(e=>{
+  const result=await inside(`(()=>{const d=w.document,root=d.querySelector('.p-screen:not(.j-leaving) .e-recap,.p-screen:not(.j-leaving) .f-score,.p-screen:not(.j-leaving) .f-photo'),b=root.getBoundingClientRect();
+    const bad=[...root.querySelectorAll('h1,h2,.e-recap-points,.e-recap-art,.f-score-tally,.f-score-value,.f-score-status,.f-photo-total,.f-photo-art')].flatMap(e=>{
       const a=e.getBoundingClientRect(),card=e.closest('.e-recap-row')?.getBoundingClientRect()||b;
       return a.left<card.left-1||a.top<card.top-1||a.right>card.right+1||a.bottom>card.bottom+1||e.scrollWidth>e.clientWidth+2?[e.className||e.tagName]:[];
     });
@@ -56,6 +56,9 @@ async function audit(label){
       assert.equal(await inside('!!w.document.querySelector(".f-score-list")'),false);
       await audit(`total-${lang}-${width}-${motion}`);
       await gm('next');assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'thanks');
+      await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-photo")?.dataset.state==="complete"');
+      assert.equal(await inside('w.document.querySelector(".f-photo-total").textContent'),'749');
+      await audit(`photo-${lang}-${width}-${motion}`);
       assert.deepEqual(await ev('PyramidRun.snapshot()'),before);assert.deepEqual(await inside('w.auditRequests'),[]);
     }
   }

@@ -127,7 +127,7 @@
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsad todos los botones de la pantalla.',tools:'Botones de los terminales.',action:'Contad las bolas de colores de la pantalla → coordinad el equipo → pulsad tantos botones de colores como bolas haya en pantalla → mantened todos los botones pulsados durante al menos 3 segundos.'},
-    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
+    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Pulsad el azul de cualquier terminal para escuchar la canción → acercad el token para escuchar un fragmento → pulsad el verde de ese terminal para registrarlo → pulsad el rojo de cualquier terminal para borrar el último registro.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → acercad el token a un terminal encendido de ese mismo color → buscad otro terminal encendido de ese color.'}
   };
   const reviewedCatalan={
@@ -169,7 +169,7 @@
   "4": {
     "objective": "Reconstruir i ordenar els fragments de la cançó.",
     "tools": "Tokens i terminals.",
-    "action": "Escolteu la cançó → identifiqueu el fragment → marqueu-lo → busqueu el següent."
+    "action": "Premeu el blau de qualsevol terminal per escoltar la cançó → acosteu el token per escoltar un fragment → premeu el verd d’aquell terminal per registrar-lo → premeu el vermell de qualsevol terminal per esborrar l’últim registre."
   },
   "6": {
     "objective": "Mantenir els llums encesos fins que el compte enrere arribi a 0.",
@@ -191,6 +191,10 @@
       ['Els segons de més i de menys se sumen a l’error de l’equip.'],
       ['Los segundos de más y de menos se suman al error del equipo.'],
       ['Seconds over and under the target both add to the team’s error.'])},
+    6:{copy:local(
+      ['Els llums s’aniran apagant de mica en mica.', 'Afanyeu-vos a mantenir-los encesos!'],
+      ['Las luces se irán apagando poco a poco.', '¡Daos prisa para mantenerlas encendidas!'],
+      ['The lights will go out little by little.', 'Act quickly to keep them lit!'])},
     8:{copy:local(
       ['Podeu introduir les formes en qualsevol ordre.'],
       ['Podéis introducir las formas en cualquier orden.'],
@@ -364,7 +368,7 @@
         t.guidance.hints[1]+=exampleNote;
       }
       if(id===4){
-        const registrationNote=local('Per registrar cada fragment, primer premeu el botó verd i després passeu el token pel terminal del fragment escollit. Cal tornar a prémer el botó verd abans de registrar el fragment següent. Passar el token sense activar el registre només reprodueix el fragment.','Para registrar cada fragmento, pulsad primero el botón verde y después pasad el token por el terminal del fragmento elegido. Hay que volver a pulsar el botón verde antes de registrar el siguiente fragmento. Pasar el token sin activar el registro solo reproduce el fragmento.','To register each fragment, first press the green button, then scan the token at the terminal for the chosen fragment. Press the green button again before registering the next fragment. Scanning the token without enabling recording only plays the fragment.')[lang];
+        const registrationNote=local('El token només reprodueix el fragment. El verd registra directament el fragment d’aquell terminal. El blau i el vermell funcionen des de qualsevol terminal.','El token solo reproduce el fragmento. El verde registra directamente el fragmento de ese terminal. El azul y el rojo funcionan desde cualquier terminal.','A token scan only previews the fragment. Green records the fragment at that terminal. Blue and red work from any terminal.')[lang];
         t.notes[2]+=' '+registrationNote;
         t.guidance.hints[2]+=' '+registrationNote;
       }
@@ -485,7 +489,7 @@
     3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count the coloured balls on the screen','Coordinate as a team','Press as many buttons of each colour as there are balls on screen','Hold all the buttons down for at least 3 seconds'],
-    4:['LISTEN · Scan your token','REGISTER · Green → token → next fragment'],
+    4:['Press blue on any terminal to hear the song','Scan your token to hear a fragment','Press green on that terminal to record it','Press red on any terminal to delete the last fragment'],
     6:['Identify your token number','Find its colour on the screen','Hold your token near a terminal lit in that colour','Find another terminal lit in that colour']
   };
   for(const intro of flow.filter(c=>c.kind==='puzzle')){

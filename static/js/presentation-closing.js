@@ -11,6 +11,28 @@
     ca:{brand:'LA PIRÀMIDE',on:'ESTÀ\nEN MARXA.',voiceOn:'Està en marxa.\nHeu posat en marxa La Piràmide.',memory:'',voiceMemory:'El que descobria una persona\npodia ajudar una altra a avançar.',together:'UN ÚNIC EQUIP.',voiceTogether:'Deu terminals. Un únic equip.',result:'',voiceResult:'Ara toca conèixer\nel vostre resultat conjunt.',photo:'Aquesta és\nla vostra empremta.',prefix:'Heu ',and:'i '},
     eng:{brand:'THE PYRAMID',on:'IT IS\nRUNNING.',voiceOn:'It is running.\nYou have started the Pyramid.',memory:'',voiceMemory:'What one person discovered\ncould help another move forward.',together:'ONE TEAM.',voiceTogether:'Ten terminals. One team.',result:'',voiceResult:'Now it is time to discover\nyour shared result.',photo:'This is\nyour contribution.',prefix:'You have ',and:'and '}
   };
+  const photoCopy={
+    ca:{headline:'Aquest moment és vostre',team:'El vostre equip',points:'Punts totals',unnamed:'Equip de La Piràmide'},
+    es:{headline:'Este momento es vuestro',team:'Vuestro equipo',points:'Puntos totales',unnamed:'Equipo de La Pirámide'},
+    eng:{headline:'This moment is yours',team:'Your team',points:'Total points',unnamed:'Team Pyramid'}
+  };
+  function photoMarkup(c,lang){
+    const t=photoCopy[lang],progress=100*(c.completed||0)/(c.total||1);
+    return `<div class="f-photo" data-state="loading">
+      <header class="f-photo-header"><span>${copy[lang].brand}</span><img src="${asset('shared/branding/adn-games.svg')}" alt="ADN Games"></header>
+      <div class="f-photo-details">
+        <p class="f-photo-kicker">${t.headline}</p>
+        <p class="f-photo-label">${t.team}</p>
+        <h1 class="f-photo-team">${t.unnamed}</h1>
+        <div class="f-photo-result">
+          <img src="${asset('shared/gameplay/points-medallion.svg')}" alt="" width="122" height="122">
+          <div><p class="f-photo-label">${t.points}</p><p class="f-photo-total">—</p></div>
+        </div>
+        <p class="f-photo-status" role="status"></p>
+      </div>
+      <div class="f-photo-art" aria-hidden="true">${PyramidLogo.markup({progress,className:'f-photo-pyramid',bloom:.82})}</div>
+    </div>`;
+  }
   const recalls={
     2:{id:'snake',ms:2200,title:{es:'',ca:'',eng:''},action:{es:'seguido señales',ca:'seguit senyals',eng:'followed signals'}},
     1:{id:'sums',ms:2400,title:{es:'',ca:'',eng:''},action:{es:'buscado combinaciones',ca:'buscat combinacions',eng:'searched for combinations'}},
@@ -268,7 +290,7 @@
     if(!paused){music().setVolume(isPhoto?.22:musicLevel(ms,{puzzleOrder:story.order},lang));syncEffect(isPhoto?story.durationMs:ms);}
   }
   window.PyramidClosing={active:c=>c.kind==='closing',chargeMs,durationMs:durationFor('es'),durationFor,recording:recordingFor,
-    narration:narrationFor('es'),narrationFor,storyFor,subtitleAt,musicLevel,markup,update,sound,resultArt,
+    narration:narrationFor('es'),narrationFor,storyFor,subtitleAt,musicLevel,markup,update,sound,resultArt,photoMarkup,
     get issue(){return [musicIssue,audioIssue].filter(Boolean).join(' ');},
     stop(){score?.pause();effect?.pause();background?.resume().catch(()=>{});background=null;}
   };

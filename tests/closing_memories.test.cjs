@@ -67,3 +67,17 @@ test('Spanish voice cues use the supplied media clock and never leak into a diff
   const vtt=fs.readFileSync(path.join(__dirname,'../docs/audio/cierre-electricidad-es.vtt'),'utf8');
   for(const cue of story.cues)assert.ok(vtt.includes(new Date(cue.startMs).toISOString().slice(11,23)+' --> '+new Date(cue.endMs).toISOString().slice(11,23)+'\n'+cue.text));
 });
+
+test('team photo and result artwork remain available alongside the recorded cinematic finale',()=>{
+  const api=setup(),config={completed:6,total:8,puzzleOrder:[8,5,1,3,2,12,4,6]};
+  for(const lang of ['es','ca','eng']){
+    const photo=api.photoMarkup(config,lang);
+    assert.match(photo,/class="f-photo-team"/);
+    assert.match(photo,/class="f-photo-total">—</);
+    assert.match(photo,/data-progress="75"/);
+    assert.match(photo,/adn-games\.svg/);
+  }
+  assert.match(api.resultArt(8),/alpha-red\.png/);
+  assert.match(api.recording('es',config).src,/final-es\.mp3$/);
+  assert.equal(api.durationFor('es',config),40354);
+});

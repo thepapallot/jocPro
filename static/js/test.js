@@ -172,10 +172,10 @@
       route: "/puzzle/4",
       startRoute: "/start_puzzle/4",
       restartRoute: "/restart_puzzle/4",
-      help: "Formato MQTT: P4,button,song. button 3 guarda, 4 reproduce muestra.",
+      help: "Formato MQTT: P4,acción,terminal. 0 escucha, 3 registra, 1 borra el último y 4 reproduce la canción.",
       fields: [
         { id: "button", label: "Boton", type: "number", min: 0, max: 4, value: 3 },
-        { id: "song", label: "Song", type: "number", min: 0, max: 9, value: 5 }
+        { id: "song", label: "Terminal", type: "number", min: 0, max: 9, value: 5 }
       ],
       build(values) {
         return `P4,${values.button},${values.song}`;
@@ -1816,7 +1816,7 @@
             if (!remaining.length) {
               throw new Error("secuencia_ya_completa");
             }
-            const payloads = remaining.flatMap((song) => ["P4,3,0", `P4,0,${song}`]);
+            const payloads = remaining.map(song => `P4,3,${song}`);
             await runToFlask(() => sendPayloads(payloads));
           }
         }],
@@ -2221,13 +2221,13 @@
     if (!Array.isArray(order) || !order.length) {
       return [];
     }
-    return order.flatMap((song) => ["P4,3,0", `P4,0,${song}`]);
+    return order.map(song => `P4,3,${song}`);
   }
 
   function getPuzzle4AllPayloads() {
     return [
-      ...p4StreakOrders[0].flatMap((song) => ["P4,3,0", `P4,0,${song}`]),
-      ...p4StreakOrders[1].flatMap((song) => ["P4,3,0", `P4,0,${song}`])
+      ...p4StreakOrders[0].map(song => `P4,3,${song}`),
+      ...p4StreakOrders[1].map(song => `P4,3,${song}`)
     ];
   }
 
@@ -2696,8 +2696,8 @@
     `).join("");
     const buttons = [
       { value: "4", label: "Escuchar la muestra completa", shortLabel: "Azul", colorClass: "sim-p4-blue" },
-      { value: "3", label: "Registrar pulsación", shortLabel: "Verde", colorClass: "sim-p4-green" },
-      { value: "1", label: "Cancelar registro", shortLabel: "Rojo", colorClass: "sim-p4-red" }
+      { value: "3", label: "Registrar el terminal seleccionado", shortLabel: "Verde", colorClass: "sim-p4-green" },
+      { value: "1", label: "Borrar el último registro", shortLabel: "Rojo", colorClass: "sim-p4-red" }
     ].map((item) => {
       const selected = simState.puzzle4Button === item.value ? " is-selected" : "";
       return `
@@ -2728,13 +2728,13 @@
         <div class="sim-note">Números de los terminales en orden de registro · Solo Game Master.</div>
         <div class="sim-p4-solution-rounds">${solutions}</div>
       </section>
-      <div class="sim-note">Los botones de color replican los del juego real. Las pistas quedan aparte para simular la accion interna de reproducir track.</div>
-      <div class="sim-selected-readout">Ultimo boton: <strong>${simState.puzzle4Button}</strong> · Pista activa: <strong>${simState.puzzle4Song}</strong></div>
+      <div class="sim-note">Selecciona un terminal: el verde registra su fragmento y «Acercar token» solo lo reproduce. El azul y el rojo funcionan desde cualquier terminal.</div>
+      <div class="sim-selected-readout">Última acción: <strong>${simState.puzzle4Button}</strong> · Terminal seleccionado: <strong>${simState.puzzle4Song}</strong></div>
       <div class="sim-p4-controls">${buttons}</div>
-      <div class="field-label">Pistas</div>
+      <div class="field-label">Terminales</div>
       <div class="sim-palette">${tracks}</div>
       <div class="sim-actions">
-        <button type="button" class="sim-button" data-sim-p4-send-track>Reproducir pista</button>
+        <button type="button" class="sim-button" data-sim-p4-send-track>Acercar token para escuchar</button>
       </div>
     `;
 
