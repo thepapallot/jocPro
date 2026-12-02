@@ -105,7 +105,7 @@
     if(screen==='mission'){heading=L(lang,'Poseu en marxa<br>La Piràmide.','Poned en marcha<br>La Pirámide.','Start<br>the Pyramid.');center=true;}
     const industrial={'cooperation':'bobina-industrial','cooperation-share':'conductores-industriales','cooperation-alert':'conector-industrial'};
     if(industrial[screen])background=industrial[screen];
-    return `<div class="o-cinema e-cinema ${center?'e-center':''} ${background?'e-background':''}" data-beat="${screen}">${background?`<img class="e-backdrop" src="${asset('narrativa-electricidad/'+background+'.png')}" alt=""><div class="e-shade"></div>`:''}<div class="e-copy"><p class="e-label">${L(lang,'LA PROVA DE CAMP','LA PRUEBA DE CAMPO','THE FIELD TEST')}</p><h1>${heading}</h1>${lead?`<p class="e-lead">${lead}</p>`:''}</div>${art}<div class="o-subtitle-zone"><p class="o-subtitle" aria-live="off"></p></div></div>`;
+    return `<div class="o-cinema e-cinema ${center?'e-center':''} ${background?'e-background':''}" data-beat="${screen}">${background?`<img class="e-backdrop" src="${asset('narrativa-electricidad/'+background+'.png')}" alt=""><div class="e-shade"></div>`:''}<div class="e-copy"><h1>${heading}</h1>${lead?`<p class="e-lead">${lead}</p>`:''}</div>${art}<div class="o-subtitle-zone"><p class="o-subtitle" aria-live="off"></p></div></div>`;
   }
   window.PyramidOpening={sound,markup,timelineScreens,
     fade(progress){const level=scoreLevel*Math.pow(Math.max(0,1-progress),1.5);const persistent=persistentScore();if(persistent)persistent.setVolume(level);else if(score)score.volume=level;},
