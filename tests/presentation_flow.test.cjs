@@ -303,12 +303,12 @@ test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3
   const sums=flow().find(s=>s.puzzleId===1&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;
   for(const [lang,heading,action] of [
-    ['ca','Busqueu als terminals…','Busqueu el número que completi una de les sumes de la pantalla.'],
-    ['es','Buscad en los terminales…','Buscad el número que complete una de las sumas de la pantalla.']
+    ['ca','Busqueu als terminals','el número que completi una de les sumes de la pantalla.'],
+    ['es','Buscad en los terminales','el número que complete una de las sumas de la pantalla.']
   ]){
     const markup=PyramidBriefing.markup(sums,sums.copy[lang],lang);
     const second=markup.match(/<article\b[^>]*data-card="2"[^>]*>([\s\S]*?)<\/article>/)[1];
-    assert.ok(second.includes(`<h2><strong>${heading}</strong></h2><p class="c-card-detail">${action}</p>`));
+    assert.ok(second.includes(`<h2><strong>${heading}</strong></h2> <p class="c-card-detail">${action}</p>`));
     const third=markup.match(/<article\b[^>]*data-card="3"[^>]*>([\s\S]*?)<\/article>/)[1];
     assert.match(third,/<span class="c-sum-equation">13 \+ 5<\/span><div class="c-device-pair">.*b-token.*b-terminal/);
   }
@@ -350,19 +350,25 @@ test('QUIZ keeps its journey and requires the answer-change warning before start
   assert.ok(!markup.includes('symbol_undefined'),'no missing image references');
 });
 
-test('QUIZ splits the score rule from the short notice about server pauses',()=>{
+test('QUIZ states the timed objective and reveals double points without exposing the cadence',()=>{
   const quiz=flow().find(s=>s.puzzleId===3&&s.kind==='puzzle');
-  for(const lang of ['ca','es','eng']){
-    const pause=quiz.attentionCopy[lang].paragraphs.at(-1);
-    const golden=quiz.puzzleScore.copy[lang].penalty;
-    assert.match(golden,/6/);
-    assert.match(golden,/20/);
-    assert.match(pause,lang==='ca'?/pausa.*resultats/:lang==='es'?/pausa.*resultados/:/pauses.*results/);
+  for(const [lang,cue,bonus] of [
+    ['ca','Si apareix una pregunta daurada…','Podreu guanyar el doble de punts'],
+    ['es','Si aparece una pregunta dorada…','Podréis ganar el doble de puntos'],
+    ['eng','If a golden question appears…','You can earn double the points']
+  ]){
+    const golden=quiz.puzzleScore.copy[lang];
+    assert.equal(golden.cue,cue);
+    assert.equal(golden.penalty,bonus);
+    assert.doesNotMatch(golden.note,/\b6/);
+    assert.equal(quiz.attentionCopy[lang].paragraphs.length,2);
+    assert.match(quiz.copy[lang].cardActions[1],/\b4\b.*\b6\b/);
     assert.doesNotMatch(quiz.attentionCopy[lang].text,/\b(?:10|20)\b/);
     assert.match(quiz.copy[lang].notes.at(-2),/6, 12, 18/);
     assert.match(quiz.copy[lang].notes.at(-2),/4/);
-    assert.ok(quiz.copy[lang].guidance.rhythm.includes(pause));
   }
+  assert.equal(quiz.copy.es.objectiveTitle,'Responder a todas las preguntas posibles antes de que se acabe el tiempo.');
+  assert.equal(quiz.copy.es.cardActions[1],'identificad las 4 respuestas correctas y las 6 incorrectas');
 });
 
 test('Pulse of Time and Final Charge use the lit terminal only for the light signal',()=>{
@@ -517,15 +523,15 @@ test('every scored briefing ends with a localized manual example matching its sc
         assert.ok(example.copy[lang].note.includes(game.copy[lang].scoringRule));
         assert.equal(game.autoAdvanceMs.at(-1),0);
         const markup=context.window.PyramidMemoryScore.markup(lang,example);
-        for(const key of ['rule','penalty','detail','stake'])assert.ok(markup.includes(example.copy[lang][key]));
+        for(const key of ['rule','penalty','stake',...(id===3?['cue']:[])])assert.ok(markup.includes(example.copy[lang][key]));
         assert.doesNotMatch(markup,/undefined/);
         if([2,4].includes(id)){
           assert.match(example.copy[lang].rule,/3/);
           assert.match(example.copy[lang].penalty,/10/);
         }
         assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
-        assert.equal(markup.includes('class="mscore-detail"'),id===3,'no empty minimum-score footer');
-        if(id===3)assert.match(example.copy[lang].penalty,/6.*20/);
+        assert.ok(!markup.includes('class="mscore-detail"'),'no scoring footer');
+        if(id===3)assert.ok(markup.indexOf(example.copy[lang].cue)<markup.indexOf(example.copy[lang].penalty));
       }
     }
   }
@@ -566,7 +572,17 @@ test('score examples play once, restart cleanly and settle without motion when r
   assert.equal(root.dataset.state,'settled');
   assert.equal(timers.size,0);
   assert.equal(clips.length,3,'reduced motion does not load the sound');
-  reduced=false;root.dataset.kind='gain';score.mount(root);advance();
+  for(const prefersReducedMotion of [false,true]){
+    reduced=prefersReducedMotion;root.dataset.kind='gain';score.mount(root);
+    assert.equal(root.dataset.state,'points');
+    assert.deepEqual([...timers.values()].map(t=>t.ms),[3000,5000]);
+    for(const [id,timer] of [...timers]){
+      timers.delete(id);timer.fn();
+      assert.equal(root.dataset.state,timer.ms===3000?'golden-cue':'settled');
+    }
+    score.mount(root);score.stop(root);
+    assert.equal(timers.size,0,'leaving cancels the golden reveal');
+  }
   assert.equal(heard.length,1,'QUIZ does not play the break sound');
   assert.equal(clips.length,3);
 });

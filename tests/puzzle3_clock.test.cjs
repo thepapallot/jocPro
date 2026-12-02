@@ -235,13 +235,14 @@ test('ca/es/en briefings explain the same timed, additive scoring and seven-seco
     for (const name of ['puzzle-names.js', 'presentation-story.js', 'presentation-flow.js']) vm.runInContext(script(name), context);
     const quiz = context.window.PyramidFlow.find(scene => scene.puzzleId === 3);
     for (const lang of ['ca', 'es', 'eng']) {
-        assert.match(quiz.copy[lang].objectiveLead, /5/);
+        assert.match(quiz.copy[lang].objectiveLead, /preguntes.*temps|preguntas.*tiempo|questions.*time/);
         const score = quiz.puzzleScore.copy[lang];
         assert.match(score.rule, /\b10\b/);
-        assert.match(score.penalty, /\b6.*\b20\b/);
+        assert.ok(score.cue);
+        assert.match(score.penalty, /doble|double/);
         assert.match(quiz.copy[lang].notes[quiz.localizedSteps[lang].indexOf('attention')], /7/);
     }
-    assert.match(quiz.puzzleScore.copy.ca.detail, /errors no resten/i);
-    assert.match(quiz.puzzleScore.copy.es.detail, /errores no restan/i);
-    assert.match(quiz.puzzleScore.copy.eng.detail, /never deduct/);
+    assert.equal(quiz.attentionCopy.ca.paragraphs[1], 'Els errors no resten punts.');
+    assert.equal(quiz.attentionCopy.es.paragraphs[1], 'Los errores no restan puntos.');
+    assert.equal(quiz.attentionCopy.eng.paragraphs[1], 'Wrong answers don’t deduct points.');
 });

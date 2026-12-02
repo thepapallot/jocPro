@@ -27,10 +27,11 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
   await until(`document.getElementById('game-shell-frame')?.contentWindow.location.pathname===${JSON.stringify(route)}&&!!document.getElementById('game-shell-frame').contentWindow.PYRAMID_PAGE`);
   await delay(400);
  };
- const fit=async(selector,container)=>{
+ const fit=async(selector,container,{checkScroll=true}={})=>{
   const result=await inner(`(()=>{const e=w.document.querySelector(${JSON.stringify(selector)}),p=w.document.querySelector(${JSON.stringify(container)});if(!e||!p)return {missing:true};const a=e.getBoundingClientRect(),b=p.getBoundingClientRect();return {text:e.textContent,inside:a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1,noOverflow:e.scrollHeight<=e.clientHeight+2,width:a.width,height:a.height};})()`);
   assert.equal(result.inside,true,selector+': '+JSON.stringify(result));
-  assert.equal(result.noOverflow,true,selector+': '+JSON.stringify(result));return result;
+  if(checkScroll)assert.equal(result.noOverflow,true,selector+': '+JSON.stringify(result));
+  return result;
  };
  for(const [width,height] of [[1920,1080],[1280,720]]){
   await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -53,6 +54,25 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
     await send('start');await delay(100);
     assert.equal(await inner('!!w.document.querySelector(".p-countdown")'),false,'cannot start before scoring');
     await send('next');await delay(250);
+    if(puzzle===3){
+     const visible=selector=>inner(`w.document.querySelector(${JSON.stringify(selector)}).checkVisibility({opacityProperty:true,visibilityProperty:true})`);
+     assert.equal(await visible('.mscore-regular-value'),true);
+     assert.equal(await visible('.mscore-rule'),true);
+     assert.equal(await visible('.mscore-regular .mscore-coin'),true);
+     assert.equal(await visible('.mscore-golden .mscore-coin'),false);
+     assert.equal(await visible('.mscore-golden-cue'),false);
+     await fit('.mscore-regular .mscore-coin','.mscore',{checkScroll:false});
+     await fit('.mscore-regular-value','.mscore');
+     await fit('.mscore-rule','.mscore');
+     await until('document.getElementById("game-shell-frame").contentDocument?.querySelector(".mscore")?.dataset.state==="golden-cue"');
+     assert.equal(await visible('.mscore-regular-value'),false);
+     assert.equal(await visible('.mscore-rule'),false);
+     assert.equal(await visible('.mscore-penalty'),false);
+     assert.equal(await visible('.mscore-golden-cue'),true);
+     assert.equal(await visible('.mscore-regular .mscore-coin'),false);
+     assert.equal(await visible('.mscore-golden .mscore-coin'),false);
+     await fit('.mscore-golden-cue','.mscore');
+    }
     if(width===1920&&puzzle!==3){
      await until('document.getElementById("game-shell-frame").contentDocument?.querySelector(".mscore")?.dataset.state==="break"');
      const broken=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {
@@ -63,26 +83,28 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
      assert.deepEqual(broken,{original:'hidden',result:'hidden',fragments:6});
     }
     await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".mscore")?.dataset.state==="settled"');
-    await delay(600);
+    await delay(puzzle===3?780:600);
     const rule=await fit('.mscore','.p-screen');
-    for(const selector of ['.mscore-eyebrow','.mscore-tally','.mscore-unit','.mscore-rule','.mscore-penalty',...(puzzle===3?['.mscore-detail']:[])])await fit(selector,'.mscore');
+    for(const selector of puzzle===3?['.mscore-eyebrow','.mscore-golden-cue','.mscore-penalty']:['.mscore-eyebrow','.mscore-tally','.mscore-unit','.mscore-rule','.mscore-penalty'])await fit(selector,'.mscore');
+    if(puzzle===3)await fit('.mscore-golden .mscore-coin','.mscore',{checkScroll:false});
     const penalty=await inner(`(()=>{const panel=w.document.querySelector('.mscore-penalty'),delta=panel.querySelector('.mscore-penalty-delta'),style=w.getComputedStyle(panel);
-      return {delta:delta.textContent,font:parseFloat(w.getComputedStyle(delta).fontSize),copy:parseFloat(style.fontSize),border:parseFloat(style.borderTopWidth),fits:panel.scrollWidth<=panel.clientWidth+2};})()`);
+      return {delta:delta.textContent,font:parseFloat(w.getComputedStyle(delta).fontSize),copy:parseFloat(style.fontSize),border:parseFloat(style.borderTopWidth),fits:panel.scrollWidth<=panel.clientWidth+2,
+        stacked:delta.getBoundingClientRect().bottom<=delta.nextElementSibling.getBoundingClientRect().top};})()`);
     assert.deepEqual(penalty,puzzle===3
-      ?{delta:'+20',font:46,copy:34,border:0,fits:true}
-      :{delta:puzzle===1?'−3':'−10',font:104,copy:48,border:2,fits:true});
+      ?{delta:'+20',font:150,copy:54,border:2,fits:true,stacked:true}
+      :{delta:puzzle===1?'−3':'−10',font:104,copy:48,border:2,fits:true,stacked:false});
     assert.doesNotMatch(rule.text,/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
-    const state=await inner(`(()=>{const root=w.document.querySelector('.mscore');return {value:root.querySelector('.mscore-number-next').textContent,visible:[...root.querySelectorAll('.mscore-number-next,.mscore-rule,.mscore-penalty,.mscore-detail')].every(e=>w.getComputedStyle(e).opacity==='1'&&w.getComputedStyle(e).visibility==='visible'),animations:root.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,requests:w.auditRequests};})()`);
+    const state=await inner(`(()=>{const root=w.document.querySelector('.mscore'),gain=root.dataset.kind==='gain';return {value:root.querySelector(gain?'.mscore-penalty-delta':'.mscore-number-next').textContent,visible:[...root.querySelectorAll(gain?'.mscore-golden-cue,.mscore-penalty':'.mscore-number-next,.mscore-rule,.mscore-penalty')].every(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})),animations:root.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,requests:w.auditRequests};})()`);
     assert.equal(state.value,puzzle===3?'+20':puzzle===1?'97':'90');
     assert.equal(state.visible,true,'the final number and every rule must actually be visible');
-    assert.equal(state.animations,width===1280?0:1,'only the authorized coin keeps moving');
+    assert.equal(state.animations,width===1280?0:1,'only the visible coin keeps moving');
     assert.ok(!state.requests.some(r=>r.method==='POST'),'score examples never start or score a puzzle');
     assert.equal(await inner('w.document.getElementById("p-stage").dataset.step'),'score');
     await screenshot(`score-${puzzle}-${language}-${width}`);
     await send('previous');await delay(250);
     assert.equal(await inner('!!w.document.querySelector(".p-screen:not(.j-leaving) .mscore")'),false);
     await send('next');await delay(100);
-    assert.equal(await inner('w.document.querySelector(".p-screen:not(.j-leaving) .mscore").dataset.state'),width===1280?'settled':'points');
+    assert.equal(await inner('w.document.querySelector(".p-screen:not(.j-leaving) .mscore").dataset.state'),width===1280&&puzzle!==3?'settled':'points');
     reports.push({puzzle,language,width,rule});
    }
    await load('/final');await send('language',language);await send('step',1);

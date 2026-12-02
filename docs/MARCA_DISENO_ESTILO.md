@@ -365,9 +365,15 @@ texto claro. Un barrido diagonal recorre el aviso al aparecer y el tablero al
 abrirse la pregunta. Después la composición queda estable. Con movimiento
 reducido se muestra directamente esa composición. Los indicadores de
 selección verde y roja y las señales de acierto y error conservan su código.
-La explicación de puntuación del QUIZ comparte el acabado de oro en el «+20»,
-acompañado por un reflejo dorado tenue sobre el fondo grafito cuando se revela
-el valor de la pregunta dorada.
+La explicación de puntuación del QUIZ muestra «+10» junto a la moneda oficial
+giratoria y, debajo, «Cada pregunta acertada suma 10 puntos» durante tres
+segundos. Se retiran y aparece «Si aparece una pregunta dorada…» en letra
+grande. Dos segundos después vuelve la moneda junto al recuadro dorado, con
+«+20» encima de «Podréis ganar el doble de puntos». Con movimiento reducido
+se mantienen las tres fases sin animación. No anuncia la frecuencia ni añade
+texto al pie.
+El aviso del tablero
+ya no muestra «Tiempo en pausa»; el reloj se comporta igual.
 
 Decisión del 9 octubre 2026, implementada: la entrada del QUIZ se diferencia
 de las otras pruebas con cuatro paneles magenta y las letras **Q · U · I · Z**
@@ -1106,16 +1112,16 @@ Verificación aislada a 1920 × 1080 y 1280 × 720: `output/serpiente-presentaci
 QUIZ, revisión en castellano implementada con el formato del Simulacro el
 7 octubre 2026:
 
-- **Objetivo:** «Identificar las 4 respuestas correctas».
+- **Objetivo:** «Responder a todas las preguntas posibles antes de que se acabe el tiempo».
 - **Herramientas:** botones de los terminales. Mostrar el panel frontal completo
   `static/images/redesign-v2/objects/buttons_panel_front.png`, sin token ni rótulo
   inferior y conservando sus seis colores originales.
-- **Acción:** «Leed la pregunta → identificad las respuestas correctas → marcad
-  cada respuesta en su terminal».
+- **Acción:** «Leed la pregunta → identificad las 4 respuestas correctas y las
+  6 incorrectas → marcad cada respuesta en su terminal».
 - **Atención:** Se puede cambiar la respuesta hasta que respondan todos los
-  terminales. El reloj se pausa durante el aviso de pregunta dorada y los
-  resultados. El valor doble y la frecuencia de la pregunta dorada se explican
-  en la pantalla de puntuación.
+  terminales. «Los errores no restan puntos». El valor doble se explica en
+  la pantalla de puntuación; la condición de acierto completo, el reloj y
+  la frecuencia se mantienen en las notas del GM.
 
 Se conserva el mapa previo del recorrido y el acento magenta de la etapa.
 Atención es el cuarto revelado del esquema, en una ventana superpuesta sin
@@ -1182,10 +1188,10 @@ contenido de Atención.
   `static/images/shared/piramide/token-principal.webp`). La pirámide de la cabecera
   conserva su función de progreso. Verificación visual aislada en ambas
   resoluciones: `output/sumas-token/`, sin MQTT ni hardware.
-- Acción: «Identificad el número de vuestro token → buscad el número que
+- Acción: «Identificad el número de vuestro token → buscad en los terminales el número que
   complete una de las sumas de la pantalla. → acercad el token al terminal».
-  El segundo paso destaca «Buscad en los terminales…» en grande, con la
-  instrucción completa debajo.
+  El segundo paso destaca «Buscad en los terminales» en grande, con
+  «el número que complete una de las sumas de la pantalla.» debajo.
   El tercer paso muestra «13 + 5» encima de los iconos del token y del terminal.
 - La pantalla de puntuación indica: «Perderéis 3 puntos y la ronda se reiniciará».
   En el tablero, se amplía el indicador de puntos disponibles y se elimina

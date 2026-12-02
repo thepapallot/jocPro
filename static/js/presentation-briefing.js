@@ -121,7 +121,10 @@
     const instruction=(txt,i)=>{
       const words=txt.charAt(0).toUpperCase()+txt.slice(1);
       if(c.puzzleId===1&&i===1&&lang!=='eng'){
-        return `<h2><strong>${L(lang,'Busqueu als terminals…','Buscad en los terminales…')}</strong></h2><p class="c-card-detail">${words}</p>`;
+        const heading=L(lang,'Busqueu als terminals','Buscad en los terminales');
+        if(words.startsWith(heading+' ')){
+          return `<h2><strong>${heading}</strong></h2> <p class="c-card-detail">${words.slice(heading.length+1)}</p>`;
+        }
       }
       return `<h2>${words.replace(/^(\S+)\s+/, '<strong>$1</strong><br> ')}</h2>`;
     };

@@ -159,7 +159,8 @@ async function inspect(lang, width, height, phase, selectors) {
             await recover(goldenWarning);
             assert.equal(await inner("w.document.getElementById('timer').textContent"), '03:10');
             assert.equal(await inner("w.document.getElementById('golden-announcement').hidden"), false, 'snapshot preserves warning');
-            await inspect(lang, width, height, 'golden-warning', ['#golden-announcement h2', '#golden-announcement p', '.golden-clock-paused', '.golden-multiplier', '.quiz-hud-stat']);
+            assert.equal(await inner("!!w.document.querySelector('.golden-clock-paused')"), false);
+            await inspect(lang, width, height, 'golden-warning', ['#golden-announcement h2', '#golden-announcement p', '.golden-multiplier', '.quiz-hud-stat']);
             await push({question: question(6), question_number: 6, question_result: null,
                 golden_announcement: false, golden_question: true, clock_paused: false, question_points: 20, remaining: 190});
             assert.equal(await inner("w.document.getElementById('golden-announcement').hidden"), true);
