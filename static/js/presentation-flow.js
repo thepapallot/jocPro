@@ -124,7 +124,7 @@
   // Approved Spanish briefings and their complete Catalan equivalents.
   const reviewedCopy={
     8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las formas y sus colores → buscad las formas en los terminales → introducid los colores.'},
-    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
+    1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsar tantos botones como aparezcan en pantalla antes de que se acabe el tiempo.',tools:'Botones de los terminales.',action:'Contad las bolas → coordinad al equipo → pulsad el número exacto de botones → mantenedlos pulsados durante 3 segundos.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente.'},
@@ -142,9 +142,9 @@
     "action": "Identifiqueu la vostra serp → busqueu els símbols en l’ordre indicat → passeu el token per cada terminal."
   },
   "3": {
-    "objective": "Sumar punts durant 5 minuts.",
+    "objective": "Respondre tantes preguntes com sigui possible abans que s’acabi el temps.",
     "tools": "Botons dels terminals.",
-    "action": "Llegiu la pregunta → identifiqueu les respostes correctes → marqueu cada resposta al seu terminal."
+    "action": "Llegiu la pregunta → identifiqueu les 4 respostes correctes i les 6 incorrectes → marqueu cada resposta al seu terminal."
   },
   "8": {
     "objective": "Recordar les formes i els seus colors.",
@@ -154,7 +154,7 @@
   "1": {
     "objective": "Resoldre les sumes abans que el compte enrere arribi a 0.",
     "tools": "Tokens i números dels terminals.",
-    "action": "Identifiqueu el número del vostre token → busqueu el número que completi una de les sumes de la pantalla. → acosteu el token al terminal."
+    "action": "Identifiqueu el número del vostre token → busqueu als terminals el número que completi una de les sumes de la pantalla. → acosteu el token al terminal."
   },
   "5": {
     "objective": "Comptar el temps exacte que apareix a la pantalla.",
@@ -184,9 +184,9 @@
       ['Con la alarma, las serpientes se vuelven rojas. Buscad el mismo símbolo con los colores invertidos.'],
       ['When the alarm sounds, the snakes turn red. Find the same symbol with its colours reversed.'])},
     3:{copy:local(
-      ['Podeu canviar la resposta fins que hagin respost tots els terminals.', 'El rellotge es pausa durant l’avís de pregunta daurada i els resultats.'],
-      ['Podéis cambiar la respuesta hasta que respondan todos los terminales.', 'El reloj se pausa durante el aviso de pregunta dorada y los resultados.'],
-      ['You can change your answer until every terminal has answered.', 'The clock pauses during the golden-question announcement and the results.'])},
+      ['Podeu canviar la resposta fins que hagin respost tots els terminals.', 'Els errors no resten punts.'],
+      ['Podéis cambiar la respuesta hasta que respondan todos los terminales.', 'Los errores no restan puntos.'],
+      ['You can change your answer until every terminal has answered.', 'Wrong answers don’t deduct points.'])},
     5:{copy:local(
       ['Els segons de més i de menys se sumen a l’error de l’equip.'],
       ['Los segundos de más y de menos se suman al error del equipo.'],
@@ -211,7 +211,7 @@
   const scoringRules={
     1:local('100 punts. −3 per resposta incorrecta, repetida o fora de temps.', '100 puntos. −3 por respuesta incorrecta, repetida o fuera de tiempo.', '100 points. −3 per wrong, repeated or timed-out answer.'),
     2:timedScore,4:timedScore,5:attemptScore,8:attemptScore,
-    3:local('Sumem punts: +10 per pregunta encertada; +20 si és daurada (cada 6a). Els errors no resten.', 'Sumamos puntos: +10 por pregunta acertada; +20 si es dorada (cada 6.ª). Los errores no restan.', 'Earn points: +10 per correct question; +20 for a golden question (every 6th). No points lost for errors.'),
+    3:local('Sumem punts: +10 per pregunta encertada; +20 si és daurada.', 'Sumamos puntos: +10 por pregunta acertada; +20 si es dorada.', 'Earn points: +10 per correct question; +20 for a golden question.'),
     6:local('100 punts. −10 cada cop que s’apaguen els llums i es reinicia la càrrega.', '100 puntos. −10 cada vez que se apagan las luces y se reinicia la carga.', '100 points. −10 whenever the lights go out and charging restarts.'),
     12:local('100 punts. −10 cada cop que s’esgota el compte enrere.', '100 puntos. −10 cada vez que se agota la cuenta atrás.', '100 points. −10 whenever the countdown runs out.')
   };
@@ -228,7 +228,7 @@
   const scoringExamples={
     1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts i la ronda es reiniciarà.','Perderéis 3 puntos y la ronda se reiniciará.','You lose 3 points, and the round will restart.')},
     2:timedExample,4:timedExample,
-    3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),penalty:local('Cada 6a pregunta és daurada: val 20 punts.','Cada 6.ª pregunta es dorada: vale 20 puntos.','Every 6th question is golden: worth 20 points.'),detail:local('Cal encertar els 10 terminals. Els errors no resten.','Hay que acertar los 10 terminales. Los errores no restan.','All 10 terminals must be correct. Errors never deduct points.')},
+    3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),cue:local('Si apareix una pregunta daurada…','Si aparece una pregunta dorada…','If a golden question appears…'),penalty:local('Podreu guanyar el doble de punts','Podréis ganar el doble de puntos','You can earn double the points')},
     5:{rule:local('Si supereu el marge d’error, repetireu la ronda.','Si superáis el margen de error, repetiréis la ronda.','If you exceed the error margin, you repeat the round.'),penalty:loseTen},
     6:{rule:local('Si s’apaguen els llums i es reinicia la càrrega…','Si se apagan las luces y se reinicia la carga…','If the lights go out and charging restarts…'),penalty:loseTen},
     8:{rule:local('Si cometeu un error, la ronda es reiniciarà.','Si cometéis un error, la ronda se reiniciará.','If you make a mistake, the round restarts.'),penalty:loseTen},
@@ -251,8 +251,10 @@
       Object.assign(intro.copy.es,{objectiveTitle:'Completar la serpiente correspondiente a cada token.',objectiveLead:'Completar la serpiente correspondiente a cada token.',exampleLead:'Tokens y símbolos de los terminales.',warning:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.',coordinateLead:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.'});
     }
     if(id===3){
-      Object.assign(intro.copy.es,{objectiveTitle:'Sumar puntos durante 5 minutos.',objectiveLead:'Sumar puntos durante 5 minutos.',exampleLead:'Botones de los terminales.',warning:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.',coordinateLead:'Leed la pregunta → identificad las respuestas correctas → marcad cada respuesta en su terminal.'});
-      Object.assign(intro.copy.eng,{objectiveTitle:'Score points over 5 minutes.',objectiveLead:'Score points over 5 minutes.'});
+      const quizGoal=local(reviewedCatalan[3].objective,'Responder a todas las preguntas posibles antes de que se acabe el tiempo.','Answer as many questions as possible before time runs out.');
+      const actions='Leed la pregunta → identificad las 4 respuestas correctas y las 6 incorrectas → marcad cada respuesta en su terminal.';
+      Object.assign(intro.copy.es,{exampleLead:'Botones de los terminales.',warning:actions,coordinateLead:actions});
+      for(const lang of ['ca','es','eng'])Object.assign(intro.copy[lang],{objectiveTitle:quizGoal[lang],objectiveLead:quizGoal[lang]});
     }
     if(reviewedCopy[id]){
       const approved=reviewedCopy[id];
@@ -331,11 +333,11 @@
       intro.puzzleScore={kind:gain?'gain':'loss',from:gain?10:100,to:gain?20:100-delta,delta:gain?20:delta,copy:{}};
       for(const lang of ['ca','es','eng']){
         const label=local('Puntuació','Puntuación','Scoring')[lang];
-        const rule=example.rule[lang],penalty=example.penalty[lang],detail=example.detail?.[lang]||'';
+        const rule=example.rule[lang],penalty=example.penalty[lang],detail=example.detail?.[lang]||'',cue=example.cue?.[lang]||'';
         intro.puzzleScore.copy[lang]={label,eyebrow:label.toUpperCase(),
           stake:(gain?local('PUNTS PER PREGUNTA','PUNTOS POR PREGUNTA','POINTS PER QUESTION'):local('PUNTS DISPONIBLES','PUNTOS DISPONIBLES','AVAILABLE POINTS'))[lang],
-          rule,penalty,detail,
-          note:scoringRules[id][lang]+' '+rule+' '+penalty+' '+detail+' '+local('Exemple il·lustratiu, no són punts de la partida. El GM decideix quan començar.','Ejemplo ilustrativo, no son puntos de la partida. El GM decide cuándo comenzar.','Illustrative example, not the game score. The GM decides when to start.')[lang]};
+          rule,penalty,detail,cue,
+          note:[scoringRules[id][lang],rule,cue,penalty,detail,local('Exemple il·lustratiu, no són punts de la partida. El GM decideix quan començar.','Ejemplo ilustrativo, no son puntos de la partida. El GM decide cuándo comenzar.','Illustrative example, not the game score. The GM decides when to start.')[lang]].filter(Boolean).join(' ')};
       }
     }
     intro.incremental=true;
@@ -372,8 +374,9 @@
         const timingNote=local(' Les preguntes 6, 12, 18… són daurades, comptant tots els intents, també els fallits. Abans de mostrar-les, hi ha un avís de 4 segons amb el rellotge pausat i sense acceptar respostes. El rellotge també es pausa durant els 7 segons de resultats, tant si la resposta és correcta com incorrecta. Es reprèn amb la pregunta següent, després de l’avís si és daurada. No hi ha un límit de preguntes ni un objectiu de ratxa. Quan el temps arriba a zero, la prova acaba amb els punts acumulats i segueix la transició habitual de nivell completat.',
           ' Las preguntas 6, 12, 18… son doradas, contando todos los intentos, también los fallidos. Antes de mostrarlas, hay un aviso de 4 segundos con el reloj pausado y sin aceptar respuestas. El reloj también se pausa durante los 7 segundos de resultados, tanto si la respuesta es correcta como incorrecta. Se reanuda con la siguiente pregunta, después del aviso si es dorada. No hay límite de preguntas ni objetivo de racha. Cuando el tiempo llega a cero, la prueba termina con los puntos acumulados y sigue la transición habitual de nivel completado.',
           ' Questions 6, 12, 18… are golden, counting every attempt, including wrong answers. Before they appear, a 4-second announcement pauses the clock and answers are not accepted. The clock also pauses during the 7-second results, whether the answer is correct or incorrect. It resumes with the next question, after the announcement if it is golden. There is no question limit or streak goal. At zero, the challenge ends with the accumulated points and follows the normal level-completed transition.')[lang];
-        t.notes[t.notes.length-1]+=timingNote;
-        t.guidance.rhythm+=' '+intro.attentionCopy[lang].text+timingNote;
+        const allCorrectNote=local(' Cal encertar els 10 terminals.',' Hay que acertar los 10 terminales.',' All 10 terminals must be correct.')[lang];
+        t.notes[t.notes.length-1]+=allCorrectNote+timingNote;
+        t.guidance.rhythm+=' '+intro.attentionCopy[lang].text+allCorrectNote+timingNote;
       }
       if(id===5) {
         t.notes[t.notes.length-1]+=local(' En iniciar, s’obre la preparació: memoritzeu el temps objectiu durant el compte enrere i comenceu a comptar quan s’encengui el vostre terminal.',' Al iniciar se abre la preparación: memorizad el tiempo objetivo durante la cuenta atrás y empezad a contar cuando se encienda vuestro terminal.',' Starting opens preparation: memorise the target time during the countdown and start counting when your terminal lights up.')[lang];
@@ -474,7 +477,7 @@
     2:['Find your snake','Find the shape at a terminal','Scan your token and follow the order'],
     1:['13 + 5 = 18','One combination → one pending target'],
     8:['Find your token number on the screen and remember the shapes and colours','The shapes disappear','Find the shapes at the terminals and scan your token'],
-    3:['Your option','Decide together','Each terminal answers'],
+    3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count by colour','Share the presses','Hold them together'],
     4:['LISTEN · Scan your token','REGISTER · Green → token → next fragment'],
