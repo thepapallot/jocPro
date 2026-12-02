@@ -13,7 +13,7 @@
       : (type==='token'&&window.PyramidVisuals.numberedToken(c,value))||`<img src="${src}" alt="${type==='token'?'Token':'Terminal'}">${value?`<b>${value}</b>`:''}`;
     return `<div class="b-device b-${type}">${art}</div>`;
   };
-  const litTerminal=c=>`<div class="b-terminal-light">${device(c,'terminal','',c.assets.terminalLit)}</div>`;
+  const litTerminal=(c,src=c.assets.terminalLit)=>`<div class="b-terminal-light">${device(c,'terminal','',src)}</div>`;
   const terminalButtons=(c,lang)=>`<img class="b-buttons-panel" src="${c.assets.buttonsPanel}" alt="${L(lang,'Panell frontal de sis botons de colors','Panel frontal de seis botones de colores','Front panel with six coloured buttons')}">`;
   const button=(colour,label)=>`<span class="b-press" data-colour="${colour}" style="--ink:${colours[colour]}">${label}</span>`;
   const wave=()=>`<div class="b-wave" aria-hidden="true">${[25,55,90,40,70,110,65,35,85,50,100,45].map((h,i)=>`<i style="--h:${h}px;--i:${i}"></i>`).join('')}</div>`;
@@ -93,7 +93,8 @@
     const pedestal=`<img class="c-pedestal" src="/static/images/redesign-v2/memory-3d/alpha-red-pedestal.png" alt="">`;
     const findShape=`<div class="b-device b-terminal"><img src="${c.assets.terminalAlpha}" alt="${L(lang,'Terminal amb una alfa de color blau cel','Terminal con una alfa de color azul cielo','Terminal with a sky-blue alpha')}"></div>`;
     const lit=litTerminal(c);
-    const colourToken=()=>`<div class="b-colour-token">${token()}${dot('blue')}</div>`;
+    const finalTokenColour=`<div class="c-final-token-colour"><b>5</b>${token()}</div>`;
+    const finalLit=litTerminal(c,'/static/images/redesign-v2/objects/terminal_box_red_light.webp');
     const clock=g.screen;
     const sampleBalls=`<div class="c-sample-balls">${['red','green','blue','yellow','green','red','black','white','green'].map(dot).join('')}</div>`;
     const speaker=buttons=>`<div class="c-team-speaker">
@@ -120,15 +121,15 @@
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,coordination,panel(),holdTimer],
       4:[wave(),terminal(),register,pair()],
-      6:[colourToken(),lit,pair(),colourToken()]
+      6:[token('5'),finalTokenColour,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`,finalLit]
     };
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
       8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`],
-      5:[lit,clock,pair()],4:[pair(),register],6:[colourToken(),lit,pair()]
+      5:[lit,clock,pair()],4:[pair(),register]
     };
-    return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:g.rule};
+    return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:c.puzzleId===6?'':g.rule};
   }
   function cards(c,t,lang,g){
     const content=cardContent(c,t,lang,g);

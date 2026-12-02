@@ -405,22 +405,29 @@ test('QUIZ states the timed objective and reveals double points without exposing
   assert.equal(quiz.copy.es.cardActions[1],'identificad las 4 respuestas correctas y las 6 incorrectas');
 });
 
-test('Pulse of Time and Final Charge use the lit terminal only for the light signal',()=>{
+test('Pulse of Time keeps its blue light; Final Charge follows token 5 and its red light',()=>{
   const scenes=flow();
-  const context=briefingContext();
-  for(const id of [5,6]){
-    const scene=scenes.find(s=>s.puzzleId===id&&s.kind==='puzzle');
-    for(const lang of ['ca','es','eng']){
-      const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
-      assert.match(markup,/<div class="b-terminal-light"><div class="b-device b-terminal"><img src="[^"]*\/terminal_box_sky_blue\.png" alt="Terminal"><\/div><\/div>/);
-      assert.equal((markup.match(/terminal_box_sky_blue\.png/g)||[]).length,1);
-      assert.match(markup,/terminal_box\.png/);
-    }
-    if(id===6){
-      const demonstration=context.window.PyramidVisuals.body(scene,'example',scene.copy.es,'es',true);
-      assert.match(demonstration,/<div class="j-energy-terminal"><div class="j-device "><img src="[^"]*\/terminal_box_sky_blue\.png" alt="Terminal"><\/div><\/div>/);
-    }
+  const {PyramidBriefing}=briefingContext().window;
+  const pulse=scenes.find(s=>s.puzzleId===5&&s.kind==='puzzle');
+  const charge=scenes.find(s=>s.puzzleId===6&&s.kind==='puzzle');
+  for(const lang of ['ca','es','eng']){
+    const markup=PyramidBriefing.markup(pulse,pulse.copy[lang],lang);
+    assert.equal((markup.match(/terminal_box_sky_blue\.png/g)||[]).length,1);
+    assert.match(markup,/terminal_box\.png/);
+    const cards=[...PyramidBriefing.markup(charge,charge.copy[lang],lang).matchAll(/<article\b[^>]*data-card="\d+"[^>]*>([\s\S]*?)<\/article>/g)].map(match=>match[1]);
+    assert.equal(cards.length,4);
+    assert.deepEqual(charge.localizedSteps[lang].slice(-5),['card-1','card-2','card-3','card-4','score']);
+    assert.match(cards[0],/token-base-05\.webp.*token-base-05\.gif/);
+    assert.match(cards[1],/c-final-token-colour"><b>5<\/b>/);
+    assert.match(cards[2],/token-base-05\.gif.*terminal_box_red_light\.webp/);
+    assert.match(cards[3],/terminal_box_red_light\.webp/);
   }
+  assert.deepEqual(charge.copy.es.cardActions,[
+    'Identificad el número de vuestro token',
+    'buscad en la pantalla el color asociado',
+    'acercad el token a un terminal encendido de ese mismo color',
+    'buscad otro terminal encendido de ese color'
+  ]);
 });
 
 test('Memory directs players to the terminals and only explains input order in Attention',()=>{
