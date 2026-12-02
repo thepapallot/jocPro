@@ -1256,7 +1256,10 @@ contenido de Atención.
   → buscad otro terminal encendido de ese color».
 - Las cuatro tarjetas muestran el GIF del token 5, su ficha circular roja como
   en el tablero, el token junto al terminal con luz roja y otro terminal con luz
-  roja. El ejemplo mantiene el color asociado al token 5 en el juego.
+  roja. La ilustración del token mide 72 px en el tablero a resolución de sala
+  y 115 px en la ficha de ejemplo, sin cambiar el número, el color ni la órbita.
+- Atención, después de la cuarta tarjeta: «Las luces se irán apagando poco a
+  poco. ¡Daos prisa para mantenerlas encendidas!».
 
 Verificación visual aislada a 1920 × 1080 y 1280 × 720:
 `output/presentaciones-restantes/`. Solo simulación, sin MQTT ni hardware.
@@ -1442,7 +1445,7 @@ navegador a 1280 × 720 y con movimiento reducido, y la lectura en sala.
 **Ampliación acordada el 29 noviembre 2026:** aplicar el mismo formato a las
 ocho pruebas puntuables del recorrido. La práctica sigue sin puntuar; las
 pruebas fuera del recorrido no reciben reglas nuevas. La pantalla aparece
-después de Atención o, en Carga Final, después de la última tarjeta. Sustituye
+después de Atención o, si no hay aviso, después de la última tarjeta. Sustituye
 la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
 
 - Cálculo: ejemplo de **100 → 97**, por respuesta incorrecta, repetida o fuera

@@ -14,9 +14,9 @@ function flow(order){
 test('the journey has a manual lobby, compact briefings and a final earned summit',()=>{
   const scenes=flow(),games=scenes.filter(s=>s.kind==='puzzle');
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
-  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
+  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),71);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),96);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),97);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
@@ -431,7 +431,8 @@ test('Pulse of Time keeps its blue light; Final Charge follows token 5 and its r
     assert.match(markup,/terminal_box\.png/);
     const cards=[...PyramidBriefing.markup(charge,charge.copy[lang],lang).matchAll(/<article\b[^>]*data-card="\d+"[^>]*>([\s\S]*?)<\/article>/g)].map(match=>match[1]);
     assert.equal(cards.length,4);
-    assert.deepEqual(charge.localizedSteps[lang].slice(-5),['card-1','card-2','card-3','card-4','score']);
+    assert.deepEqual(charge.localizedSteps[lang].slice(-6),['card-1','card-2','card-3','card-4','attention','score']);
+    assert.equal(charge.attentionCopy[lang].paragraphs.length,2);
     assert.match(cards[0],/token-base-05\.webp.*token-base-05\.gif/);
     assert.match(cards[1],/c-final-token-colour"><b>5<\/b>/);
     assert.match(cards[2],/token-base-05\.gif.*terminal_box_red_light\.webp/);
@@ -470,7 +471,7 @@ test('Memory directs players to the terminals and only explains input order in A
 
 test('the flow and rendered briefings only include nonempty, localized warnings',()=>{
   const scenes=flow();
-  const withAttention=[2,3,5,8,12];
+  const withAttention=[2,3,5,6,8,12];
   const context=briefingContext();
   for(const scene of scenes.filter(s=>s.kind==='puzzle'))for(const lang of ['ca','es','eng']){
     const hasWarning=withAttention.includes(scene.puzzleId);
