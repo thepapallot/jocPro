@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Pirámide · Cartel de entrada A4 horizontal</title>
+  <style>
+    @font-face {
+      font-family: Rajdhani;
+      src: url('../../static/fonts/Rajdhani-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: Inter;
+      src: url('../../static/fonts/Inter-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+    }
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: #d3d5d7;
+      color: #f3eee4;
+      font-family: Inter, Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .poster {
+      width: 297mm;
+      height: 210mm;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: #0a1016;
+    }
+    .facet {
+      position: absolute;
+      inset: 0;
+      background: #111922;
+      clip-path: polygon(82% 0, 100% 0, 100% 100%, 48% 100%);
+      z-index: -2;
+    }
+    .facet-edge {
+      position: absolute;
+      top: -25mm;
+      left: 222mm;
+      width: 0.3mm;
+      height: 270mm;
+      background: #27313e;
+      transform: rotate(26deg);
+      transform-origin: top center;
+      z-index: -1;
+    }
+    .welcome {
+      position: absolute;
+      top: 20mm;
+      left: 17mm;
+      margin: 0;
+      color: #79ccfb;
+      font-size: 12pt;
+      font-weight: 650;
+      letter-spacing: 0.19em;
+    }
+    h1 {
+      position: absolute;
+      top: 49mm;
+      left: 16mm;
+      margin: 0;
+      font-family: Rajdhani, Arial, sans-serif;
+      font-weight: 700;
+      line-height: 0.83;
+      letter-spacing: -0.035em;
+      z-index: 1;
+    }
+    h1 span { display: block; }
+    .article { font-size: 53pt; margin-bottom: 4mm; }
+    .name { font-size: 91pt; }
+    .tagline {
+      position: absolute;
+      top: 126mm;
+      left: 17mm;
+      margin: 0;
+      font-size: 23pt;
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      z-index: 1;
+    }
+    .pyramid {
+      position: absolute;
+      width: 156mm;
+      height: 156mm;
+      left: 143mm;
+      top: 25mm;
+      object-fit: contain;
+    }
+    .bottom-rule {
+      position: absolute;
+      top: 171mm;
+      left: 17mm;
+      right: 17mm;
+      height: 0.3mm;
+      background: #34404c;
+    }
+    .bottom-rule::before, .bottom-rule::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 17mm;
+      height: 0.8mm;
+    }
+    .bottom-rule::before { left: 0; background: #79ccfb; }
+    .bottom-rule::after { left: 19mm; background: #bc9cef; }
+    .closing {
+      position: absolute;
+      top: 182mm;
+      left: 17mm;
+      margin: 0;
+      font-size: 13pt;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .closing span { color: #bc9cef; }
+    @media screen {
+      body { padding: 24px; width: max-content; }
+      .poster { box-shadow: 0 8px 40px #0003; }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster" aria-label="Cartel de bienvenida a La Pirámide">
+    <div class="facet" aria-hidden="true"></div>
+    <div class="facet-edge" aria-hidden="true"></div>
+    <p class="welcome">BIENVENIDOS</p>
+    <h1><span class="article">LA</span><span class="name">PIRÁMIDE</span></h1>
+    <p class="tagline">El reto es de todos.</p>
+    <img class="pyramid" src="../../static/images/shared/piramide/token-principal.webp" alt="Pirámide de bloques grafito con franjas azul claro y lila">
+    <div class="bottom-rule" aria-hidden="true"></div>
+    <p class="closing">Un único equipo. <span>Una misión común.</span></p>
+  </main>
+</body>
+</html>

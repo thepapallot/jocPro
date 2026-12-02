@@ -7,9 +7,9 @@
   const clamp=t=>Math.max(0,Math.min(1,t));
   const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
   const copy={
-    es:{brand:'LA PIRÁMIDE',on:'Está en marcha.',field:'La prueba de campo ha terminado.',lab:'En el laboratorio habíamos probado<br>sus diez terminales por separado.',team:'Hoy habéis trabajado<br>con todos a la vez.',end:'Cada ensayo os ha pedido<br>una forma distinta de colaborar.',photo:'Esta es<br>vuestra huella.'},
-    ca:{brand:'LA PIRÀMIDE',on:'Està en marxa.',field:'La prova de camp ha acabat.',lab:'Al laboratori havíem provat<br>els deu terminals per separat.',team:'Avui heu treballat<br>amb tots alhora.',end:'Cada assaig us ha demanat<br>una manera diferent de col·laborar.',photo:'Aquesta és<br>la vostra empremta.'},
-    eng:{brand:'THE PYRAMID',on:'It is running.',field:'The field test is complete.',lab:'In the laboratory, we tested<br>its ten terminals separately.',team:'Today, you have worked<br>with all of them together.',end:'Each test called for<br>a different way of working together.',photo:'This is<br>your contribution.'}
+    es:{brand:'LA PIRÁMIDE',on:'Está en marcha.',field:'Diez terminales. Un único equipo.',lab:'En el laboratorio habíamos probado<br>sus diez terminales por separado.',team:'Hoy habéis trabajado<br>con todos a la vez.',end:'Cada ensayo os ha pedido<br>una forma distinta de colaborar.',photo:'Esta es<br>vuestra huella.'},
+    ca:{brand:'LA PIRÀMIDE',on:'Està en marxa.',field:'Deu terminals. Un únic equip.',lab:'Al laboratori havíem provat<br>els deu terminals per separat.',team:'Avui heu treballat<br>amb tots alhora.',end:'Cada assaig us ha demanat<br>una manera diferent de col·laborar.',photo:'Aquesta és<br>la vostra empremta.'},
+    eng:{brand:'THE PYRAMID',on:'It is running.',field:'Ten terminals. One team.',lab:'In the laboratory, we tested<br>its ten terminals separately.',team:'Today, you have worked<br>with all of them together.',end:'Each test called for<br>a different way of working together.',photo:'This is<br>your contribution.'}
   };
   let language='es';
   const setLanguage=lang=>{language=Object.hasOwn(copy,lang)?lang:'eng';};

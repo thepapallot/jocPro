@@ -118,9 +118,9 @@
     6:{es:'Avisaros y sostener el esfuerzo hasta el final.',ca:'Avisar-vos i mantenir l’esforç fins al final.',eng:'Alert each other and keep going to the end.'}
   };
   const recapCopy={
-    es:{title:'Vuestra prueba de campo.',lead:'El resultado de cada ensayo y vuestra forma de colaborar.',loading:'Recogiendo los resultados…',missing:'Sin resultado registrado',points:'puntos',total:'Total registrado',error:'No se han podido cargar los resultados.'},
-    ca:{title:'La vostra prova de camp.',lead:'El resultat de cada assaig i la vostra manera de col·laborar.',loading:'Recollint els resultats…',missing:'Sense resultat registrat',points:'punts',total:'Total registrat',error:'No s’han pogut carregar els resultats.'},
-    eng:{title:'Your field test.',lead:'The result of each test and how you worked together.',loading:'Collecting results…',missing:'No recorded result',points:'points',total:'Recorded total',error:'The results could not be loaded.'}
+    es:{title:'Vuestro recorrido.',lead:'El resultado de cada ensayo y vuestra forma de colaborar.',loading:'Recogiendo los resultados…',missing:'Sin resultado registrado',points:'puntos',total:'Total registrado',error:'No se han podido cargar los resultados.'},
+    ca:{title:'El vostre recorregut.',lead:'El resultat de cada assaig i la vostra manera de col·laborar.',loading:'Recollint els resultats…',missing:'Sense resultat registrat',points:'punts',total:'Total registrat',error:'No s’han pogut carregar els resultats.'},
+    eng:{title:'Your journey.',lead:'The result of each test and how you worked together.',loading:'Collecting results…',missing:'No recorded result',points:'points',total:'Recorded total',error:'The results could not be loaded.'}
   };
   function summaryMarkup(language){const t=recapCopy[language];return `<div class="e-recap" data-state="loading"><h1>${t.title}</h1><p class="e-recap-intro">${t.lead}</p><p class="e-recap-status" role="status">${t.loading}</p><div class="e-recap-grid"></div><div class="e-recap-foot"></div></div>`;}
   const totalFor=(data,id,tutorialId)=>resultsFor(data,id,tutorialId).total;

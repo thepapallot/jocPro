@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **1 diciembre
+Referencia editorial vigente del proyecto. Última actualización: **2 diciembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -35,6 +35,20 @@ laboratorio; el grupo realiza su primera prueba de campo con el conjunto. El
 Simulacro familiariza con los controles y la Carga Final representa la puesta
 en marcha. No se inventan potencia, tecnología de generación ni umbrales de
 puntos para el encendido. Los resultados conservan el cálculo real.
+
+**Revisión editorial del 2 diciembre de 2026:** se retira «prueba de campo»
+como etiqueta de bienvenida, presentaciones de los retos, pantallas de juego,
+resumen y cierre. Usar frases que expliquen el momento: «Bienvenidos al equipo»,
+el nombre de cada reto, «Vuestro recorrido» y «Diez terminales. Un único equipo».
+No sustituirla por otro término técnico recurrente. **Implementado en los textos
+del frontend y los guiones actuales del cierre**, con equivalentes en catalán e
+inglés; la nueva locución sigue pendiente y la preparará el equipo en ElevenLabs.
+Por petición posterior del mismo día, se elimina también el rótulo «La prueba
+de campo» de la introducción inicial, en los tres idiomas y sin sustituirlo por
+otra etiqueta. **Implementado en la apertura.** Su guion, subtítulos, grabación,
+tiempos y demás elementos aprobados se conservan. Las menciones históricas de
+esta guía y los nombres de archivos de referencia no son rótulos que deban
+recuperarse.
 
 Cada persona recibe **un token propio**, que conserva hasta el final. Esta
 decisión sustituye editorialmente «por persona o pareja»; se aplica a las presentaciones y a las indicaciones del GM. La capacidad del

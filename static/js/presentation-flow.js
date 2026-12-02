@@ -450,7 +450,7 @@
     }
     flow.push(success);
   }
-  const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ESTÀ EN MARXA.','LA PIRÁMIDE<br>ESTÁ EN MARCHA.','THE PYRAMID<br>IS RUNNING.'),local('La prova de camp ha acabat.','La prueba de campo ha terminado.','The field test is complete.'),['cover','summary','score','thanks']);
+  const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ESTÀ EN MARXA.','LA PIRÁMIDE<br>ESTÁ EN MARCHA.','THE PYRAMID<br>IS RUNNING.'),local('Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.'),['cover','summary','score','thanks']);
   closing.completed=total;closing.previous=total-1;closing.total=total;closing.act=acts[2];closing.journey=journey;closing.puzzleOrder=[...order,finalId];
   closing.autoAdvanceMs=[window.PyramidClosing?.durationMs||42000,0,0,0];
   for(const lang of ['ca','es','eng']){
