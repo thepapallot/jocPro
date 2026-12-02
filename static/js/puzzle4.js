@@ -42,6 +42,7 @@
     let scoring = null;
     let elapsedAnchor = 0;
     let anchoredAt = Date.now();
+    let clockRunning = false;
     let hudFrozen = false;
     let shownClock = '';
     let shownPoints = '';
@@ -142,7 +143,7 @@
         const ordinals = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo'];
         const ordinal = tr('musicOrdinal' + position, ordinals[position - 1]);
         return recording
-            ? tr('storingSequence', `Pasad el token para registrar el ${ordinal} fragmento.`, {ordinal})
+            ? tr('storingSequence', `Pulsad el verde del terminal para registrar el ${ordinal} fragmento.`, {ordinal})
             : tr('waitingSample', `Buscad el ${ordinal} fragmento.`, {ordinal});
     }
 
@@ -406,6 +407,7 @@
     }
 
     function updateScoring(d) {
+        if (typeof d.clock_running === 'boolean') clockRunning = d.clock_running;
         if (Array.isArray(d.penalty_thresholds_seconds)) {
             scoring = {
                 maxPoints: d.max_points,
@@ -442,7 +444,7 @@
     // display moving between events.
     function renderClock() {
         if (!scoring || hudFrozen) return;
-        const elapsed = elapsedAnchor + (Date.now() - anchoredAt) / 1000;
+        const elapsed = elapsedAnchor + (clockRunning ? (Date.now() - anchoredAt) / 1000 : 0);
         const bands = scoring.thresholds.filter((threshold) => elapsed >= threshold).length;
         showHud(Math.max(0, Math.ceil(scoring.maxTime - elapsed)),
             Math.max(0, scoring.maxPoints - scoring.penalty * bands));
@@ -524,6 +526,8 @@
             showActionFeedback('action-white', tr('restarting', "Reiniciando"), 'action-white');
         } else if (d.play_mostra) {
             showActionFeedback('action-blue', tr('playingSong', "Escuchad el orden de los fragmentos."), 'action-blue');
+        } else if (d.registered_fragment && d.sequence_correct === undefined) {
+            showActionFeedback('action-green', tr('musicFragmentRegistered', 'Fragmento registrado.'), 'action-green');
         } else if (d.storing === true) {
             showActionFeedback('action-green', interactionHint(true), 'action-green');
         } else if (d.removed_last) {

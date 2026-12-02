@@ -314,6 +314,21 @@ test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3
   }
 });
 
+test('Music illustrates preview, direct registration and global blue and red actions',()=>{
+  const music=flow().find(s=>s.puzzleId===4&&s.kind==='puzzle');
+  const {PyramidBriefing}=briefingContext().window;
+  for(const lang of ['ca','es','eng']){
+    const markup=PyramidBriefing.markup(music,music.copy[lang],lang);
+    const cards=[...markup.matchAll(/<article\b[^>]*data-card="\d+"[^>]*>([\s\S]*?)<\/article>/g)].map(match=>match[1]);
+    assert.equal(cards.length,4);
+    assert.match(cards[0],/data-colour="blue"/);
+    assert.match(cards[1],/b-token.*b-terminal/);
+    assert.match(cards[2],/data-colour="green"/);
+    assert.doesNotMatch(cards[2],/b-token/);
+    assert.match(cards[3],/data-colour="red"/);
+  }
+});
+
 test('simultaneous connection uses four distinct illustrated cards in every language',()=>{
   const scene=flow().find(s=>s.puzzleId===12&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;

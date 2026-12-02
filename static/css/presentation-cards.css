@@ -92,8 +92,8 @@
 .p-stage .c-card-art > .b-symbol { width: 200px; height: 200px; border: 0; padding: 0; background: none; box-shadow: none; }
 .c-decisions { display: flex; align-items: center; justify-content: center; gap: 38px; }
 .c-decisions .b-press { width: 120px; height: 120px; font-size: 66px; }
-.c-briefing[data-puzzle="12"] .c-card-art { flex: 1; min-height: 0; height: auto; }
-.c-briefing[data-puzzle="12"] .c-card-copy { flex: none; min-height: 194px; }
+.c-briefing:is([data-puzzle="4"], [data-puzzle="12"]) .c-card-art { flex: 1; min-height: 0; height: auto; }
+.c-briefing:is([data-puzzle="4"], [data-puzzle="12"]) .c-card-copy { flex: none; min-height: 194px; }
 .c-sample-balls { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 .c-sample-balls .b-dot { width: 64px; height: 64px; }
 .c-team-talk { display: flex; justify-content: center; align-items: center; gap: 16px; }

@@ -14,6 +14,30 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-02 — Música: iniciar el reloj después de la muestra
+
+Tipo: `pendiente de revisar`. Continuación del cambio autorizado de Música.
+
+- `mqtt/puzzles/puzzle4.py`: el presupuesto común empieza al terminar la
+  muestra inicial; si hay segunda ronda, se pausa durante la transición y
+  se reanuda al terminar su muestra. Los umbrales de puntos usan ese mismo
+  tiempo de juego. El botón azul no pausa el reloj.
+- `static/js/puzzle4.js`: el HUD interpola el tiempo solo si el backend
+  indica `clock_running` en SSE o en la instantánea de estado.
+
+## 2026-12-02 — Música: registro directo con el botón verde
+
+Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.
+
+- `mqtt/puzzles/puzzle4.py`: `P4,3,<terminal>` registra inmediatamente el
+  fragmento de ese terminal. La lectura `P4,0,<terminal>` solo lo reproduce;
+  `P4,1,<terminal>` borra el último registro y `P4,4,<terminal>` reproduce la
+  canción, independientemente del terminal que originó esas dos pulsaciones.
+- Se conservan los topics, la validación de secuencias, las rondas y la
+  puntuación. SSE conserva `storing` y añade `registered_fragment` al registro.
+- Validar con hardware que el botón verde envía el identificador de su
+  terminal; el flujo anterior de dos mensajes ya no se usa.
+
 ## 2026-12-01 — Memory: sortear también los colores en cada reintento
 
 Tipo: `pendiente de revisar`. Cambio de backend autorizado por Olalla.
