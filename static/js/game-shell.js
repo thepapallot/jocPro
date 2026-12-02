@@ -35,7 +35,7 @@
       teamName.textContent=run.teamName;
       teamHeading.style.setProperty('--team-name-length',Array.from(run.teamName).length);
     }
-    teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown';
+    teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown'||(lastState?.kind==='closing'&&lastState.screen==='thanks');
   }
   async function synchronizeSession(){
     const response=await fetch('/test/session/active',{cache:'no-store'});

@@ -39,6 +39,7 @@
   const cinematicClosing=()=>window.PyramidClosing?.active(config,language);
   const summaryScreen=()=>config.kind==='closing'&&config.steps[step]==='summary';
   const scoreScreen=()=>config.kind==='closing'&&config.steps[step]==='score';
+  const photoScreen=()=>config.kind==='closing'&&config.steps[step]==='thanks';
   const narrationScreen=()=>!!config.autoAdvanceMs?.[step]&&!openingHeld;
   let teamName=run?.snapshot().teamName||'',checkingTeamName=false;
   const displayedTeamName=()=>config.steps[step]==='team-name-shown'?teamName:'';
@@ -246,7 +247,7 @@
       labels: text().stepLabels, kind: config.kind || 'puzzle',
       sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:c.kind==='success'?c.copy[language].name:c.copy[language].stepLabels[0]})),
       canNext: !waitingForTeamName() && (flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1),
-      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||text().notes[step]
+      note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen()||photoScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||text().notes[step]
     }, location.origin);
   }
   function render(preserveNarration=false) {
@@ -301,6 +302,11 @@
     if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
     if(summaryScreen())PyramidScore.mountSummary(section.querySelector('.e-recap'),sessionId,page?.tutorialId||11,[...(config.journey?.pre||[]),...(config.journey?.trivialId?[config.journey.trivialId]:[]),...(config.journey?.post||[]),config.journey?.finalId||6],language,updateControls);
     if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls,config.puzzleOrder);
+    if(photoScreen()){
+      const snapshot=run?.snapshot();
+      const name=snapshot?.sessionId===sessionId?snapshot?.teamName:'';
+      PyramidScore.mountPhoto(section.querySelector('.f-photo'),sessionId,page?.tutorialId||11,language,name,updateControls);
+    }
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.
       PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);

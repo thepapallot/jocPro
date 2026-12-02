@@ -982,8 +982,12 @@ disponibles. Repetir el recuento no concede puntos. Si no se puede recuperar el
 resultado, se muestra un aviso y se informa al GM, nunca un cero ficticio.
 
 El GM puede pausar el recuento, repetirlo seleccionando de nuevo el paso y
-avanzar a la foto cuando termine el aplauso. La foto conserva su composición
-y su acceso directo. Con movimiento reducido aparece el total exacto sin
+avanzar a la foto cuando termine el aplauso. La foto es una composición fija
+de celebración: nombre del equipo y total registrado en grande, con la moneda
+de puntos, la Pirámide iluminada según el progreso real y el logotipo ampliado
+de ADN Games en la esquina superior derecha, sin deformar el SVG.
+Conserva el acceso directo y no repite el recuento ni muestra clasificaciones.
+Con movimiento reducido aparece el total exacto sin
 recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.

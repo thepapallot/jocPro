@@ -64,6 +64,32 @@ test('leaving during a pending load cannot start an obsolete animation',async()=
  h.tick(5000);assert.equal(h.value.textContent,'—');
 });
 
+test('photo shows the saved team name and exact session points without a count-up',async()=>{
+ const data=result([[11,999],[4,85],[4,10],[6,90]]);
+ data.session.team_name='L’Equip del Llamp <3';
+ const h=setup(ok(data));
+ const name={textContent:'Equip de La Piràmide',style:{setProperty(){}}};
+ const nodes={'.f-photo-team':name,'.f-photo-total':h.value,'.f-photo-status':h.status};
+ h.root.querySelector=s=>nodes[s];
+ await h.api.mountPhoto(h.root,7,11,'ca','Nom anterior',()=>{});
+ assert.equal(name.textContent,data.session.team_name);
+ assert.equal(h.value.textContent,'185');
+ assert.equal(h.root.dataset.state,'complete');
+ h.tick(1000);assert.equal(h.value.textContent,'185');
+});
+
+test('photo keeps the current team name but never fabricates a score when loading fails',async()=>{
+ const h=setup(ok(result([[6,90]])));
+ const name={textContent:'',style:{setProperty(){}}};
+ const nodes={'.f-photo-team':name,'.f-photo-total':h.value,'.f-photo-status':h.status};
+ h.root.querySelector=s=>nodes[s];
+ await h.api.mountPhoto(h.root,8,11,'ca','Equip actual',()=>{});
+ assert.equal(name.textContent,'Equip actual');
+ assert.equal(h.value.textContent,'—');
+ assert.equal(h.root.dataset.state,'error');
+ assert.ok(h.status.textContent&&h.api.issue);
+});
+
 test('summary groups points by challenge, preserves route order and includes ties',()=>{
  const {api}=setup();
  const input=result([[11,999],[6,90],[4,null],[4,35],[4,55],[2,0],[9,40]]);

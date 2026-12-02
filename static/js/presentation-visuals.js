@@ -56,6 +56,7 @@
       if(c.kind==='opening')return window.PyramidOpening.markup(c,screen,lang);
       if(c.kind==='closing'&&screen==='summary')return PyramidScore.summaryMarkup(lang);
       if(c.kind==='closing'&&screen==='score')return PyramidScore.markup(lang);
+      if(c.kind==='closing'&&screen==='thanks')return PyramidClosing.photoMarkup(c,lang);
       if(window.PyramidClosing?.active(c,lang))return PyramidClosing.markup(c,screen,lang);
       if(screen.startsWith('elements-')&&c.elementsCopy)return PyramidBriefing.elements(c,lang);
       if(screen==='journey')return journey(c,lang);

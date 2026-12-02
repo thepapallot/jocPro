@@ -11,6 +11,28 @@
     ca:{brand:'LA PIRÀMIDE',on:'Està en marxa.',field:'Deu terminals. Un únic equip.',lab:'Al laboratori havíem provat<br>els deu terminals per separat.',team:'Avui heu treballat<br>amb tots alhora.',end:'Cada assaig us ha demanat<br>una manera diferent de col·laborar.',photo:'Aquesta és<br>la vostra empremta.'},
     eng:{brand:'THE PYRAMID',on:'It is running.',field:'Ten terminals. One team.',lab:'In the laboratory, we tested<br>its ten terminals separately.',team:'Today, you have worked<br>with all of them together.',end:'Each test called for<br>a different way of working together.',photo:'This is<br>your contribution.'}
   };
+  const photoCopy={
+    ca:{headline:'Aquest moment és vostre',team:'El vostre equip',points:'Punts totals',unnamed:'Equip de La Piràmide'},
+    es:{headline:'Este momento es vuestro',team:'Vuestro equipo',points:'Puntos totales',unnamed:'Equipo de La Pirámide'},
+    eng:{headline:'This moment is yours',team:'Your team',points:'Total points',unnamed:'Team Pyramid'}
+  };
+  function photoMarkup(c,lang){
+    const t=photoCopy[lang],progress=100*(c.completed||0)/(c.total||1);
+    return `<div class="f-photo" data-state="loading">
+      <header class="f-photo-header"><span>${copy[lang].brand}</span><img src="${asset('shared/branding/adn-games.svg')}" alt="ADN Games"></header>
+      <div class="f-photo-details">
+        <p class="f-photo-kicker">${t.headline}</p>
+        <p class="f-photo-label">${t.team}</p>
+        <h1 class="f-photo-team">${t.unnamed}</h1>
+        <div class="f-photo-result">
+          <img src="${asset('shared/gameplay/points-medallion.svg')}" alt="" width="122" height="122">
+          <div><p class="f-photo-label">${t.points}</p><p class="f-photo-total">—</p></div>
+        </div>
+        <p class="f-photo-status" role="status"></p>
+      </div>
+      <div class="f-photo-art" aria-hidden="true">${PyramidLogo.markup({progress,className:'f-photo-pyramid',bloom:.82})}</div>
+    </div>`;
+  }
   let language='es';
   const setLanguage=lang=>{language=Object.hasOwn(copy,lang)?lang:'eng';};
   function cuesFor(lang){const t=copy[lang];return [[10200,14200,t.on],[15000,19500,t.field],[21000,26500,t.lab],[27500,32000,t.team],[33500,41100,t.end]].map(([startMs,endMs,text])=>({startMs,endMs,text:text.replaceAll('<br>','\n')}));}
@@ -82,7 +104,7 @@
     root.querySelector('.o-subtitle').textContent=isPhoto?'':subtitleAt(ms);
     if(!paused){music().setVolume(isPhoto?.22:musicLevel(ms));syncEffect(isPhoto?durationMs:ms);}
   }
-  window.PyramidClosing={active:c=>c.kind==='closing',chargeMs,durationMs,durationFor:()=>durationMs,recording:()=>null,
+  window.PyramidClosing={active:c=>c.kind==='closing',chargeMs,durationMs,durationFor:()=>durationMs,recording:()=>null,photoMarkup,
     narration,narrationFor:lang=>cuesFor(lang).map(c=>c.text.replaceAll('\n',' ')).join(' '),subtitleAt,musicLevel,markup,update,sound,
     get issue(){return [musicIssue,audioIssue].filter(Boolean).join(' ');},
     stop(){score?.pause();effect?.pause();background?.resume().catch(()=>{});background=null;}
