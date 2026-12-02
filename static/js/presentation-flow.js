@@ -191,6 +191,10 @@
       ['Els segons de més i de menys se sumen a l’error de l’equip.'],
       ['Los segundos de más y de menos se suman al error del equipo.'],
       ['Seconds over and under the target both add to the team’s error.'])},
+    6:{copy:local(
+      ['Els llums s’aniran apagant de mica en mica.', 'Afanyeu-vos a mantenir-los encesos!'],
+      ['Las luces se irán apagando poco a poco.', '¡Daos prisa para mantenerlas encendidas!'],
+      ['The lights will go out little by little.', 'Act quickly to keep them lit!'])},
     8:{copy:local(
       ['Podeu introduir les formes en qualsevol ordre.'],
       ['Podéis introducir las formas en cualquier orden.'],

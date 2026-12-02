@@ -76,7 +76,7 @@
     color: #f8fdff;
 }
 .c-final-token-colour b { font: 900 68px/1 var(--a-display); text-shadow: 0 0 14px #000b; }
-.p-stage .j-blueprint.c-briefing .c-final-token-colour .b-token { width: 78px; height: 78px; }
+.p-stage .j-blueprint.c-briefing .c-final-token-colour .b-token { width: 115px; height: 115px; }
 .c-final-scan .b-arrow { flex: none; font-size: 30px; }
 .p-stage .j-blueprint.c-briefing .c-final-scan .b-token { width: 34%; }
 .c-final-scan .b-terminal-light { flex: 1; min-width: 0; height: 100%; }
