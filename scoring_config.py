@@ -25,10 +25,10 @@ SCORING_CONFIG = {
     },
     "puzzle4": {
         "max_points": 100,
-        "penalty_per_time_band": 10,
+        "penalty_per_time_band": 5,
         # Seconds from music start, shared by one or two rounds. Each reached
         # threshold subtracts one penalty (3:00 -> 90, 4:00 -> 80, ..., 8:00 -> 40).
-        "penalty_thresholds_seconds": [180, 240, 300, 360, 420, 480],
+        "penalty_thresholds_seconds": [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600],
         # Unsolved at 10:00 ends with exhaustion_points, not the last time band.
         "max_time_seconds": 600,
         "exhaustion_points": 0,

@@ -1089,22 +1089,23 @@ se adaptará a los demás puzzles al revisar sus presentaciones.
 Tras la Serpiente, revisión en castellano implementada con el formato del Simulacro:
 
 - Objetivo: «Completar la serpiente correspondiente a cada token».
-- Herramientas: token, terminal y símbolo como tres elementos independientes,
-  alineados a la misma altura y sin rótulos inferiores. El símbolo no se
-  superpone al terminal.
+- Paso 02: el terminal presenta en su cara frontal el símbolo cian y lila
+  del ejemplo, en lugar de la almohadilla. Los colores y el patrón se
+  mantienen; el símbolo también sigue visible en la serpiente del paso 01.
 - Acción: «Identificad vuestra serpiente → buscad los símbolos en el orden indicado
   → pasad el token por cada terminal». La secuencia permanece visible en el juego;
   no se pide memorizarla.
-- Atención: «Con la alarma, las serpientes se vuelven rojas. Buscad el mismo
-  símbolo con los colores invertidos».
+- Atención: «En algún momento sonará una alarma y la pantalla se volverá roja.
+  Cuando eso pase, buscad el mismo símbolo, pero con los colores invertidos».
 
 Atención es el cuarto paso obligatorio, en una ventana superpuesta sin cierre
 opcional. El GM puede retroceder y volver a mostrarlo; el inicio solo se habilita
 al llegar a ese paso. Ejemplo con los recursos reales `symbol_4.png` y
 `symbol_5.png`, versiones de colores invertidos, sin recolorear las imágenes.
 El ejemplo distingue «Símbolo en pantalla» de «Símbolo que debéis buscar».
-Durante la alarma, el tablero conserva los iconos originales y solo cambia la
-señal visual de las serpientes a rojo; la inversión debe resolverla el equipo.
+Mientras suena la alarma, el tablero muestra un fondo rojo intenso de borde a
+borde, sin parpadeos y sin teñir los iconos originales. La inversión de los
+colores debe resolverla el equipo.
 La correspondencia que valida el backend se conserva sin cambios.
 Las notas del GM acompañan cada paso. Atención está disponible en los tres idiomas.
 Verificación aislada a 1920 × 1080 y 1280 × 720: `output/serpiente-presentacion/`.
@@ -1212,12 +1213,13 @@ contenido de Atención.
 
 **Conexión Simultánea (Botones):**
 
-- Objetivo: «Pulsar tantos botones como aparezcan en pantalla antes de que se acabe
-  el tiempo».
-- Herramientas: botones de los terminales; panel frontal completo del mismo
-  recurso autorizado que usa el QUIZ, con sus seis colores originales.
-- Acción: «Contad las bolas → coordinad al equipo → pulsad el número exacto de
-  botones → mantenedlos pulsados durante 3 segundos».
+- Objetivo: «Pulsad todos los botones de la pantalla».
+- Cuatro pasos: «Contad las bolas de colores de la pantalla» (nueve bolas:
+  dos rojas, tres verdes y una de cada uno de los otros colores);
+  «Coordinad el equipo» (dos personas con bocadillos: verde–azul y
+  rojo–negro–azul); «Pulsad tantos botones de colores como bolas haya en
+  pantalla» (panel frontal de seis botones); «Mantened todos los botones
+  pulsados durante al menos 3 segundos» (cronómetro con «3 s» integrado en su esfera, sin panel).
 - Atención: «Cuando se acaba el tiempo, cambia el patrón de botones».
 
 **Código Sonoro (Música):**
@@ -1430,8 +1432,9 @@ la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
 
 - Cálculo: ejemplo de **100 → 97**, por respuesta incorrecta, repetida o fuera
   de tiempo.
-- Serpiente y Código Sonoro: **100 → 90** al llegar a tres minutos; se explica
-  el descuento de diez cada minuto.
+- Serpiente y Código Sonoro: **100 → 95** al llegar a 30 segundos; se pierden cinco puntos
+  cada 30 segundos. El resultado de 0 si se agotan los diez minutos se conserva
+  en las notas del GM, no en la pantalla de puntuación para el equipo.
 - Memoria y Pulso de Tiempo: **100 → 90** por intento fallido. Pulso vincula
   el fallo al margen de error común, no a cada segundo o respuesta individual.
 - Conexión Simultánea: **100 → 90** por cuenta atrás agotada.
@@ -1536,9 +1539,10 @@ primer reto del orden configurado, también si cambia el recorrido.
 
 Cada presentación termina con una pantalla de puntuación; la antigua franja
 del objetivo queda sustituida según la ampliación del 29 noviembre. Cálculo: 100 menos 3
-por respuesta incorrecta, repetida o fuera de tiempo. Serpiente y
-Código Sonoro: 100, menos 10 cada minuto desde los 3 minutos transcurridos,
-sin anunciar mínimos. Memoria y Pulso de Tiempo: 100 en
+por respuesta incorrecta, repetida o fuera de tiempo. Serpiente y Código
+Sonoro: 100, menos 5 cada 30 segundos; el resultado por tiempo agotado no se
+anuncia en la presentación.
+Memoria y Pulso de Tiempo: 100 en
 el primer intento, menos 10 por fallo. Conexión Simultánea:
 100 menos 10 por cuenta atrás agotada. Carga Final: 100 menos 10
 por reinicio de carga al apagarse los terminales. QUIZ: 10 por

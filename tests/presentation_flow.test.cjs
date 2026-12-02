@@ -314,12 +314,40 @@ test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3
   }
 });
 
+test('simultaneous connection uses four distinct illustrated cards in every language',()=>{
+  const scene=flow().find(s=>s.puzzleId===12&&s.kind==='puzzle');
+  const {PyramidBriefing}=briefingContext().window;
+  const objectives={ca:'Premeu tots els botons de la pantalla.',es:'Pulsad todos los botones de la pantalla.',eng:'Press all the buttons on the screen.'};
+  assert.deepEqual(scene.copy.es.cardActions,[
+    'Contad las bolas de colores de la pantalla',
+    'coordinad el equipo',
+    'pulsad tantos botones de colores como bolas haya en pantalla',
+    'mantened todos los botones pulsados durante al menos 3 segundos'
+  ]);
+  for(const lang of ['ca','es','eng']){
+    const markup=PyramidBriefing.markup(scene,scene.copy[lang],lang);
+    assert.equal(scene.copy[lang].objectiveTitle,objectives[lang]);
+    assert.ok(markup.includes(`<p>${objectives[lang]}</p>`));
+    const cards=[...markup.matchAll(/<article\b[^>]*data-card="\d+"[^>]*>([\s\S]*?)<\/article>/g)].map(match=>match[1]);
+    assert.equal(cards.length,4);
+    assert.deepEqual(scene.localizedSteps[lang].slice(-3),['card-4','attention','score']);
+    const colours=html=>Array.from(html.matchAll(/data-colour="([^"]+)"/g),match=>match[1]);
+    assert.deepEqual(colours(cards[0]).sort(),['black','blue','green','green','green','red','red','white','yellow']);
+    assert.deepEqual([...cards[1].matchAll(/class="c-team-bubble">([\s\S]*?)<\/div>/g)].map(match=>colours(match[1])),[['green','blue'],['red','black','blue']]);
+    assert.equal((cards[1].match(/<svg /g)||[]).length,2);
+    assert.match(cards[2],/buttons_panel_front\.png/);
+    assert.match(cards[3],/<svg class="c-hold"[\s\S]*<text [^>]+>3&#8239;s<\/text>[\s\S]*<\/svg>/);
+    assert.doesNotMatch(cards[3],/buttons_panel_front/);
+  }
+});
+
 test('snake briefing always includes the alarm warning before its final start step',()=>{
   const snake=flow().find(s=>s.puzzleId===2&&s.kind==='puzzle');
   assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention','score']);
   assert.equal(snake.copy.es.stepLabels.at(-2),'Atención');
-  assert.match(snake.copy.es.notes.at(-2),/alarma.*serpientes se vuelven rojas/);
-  assert.match(snake.copy.es.notes.at(-2),/colores invertidos/);
+  const warning='En algún momento sonará una alarma y la pantalla se volverá roja. Cuando eso pase, buscad el mismo símbolo, pero con los colores invertidos.';
+  assert.equal(snake.attentionCopy.es.text,warning);
+  assert.ok(snake.copy.es.notes.at(-2).includes(warning));
   assert.doesNotMatch(snake.copy.es.notes.join(' '),/memoriz/i);
   assert.equal(snake.attentionCopy.es.before,4);
   assert.equal(snake.attentionCopy.es.after,5);
@@ -330,6 +358,12 @@ test('snake briefing always includes the alarm warning before its final start st
   assert.match(markup,/symbol_4\.svg/);
   assert.match(markup,/symbol_5\.svg/);
   assert.doesNotMatch(markup,/symbol_3\.svg/);
+  for(const lang of ['ca','es','eng']){
+    const second=context.window.PyramidBriefing.markup(snake,snake.copy[lang],lang)
+      .match(/<article\b[^>]*data-card="2"[^>]*>([\s\S]*?)<\/article>/)[1];
+    assert.match(second,/b-terminal.*terminal_box_snake_symbol_4\.webp/);
+    assert.doesNotMatch(second,/<img class="b-symbol"/);
+  }
 });
 
 test('QUIZ keeps its journey and requires the answer-change warning before starting',()=>{
@@ -514,9 +548,9 @@ test('every scored briefing ends with a localized manual example matching its sc
       }
       const example=game.puzzleScore,id=game.puzzleId;
       assert.equal(example.from,id===3?10:100);
-      assert.equal(example.to,id===3?20:id===1?97:90);
+      assert.equal(example.to,id===3?20:id===1?97:[2,4].includes(id)?95:90);
       assert.equal(example.kind,id===3?'gain':'loss');
-      assert.equal(example.delta,id===3?20:id===1?3:10);
+      assert.equal(example.delta,id===3?20:id===1?3:[2,4].includes(id)?5:10);
       for(const lang of ['ca','es','eng']){
         assert.equal(game.localizedSteps[lang].at(-1),'score');
         assert.equal(game.copy[lang].notes.at(-1),example.copy[lang].note);
@@ -526,11 +560,13 @@ test('every scored briefing ends with a localized manual example matching its sc
         for(const key of ['rule','penalty','stake',...(id===3?['cue']:[])])assert.ok(markup.includes(example.copy[lang][key]));
         assert.doesNotMatch(markup,/undefined/);
         if([2,4].includes(id)){
-          assert.match(example.copy[lang].rule,/3/);
-          assert.match(example.copy[lang].penalty,/10/);
+          assert.match(example.copy[lang].rule,/\b30\b/);
+          assert.match(example.copy[lang].penalty,/\b5\b/);
+          assert.match(example.copy[lang].note,/\b10\b.*\b0\b/);
+          assert.doesNotMatch(markup,/\b0 (?:punts|puntos|points)\b/);
         }
-        assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b0 (?:punts|puntos|points)\b|40|mínim|minimum|below|down to/i);
-        assert.ok(!markup.includes('class="mscore-detail"'),'no scoring footer');
+        assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b40\b|mínim|minimum|below|down to/i);
+        assert.ok(!markup.includes('class="mscore-detail"'));
         if(id===3)assert.ok(markup.indexOf(example.copy[lang].cue)<markup.indexOf(example.copy[lang].penalty));
       }
     }
