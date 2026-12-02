@@ -136,7 +136,7 @@ def control_with_clock(data):
         puzzle._handle_validation(True)
         clock.advance(13)
     elif action == 'expire':
-        clock.advance(puzzle.max_time_seconds)
+        clock.advance(3 + puzzle.streak1_sample_duration + puzzle.max_time_seconds)
     elif action == 'other-puzzle':
         mqtt.current_puzzle_id = 3
     else:

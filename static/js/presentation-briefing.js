@@ -72,7 +72,7 @@
       case 4:return {
         screen:wave()+`<div class="b-song-slots">${[1,2,3].map(n=>`<span>${n}<i>♪</i></span>`).join('')}<b>…</b></div>`,
         tools:row(device(c,'token')+arrow+device(c,'terminal'))+label(text('Cada terminal conté un fragment','Cada terminal contiene un fragmento','Each terminal contains a fragment')),
-        interaction:`<div class="b-music-actions"><div><strong>♪</strong><span>${text('ESCOLTAR','ESCUCHAR','LISTEN')}</span><p>${text('Passeu el token','Pasad el token','Scan your token')}</p></div>${arrow}<div>${button('green','✓')}<span>${text('REGISTRAR','REGISTRAR','REGISTER')}</span><p>${text('Verd → token → següent fragment','Verde → token → siguiente fragmento','Green → token → next fragment')}</p></div></div>`,
+        interaction:`<div class="b-music-actions"><div><strong>♪</strong><span>${text('ESCOLTAR','ESCUCHAR','LISTEN')}</span><p>${text('Passeu el token','Pasad el token','Scan your token')}</p></div>${arrow}<div>${button('green','✓')}<span>${text('REGISTRAR','REGISTRAR','REGISTER')}</span><p>${text('Verd del terminal','Verde del terminal','Green on the terminal')}</p></div></div>`,
         rule:text('Exploreu els fragments abans de registrar-los en l’ordre de la cançó.','Explorad los fragmentos antes de registrarlos en el orden de la canción.','Explore the fragments before recording them in song order.')};
       case 6:return {
         screen:`<div class="b-energy-screen"><div class="b-energy-bars">${Array.from({length:7},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><strong>${text('FINS<br>AL FINAL','HASTA<br>EL FINAL','UNTIL<br>THE END')}</strong></div>`,
@@ -110,7 +110,7 @@
       <circle cx="110" cy="128" r="82" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="2"/>
       <text x="110" y="130" dominant-baseline="central" text-anchor="middle" fill="currentColor">3&#8239;s</text>
     </svg>`;
-    const register=`<div class="c-register">${button('green','✓')}${arrow}${pair()}</div>`;
+    const musicButton=(colour,icon)=>`<div class="c-decisions">${button(colour,icon)}</div>`;
     const screen=content=>`<div class="c-screen-art">${content}</div>`;
     const arts={
       11:[screen(g.screen),pair(),screen('<span class="c-wait-dots">…</span>')],
@@ -120,16 +120,16 @@
       3:[screen('<span class="c-question-mark">?</span>'),`<div class="c-decisions">${button('green','✓')}${button('red','×')}</div>`,panel()],
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,coordination,panel(),holdTimer],
-      4:[wave(),terminal(),register,pair()],
+      4:[musicButton('blue','♪'),pair(),musicButton('green','✓'),musicButton('red','↶')],
       6:[token('5'),finalTokenColour,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`,finalLit]
     };
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
       8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`],
-      5:[lit,clock,pair()],4:[pair(),register]
+      5:[lit,clock,pair()]
     };
-    return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:c.puzzleId===6?'':g.rule};
+    return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:[4,6].includes(c.puzzleId)?'':g.rule};
   }
   function cards(c,t,lang,g){
     const content=cardContent(c,t,lang,g);

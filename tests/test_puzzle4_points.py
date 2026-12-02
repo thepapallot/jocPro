@@ -60,7 +60,7 @@ class Puzzle4PointsIntegrationTests(unittest.TestCase):
         return self.queries.get_session_puzzles(self.session)[0]
 
     def test_first_success_saves_one_hundred_via_real_callback(self):
-        self.runtime.at(100)
+        self.runtime.at(29)
         self.runtime.submit()
         self.runtime.clock.advance(2)
         self.assertTrue(self.puzzle.solved)
@@ -77,18 +77,18 @@ class Puzzle4PointsIntegrationTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertIsNotNone(rows[0]['ended_at'])
         self.assertIsNone(rows[1]['ended_at'])
-        self.runtime.at(300)
+        self.runtime.at(349)
         self.runtime.submit()
         self.runtime.clock.advance(2)
         rows = self.queries.get_session_puzzles(self.session)
-        self.assertEqual([row['total_points'] for row in rows], [0, 70])
+        self.assertEqual([row['total_points'] for row in rows], [0, 50])
         self.assertTrue(all(row['ended_at'] for row in rows))
 
     def test_two_rounds_exhaustion_does_not_award_points_for_first_round(self):
         self.puzzle.set_second_round_enabled(True)
         self.runtime.at(100)
         self.runtime.submit()
-        self.runtime.at(600)
+        self.runtime.at(649)
         rows = self.queries.get_session_puzzles(self.session)
         self.assertEqual(len(rows), 2)
         self.assertEqual([row['total_points'] for row in rows], [0, 0])
@@ -102,7 +102,7 @@ class Puzzle4PointsIntegrationTests(unittest.TestCase):
         self.assertIsNone(self.saved()['ended_at'])
         self.assertEqual(self.client.active_puzzle_row_id, self.row)
         self.runtime.at(621)
-        self.assertEqual(self.saved()['total_points'], 40)
+        self.assertEqual(self.saved()['total_points'], 5)
         self.assertIsNotNone(self.saved()['ended_at'])
 
     def test_exhaustion_closes_row_with_zero_and_without_solved_event(self):
@@ -121,7 +121,7 @@ class Puzzle4PointsIntegrationTests(unittest.TestCase):
         state = self.puzzle.get_state()
         self.client.push_update(state)
         self.assertNotIn('total_points', state)
-        self.assertEqual(state['available_points'], 80)
+        self.assertEqual(state['available_points'], 60)
         self.assertEqual(self.saved()['total_points'], 0)
         self.assertIsNone(self.saved()['ended_at'])
         self.assertEqual(self.client.active_puzzle_row_id, self.row)
@@ -138,8 +138,8 @@ class Puzzle4PointsIntegrationTests(unittest.TestCase):
             self.runtime.submit()
             self.client.push_update({'puzzle_id': 4, 'puzzle_solved': True, 'total_points': 0})
             self.client.push_update(self.puzzle.get_state())
-            end.assert_called_once_with(self.row, total_points=80)
-        self.assertEqual(self.saved()['total_points'], 80)
+            end.assert_called_once_with(self.row, total_points=60)
+        self.assertEqual(self.saved()['total_points'], 60)
 
     def test_duplicate_exhaustion_persists_zero_once(self):
         with patch.object(self.writer, 'end_puzzle', wraps=self.writer.end_puzzle) as end:

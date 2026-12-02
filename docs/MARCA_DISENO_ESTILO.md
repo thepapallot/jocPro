@@ -1240,14 +1240,13 @@ contenido de Atención.
 
 - Objetivo: «Reconstruir y ordenar los fragmentos de la canción».
 - Herramientas: tokens y terminales.
-- Acción: «Escuchad la canción → identificad el fragmento → marcadlo → buscad el siguiente».
-
-Aclaración acordada e implementada el 9 octubre 2026 en las notas y ayudas del
-GM, en los tres idiomas: «marcadlo» significa pulsar el botón verde y después
-pasar el token por el terminal del fragmento elegido. Repetir el botón verde
-antes de registrar cada fragmento. Sin activar el registro, pasar el token solo
-reproduce el fragmento. La explicación breve de jugadores conserva sus cuatro
-pasos; el GM demuestra la diferencia entre escuchar y registrar.
+- La cuenta atrás arranca al terminar la muestra inicial. Si hay una segunda
+  ronda, conserva el tiempo restante y lo reanuda después de la nueva muestra.
+- Acción: el azul de cualquier terminal reproduce la canción completa;
+  acercar el token permite escuchar un fragmento sin registrarlo; el verde
+  registra directamente el fragmento de ese terminal; el rojo de cualquier
+  terminal borra el último registro. La presentación y las notas del GM
+  distinguen escuchar de registrar en los tres idiomas.
 
 **Carga Final (Energía):**
 
