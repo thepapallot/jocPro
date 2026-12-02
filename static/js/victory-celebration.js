@@ -1,10 +1,11 @@
 /* Shared victory visuals: caller supplies earned progress; never records a win. */
 (() => {
-  const CUES = Object.freeze({bricks:[1.05,1.49,1.93,2.37,2.81,3.25],climax:3.80,end:8.4});
+  const CUES = Object.freeze({bricks:[1.05,1.49,1.93,2.37,2.81,3.25],climax:3.80,titleFade:5.0,reward:5.55,end:8.4});
+  const coin='/static/images/shared/gameplay/points-medallion';
   const COPY = {
-    ca:{title:'HO HEU ACONSEGUIT!',progress:'REPTES SUPERATS'},
-    es:{title:'¡LO HABÉIS CONSEGUIDO!',progress:'RETOS SUPERADOS'},
-    en:{title:'YOU DID IT TOGETHER!',progress:'CHALLENGES COMPLETED'}
+    ca:{title:'HO HEU ACONSEGUIT!',progress:'REPTES SUPERATS',completed:'NIVELL SUPERAT!',earned:'Heu guanyat',points:'punts'},
+    es:{title:'¡LO HABÉIS CONSEGUIDO!',progress:'RETOS SUPERADOS',completed:'¡NIVEL SUPERADO!',earned:'Habéis ganado',points:'puntos'},
+    en:{title:'YOU DID IT TOGETHER!',progress:'CHALLENGES COMPLETED',completed:'LEVEL COMPLETED!',earned:'You earned',points:'points'}
   };
   const TITLES = {
     ca:{11:'EQUIP A PUNT!',2:'CAMÍ TROBAT!',1:'TOT QUADRA!',8:'MEMÒRIA D’EQUIP!',3:'SABEU MÉS JUNTS!',5:'HEU CLAVAT EL TEMPS!',12:'COORDINACIÓ PERFECTA!',4:'CODI DESXIFRAT!',6:'HO HEU ACONSEGUIT!',7:'PECES ENCAIXADES!',9:'TOT AL SEU LLOC!',10:'PATRÓ COMPLET!'},
@@ -31,9 +32,11 @@
     stage.classList.toggle('v-has-score',hasScore);
     if(earned){
       earned.hidden=!hasScore;
+      earned.setAttribute('aria-hidden','true');
       const value=hasScore?new Intl.NumberFormat(language==='eng'?'en-GB':language).format(earnedPoints):'';
-      earned.textContent=hasScore?(language==='ca'?`Heu guanyat ${value} punts`:language==='es'?`Habéis ganado ${value} puntos`:`You earned ${value} points`):'';
+      earned.innerHTML=hasScore?`<span class="v-reward-label">${copy.earned}</span> <img class="v-reward-coin" src="${coin}${reduced?'.svg':'-spin.gif'}" width="200" height="200" alt=""><strong class="v-reward-value"${value.length>4?` style="--v-value-size:${Math.floor(840/value.length)}px"`:''}>${value}</strong> <span class="v-reward-unit">${copy.points}</span>`:'';
     }
+    const rewardValue=earned?.querySelector('.v-reward-value');
     const hero=stage.querySelector('.v-hero');
     hero.innerHTML=PyramidLogo.markup({progress:before,cyan:'#79ccfb',pink:'#bc9cef','progress-color':'#71e7db',bloom:.28});
     const svg=hero.querySelector('svg');
@@ -86,22 +89,36 @@
       }
       ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     }
-    let lastTitle='';
+    let lastTitle='',rewardVisible;
     function render(t) {
       t=Math.max(0,t);
       stage.dataset.time=t.toFixed(3);
       stage.dataset.phase=t>=8?'hold':t>=CUES.climax?'victory':'build';
       const settled=t>=CUES.climax;
-      const showTitle=t>=CUES.climax&&t<7.7;
-      const text=showTitle?titleFor(practice?11:puzzleId,language):'';
+      const showTitle=t>=CUES.climax&&t<(hasScore?CUES.reward:7.7);
+      const text=showTitle?(hasScore?copy.completed:titleFor(practice?11:puzzleId,language)):'';
       if(text!==lastTitle){title.textContent=text;lastTitle=text;}
       title.setAttribute('aria-hidden',String(!showTitle));
-      stage.style.setProperty('--v-title',reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-smooth((t-7.05)/.65)));
+      const fade=hasScore?smooth((t-CUES.titleFade)/(CUES.reward-CUES.titleFade)):smooth((t-7.05)/.65);
+      stage.style.setProperty('--v-title',reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade));
       stage.style.setProperty('--v-progress',reduced?1:smooth((t-4.25)/.6));
+      if(hasScore&&earned){
+        const age=t-CUES.reward;
+        const visible=age>=0;
+        if(visible!==rewardVisible){earned.setAttribute('aria-hidden',String(!visible));rewardVisible=visible;}
+        const entry=smooth(age/.36);
+        earned.style.opacity=reduced?Number(visible):entry;
+        const rise=smooth((age-.08)/.42);
+        const pop=.72+.28*rise+.09*Math.sin(Math.PI*smooth((age-.08)/.7));
+        rewardValue.style.transform=reduced?'none':`translateY(${(1-rise)*46}px) scale(${pop})`;
+        rewardValue.style.opacity=reduced?1:rise;
+      }
       stage.style.setProperty('--v-light',reduced?.6:.28+.4*smooth(t/.8)+.25*Math.exp(-Math.max(0,t-CUES.climax)*2)*(settled?1:0));
       hero.style.opacity=reduced?1:smooth(t/.35);
       const kick=settled?Math.sin(Math.min(1,(t-CUES.climax)/.8)*Math.PI)*.018:0;
-      hero.style.transform=reduced?'none':`scale(${.96+.04*smooth(t/.85)+kick})`;
+      const shift=hasScore?(reduced?Number(t>=CUES.reward):smooth((t-CUES.reward)/.65)):0;
+      stage.style.setProperty('--v-hero-shift',`calc(${shift} * var(--v-reward-travel,430px))`);
+      hero.style.transform=`translateX(var(--v-hero-shift)) scale(${(reduced?1:.96+.04*smooth(t/.85)+kick)-shift*.17})`;
       title.style.transform=reduced?'none':`translateY(${(1-smooth((t-CUES.climax)/.4))*25}px)`;
       const waveAge=t-CUES.climax;
       wave.style.opacity=!reduced&&waveAge>=0?(1-smooth(waveAge/1.25))*.55:0;

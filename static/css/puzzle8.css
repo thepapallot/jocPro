@@ -19,50 +19,9 @@
 }
 
 #p8-grid-wrap[hidden],
-#p8-exhausted-screen[hidden],
 #p8-retry-screen[hidden],
 #p8-instruction[data-phase='retry'] #p8-countdown {
     display: none;
-}
-
-#p8-exhausted-screen {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 22px;
-    padding: 50px;
-    text-align: center;
-    color: #F3EEE4;
-}
-
-.p8-exhausted-mark {
-    color: #EDB970;
-    font-size: 120px;
-    line-height: 1.2;
-}
-
-#p8-exhausted-title {
-    margin: 0;
-    color: #EDB970;
-    font-family: ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
-    font-size: 104px;
-    line-height: 1.4;
-    letter-spacing: 0.04em;
-}
-
-#p8-exhausted-score {
-    margin: 0;
-    font-size: 48px;
-    line-height: 1.2;
-}
-
-.p8-exhausted-next {
-    margin: 20px 0 0;
-    color: #A8BBC5;
-    font-size: 36px;
-    line-height: 1.2;
 }
 
 

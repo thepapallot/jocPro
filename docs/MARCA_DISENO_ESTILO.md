@@ -1184,6 +1184,8 @@ contenido de Atención.
   resoluciones: `output/sumas-token/`, sin MQTT ni hardware.
 - Acción: «Identificad el número de vuestro token → buscad el número que
   complete una de las sumas de la pantalla. → acercad el token al terminal».
+  El segundo paso destaca «Buscad en los terminales…» en grande, con la
+  instrucción completa debajo.
   El tercer paso muestra «13 + 5» encima de los iconos del token y del terminal.
 - La pantalla de puntuación indica: «Perderéis 3 puntos y la ronda se reiniciará».
   En el tablero, se amplía el indicador de puntos disponibles y se elimina
@@ -1538,12 +1540,23 @@ pregunta correcta, 20 en cada sexta pregunta; los errores no restan. Su
 indicador se llama «Puntos ganados», para distinguirlo de «Puntos en juego».
 
 Las celebraciones muestran «Habéis ganado N puntos» con el valor confirmado
-por el resultado, incluido 0. No sustituyen un resultado ausente por los puntos
+por el resultado, incluido 0. Primero aparece «¡Nivel superado!» en el
+centro de la pantalla. Al desaparecer el título, la cifra entra con un
+rebote a la izquierda, centrada en altura y sin
+recuadro, junto al GIF de la moneda oficial girando. La pirámide queda a la
+derecha. Con movimiento reducido se conserva la secuencia, sin animar la
+cifra ni la moneda.
+No se sustituye un resultado ausente por los puntos
 en juego ni por un cero supuesto. La práctica y las previsualizaciones sin
 resultado no muestran un premio numérico. Repetir o cambiar de idioma conserva
 el resultado sin escribir puntuaciones. Carga Final mantiene su desenlace;
 el recuento final muestra además los puntos de su último registro en la sesión.
-Los cierres por tiempo o intentos agotados conservan su mensaje de 0 puntos.
+Los finales por tiempo agotado (Serpiente y Código Sonoro) o por intentos
+agotados (Memoria y Pulso de Tiempo) muestran la misma pantalla roja a
+pantalla completa, con una cruz y el título correspondiente, «0 puntos» y
+una entrada animada sin destellos. Con movimiento reducido aparece estática.
+Se muestra al menos tres segundos y respeta la autorización de avance de
+cada prueba. No aparece en reinicios de ronda ni cuenta como victoria.
 
 Incluye catalán, castellano e inglés. Se reutiliza la moneda autorizada de
 `static/images/shared/gameplay/points-medallion.svg`. Las reglas de backend

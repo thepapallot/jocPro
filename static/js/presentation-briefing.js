@@ -118,14 +118,17 @@
   }
   function cards(c,t,lang,g){
     const content=cardContent(c,t,lang,g);
-    const instruction=txt=>{
+    const instruction=(txt,i)=>{
       const words=txt.charAt(0).toUpperCase()+txt.slice(1);
-      return words.replace(/^(\S+)\s+/, '<strong>$1</strong><br> ');
+      if(c.puzzleId===1&&i===1&&lang!=='eng'){
+        return `<h2><strong>${L(lang,'Busqueu als terminals…','Buscad en los terminales…')}</strong></h2><p class="c-card-detail">${words}</p>`;
+      }
+      return `<h2>${words.replace(/^(\S+)\s+/, '<strong>$1</strong><br> ')}</h2>`;
     };
     const actionCards=content.actions.map((txt,i)=>`<article class="c-card" data-card="${i+1}" aria-hidden="true" inert>
       <div class="c-card-number"><b>${String(i+1).padStart(2,'0')}</b><span>${L(lang,'PAS','PASO','STEP')}</span></div>
       <div class="c-card-art"${c.puzzleId===1&&i===2?'':' aria-hidden="true"'}>${content.arts[i]}</div>
-      <div class="c-card-copy"><h2>${instruction(txt)}</h2></div>
+      <div class="c-card-copy">${instruction(txt,i)}</div>
     </article>`).join('');
     return `<div class="j-blueprint c-briefing${content.rule?' c-with-rule':''}" data-reveal="0" data-puzzle="${c.puzzleId}" data-sequence="cards">
       <div class="b-heading c-heading"><h1>${t.name}</h1><div class="c-brand">${PyramidLogo.markup({progress:100*(c.completed||0)/(c.total||1),bloom:.18})}<span>${t.brand}</span></div></div>

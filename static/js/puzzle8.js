@@ -15,7 +15,6 @@
     const retryScreen = document.getElementById('p8-retry-screen');
     const gridWrap = document.getElementById('p8-grid-wrap');
     const retryCountdownValue = document.getElementById('p8-retry-countdown-value');
-    const exhaustedScreen = document.getElementById('p8-exhausted-screen');
     const pointsValue = document.getElementById('p8-points-value');
     let symbolsOrder = [];
     let solved = false;
@@ -23,7 +22,6 @@
     let countdownPhase = null;
     let confirmedBoxes = new Set();
     let confirmedEntries = {};
-    let leaving = false;
     let attempt = 1;
     let maxAttempts = 10;
     let availablePoints = null;
@@ -87,7 +85,8 @@
         grid.dataset.phase = phase;
         instruction.dataset.phase = phase;
         retryScreen.hidden = phase !== 'retry';
-        exhaustedScreen.hidden = phase !== 'exhausted';
+        if (phase === 'exhausted') window.PyramidLevelExhaustion.show();
+        else window.PyramidLevelExhaustion.hide();
         gridWrap.hidden = ['retry', 'exhausted'].includes(phase);
         const [title, detail] = instructions[phase] || instructions.idle;
         instructionTitle.textContent = title;
@@ -189,16 +188,6 @@
         document.getElementById('p8-solved-banner')?.classList.remove('hidden');
     }
 
-    function advanceAfterExhaustion() {
-        const nextId = window.NEXT_PUZZLE_ID ?? window.PYRAMID_GAME?.finalId;
-        if (leaving || !Number.isInteger(nextId)) return;
-        const path = '/presentacio/' + nextId;
-        const language = window.PyramidLanguage?.current?.() || window.PYRAMID_GAME?.language || 'es';
-        const url = window.PyramidLanguage?.path?.(path, language) || path + '?lang=' + encodeURIComponent(language);
-        leaving = true;
-        window.location.assign(url);
-    }
-
     function handleUpdate(data) {
         if (window.PyramidLevelVictory?.active) return;
         if (!data || data.puzzle_id !== 8) return;
@@ -218,7 +207,7 @@
             stopCountdown();
             setPhase('exhausted');
             document.getElementById('p8-solved-banner')?.classList.add('hidden');
-            if (data.auto_advance) advanceAfterExhaustion();
+            if (data.auto_advance) window.PyramidLevelExhaustion.advance();
             return;
         }
 
