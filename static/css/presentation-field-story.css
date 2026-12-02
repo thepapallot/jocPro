@@ -59,18 +59,30 @@
 .e-final-adn{position:absolute;left:112px;bottom:130px;width:280px;height:100px;object-fit:contain}
 .e-finale:not([data-shot="photo"]) .e-final-adn{display:none}
 .e-light-on{opacity:var(--bulb-light,0)}
-.e-recap{position:absolute;inset:0;background:#101012;padding:95px 112px 65px;color:#f3eee4}
-.e-recap h1{font:700 76px/1.1 var(--a-display,Arial);margin:0 0 15px}
-.e-recap-intro,.e-recap-status{font:400 25px/1.4 var(--a-text,Arial);color:#a8bbc5;margin:0 0 26px}
-.e-recap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
-.e-recap-row{display:flex;align-items:center;gap:20px;padding:22px 26px;min-height:145px;border:1px solid #ffffff20;background:#191c23;border-radius:12px}
-.e-recap-row h2{font:700 36px/1.1 var(--a-display,Arial);margin:0 0 10px}
-.e-recap-row p{font:400 21px/1.35 var(--a-text,Arial);color:#bac1cb;margin:0}
-.e-recap-points{margin-left:auto;text-align:right;font:700 53px/1.1 var(--a-display,Arial);color:#71e7db;flex-shrink:0}
-.e-recap-points small{display:block;font:400 15px Arial;color:#a8bbc5}
-.e-recap-foot{display:flex;justify-content:space-between;margin-top:24px;font:400 22px var(--a-text,Arial)}
-.e-recap-pages button{color:#f3eee4;background:#22262d;border:1px solid #6b7180;border-radius:6px;padding:8px 18px;font:inherit;cursor:pointer}
-.e-recap-pages[hidden]{display:none}
+.e-recap{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 75% 0,#bc9cef12,transparent 55%),#101012;padding:65px 100px 64px;color:#f3eee4}
+.e-recap h1{font:700 80px/1.1 var(--a-display,Arial);margin:0 0 10px}
+.e-recap-intro,.e-recap-status{font:400 27px/1.4 var(--a-text,Arial);color:#bac1cb;margin:0 0 28px}
+.e-recap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:22px;flex:1;min-height:0}
+.e-recap-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:0;position:relative;padding:14px 18px 22px;border:1px solid #ffffff18;background:linear-gradient(150deg,#252831,#17191f 75%);border-radius:18px;box-shadow:inset 0 1px #fff1}
+.e-recap-art{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%;margin-bottom:6px;overflow:hidden}
+.e-recap-art>img,.e-recap-art>svg{width:100%;height:100%;max-height:210px;object-fit:contain}
+.e-recap-row h2{display:flex;align-items:center;justify-content:center;flex:none;min-height:76px;text-align:center;text-wrap:balance;font:700 36px/1.04 var(--a-display,Arial);margin:0;max-width:100%}
+.e-recap-points{display:flex;align-items:baseline;justify-content:center;gap:12px;width:100%;flex-wrap:wrap;font:700 68px/1.05 var(--a-display,Arial);font-variant-numeric:tabular-nums;color:#71e7db}
+.e-recap-points small{font:400 19px/1.25 var(--a-text,Arial);color:#bac1cb;max-width:210px}
+.e-recap-art .r-memory-sum{font:700 88px/1 var(--a-display,Arial);color:#f3eee4;letter-spacing:-.03em}
+.e-recap-art .r-snake{display:flex;align-items:center;gap:5px;width:100%;justify-content:center}
+.e-recap-art .r-snake b{display:grid;place-items:center;width:53px;height:53px;flex:none;border:2px solid #96a9b8;border-radius:12px;font:700 38px var(--a-display,Arial);background:#282b35}
+.e-recap-art .r-snake img{width:calc((100% - 78px)/5);height:auto}
+.e-recap-art .r-waves{display:flex;gap:13px;width:94%;align-items:center;justify-content:center}
+.e-recap-art .r-fragment{display:flex;gap:4px;align-items:center;height:105px;flex:1;justify-content:center}
+.e-recap-art .r-fragment i{width:6px;border-radius:5px;background:#79ccfb}
+.e-recap-art .r-fragment:nth-child(2) i{background:#bc9cef}
+.e-recap-art .r-fragment:nth-child(3) i{background:#71e7db}
+.e-recap[data-dense=true] .e-recap-row{padding:10px 15px 14px}
+.e-recap[data-dense=true] .e-recap-row h2{font-size:30px;min-height:62px}
+.e-recap[data-dense=true] .e-recap-art>img,.e-recap[data-dense=true] .e-recap-art>svg{max-height:120px}
+.e-recap[data-dense=true] .r-memory-sum{font-size:66px}
+.e-recap[data-dense=true] .r-fragment{height:65px}
 .b-title-card.e-entry .b-title-copy{left:112px;right:auto;top:310px;width:980px;text-align:left}
 .b-title-card.e-entry .b-title-copy h1{font-size:118px;line-height:1.04}
 .e-entry-art{position:absolute;right:80px;top:215px;width:680px;height:650px;object-fit:contain}
@@ -81,7 +93,3 @@
 @media(prefers-reduced-motion:reduce){.e-cinema *{animation:none!important;transition:none!important}}
 /* Lighting is driven by the film clock so pause and seeking are exact. */
 .e-finale .pyramid-token .brick .progress-fill{transition:none}
-.e-recap-grid[style*="repeat(3"] .e-recap-row{padding:18px;gap:12px}
-.e-recap-grid[style*="repeat(3"] h2{font-size:30px}
-.e-recap-grid[style*="repeat(3"] .e-recap-points{font-size:44px}
-.e-recap-points small{max-width:145px;line-height:1.35;white-space:normal}

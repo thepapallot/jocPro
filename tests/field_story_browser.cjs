@@ -69,7 +69,7 @@ async function audit(label,selector){
     await until(`document.getElementById('game-shell-frame').contentWindow.document.querySelector('.e-recap')?.dataset.state==='complete'`);
     await audit(`summary-${language}-${width}`,'.e-recap');await shot(`summary-${language}-${width}`);
     assert.equal(await inside('w.document.querySelectorAll(".e-recap-row").length'),8);
-    assert.match(await inside('w.document.querySelector(".e-recap-foot").textContent'),/749/);
+    assert.equal(await inside('!!w.document.querySelector(".e-recap-foot")'),false);
     await inside(`w.postMessage({type:'pyramid-presentation-command',action:'step',value:2},location.origin)`);
     await until(`document.getElementById('game-shell-frame').contentWindow.document.querySelector('.f-score')?.dataset.state==='complete'`);
     await audit(`score-${language}-${width}`,'.f-score');

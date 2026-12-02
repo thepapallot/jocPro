@@ -79,12 +79,12 @@
   const timing=()=>recording?.beats[config.steps[step]];
   function pauseNarration(){playRequest++;narration?.pause();stage.dataset.narrationWaiting='false';}
   function prepareNarration(preserve){
-    const profile=config.kind==='opening'?window.PyramidOpeningStory.recording(language,config.journey):cinematicClosing()?PyramidClosing.recording(language):null;
+    const profile=config.kind==='opening'?window.PyramidOpeningStory.recording(language,config.journey):cinematicClosing()?PyramidClosing.recording(language,config):null;
     narrationBlocked=false;narrationIssue='';stage.querySelector('.o-audio-retry')?.remove();
     if(profile!==recording){
       pauseNarration();recording=profile;
       if(profile){
-        narration=new Audio(profile.src);narration.preload='auto';
+        narration=new Audio(profile.src);narration.preload='auto';narration.volume=profile.volume??1;
         const audio=narration;
         audio.addEventListener('waiting',()=>{if(audio===narration&&recording&&!autoPaused)stage.dataset.narrationWaiting='true';});
         audio.addEventListener('playing',()=>{if(audio===narration)stage.dataset.narrationWaiting='false';});
@@ -254,7 +254,7 @@
     window.PyramidScore?.stop();
     stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));
     restoreProgress();
-    if(config.kind==='closing')config.autoAdvanceMs=[cinematicClosing()?PyramidClosing.durationFor(language):11000,0,0,0];
+    if(config.kind==='closing')config.autoAdvanceMs=[cinematicClosing()?PyramidClosing.durationFor(language,config):11000,0,0,0];
     document.title=text().name;
     document.getElementById('p-viewport')?.setAttribute('aria-label', {ca:'Pantalla compartida dels jugadors',es:'Pantalla compartida de los jugadores',eng:'Shared player screen'}[language]);
     stage.hidden = false;

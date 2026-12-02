@@ -456,13 +456,13 @@
   }
   const closing=scene('closing','closing',local('LA PIRÀMIDE<br>ESTÀ EN MARXA.','LA PIRÁMIDE<br>ESTÁ EN MARCHA.','THE PYRAMID<br>IS RUNNING.'),local('Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.'),['cover','summary','score','thanks']);
   closing.completed=total;closing.previous=total-1;closing.total=total;closing.act=acts[2];closing.journey=journey;closing.puzzleOrder=[...order,finalId];
-  closing.autoAdvanceMs=[window.PyramidClosing?.durationMs||42000,0,0,0];
+  closing.autoAdvanceMs=[window.PyramidClosing?.durationFor('es',closing)||50000,0,0,0];
   for(const lang of ['ca','es','eng']){
     const t=closing.copy[lang];
     t.stepLabels=local(['La posada en marxa','Resum dels assaigs','Puntuació final','Foto d’equip'],['La puesta en marcha','Resumen de los ensayos','Puntuación final','Foto de equipo'],['Starting the prototype','Test results','Final score','Team photo'])[lang];
     t.notes=[
-      local('Tancament automàtic amb música i subtítols. La nova locució està pendent de gravació. Guió: ','Cierre automático con música y subtítulos. La nueva locución está pendiente de grabación. Guion: ','Automatic finale with music and subtitles. The new voice recording is pending. Script: ')[lang]+(window.PyramidClosing?.narrationFor(lang)||''),
-      local('Resultats registrats, sense el Simulacre. Les frases descriuen accions de col·laboració, no habilitats mesurades. Avança per mostrar el total.','Resultados registrados, sin el Simulacro. Las frases describen acciones de colaboración, no habilidades medidas. Avanza para mostrar el total.','Recorded results, excluding practice. The phrases describe collaborative actions, not measured skills. Continue to show the total.')[lang],
+      (window.PyramidClosing?.recording(lang,closing)?'Cierre sincronizado con la locución castellana aportada por el equipo. Diez segundos de carga antes de la voz. Guion: ':local('Tancament amb música i subtítols. No hi ha una locució disponible per a aquest idioma i recorregut. Guió: ','Cierre con música y subtítulos. No hay una locución disponible para este idioma y recorrido. Guion: ','Finale with music and subtitles. No voice recording is available for this language and route. Script: ')[lang])+(window.PyramidClosing?.narrationFor(lang,closing)||''),
+      local('Resultats registrats, sense el Simulacre. Cada assaig mostra la seva imatge i els seus punts. El total només apareix quan avances a Puntuació final.','Resultados registrados, sin el Simulacro. Cada ensayo muestra su imagen y sus puntos. El total solo aparece cuando avanzas a Puntuación final.','Recorded results, excluding practice. Each test shows its image and points. The total only appears when you advance to Final score.')[lang],
       local('Recompte dels punts registrats. Repetir no suma punts. Avança per mostrar la foto.','Recuento de los puntos registrados. Repetir no suma puntos. Avanza para mostrar la foto.','Counts the recorded points. Replaying does not add points. Continue to the photo.')[lang],
       local('Composició estable per al record de l’equip. Sense classificació.','Composición estable para el recuerdo del equipo. Sin clasificación.','A steady screen for the team photo. No ranking.')[lang]
     ];

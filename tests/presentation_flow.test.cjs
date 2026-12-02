@@ -32,7 +32,7 @@ test('the journey has a manual lobby, compact briefings and a final earned summi
   assert.equal(games.at(-1).completed,7);
   assert.equal(scenes.at(-1).completed,8);
   assert.deepEqual(scenes.at(-1).steps,['cover','summary','score','thanks']);
-  assert.deepEqual(scenes.at(-1).autoAdvanceMs,[42000,0,0,0]);
+  assert.deepEqual(scenes.at(-1).autoAdvanceMs,[50000,0,0,0]);
   for(const game of games)for(const lang of ['ca','es','eng']){
     assert.equal(game.copy[lang].stepLabels.length,game.localizedSteps[lang].length);
     assert.equal(game.copy[lang].notes.length,game.localizedSteps[lang].length);
