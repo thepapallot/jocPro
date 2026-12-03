@@ -14,7 +14,12 @@ from presentation_fixture import create_runtime
 
 SETUP = """
 window.EventSource = class { constructor() { window.sumStream = this; } };
-window.Audio = class { play() { return Promise.resolve(); } pause() {} };
+window.previewAudioPlays = [];
+window.Audio = class {
+    constructor(src) { this.src = src; }
+    play() { window.previewAudioPlays.push({src:this.src, at:clock}); return Promise.resolve(); }
+    pause() {}
+};
 window.previewRequests = [];
 window.fetch = url => {
     window.previewRequests.push(url);
@@ -58,30 +63,63 @@ document.addEventListener('DOMContentLoaded', async () => {
     const danger = () => document.body.classList.contains('p1-danger-state');
     const message = () => document.getElementById('objective-message').textContent;
     const completed = () => document.querySelectorAll('.op.correct').length;
+    const alarms = () => window.previewAudioPlays.filter(e => e.src.endsWith('/incorrecte.wav'));
+    const feedback = document.getElementById('p1-error-feedback');
+    const next = () => document.getElementById('p1-error-next').textContent;
+    test('timer label removed', !document.querySelector('.p1-timer-caption'));
     start();
     window.advance(3000);
     duplicate(false);
     test('nonblocking error visible', danger() && message().length > 0);
     test('solved tile preserved', completed() === 1);
+    test('nonblocking feedback does not announce a restart', !feedback.hidden && !document.body.classList.contains('p1-error-hold') && feedback.dataset.phase === 'error');
     window.advance(5000);
+    test('nonblocking error sounds three times', alarms().length === 3);
     test('clock continues without reset', timer() === '00:37');
     test('feedback clears without recovery event', !danger() && message() === '');
     test('board still preserved', completed() === 1 && document.querySelectorAll('.op').length === 4);
     const bounds = document.getElementById('puzzle-container').getBoundingClientRect();
     test('board fits viewport', bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.top >= 0 && bounds.bottom <= innerHeight + 1);
+    window.previewAudioPlays = [];
     duplicate(false);
     window.advance(1000);
     push({solved:{result:8,text:'4 + 4 = 8'}});
     test('new valid sum accepted during feedback', completed() === 2 && !danger());
     window.advance(4000);
     test('old error does not return', !danger() && message() === '');
+    test('valid answer cancels remaining alarm', alarms().length === 2);
     start();
+    window.previewAudioPlays = [];
     duplicate(true);
-    window.advance(5000);
+    test('reset error is prominent', !feedback.hidden && document.body.classList.contains('p1-error-hold'));
+    const errorBounds = feedback.getBoundingClientRect();
+    test('error content fits', feedback.scrollHeight <= feedback.clientHeight + 1 && errorBounds.left >= 0 && errorBounds.right <= innerWidth && errorBounds.top >= 0 && errorBounds.bottom <= innerHeight);
+    window.advance(2999);
+    test('error holds for three seconds', feedback.dataset.phase === 'error');
+    const pulses = alarms();
+    test('three separated alarm pulses', pulses.length === 3 && pulses[1].at-pulses[0].at === 1000 && pulses[2].at-pulses[1].at === 1000);
+    window.advance(1);
+    test('two second preparation', feedback.dataset.phase === 'prepare' && next().endsWith('2'));
+    window.advance(1000);
+    test('one second preparation', next().endsWith('1'));
+    window.advance(1000);
+    test('preparation has no further error pulses', alarms().length === 3);
+    test('waits for authoritative restart', !feedback.hidden && timer() === '00:45');
+    push({operations:board});
+    window.advance(2000);
+    test('board update cannot dismiss error hold', !feedback.hidden && timer() === '00:45');
     test('resetting error still pauses clock', timer() === '00:45');
     start();
-    test('restart clears danger', !danger());
+    duplicate(true);
+    const beforeRestart = alarms().length;
+    window.advance(500);
+    start();
+    window.advance(2500);
+    test('restart cancels pending alarm pulses', alarms().length === beforeRestart);
+    start();
+    test('restart clears danger', !danger() && feedback.hidden);
     window.advance(44000);
+    window.previewAudioPlays = [];
     duplicate(false);
     window.advance(1000);
     const timeoutMessage = message();
@@ -89,10 +127,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     test('timeout visible', timer() === '00:00' && danger() && timeoutMessage.length > 0);
     window.advance(5000);
     test('stale feedback never clears timeout', danger() && message() === timeoutMessage);
+    test('timeout uses three pulses and cancels previous alarm', alarms().length === 4);
     start();
+    window.previewAudioPlays = [];
+    duplicate(true);
+    window.dispatchEvent(new Event('pagehide'));
+    window.advance(3000);
+    test('leaving page cancels alarms', alarms().length === 1);
+    start();
+    window.previewAudioPlays = [];
     duplicate(false);
     push({puzzle_solved:true});
     window.advance(6000);
+    test('completion cancels remaining alarms', alarms().length === 1);
     test('final completion stops clock', window.PyramidLevelVictory.active && timer() === '00:45');
     document.body.dataset.sumChecks = JSON.stringify(checks);
 });
@@ -131,7 +178,7 @@ class Puzzle1FeedbackTests(unittest.TestCase):
                 with self.subTest(width=width, height=height, language=language):
                     result = subprocess.run([
                         'google-chrome', '--headless', '--no-sandbox', '--disable-gpu',
-                        '--hide-scrollbars', f'--window-size={width},{height + 87}',
+                        '--hide-scrollbars', f'--window-size={width},{height}',
                         '--virtual-time-budget=1500', '--dump-dom',
                         f'http://127.0.0.1:{self.server.server_port}/sum-feedback-preview?lang={language}'
                     ], capture_output=True, text=True, check=True, timeout=25)

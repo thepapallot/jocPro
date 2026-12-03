@@ -14,14 +14,14 @@
   const final=()=>game.puzzleId===game.finalId;
   function destination(){
     if(final())return '/final?charge=1';
-    if(practice())return '/presentacio/'+(game.order[0]||game.finalId);
+    if(practice())return '/videoTutorial?section=scoring';
     const index=game.order.indexOf(game.puzzleId);
     return index<0?null:'/presentacio/'+(game.order[index+1]||game.finalId);
   }
   const sessionId=host()?.PyramidRun?.snapshot().sessionId;
   function report(){
     if(!active)return;
-    (host()||window.opener)?.postMessage({type:'pyramid-presentation-state',sessionId,realPage:true,phase:'slides',mode:'live',kind:'success',screen:'victory',step:0,labels:['Celebración'],puzzleId:game.puzzleId,language:lang(),name:game.name,canNext:ready&&!!destination(),nextLabel:final()?'Mostrar cierre y foto →':'Presentar siguiente reto →',automatic:false,
+    (host()||window.opener)?.postMessage({type:'pyramid-presentation-state',sessionId,realPage:true,phase:'slides',mode:'live',kind:'success',screen:'victory',step:0,labels:['Celebración'],puzzleId:game.puzzleId,language:lang(),name:game.name,canNext:ready&&!!destination(),nextLabel:final()?'Mostrar cierre y foto →':practice()?'Explicar la puntuación →':'Presentar siguiente reto →',automatic:false,
       note:issue||(ready?(destination()?'Celebradlo con el grupo. La pirámide espera; avanza cuando estén preparados.':'Prueba fuera del recorrido: celebrad el resultado y abrid la siguiente prueba desde el control del juego.'):'Celebración en curso. La música continúa; dejad que termine antes de avanzar.')},location.origin);
   }
   function advance(){
@@ -67,8 +67,8 @@
     const before=run?.snapshot().completedIds||[];
     const accepted=run?run.complete(id,window):true;
     const after=run?run.snapshot().completedIds:(ids.includes(id)?[id]:[]);
-    progress={previous:before.filter(n=>ids.includes(n)).length,completed:after.filter(n=>ids.includes(n)).length,total:ids.length||1};
-    if(!accepted)progress.previous=progress.completed;
+    progress={previous:before.filter(n=>ids.includes(n)).length,completed:after.filter(n=>ids.includes(n)).length,total:ids.length||1,order:ids,previousIds:before,completedIds:after};
+    if(!accepted){progress.previous=progress.completed;progress.previousIds=after;}
     earnedPoints=!practice()&&result?.puzzle_id===id&&Number.isSafeInteger(result.total_points)&&result.total_points>=0?result.total_points:null;
     active=true;
     // The field-test finale owns the fill, effects and message as one film.

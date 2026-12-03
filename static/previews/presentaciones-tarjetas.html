@@ -5,6 +5,7 @@
 <title>La Pirámide · Presentaciones en tarjetas</title>
 <link rel="stylesheet" href="../css/presentation.css">
 <link rel="stylesheet" href="../css/presentation-briefing.css">
+<link rel="stylesheet" href="../css/presentation-scoring-guide.css">
 <link rel="stylesheet" href="../css/architecture-pilot.css">
 <link rel="stylesheet" href="../css/architecture-system.css">
 <link rel="stylesheet" href="../css/presentation-cards.css">
@@ -27,6 +28,7 @@ body{overflow:hidden;background:#0c0c10}.review-controls{position:fixed;bottom:0
 <script src="../js/presentation-story.js"></script>
 <script src="../js/presentation-flow.js"></script>
 <script src="../js/presentation-briefing.js"></script>
+<script src="../js/presentation-scoring-guide.js"></script>
 <script>
 'use strict';
 const games=PyramidFlow.filter(c=>c.kind==='puzzle'),stage=document.getElementById('review-stage'),puzzle=document.getElementById('review-puzzle'),language=document.getElementById('review-language');
@@ -34,12 +36,12 @@ const params=new URLSearchParams(location.search);let phase=0;
 for(const [value,label] of [['elements','Funcionamiento del juego'],['scoring-guide','Puntos del equipo'],...games.map(c=>[String(c.puzzleId),c.copy.es.name])]){const option=document.createElement('option');option.value=value;option.textContent=label;puzzle.append(option);}
 puzzle.value=[...puzzle.options].some(o=>o.value===params.get('puzzle'))?params.get('puzzle'):'8';
 if(['ca','es','eng'].includes(params.get('lang')))language.value=params.get('lang');
-function context(){return puzzle.value==='elements'?games.find(c=>c.elementsCopy):puzzle.value==='scoring-guide'?games.find(c=>c.scoringGuide):games.find(c=>c.puzzleId===Number(puzzle.value));}
+function context(){return puzzle.value==='elements'?games.find(c=>c.elementsCopy):puzzle.value==='scoring-guide'?PyramidFlow.find(c=>c.kind==='scoring'):games.find(c=>c.puzzleId===Number(puzzle.value));}
 function sequence(){return ['elements','scoring-guide'].includes(puzzle.value)?puzzle.value:'cards';}
-function bounds(){const c=context(),kind=sequence();return kind==='elements'?[1,3]:kind==='scoring-guide'?[1,2]:[0,c.copy[language.value].cardActions.length+(c.attentionCopy?1:0)];}
+function bounds(){const c=context(),kind=sequence();return kind==='elements'?[1,4]:kind==='scoring-guide'?[1,5]:[0,c.copy[language.value].cardActions.length+(c.attentionCopy?1:0)];}
 function resize(){const h=innerHeight-document.querySelector('.review-controls').offsetHeight;stage.style.top=h/2+'px';stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,h/1080)})`;}
-function setPhase(index){const [min,max]=bounds();phase=Math.max(min,Math.min(index,max));const root=stage.querySelector('[data-sequence]');PyramidBriefing.reveal(root,phase);for(const button of document.querySelectorAll('[data-phase]'))button.setAttribute('aria-pressed',String(Number(button.dataset.phase)===phase));document.getElementById('review-previous').disabled=phase===min;document.getElementById('review-next').disabled=phase===max;stage.dataset.step=sequence()==='cards'?(phase===0?'objective':phase>context().copy[language.value].cardActions.length?'attention':'card-'+phase):sequence()+'-'+phase;}
-function render(){const c=context(),lang=language.value,kind=sequence();document.documentElement.lang=lang==='eng'?'en':lang;stage.dataset.language=lang;stage.dataset.puzzle=c.puzzleId;stage.style.setProperty('--act-colour',c.accent||c.act?.colour||'#39d6e5');stage.innerHTML='<section class="p-screen">'+(kind==='elements'?PyramidBriefing.elements(c,lang):kind==='scoring-guide'?PyramidBriefing.scoringGuide(c,lang):PyramidBriefing.markup(c,c.copy[lang],lang))+'</section>';
+function setPhase(index){const [min,max]=bounds();phase=Math.max(min,Math.min(index,max));const root=stage.querySelector('[data-sequence]');if(sequence()==='scoring-guide')PyramidScoringGuide.play(stage.querySelector('.sg-cinema'),context(),language.value,phase);else PyramidBriefing.reveal(root,phase);for(const button of document.querySelectorAll('[data-phase]'))button.setAttribute('aria-pressed',String(Number(button.dataset.phase)===phase));document.getElementById('review-previous').disabled=phase===min;document.getElementById('review-next').disabled=phase===max;stage.dataset.step=sequence()==='cards'?(phase===0?'objective':phase>context().copy[language.value].cardActions.length?'attention':'card-'+phase):sequence()+'-'+phase;}
+function render(){PyramidScoringGuide.stop();const c=context(),lang=language.value,kind=sequence();document.documentElement.lang=lang==='eng'?'en':lang;stage.dataset.language=lang;stage.dataset.puzzle=c.puzzleId;stage.style.setProperty('--act-colour',c.accent||c.act?.colour||'#39d6e5');stage.innerHTML='<section class="p-screen">'+(kind==='elements'?PyramidBriefing.elements(c,lang):kind==='scoring-guide'?PyramidBriefing.scoringGuide(c,lang):PyramidBriefing.markup(c,c.copy[lang],lang))+'</section>';
  // Resolve the real renderer assets for this file:// rehearsal only.
  for(const img of stage.querySelectorAll('img[src^="/static/"]'))img.setAttribute('src','../'+img.getAttribute('src').slice('/static/'.length));
  const buttons=document.getElementById('review-steps');buttons.replaceChildren();const [min,max]=bounds();

@@ -46,6 +46,13 @@
 .e-timeline-route li.is-current h2{color:var(--station-accent);font-size:44px}
 .e-timeline[data-current="quiz"] .e-timeline-heading h1,.e-timeline-route [data-node="quiz"].is-current h2{color:#dc68a7}
 .e-timeline[data-current="final"] .e-timeline-heading h1,.e-timeline-route [data-node="final"].is-current h2{color:#edb970}
+/* Official P coins leave the narrated station in a short, finite fan. */
+.e-timeline-route :is([data-node="pre"],[data-node="post"]) .e-timeline-art>img{width:144px;height:144px}
+.e-timeline-points{position:absolute;inset:0;pointer-events:none;perspective:600px}
+.e-point-coin{position:absolute;left:88px;top:98px;width:64px;height:64px;opacity:0;
+  background:url('../images/shared/gameplay/points-medallion.svg') center/contain no-repeat;
+  filter:drop-shadow(0 5px 5px #0008);transform-origin:center;}
+@media(prefers-reduced-motion:reduce){.e-timeline-points{display:none}}
 .e-timeline-electric{display:none;position:absolute;pointer-events:none;left:-20px;top:-90px;width:280px;height:220px;overflow:visible;opacity:var(--electric-opacity,.4)}
 .e-timeline-route [data-node="final"].is-current .e-timeline-electric{display:block}
 .e-timeline-electric path{stroke-dasharray:1;stroke-dashoffset:var(--electric-dash,1)}

@@ -94,9 +94,11 @@
             </div>
 
             <div id="sample-wave-visual" aria-hidden="true">
-                <div class="sample-wave sample-wave-a"></div>
-                <div class="sample-wave sample-wave-b"></div>
-                <div class="sample-wave-core"></div>
+                <div class="sample-wave-bars">
+                    {% for height in [25,55,90,40,70,110,65,35,85,50,100,45] %}
+                    <i style="--bar-height: {{ height / 110 * 100 }}%; --bar-index: {{ loop.index0 }}"></i>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </section>

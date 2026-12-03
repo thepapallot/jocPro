@@ -39,6 +39,12 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
  const target=await cmd('Target.createTarget',{url:'about:blank'},null);const attach=await cmd('Target.attachToTarget',{targetId:target.targetId,flatten:true},null);session=attach.sessionId;await cmd('Page.enable');await cmd('Runtime.enable');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
  await navigate(base+'/audit');await delay(300);
+ const scoringRoute=await evaluate(`(()=>{const row=document.querySelector('[data-scene-kind="scoring"]');return {name:row?.querySelector('strong').textContent,path:row?.querySelector('button').dataset.directorRoute,previous:row?.previousElementSibling.dataset.routePuzzle,next:row?.nextElementSibling.dataset.routePuzzle,shortcut:!!document.querySelector('#test-intro-shortcuts a[href="/videoTutorial?section=scoring"]')}})()`);
+ assert.equal(scoringRoute.name,'Cómo funciona la puntuación');
+ assert.equal(scoringRoute.path,'/videoTutorial?section=scoring');
+ assert.equal(scoringRoute.previous,'11');assert.equal(scoringRoute.next,'2');
+ assert.equal(scoringRoute.shortcut,true);
+
  await evaluate(`window.sessionWrites=[];window.actualFetch=window.fetch;window.fetch=async(url,options={})=>{
    if(options.method&&options.method!=='GET')sessionWrites.push({url,method:options.method});
    if(window.rejectSave&&url==='/test/session/save')return new Response(JSON.stringify({error:'No se ha podido guardar la sesión.'}),{status:503,headers:{'Content-Type':'application/json'}});
@@ -286,25 +292,27 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
    })()`,playerSession);
    const heading=await evaluate(`(async()=>{
      await document.fonts.ready;
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
      const label=document.getElementById('game-shell-team'),frame=document.getElementById('game-shell-frame');
      const rect=label.getBoundingClientRect(),game=frame.getBoundingClientRect();
-     const name=label.querySelector('.player-team-name'),plaque=label.querySelector('.player-team-plaque');
+     const name=label.querySelector('.player-team-name'),text=label.querySelector('.player-team-text');
+     const stage=frame.contentDocument.querySelector('#p-stage,#game-stage').getBoundingClientRect();
      return {name:name.textContent,lang:frame.contentDocument.documentElement.lang,
        prefix:label.querySelector('.player-team-label').textContent,
-       fits:!label.hidden&&rect.top===0&&rect.bottom<=game.top&&game.bottom<=innerHeight&&plaque.scrollWidth<=plaque.clientWidth&&name.scrollWidth<=name.clientWidth};
+       fits:!label.hidden&&Math.abs(rect.top-stage.top)<1&&game.top===0&&game.bottom===innerHeight&&
+         text.scrollWidth<=text.clientWidth+1&&name.scrollWidth<=name.clientWidth+1&&name.scrollHeight<=name.clientHeight+1};
    })()`,playerSession);
    assert.equal(heading.name,teamName);
    assert.equal(heading.prefix,{ca:'Equip',es:'Equipo',en:'Team'}[heading.lang]);
-   assert.equal(heading.fits,true);
+   assert.equal(heading.fits,true,JSON.stringify(heading));
  }
  await evaluate('document.querySelector("#director-navigation [data-director-command=next]").click()');
  await until('PyramidGM.snapshot().state?.puzzleId===11 && document.getElementById("director-team-form").hidden');
  const runningTeamAnimations='document.getElementById("game-shell-team").getAnimations({subtree:true}).filter(a=>a.playState==="running")';
- await until(`${runningTeamAnimations}.some(a=>a.animationName==="team-plaque-sweep")`,playerSession);
- await evaluate(`Promise.all(${runningTeamAnimations}.map(a=>a.finished)).then(()=>true)`,playerSession);
+ await checkTeamHeading();
  assert.equal(await evaluate(`${runningTeamAnimations}.length`,playerSession),0);
  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},playerSession);
- assert.equal(await evaluate('getComputedStyle(document.querySelector(".player-team-plaque")).animationName',playerSession),'none');
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".player-team-text")).animationName',playerSession),'none');
  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},playerSession);
  for(const lang of ['ca','es','eng']){
    await evaluate(`PyramidGM.command("language",${JSON.stringify(lang)})`);
@@ -337,9 +345,10 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
  await checkTeamHeading();
  await evaluate('PyramidGM.open("/final-loop")');
  await until('document.getElementById("game-shell-frame").contentDocument?.querySelector("#p-stage")?.dataset.step==="thanks"',playerSession);
- await checkTeamHeading();
+ await until('document.getElementById("game-shell-team").hidden',playerSession);
+ await until(`document.getElementById('game-shell-frame').contentDocument.querySelector('.f-photo-team')?.textContent===${JSON.stringify(teamName)}`,playerSession);
  await click('gm-end-session-btn');
- await checkTeamHeading();
+ assert.equal(await evaluate('document.getElementById("game-shell-team").hidden',playerSession),true);
  await capture('sesion-cerrada-1280');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await capture('sesion-cerrada-1920');
  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);

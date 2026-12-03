@@ -128,7 +128,7 @@
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsad todos los botones de la pantalla.',tools:'Botones de los terminales.',action:'Contad las bolas de colores de la pantalla → coordinad el equipo → pulsad tantos botones de colores como bolas haya en pantalla → mantened todos los botones pulsados durante al menos 3 segundos.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Pulsad el azul de cualquier terminal para escuchar la canción → acercad el token para escuchar un fragmento → pulsad el verde de ese terminal para registrarlo → pulsad el rojo de cualquier terminal para borrar el último registro.'},
-    6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → acercad el token a un terminal encendido de ese mismo color → buscad otro terminal encendido de ese color.'}
+    6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → las luces de los terminales se irán apagando poco a poco → acercad el token al terminal con la luz encendida de vuestro color para recargarlo.'}
   };
   const reviewedCatalan={
   "11": {
@@ -174,7 +174,7 @@
   "6": {
     "objective": "Mantenir els llums encesos fins que el compte enrere arribi a 0.",
     "tools": "Tokens i llums dels terminals.",
-    "action": "Identifiqueu el número del vostre token → busqueu a la pantalla el color associat → acosteu el token a un terminal encès d’aquest mateix color → busqueu un altre terminal encès d’aquest color."
+    "action": "Identifiqueu el número del vostre token → busqueu a la pantalla el color associat → els llums dels terminals s’aniran apagant de mica en mica → acosteu el token al terminal amb el llum encès del vostre color per recarregar-lo."
   }
 };
   // Player copy and GM notes share the same scoring rules.
@@ -188,9 +188,9 @@
       ['Podéis cambiar la respuesta hasta que respondan todos los terminales.', 'Los errores no restan puntos.'],
       ['You can change your answer until every terminal has answered.', 'Wrong answers don’t deduct points.'])},
     5:{copy:local(
-      ['Els segons de més i de menys se sumen a l’error de l’equip.'],
-      ['Los segundos de más y de menos se suman al error del equipo.'],
-      ['Seconds over and under the target both add to the team’s error.'])},
+      ['Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps.', 'Els segons de més i de menys se sumen a l’error de l’equip.'],
+      ['Mantened el token alejado del terminal hasta que decidáis parar vuestro tiempo.', 'Los segundos de más y de menos se suman al error del equipo.'],
+      ['Keep your token away from the terminal until you decide to stop your timer.', 'Seconds over and under the target both add to the team’s error.'])},
     6:{copy:local(
       ['Els llums s’aniran apagant de mica en mica.', 'Afanyeu-vos a mantenir-los encesos!'],
       ['Las luces se irán apagando poco a poco.', '¡Daos prisa para mantenerlas encendidas!'],
@@ -220,9 +220,33 @@
     12:local('100 punts. −10 cada cop que s’esgota el compte enrere.', '100 puntos. −10 cada vez que se agota la cuenta atrás.', '100 points. −10 whenever the countdown runs out.')
   };
   const scoringGuide={
-    ca:{title:'ELS PUNTS SÓN DE TOT L’EQUIP',lead:'La pràctica no puntua. A partir d’ara, cada prova suma al resultat final.',available:'PUNTS DISPONIBLES',availableText:'Els punts que podeu guanyar si supereu la prova. Poden baixar amb el temps o els errors.',earned:'PUNTS GUANYATS',earnedText:'Els punts que ja heu aconseguit. Al QUIZ, s’acumulen amb cada pregunta encertada.',end:'Abans de cada prova veureu la seva regla. Al final, els punts aconseguits.'},
-    es:{title:'LOS PUNTOS SON DE TODO EL EQUIPO',lead:'La práctica no puntúa. A partir de ahora, cada prueba suma al resultado final.',available:'PUNTOS DISPONIBLES',availableText:'Los puntos que podéis ganar si superáis la prueba. Pueden bajar con el tiempo o los errores.',earned:'PUNTOS GANADOS',earnedText:'Los puntos que ya habéis conseguido. En el QUIZ, se acumulan con cada pregunta acertada.',end:'Antes de cada prueba veréis su regla. Al final, los puntos conseguidos.'},
-    eng:{title:'THE POINTS BELONG TO THE WHOLE TEAM',lead:'Practice earns no points. From now on, each challenge contributes to your final score.',available:'AVAILABLE POINTS',availableText:'The points you can earn by completing the challenge. Time or errors may reduce them.',earned:'POINTS EARNED',earnedText:'The points you have already earned. In the QUIZ, they add up with each correct question.',end:'Each briefing explains its scoring rule. At the end, you will see the points earned.'}
+    es:{titles:['100 puntos disponibles.','El tiempo puede restar.','Los errores pueden restar.','En el QUIZ, sumáis.','Un único equipo.'],
+      captions:['Superad el ensayo para ganar los puntos que queden.','Cada ensayo tiene su regla. La veréis antes de empezar.','Cada ensayo tiene su regla. La veréis antes de empezar.','Acertad en los diez terminales. Los errores no restan.','Los puntos ganados se suman al resultado del equipo.'],
+      labels:['PUNTOS DISPONIBLES','PUNTOS DISPONIBLES','PUNTOS DISPONIBLES','PUNTOS GANADOS','RESULTADO DEL EQUIPO'],
+      source:'Por ensayo · excepto el QUIZ',time:'Más tiempo',error:'Un error',correct:'Pregunta resuelta',gold:'Pregunta dorada',example:'EJEMPLO',
+      notes:['El Simulacro no puntúa. Los demás ensayos, salvo el QUIZ, empiezan con 100 puntos disponibles. Todavía no son puntos ganados: se obtienen al superar el ensayo.',
+        'En algunos ensayos, cuanto más tardáis, menos puntos ganáis. Este ejemplo muestra 100 → 95 → 90. No es una regla universal: la penalización concreta se explica antes de cada ensayo. Al superarlo ganáis los puntos que quedan.',
+        'En otros ensayos, los errores o los intentos fallidos reducen los puntos disponibles. Este ejemplo independiente muestra 100 → 90. No todos los errores restan diez puntos: la regla concreta se explica antes de cada ensayo.',
+        'El QUIZ suma cuando los diez terminales responden correctamente: 10 puntos por pregunta resuelta, o 20 si es dorada. Los errores no descuentan. El contador ilustra 0 → 10 → 20 → 40; no es el resultado real ni un máximo de puntos.',
+        'Los puntos ganados en los distintos ensayos se suman a un único resultado del equipo. Las monedas son ilustrativas. El total real se revela al final.']},
+    ca:{titles:['100 punts disponibles.','El temps pot restar.','Els errors poden restar.','Al QUIZ, sumeu.','Un únic equip.'],
+      captions:['Supereu l’assaig per guanyar els punts que quedin.','Cada assaig té la seva regla. La veureu abans de començar.','Cada assaig té la seva regla. La veureu abans de començar.','Encerteu als deu terminals. Els errors no resten.','Els punts guanyats se sumen al resultat de l’equip.'],
+      labels:['PUNTS DISPONIBLES','PUNTS DISPONIBLES','PUNTS DISPONIBLES','PUNTS GUANYATS','RESULTAT DE L’EQUIP'],
+      source:'Per assaig · excepte el QUIZ',time:'Més temps',error:'Un error',correct:'Pregunta resolta',gold:'Pregunta daurada',example:'EXEMPLE',
+      notes:['El Simulacre no puntua. Els altres assaigs, excepte el QUIZ, comencen amb 100 punts disponibles. Encara no són punts guanyats: s’obtenen en superar l’assaig.',
+        'En alguns assaigs, com més trigueu, menys punts guanyeu. Aquest exemple mostra 100 → 95 → 90. No és una regla universal: la penalització concreta s’explica abans de cada assaig. En superar-lo guanyeu els punts que queden.',
+        'En altres assaigs, els errors o els intents fallits redueixen els punts disponibles. Aquest exemple independent mostra 100 → 90. No tots els errors resten deu punts: la regla concreta s’explica abans de cada assaig.',
+        'El QUIZ suma quan els deu terminals responen correctament: 10 punts per pregunta resolta, o 20 si és daurada. Els errors no resten. El comptador il·lustra 0 → 10 → 20 → 40; no és el resultat real ni un màxim de punts.',
+        'Els punts guanyats als diferents assaigs se sumen a un únic resultat de l’equip. Les monedes són il·lustratives. El total real es revela al final.']},
+    eng:{titles:['100 available points.','Time can cost points.','Errors can cost points.','In the QUIZ, you add.','One team.'],
+      captions:['Complete the test to earn the points that remain.','Each test has its own rule, explained before you start.','Each test has its own rule, explained before you start.','All ten terminals must be correct. Errors do not deduct points.','Points earned add to your team’s total.'],
+      labels:['AVAILABLE POINTS','AVAILABLE POINTS','AVAILABLE POINTS','POINTS EARNED','TEAM RESULT'],
+      source:'Per test · except the QUIZ',time:'More time',error:'One error',correct:'Question solved',gold:'Golden question',example:'EXAMPLE',
+      notes:['Practice earns no points. All other tests except the QUIZ start with 100 available points. They are not yet earned: you earn them by completing the test.',
+        'In some tests, taking longer means earning fewer points. This example shows 100 → 95 → 90. This is not a universal rule: each test’s penalty is explained before starting. Complete it to earn the remaining points.',
+        'In other tests, errors or failed attempts reduce the available points. This separate example shows 100 → 90. Not every error costs ten points: each test’s rule is explained before starting.',
+        'The QUIZ adds points when all ten terminals answer correctly: 10 points per question solved, or 20 for a golden question. Errors do not deduct points. The counter illustrates 0 → 10 → 20 → 40; this is neither the real result nor a maximum score.',
+        'Points earned in the different tests add to one team result. These coins are illustrative. The real total is revealed at the end.']}
   };
   const timedExample={
     delta:5,
@@ -283,16 +307,19 @@
           screenItems:['TIEMPO','MARCADOR','INSTRUCCIONES Y PISTAS'],
           terminalTitle:'LOS DIEZ TERMINALES',terminalVerb:'Explorad los terminales.',
           terminalLead:'Sus componentes os servirán para resolver los retos.',
-          parts:['LECTOR DEL TOKEN','BOTONES','LUCES','SÍMBOLOS'],
+          parts:['LECTOR DEL TOKEN','BOTONES','LUZ LED','SÍMBOLOS'],
+          demoLabel:'EJEMPLO',demoTitle:'OBSERVAD LA SECUENCIA',screenCue:'Instrucciones y pistas.',baseLabel:'El número está en la base.',scanLabel:'Apoyadlo en el lector cuando se indique.',
           tokenTitle:'VUESTRO TOKEN',tokenVerb:'Uno por persona.',
           tokenLead:'Conservad el vuestro hasta el final.',
+          handoutTitle:'REPARTIENDO TOKENS…',handoutLead:'Uno por persona. Conservadlo hasta el final.',handoutLabel:'Repartir los tokens',handoutNext:'Todos tienen token → Presentar el simulacro',
           action:'Acercadlo al lector cuando se indique.',readerLabel:'LECTOR',
           team:'Un único equipo: compartid información y coordinaos.',
           notes:'Explicad pantalla → terminales → tokens. Después presentad el Simulacro Inicial; la práctica solo empieza cuando lo ordenéis.',
           stepNotes:[
-            'Señalad la pantalla real. Explicad dónde aparecen las instrucciones y las pistas, el tiempo y el marcador; su disposición puede cambiar según el ensayo. El Simulacro no puntúa. Todo el grupo comparte un único resultado.',
+            'Señalad la pantalla real. Señalad las instrucciones y pistas, el tiempo y el marcador en la demostración 16:9. Es un ejemplo ilustrativo, no una partida ni pistas de un ensayo real; su disposición puede cambiar. El Simulacro no puntúa. Todo el grupo comparte un único resultado.',
             'Mostrad un terminal físico e identificad el lector del token, los botones, las luces y los símbolos. Su uso cambia según el reto. Compartid la información que encontréis y coordinaos como un único equipo.',
-            'Repartid un token por persona y recordad que es personal: cada participante conserva el suyo hasta el final. Mostrad cómo acercarlo al lector cuando la instrucción lo pida. Permaneced en esta tarjeta durante el reparto. Cuando todos tengan el suyo, avanzad al título del Simulacro Inicial; este paso no inicia la práctica.'
+            'Explicad que el token es personal: cada participante conserva el suyo hasta el final. Mostrad el número de la base y cómo se apoya el token en el lector cuando se indique. El 5 es un ejemplo; cada participante debe mirar el número de su propio token. Avanzad al paso de reparto cuando terminéis la explicación.',
+            'Repartid un token por persona. Esta pantalla espera sin límite de tiempo. Comprobad que todos tienen el suyo y pulsad «Todos tienen token → Presentar el simulacro». Abre la presentación del Simulacro Inicial, sin iniciar la práctica.'
           ]
         },
         ca:{
@@ -302,16 +329,19 @@
           screenItems:['TEMPS','MARCADOR','INSTRUCCIONS I PISTES'],
           terminalTitle:'ELS DEU TERMINALS',terminalVerb:'Exploreu els terminals.',
           terminalLead:'Els seus components us serviran per resoldre els reptes.',
-          parts:['LECTOR DEL TOKEN','BOTONS','LLUMS','SÍMBOLS'],
+          parts:['LECTOR DEL TOKEN','BOTONS','LLUM LED','SÍMBOLS'],
+          demoLabel:'EXEMPLE',demoTitle:'OBSERVEU LA SEQÜÈNCIA',screenCue:'Instruccions i pistes.',baseLabel:'El número és a la base.',scanLabel:'Recolzeu-lo al lector quan s’indiqui.',
           tokenTitle:'EL VOSTRE TOKEN',tokenVerb:'Un per persona.',
           tokenLead:'Conserveu el vostre fins al final.',
+          handoutTitle:'REPARTINT TOKENS…',handoutLead:'Un per persona. Conserveu-lo fins al final.',handoutLabel:'Repartir els tokens',handoutNext:'Tothom té token → Presentar el simulacre',
           action:'Acosteu-lo al lector quan s’indiqui.',readerLabel:'LECTOR',
           team:'Un únic equip: compartiu informació i coordineu-vos.',
           notes:'Explica pantalla → terminals → tokens. Després presenta el Simulacre Inicial; la pràctica només comença quan ho ordenis.',
           stepNotes:[
-            'Assenyala la pantalla real. Explica on apareixen les instruccions i les pistes, el temps i el marcador; la distribució pot canviar segons l’assaig. El Simulacre no puntua. Tot el grup comparteix un únic resultat.',
+            'Assenyala la pantalla real. Assenyala les instruccions i pistes, el temps i el marcador a la demostració 16:9. És un exemple il·lustratiu, no una partida ni pistes d’un assaig real; la distribució pot canviar. El Simulacre no puntua. Tot el grup comparteix un únic resultat.',
             'Mostra un terminal físic i identifica el lector del token, els botons, els llums i els símbols. L’ús canvia segons el repte. Compartiu la informació que trobeu i coordineu-vos com un únic equip.',
-            'Reparteix un token per persona i recorda que és personal: cada participant conserva el seu fins al final. Mostra com acostar-lo al lector quan la instrucció ho demani. Mantén aquesta targeta durant el repartiment. Quan tothom tingui el seu, avança al títol del Simulacre Inicial; aquest pas no inicia la pràctica.'
+            'Explica que el token és personal: cada participant conserva el seu fins al final. Mostra el número de la base i com es recolza el token al lector quan s’indiqui. El 5 és un exemple; cada participant ha de mirar el número del seu token. Avança al repartiment quan acabis l’explicació.',
+            'Reparteix un token per persona. Aquesta pantalla espera sense límit de temps. Comprova que tothom té el seu i prem «Tothom té token → Presentar el simulacre». Obre la presentació del Simulacre Inicial, sense iniciar la pràctica.'
           ]
         },
         eng:{
@@ -321,16 +351,19 @@
           screenItems:['TIME','SCORE','INSTRUCTIONS AND CLUES'],
           terminalTitle:'THE TEN TERMINALS',terminalVerb:'Explore the terminals.',
           terminalLead:'Use their components to solve the challenges.',
-          parts:['TOKEN READER','BUTTONS','LIGHTS','SYMBOLS'],
+          parts:['TOKEN READER','BUTTONS','LED LIGHT','SYMBOLS'],
+          demoLabel:'EXAMPLE',demoTitle:'WATCH THE SEQUENCE',screenCue:'Instructions and clues.',baseLabel:'The number is on the base.',scanLabel:'Place it on the reader when instructed.',
           tokenTitle:'YOUR TOKEN',tokenVerb:'One per person.',
           tokenLead:'Keep yours until the end.',
+          handoutTitle:'HANDING OUT TOKENS…',handoutLead:'One per person. Keep it until the end.',handoutLabel:'Hand out the tokens',handoutNext:'Everyone has a token → Introduce the simulation',
           action:'Hold it near the reader when instructed.',readerLabel:'READER',
           team:'One team: share information and coordinate your actions.',
           notes:'Explain the screen → terminals → tokens. Then introduce the Initial Simulation; practice only starts on your command.',
           stepNotes:[
-            'Point to the real screen. Explain where instructions and clues, time and score appear; the layout may change with each test. The Initial Simulation does not award points. Everyone shares one result.',
+            'Point to the real screen. Point out instructions and clues, time and score in the 16:9 demonstration. This is an illustration, not a game or clues for a real test; the layout may change. The Initial Simulation does not award points. Everyone shares one result.',
             'Show a physical terminal and identify the token reader, buttons, lights and symbols. Their use changes with each challenge. Share information and coordinate your actions as one team.',
-            'Hand out one personal token per person. Everyone keeps their own until the end. Demonstrate holding it near the reader when instructed. Stay on this card while handing out tokens. When everyone has theirs, advance to the Initial Simulation title; this step does not start practice.'
+            'Explain that the token is personal and everyone keeps their own until the end. Show the number on the base and how to place the token on the reader when instructed. The 5 is an example; everyone should check their own token number. Advance to distribution when you finish explaining.',
+            'Hand out one token per person. This screen waits indefinitely. Check everyone has theirs, then press “Everyone has a token → Introduce the simulation”. This opens the Initial Simulation presentation without starting practice.'
           ]
         }
       };
@@ -429,15 +462,23 @@
       }
     }
     if(id===(order[0]||finalId)){
-      intro.scoringGuide=scoringGuide;
-      intro.steps.unshift('scoring-guide');
-      intro.autoAdvanceMs.unshift(0);
+      const guideScene=scene('scoring-guide','scoring',
+        local('Com funciona la puntuació','Cómo funciona la puntuación','How scoring works'),
+        local('Els punts són de tot l’equip.','Los puntos son de todo el equipo.','The points belong to the whole team.'),
+        ['scoring-guide-1','scoring-guide-2','scoring-guide-3','scoring-guide-4','scoring-guide-5']);
+      guideScene.scoringGuide=scoringGuide;
+      guideScene.incremental=true;
+      guideScene.autoAdvanceMs=[0,0,0,0,0];
+      guideScene.completed=completed;guideScene.total=total;
       for(const lang of ['ca','es','eng']){
-        const guide=scoringGuide[lang],t=intro.copy[lang];
-        t.stepLabels.unshift(local('Els punts de l’equip','Los puntos del equipo','Team points')[lang]);
-        t.notes.unshift([guide.lead,guide.available+': '+guide.availableText,guide.earned+': '+guide.earnedText,guide.end].join(' '));
-        t.footers.unshift('');
+        const guide=scoringGuide[lang],t=guideScene.copy[lang];
+        t.name=t.coverTitle;
+        t.stepLabels=guide.titles;
+        t.notes=guide.notes;
+        t.footers=guide.titles.map(()=>'');
+        t.nextLabels={'scoring-guide-5':local('Presentar ','Presentar ','Introduce ')[lang]+intro.copy[lang].name+' →'};
       }
+      flow.push(guideScene);
     }
     flow.push(intro);
     if(id===finalId)break;
@@ -490,7 +531,7 @@
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count the coloured balls on the screen','Coordinate as a team','Press as many buttons of each colour as there are balls on screen','Hold all the buttons down for at least 3 seconds'],
     4:['Press blue on any terminal to hear the song','Scan your token to hear a fragment','Press green on that terminal to record it','Press red on any terminal to delete the last fragment'],
-    6:['Identify your token number','Find its colour on the screen','Hold your token near a terminal lit in that colour','Find another terminal lit in that colour']
+    6:['Identify your token number','Find its colour on the screen','The terminal lights will gradually go out','Hold your token near the terminal with a light in your colour to recharge it']
   };
   for(const intro of flow.filter(c=>c.kind==='puzzle')){
     const originalSteps=intro.steps.slice();
@@ -510,11 +551,9 @@
           });
         }else if(key==='elements'){
           const e=intro.elementsCopy[lang];
-          [e.screenTitle,e.terminalTitle,e.tokenTitle].forEach((label,n)=>add('elements-'+(n+1),label,e.stepNotes[n]));
-        }else if(key==='scoring-guide'){
-          const g=intro.scoringGuide[lang];
-          [g.available,g.earned].forEach((label,n)=>add('scoring-guide-'+(n+1),label,
-            n===0?g.lead+' '+g.availableText:g.earnedText+' '+g.end));
+          t.nextLabels={...t.nextLabels,'elements-3':e.handoutLabel+' →','elements-4':e.handoutNext};
+          [e.screenTitle,e.terminalTitle,e.tokenTitle,e.handoutLabel].forEach((label,n)=>add('elements-'+(n+1),label,e.stepNotes[n]));
+
         }else add(key,old.labels[i],old.notes[i],old.footers[i]);
       });
       if(intro.puzzleScore){
@@ -526,6 +565,17 @@
     }
     intro.steps=intro.localizedSteps.ca;
     intro.autoAdvanceMs=intro.steps.map(s=>['title','equipment-title'].includes(s)?4200:0);
+  }
+  // Reuse a visual-only route; scoring is an independent scene, never a puzzle.
+  if(page){
+    const scoringRoute='/videoTutorial?section=scoring';
+    (page.routes??={})['scoring-guide']=scoringRoute;
+    if(page.sceneId==='puzzle'&&page.puzzleId===tutorialId&&params.get('section')==='scoring'){
+      page.sceneId='scoring-guide';page.puzzleId=null;page.initialStep=0;
+      page.nextUrl='/presentacio/'+(order[0]||finalId);
+    }else if(page.sceneId==='success-'+tutorialId){
+      page.nextUrl=scoringRoute;
+    }
   }
   window.PyramidActs=acts;
   window.PyramidFlow=flow;

@@ -130,7 +130,8 @@ evaluación empresarial ni condición ficticia de superar todos los ensayos.
 la apertura las pantallas «Un token por persona», «Un único equipo» y la espera
 de reparto de tokens (08, 09 y 14 del resumen anterior). La explicación del
 token personal permanece en el funcionamiento general que sigue a la intro;
-el GM lo reparte antes del Simulacro, sin una pantalla de espera adicional.
+el GM lo reparte antes del Simulacro. La revisión del 3 diciembre añade un
+paso manual de reparto dentro de esa misma tarjeta, fuera de la apertura.
 El texto aprobado sustituye el ejemplo de avisar a quien lleva un token por
 «O que descubráis información clave para superar el reto».
 
@@ -144,8 +145,8 @@ y en el juego. La narración ya no explica su minuto de duración.
 
 **Revisión gráfica del mismo día, solicitada e implementada:** la línea no
 utiliza puntos ni círculos como marcadores. Cada etapa tiene una ilustración
-grande: terminal para el Simulacro, tarjetas azules para las primeras pruebas,
-paneles Q · U · I · Z para el QUIZ, tarjetas lilas para los nuevos retos,
+grande: terminal para el Simulacro, tarjetas para las primeras pruebas,
+paneles Q · U · I · Z para el QUIZ, tarjetas para los nuevos retos,
 token maestro para el empujón final y moneda para el resultado. La línea pasa
 por debajo de las imágenes y avanza con la voz. La imagen de la etapa explicada
 destaca; las demás conservan su posición. La retirada de «puntos» se refiere a
@@ -159,6 +160,21 @@ eléctricos azules y lilas se dibujan sobre la cúspide del token y quedan estab
 El efecto sigue la voz y se congela con la pausa; retroceder o repetir lo restaura.
 Con movimiento reducido se muestra su estado estático. No hay destellos rápidos,
 nuevos logros ni alteración del render maestro, la puntuación o el puzzle real.
+
+**Reparto de puntos, solicitado e implementado el 3 diciembre:** al narrar
+«Primeras pruebas» y «Nuevos retos» después del QUIZ, una breve ráfaga de
+monedas P sale en abanico desde sus iconos y desaparece. **Corrección expresa
+del usuario, aplicada el mismo día:** se conservan las tarjetas originales de
+ambas estaciones; la moneda P solo aparece como partícula del reparto, no
+sustituye el icono principal. El movimiento sigue el reloj de la locución, se congela al pausar y se
+restablece al retroceder o repetir. No añade cifras ni concede puntos. Con
+movimiento reducido permanece solo el icono estático. No cambia la voz, los
+subtítulos, el orden del recorrido ni la duración de las escenas.
+Verificado en simulación a 1920 × 1080 y 1280 × 720, en los tres idiomas:
+entrada y salida, pausa, repetición, movimiento reducido y recorrido sin QUIZ;
+la revisión completa de apertura mantiene sus 132 comprobaciones. Capturas en
+`output/apertura-monedas/` y prueba reproducible en
+`tests/opening_points_browser.cjs`.
 
 La apertura castellana reproduce intacto el MP3 aportado el 1 diciembre,
 con subtítulos y cambios de plano ajustados a su voz. Termina con «Al terminar,
@@ -314,7 +330,9 @@ ensayo, explicaciones, tableros, avisos, celebraciones, resultados y foto. El
 panel del GM comparte los materiales, preservando la jerarquía de sus controles.
 Esta decisión sustituye la restricción anterior sobre marcos ornamentales y las
 superficies lisas: grafito satinado, cobre material, bordes mecanizados y pequeñas
-fijaciones. El cobre es decorativo; no representa carga, puntos ni un estado.
+fijaciones. El cobre es decorativo; no representa puntos ni una magnitud de
+carga. En la celebración industrial puede conducir un impulso narrativo,
+sin funcionar como medidor ni alterar estados del juego.
 
 **Implementado en frontend:** capa compartida `static/css/industrial-theme.css`,
 con marcos vectoriales transparentes en `static/images/industrial/`. Las
@@ -364,6 +382,34 @@ redondeado anterior y el panel vertical del objetivo; su acento de color queda
 como una pequeña inserción bajo la etiqueta. Se mantienen los textos, imágenes,
 colores funcionales y orden de la explicación.
 
+**Encuadre y nombre del equipo, solicitado e implementado el mismo día:** el
+iframe utiliza toda la ventana y el lienzo 16:9 aprovecha su ancho disponible,
+conservando las proporciones. Tras la revisión del usuario, se elimina la placa
+superpuesta: el tramo central del marco se ensancha en el propio dibujo SVG,
+con el mismo metal cepillado, bisel y tornillos. El conductor de cobre sigue el
+contorno ensanchado, sin cruzar por detrás del nombre. La tipografía se coloca
+directamente en esa zona de metal; su contenedor no pinta fondo ni otro marco.
+El conjunto acompaña al lienzo cuando la ventana tiene otra proporción; los
+nombres largos se ajustan completos, sin elipsis, y los cortos conservan un
+tamaño legible. Se mantiene la ocultación del nombre cuando ya forma parte del
+contenido principal de la pantalla.
+
+Las cabeceras, logos, monedas y pies de página disponen de márgenes interiores
+respecto al metal. Se amplían las cabeceras de presentación y se compensa el
+espacio de las ilustraciones de controles para conservar la lectura de las
+tarjetas. Los tableros reservan una zona superior para título y datos, con
+separación respecto a las pistas. Cambian los encuadres y espacios, sin cambiar
+textos, imágenes, reglas, estados, colores funcionales ni tiempos del juego.
+Capturas del encuadre en `output/industrial-encuadre/` y del marco con el
+nombre integrado en `output/industrial-nombre-en-marco/`.
+Verificado en simulación a 1920 × 1080 y 1280 × 720: 576 comprobaciones
+de presentaciones, cuentas atrás y tableros en tres idiomas, 132 de apertura
+y 38 de resultados y foto, sin fallos ni recursos ausentes. También se comprueba
+el ajuste de nombres de hasta 160 caracteres y ventanas 16:10 mediante
+`tests/player_shell_layout_browser.cjs` (15 combinaciones), y la conservación
+del nombre al navegar, recargar y cerrar la sesión desde el GM con el fixture
+de sesiones. No se ha conectado hardware.
+
 ### Pirámide
 
 **Aprobado e integrado el 30 noviembre de 2026:** el render del token de la
@@ -375,6 +421,14 @@ proporción depende de pruebas realmente superadas respecto al total
 configurado, nunca de puntos, personas ni terminales. El Simulacro no suma.
 Si quedan pruebas sin superar, el cierre conserva ese progreso parcial.
 La bombilla representa la puesta en marcha tras la Carga Final; no mide puntos.
+
+**Revisión visual de la celebración del 3 diciembre:** tras considerar demasiado
+discreto el efecto basado solo en juntas, el usuario pide marcar también las
+caras de los tramos ganados. Implementado mediante iluminación sobre la textura
+original: plata fría, biseles brillantes, sombras y hendiduras oscuras. Las
+juntas y los indicadores refuerzan el estado. Las cabeceras y el desenlace
+conservan su render actual; el cambio no altera cuánto progreso corresponde
+a cada prueba. La apreciación del acabado en sala sigue pendiente.
 
 Recurso: [`token-principal.webp`](../static/images/shared/piramide/token-principal.webp).
 Componente común: [`pyramid-logo.js`](../static/js/pyramid-logo.js).
@@ -676,8 +730,9 @@ organización anterior de herramientas a la izquierda y acciones a la derecha.
   las posteriores quedan totalmente ocultas. No se muestran primero todas las
   imágenes ni se separa su texto en otro paso. Retroceder oculta las tarjetas
   posteriores; repetir vuelve al inicio. Movimiento reducido elimina el fundido.
-- El mismo criterio se aplica a los tres bloques de funcionamiento del juego
-  (pantalla, terminales, token) y a las dos tarjetas de explicación de puntos.
+- El funcionamiento general adopta el protagonismo de una tarjeta y el paso
+  de reparto descritos en su revisión del 3 diciembre. La puntuación general
+  usa su propia secuencia industrial.
   Los controles y las notas del GM siguen cada tarjeta; el inicio del juego
   solo está disponible al completar la explicación y su Atención, si existe.
 - Se conserva un solo ejemplo de alfa con pedestal, en la presentación de
@@ -1125,30 +1180,48 @@ Decisión del 9 octubre 2026, implementada: **La misión está en vuestras manos
 se muestra tras la elección del nombre del equipo y **antes del título Simulacro Inicial**.
 Es una explicación manual del funcionamiento general del juego.
 
-**Revisión del 1 diciembre de 2026, solicitada e implementada:** tres tarjetas
-grandes se revelan en este orden: **pantalla → terminales → token**. Se mantiene
-«La misión está en vuestras manos» y el acabado grafito, blanco cálido, azul y
-lila de las explicaciones. La tarjeta actual tiene borde azul; las anteriores
-permanecen visibles y en su posición, y las posteriores están ocultas. Un fundido
-breve acompaña el revelado; movimiento reducido muestra el estado estable.
+**Revisión del 3 diciembre de 2026, aprobada e implementada:** la GM explica
+los controles mientras avanza manualmente por **pantalla → terminales → token
+→ reparto**. Una tarjeta grande concentra la atención. Las ya explicadas se
+retiran a una columna lateral con imagen y título resumidos, sin reducir
+párrafos hasta hacerlos ilegibles; las futuras permanecen ocultas. La primera
+explicación y el reparto aprovechan todo el ancho. Se mantiene «La misión está
+en vuestras manos», el metal del marco, las fijaciones y los recursos autorizados.
 
-La primera tarjeta representa las zonas de instrucciones y pistas, tiempo y
-marcador, sin cifras ni resultados ficticios. El GM señala la pantalla real y
-explica que la distribución puede cambiar entre ensayos. La segunda utiliza
-el render autorizado del terminal, con etiquetas de lector, botones, luces y
-símbolos. La tercera presenta el token maestro, «Uno por persona», la instrucción
-de conservar el propio hasta el final y un esquema estático token → lector.
-El GM reparte los tokens en este último paso y demuestra el gesto cuando se
-indique. Se espera su avance durante todo el reparto; después aparece el título
-del Simulacro, sin iniciar la práctica. Las notas del GM acompañan cada tarjeta
-en los tres idiomas. No se añade otra pantalla de espera.
+**Contenido visual revisado por petición del usuario:** el monitor conserva
+siempre la proporción 16:9. Dentro aparece una demostración ilustrativa similar
+a un tablero de juego: instrucciones, tiempo, marcador y diez casillas con
+formas que se revelan progresivamente. Se identifica como «EJEMPLO» y no utiliza
+pistas, soluciones ni datos de la partida. Las cifras son únicamente ilustrativas.
 
-Verificado mediante simulación aislada a 1920 × 1080 y 1280 × 720: 72 estados
-en tres idiomas, avance y retorno, espera manual durante el reparto, movimiento
-reducido y transiciones normales con el nombre del equipo visible. Sin desbordes,
-errores JavaScript, imágenes ausentes ni escrituras de juego. Pasan las 22 pruebas
-de flujo. Capturas y resultados: `output/funcionamiento-componentes/`.
-Sin MQTT, hardware ni despliegue; lectura en sala pendiente.
+La segunda tarjeta centra y amplía el terminal autorizado. Líneas que nacen en
+las partes reales señalan **lector del token, botones, luz LED y símbolos**.
+Cada línea, etiqueta y zona se destaca sucesivamente y al terminar quedan todas
+visibles. No se recolorean los botones ni los símbolos. La GM puede pausar la
+animación y señalar esos mismos componentes en un terminal físico.
+
+La tercera tarjeta muestra el token, revela el **5 de su base** con el recurso
+autorizado y después desplaza el token hasta apoyarlo sobre el lector del
+terminal. Un detalle de la base queda visible junto a «El número está en la
+base». El 5 es un ejemplo: cada persona debe mirar el número de su propio token.
+«Apoyadlo en el lector cuando se indique» acompaña la demostración. La animación
+termina apoyada, sin repetir lecturas ni enviar acciones de juego; movimiento
+reducido conserva esa composición y el detalle del número. La pausa congela
+el gesto y repetir o volver al paso permite mostrarlo otra vez.
+
+Un paso posterior transforma **la misma tarjeta del token** para el reparto:
+se amplía el token y quedan «REPARTIENDO TOKENS…» y «Uno por persona.
+Conservadlo hasta el final». No es un pop-up ni una cuenta atrás. El token y
+el metal tienen un movimiento suave durante la espera; se puede pausar y con
+movimiento reducido quedan estáticos. La GM reparte y comprueba que todos tienen
+el suyo antes de pulsar «Todos tienen token → Presentar el simulacro». Ese avance
+abre el título del Simulacro Inicial, sin iniciar la práctica. Retroceder recupera
+la demostración del lector y repetir restablece la secuencia. Textos, notas y
+controles equivalentes en los tres idiomas.
+
+Verificado mediante simulación aislada a 1920 × 1080 y 1280 × 720, con avance,
+retorno, espera manual, pausa y movimiento reducido. Sin cambios en la jugabilidad,
+MQTT, hardware ni despliegue. Lectura en sala pendiente.
 
 Decisión del 9 octubre 2026, implementada: esta explicación tiene una entrada
 propia de 4,2 segundos, **«COM FUNCIONA EL JOC»** en catalán, **«CÓMO FUNCIONA
@@ -1330,6 +1403,21 @@ contenido de Atención.
 - La pantalla de puntuación indica: «Perderéis 3 puntos y la ronda se reiniciará».
   En el tablero, se amplía el indicador de puntos disponibles y se elimina
   el contador de sumas `x/16`. Las marcas de acierto siguen en cada objetivo.
+- En el tablero se conserva la cuenta atrás sin el rótulo «Tiempo restante».
+  Los errores se muestran en una placa de grafito con textura, bisel metálico
+  y tornillos del diseño industrial común. Una inserción roja en el marco y
+  una cruz roja acompañan el motivo y la operación; si se reinicia la ronda,
+  aparece «PARAD». Al preparar el
+  siguiente intento, el encabezado cambia a «PREPARADOS», en ámbar.
+  El sonido de error suena tres veces, separadas por un segundo, durante el
+  aviso. Las repeticiones pendientes se cancelan al reanudar, resolver o salir
+  de la pantalla; también se aplica al tiempo agotado.
+  La pausa de cinco segundos que ya aplica el servidor se hace visible: tres
+  segundos de aviso y dos de preparación. La pantalla espera `start_timer`
+  para reanudar; no adelanta el reinicio de los terminales. El tiempo agotado
+  utiliza el mismo aviso. Las sumas repetidas que el servidor indica como
+  no reiniciables muestran «Continuad con las sumas pendientes» y conservan
+  el reloj en marcha, de acuerdo con la regla existente.
 
 **Pulso de Tiempo (Cronómetro):**
 
@@ -1339,7 +1427,10 @@ contenido de Atención.
   contad el tiempo → acercad el token al terminal».
 - En las tarjetas, el cronómetro tiene esfera grafito y aguja ámbar; la
   etiqueta «Tiempo objetivo» queda debajo, sin tapar la esfera.
-- Atención: «Los segundos de más y de menos se suman al error del equipo».
+- Atención: «Mantened el token alejado del terminal hasta que decidáis parar
+  vuestro tiempo». Se añade esta indicación el 3 diciembre de 2026, en los tres
+  idiomas y en las notas del GM. Se conserva debajo: «Los segundos de más y de
+  menos se suman al error del equipo».
   La pantalla de puntuación explica el reinicio al superar el margen.
 - En la preparación y el tablero, el límite aparece con la etiqueta
   «Margen de error máximo».
@@ -1371,11 +1462,14 @@ contenido de Atención.
 
 - Objetivo: «Mantener las luces encendidas hasta que la cuenta atrás llegue a 0».
 - Acción: «Identificad el número de vuestro token → buscad en la pantalla el
-  color asociado → acercad el token a un terminal encendido de ese mismo color
-  → buscad otro terminal encendido de ese color».
+  color asociado → las luces de los terminales se irán apagando poco a poco
+  → acercad el token al terminal con la luz encendida de vuestro color para
+  recargarlo». Revisión solicitada e implementada el 3 diciembre de 2026, con
+  equivalentes en catalán e inglés y las mismas indicaciones en las notas del GM.
 - Las cuatro tarjetas muestran el GIF del token 5, su ficha circular roja como
-  en el tablero, el token junto al terminal con luz roja y otro terminal con luz
-  roja. La ilustración del token mide 72 px en el tablero a resolución de sala
+  en el tablero, el terminal con luz roja y el token junto al terminal con luz
+  roja. Las imágenes de los pasos 3 y 4 se intercambian para acompañar la
+  explicación del apagado y la acción de recarga, respectivamente. La ilustración del token mide 72 px en el tablero a resolución de sala
   y 115 px en la ficha de ejemplo, sin cambiar el número, el color ni la órbita.
 - Atención, después de la cuarta tarjeta: «Las luces se irán apagando poco a
   poco. ¡Daos prisa para mantenerlas encendidas!».
@@ -1630,6 +1724,59 @@ final seguida del logro. La pirámide es protagonista: se encienden los bloques
 recién ganados y culminan en un pulso. Después permanece el progreso estable.
 No encadenar dos anuncios del mismo logro.
 
+**Revisión industrial solicitada e implementada el 3 diciembre de 2026:** diez
+contactos pequeños se integran en los laterales del marco, en lugar de las
+imágenes de terminales flotantes. Se activan y un impulso azul cielo recorre el
+conductor de cobre hasta dos conexiones rígidas con la pirámide. **Corrección
+posterior solicitada e implementada:** los conductores aumentan su grosor y
+añaden carcasa, reflejos de cobre, canal luminoso, abrazaderas y conectores.
+Impulsos anchos con resplandor recorren el conjunto durante toda la transferencia,
+para distinguirse también a distancia. El tramo
+recién ganado se desplaza unos píxeles y encaja; sus juntas se encienden
+progresivamente, con una chispa breve en la conexión. Las conexiones de entrada
+se retiran antes de presentar los puntos y los contactos vuelven a reposo.
+
+**Ajuste de uniones y contornos, solicitado e implementado el mismo día:** dos
+empalmes reductores en T conectan los conductores gruesos con el cobre fino del
+marco, con casquillos en sus tres entradas. Los conectores de la pirámide se
+orientan hacia su tubo correspondiente. El perfil luminoso se obtiene del canal
+alfa del render original, respetando sus escalones, biseles y esquinas. Se
+retiran las líneas perimetrales trazadas con coordenadas aproximadas; los
+reflejos interiores proceden de la textura iluminada. Verificados los ocho
+tramos en simulación a 1920 × 1080 y 1280 × 720.
+
+Se sustituye el acabado de caras oscuras con juntas finas, rechazado por resultar
+poco visible. Los tramos completados quedan claramente iluminados en plata fría:
+la luz se aplica a la textura original con contraste y caída de intensidad,
+conservando los biseles, las diferencias entre caras y las hendiduras oscuras.
+Un reflejo ancho recorre el metal al activar el tramo nuevo; las juntas tienen
+más presencia y mantienen su luz al terminar. Las zonas pendientes quedan
+oscuras. Se conserva el progreso real, el sonido, la duración de la celebración
+y el avance del GM. Pausar o retroceder restaura el mismo estado visual. Con
+movimiento reducido se muestra el metal iluminado con sus juntas activas, sin
+impulsos, barrido de reflejos, chispas ni encaje. No hay destellos rápidos ni
+nuevas magnitudes de energía.
+La activación del desenlace de Carga Final conserva su secuencia propia.
+
+La antigua cifra «5/8 retos» y sus líneas se sustituyen por una fila de iconos.
+**Corrección solicitada e implementada el mismo día:** las pruebas aún no
+superadas muestran únicamente las tarjetas genéricas de «Primeras pruebas» de
+la introducción, atenuadas y en blanco y negro, sin nombre ni imagen que
+adelanten su contenido. **Excepción solicitada e implementada:** QUIZ y Carga
+Final muestran desde el principio su nombre e icono propio en su posición;
+mientras estén pendientes permanecen atenuados, en blanco y negro y sin marca
+de superación. Al superar las demás pruebas se revelan su nombre e imagen propia:
+alfa, cronómetro, suma, QUIZ, símbolo de serpiente, botonera, ondas sonoras o
+token final, a color y con una marca. Reutilizan los objetos y el lenguaje
+visual autorizado de la cronología y los recuerdos. El último logro se revela
+y destaca al culminar la carga. La fila respeta el recorrido configurado y
+los ensayos realmente superados, incluidos huecos por pruebas saltadas; la
+práctica no añade un tramo. Con movimiento reducido se omiten descargas,
+chispas y desplazamientos, manteniendo el resultado y los estados legibles.
+Integrado y comprobado en simulación a 1920 × 1080 y 1280 × 720, con los tres
+idiomas; pendiente validación de sonido y proyección en sala.
+
+
 **Decisión del 9 octubre 2026, implementada:** cada prueba muestra una frase
 propia al culminar, en el idioma de la sesión. Se reserva «Ho heu aconseguit!»
 para el logro final. Los mensajes celebran la aportación del equipo y la
@@ -1668,11 +1815,49 @@ repetición y los tres idiomas a 1920 × 1080 y 1280 × 720, con eventos simulad
 
 Decisión del 24 noviembre 2026, implementada en el frontend: explicar los
 puntos en tres momentos, con el mismo texto para jugadores y notas del GM.
-Después de la práctica, la primera presentación puntuable incluye «Los puntos
-son de todo el equipo», sin avance automático. Distingue los puntos en juego
-(posibles al superar el reto) de los ganados; recuerda que la práctica no
-puntúa y que los resultados se suman al total final. Esta pantalla sigue el
-primer reto del orden configurado, también si cambia el recorrido.
+Revisión del 3 diciembre de 2026, implementada: después de la práctica, una presentación
+independiente «Cómo funciona la puntuación» explica «Los puntos son de todo
+el equipo», sin avance automático. Tiene entrada propia en el recorrido y los
+accesos de la página de test, con controles para avanzar y repetirla. Al terminar
+continúa con la presentación de la primera prueba puntuable; la explicación
+específica de puntos de cada prueba permanece dentro de su presentación.
+Esta explicación precede al primer reto del orden configurado, también si
+cambia el recorrido.
+
+**Ampliación visual del 3 diciembre, revisada e implementada:** cinco momentos
+con poco texto sobre una misma instalación industrial persistente. El GM
+avanza entre ellos, puede pausar la animación, retroceder y repetir:
+
+1. «100 puntos disponibles»: moneda P y contador grande; «Por ensayo · excepto
+   el QUIZ». «Superad el ensayo para ganar los puntos que queden» distingue
+   los puntos disponibles de los ya ganados.
+2. «El tiempo puede restar»: el reloj ilustra 100 → 95 → 90. El ejemplo termina
+   en 90 y espera al GM, sin recuperar puntos durante la explicación.
+3. «Los errores pueden restar»: otro paso independiente muestra 100 → 90.
+   En ambos ejemplos se aclara «Cada ensayo tiene su regla. La veréis antes
+   de empezar»; los valores no se presentan como una deducción universal.
+4. «En el QUIZ, sumáis»: pregunta resuelta +10, pregunta dorada +20 y contador
+   de ejemplo 0 → 10 → 20 → 40. Deben acertar los diez terminales. Los errores
+   no restan; 40 no es un máximo.
+5. «Un único equipo»: las monedas convergen en un depósito común, con
+   «Los puntos ganados se suman al resultado del equipo». No se muestra un
+   total ficticio.
+
+**Revisión solicitada para integrar el diseño y aclarar la lectura:** los rótulos
+rectangulares flotantes se sustituyen por instrumentos circulares con el mismo
+metal, tornillos y vidrio que el contador. Los nombres se sitúan directamente
+sobre el fondo y la evolución numérica queda visible al terminar. Tiempo y error
+separados evitan interpretar el salto de 90 a 100 como una recuperación de puntos.
+
+Conductos de cobre, metal, vidrio, luces azules y la moneda P autorizada;
+la variante dorada identifica la pregunta especial. No se muestran nombres,
+objetos ni mecánicas de ensayos futuros. Las cifras de ejemplo no leen ni
+escriben puntuaciones de la sesión. Las notas del GM explican que el Simulacro
+no puntúa y que los puntos disponibles se ganan al superar el ensayo.
+Las animaciones tienen un final estable, comparten reloj para pausa y repetición
+y no añaden destellos ni locuciones. Movimiento reducido muestra composiciones
+estáticas completas. Textos equivalentes en catalán, castellano e inglés.
+Verificación mediante simulación a 1920 × 1080 y 1280 × 720, sin hardware.
 
 Cada presentación termina con una pantalla de puntuación; la antigua franja
 del objetivo queda sustituida según la ampliación del 29 noviembre. Cálculo: 100 menos 3
@@ -1794,6 +1979,14 @@ culminación, conservando la música de fondo y el progreso real.
   validar. Movimiento reducido detiene ondas y pulsos, manteniendo la señal
   verde del siguiente registro. Comprobado con simulación a 1920 × 1080 y
   1280 × 720; lectura y sonido en sala pendientes.
+  Decisión del 3 diciembre 2026, implementada: las ondas del tablero adoptan
+  las doce barras verticales redondeadas de las intros. Durante la canción
+  completa se muestran grandes, en azul y lila, con movimiento suave; sobre
+  cada fragmento se usa la misma silueta compacta y estática. Se conservan el
+  azul de registro y los colores de validación verde y rojo. La forma es igual
+  en todas las casillas y no representa el audio ni aporta pistas. Movimiento
+  reducido mantiene las barras estáticas. Verificados 42 estados simulados en
+  castellano, catalán e inglés a 1920 × 1080 y 1280 × 720, sin hardware.
   Aclaración en pantalla revisada e implementada el 9 octubre 2026: leyenda
   gráfica lateral permanente con cuatro acciones. Escuchar un fragmento muestra
   token → terminal. Registrar diferencia «1. Pulsad verde» de «2. Pasad el token»,
@@ -1841,6 +2034,11 @@ con superficies grafito, biseles y acentos azul, magenta y lila. Las tarjetas
 identifican bloques de la narración; no son pistas ni cantidades de pruebas.
 El terminal, el token y la moneda reutilizan sus archivos maestros vigentes.
 No se recuperan iconos descartados ni se alteran imágenes de los puzzles.
+
+Adaptación incorporada el 3 diciembre de 2026: `ondas-sonoras.svg`, silueta
+decorativa de las doce barras de las intros para las casillas de Código Sonoro.
+Su color se aplica desde los estados del juego; no codifica fragmentos ni
+terminales. La versión grande animada utiliza esas mismas alturas en HTML.
 
 ### Recursos «Arquitectura de luz»
 

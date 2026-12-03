@@ -45,7 +45,22 @@
   function timeline(c,screen,lang){
     const nodes=timelineNodes(c,lang);
     const illustrations={practice:'redesign-v2/objects/terminal_box.png',pre:'narrativa-electricidad/cronologia/primeras-pruebas.svg',quiz:'narrativa-electricidad/cronologia/quiz.svg',post:'narrativa-electricidad/cronologia/nuevos-retos.svg',final:'shared/piramide/token-principal.webp',result:'shared/gameplay/points-medallion.svg'};
-    return `<div class="o-cinema e-cinema e-timeline" data-beat="${screen}"><div class="e-timeline-heading"><p class="e-label">${L(lang,'EL VOSTRE RECORREGUT','VUESTRO RECORRIDO','YOUR JOURNEY')}</p><h1></h1></div><ol class="e-timeline-route" style="--node-count:${nodes.length}" aria-label="${L(lang,'Ordre de les proves','Orden de las pruebas','Order of the tests')}"><li class="e-timeline-track" role="presentation" aria-hidden="true"><i></i></li>${nodes.map(n=>`<li data-node="${n.id}"><div class="e-timeline-art" aria-hidden="true"><img src="${asset(illustrations[n.id])}" alt="">${n.id==='final'?electricCrown():''}</div><h2>${n.label}</h2><p>${n.detail}</p></li>`).join('')}</ol><div class="o-subtitle-zone"><p class="o-subtitle" aria-live="off"></p></div></div>`;
+    return `<div class="o-cinema e-cinema e-timeline" data-beat="${screen}"><div class="e-timeline-heading"><p class="e-label">${L(lang,'EL VOSTRE RECORREGUT','VUESTRO RECORRIDO','YOUR JOURNEY')}</p><h1></h1></div><ol class="e-timeline-route" style="--node-count:${nodes.length}" aria-label="${L(lang,'Ordre de les proves','Orden de las pruebas','Order of the tests')}"><li class="e-timeline-track" role="presentation" aria-hidden="true"><i></i></li>${nodes.map(n=>`<li data-node="${n.id}"><div class="e-timeline-art" aria-hidden="true"><img src="${asset(illustrations[n.id])}" alt="">${n.id==='final'?electricCrown():''}${['pre','post'].includes(n.id)?`<div class="e-timeline-points" aria-hidden="true">${Array.from({length:7},()=>'<span class="e-point-coin"></span>').join('')}</div>`:''}</div><h2>${n.label}</h2><p>${n.detail}</p></li>`).join('')}</ol><div class="o-subtitle-zone"><p class="o-subtitle" aria-live="off"></p></div></div>`;
+  }
+  // Decorative distribution, driven by the narration clock so pause/seek/replay
+  // never leave an independent particle timer running or award actual points.
+  function updatePointCoins(root,active,elapsedMs){
+    root.querySelectorAll('.e-timeline-points').forEach(group=>{
+      const current=group.closest('[data-node]').dataset.node===active;
+      group.querySelectorAll('.e-point-coin').forEach((coin,i)=>{
+        const t=(elapsedMs-120-i*130)/1450;
+        const p=Math.max(0,Math.min(1,t)),spread=(i-3)/3;
+        const x=spread*100*(1-Math.pow(1-p,2));
+        const y=-120*Math.sin(Math.PI*p)-55*p;
+        coin.style.opacity=current&&t>0&&t<1?String(Math.min(1,p/.16,(1-p)/.25)):'0';
+        coin.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${(spread*18*p).toFixed(2)}deg) rotateY(${(65*Math.sin(p*Math.PI*2)).toFixed(2)}deg) scale(${(.55+.45*Math.min(1,p/.25)).toFixed(3)})`;
+      });
+    });
   }
   function updateTimeline(c,screen,lang,elapsedMs){
     const root=document.querySelector('.p-screen:not(.j-leaving) .e-timeline');
@@ -71,6 +86,7 @@
     root.style.setProperty('--electric-dash',String(1-Math.min(1,electricElapsed/1100)));
     root.style.setProperty('--electric-opacity',String(.4+.6*Math.min(1,electricElapsed/700)));
     root.querySelector('h1').textContent=heading;
+    updatePointCoins(root,root.dataset.current,elapsedMs);
     items.forEach((node,i)=>{
       node.classList.toggle('is-current',i===index);node.classList.toggle('is-past',i<index);
       if(i===index)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');

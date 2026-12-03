@@ -24,6 +24,9 @@
     const formulaResultValue = document.getElementById('formula-result-value');
     const objectiveMessage = document.getElementById('objective-message');
     const pointsValueElement = document.getElementById('p1-points-value');
+    const errorFeedback = document.getElementById('p1-error-feedback');
+    let errorStageTimers = [];
+    let errorSound = null;
     let formulaResetTimeout = null;
 
     let timer = 120;
@@ -32,8 +35,6 @@
     let currentRound = null;
     let currentRoundSize = null;
     let pendingSolvedResult = null;
-    let awaitingRecoveryOperations = false;
-    let operationsDelayTimeout = null;
     let incorrectFeedbackTimeout = null;
     let phasePopupTimer = null;
     let phasePopupDelayTimer = null;
@@ -89,7 +90,56 @@
             clearTimeout(incorrectFeedbackTimeout);
             incorrectFeedbackTimeout = null;
         }
+        errorStageTimers.forEach(clearTimeout);
+        errorStageTimers = [];
+        if (errorSound) { errorSound.pause(); errorSound.currentTime = 0; }
+        errorFeedback.hidden = true;
+        objectivePanel.classList.remove('has-error-feedback');
+        document.body.classList.remove('p1-error-hold');
         puzzleContainer.querySelectorAll('.op.incorrect').forEach(op => op.classList.remove('incorrect'));
+    }
+
+    function showErrorFeedback(reason, expression, resetsRound, durationMs = 5000) {
+        // The 0.99-second alert repeats at 0, 1 and 2 seconds, within the
+        // existing hold. Reuse one player and cancel all pulses on recovery.
+        if (!errorSound) {
+            errorSound = new Audio('/static/audios/effects/incorrecte.wav');
+            errorSound.preload = 'auto';
+        }
+        const sound = () => {
+            errorSound.pause();
+            errorSound.currentTime = 0;
+            errorSound.play().catch(() => {});
+        };
+        sound();
+        for (const delay of [1000, 2000]) errorStageTimers.push(setTimeout(sound, delay));
+        const action = document.getElementById('p1-error-action');
+        action.textContent = resetsRound ? tr('sumStop', 'PARAD') : 'ERROR';
+        const parsed = parseExpression(expression);
+        document.getElementById('p1-error-reason').textContent = reason;
+        document.getElementById('p1-error-expression').textContent = parsed
+            ? `${parsed.left} + ${parsed.right} = ${parsed.result}` : '';
+        const next = document.getElementById('p1-error-next');
+        next.textContent = resetsRound
+            ? tr('sumRetryPause', 'Pausa · La ronda se reiniciará')
+            : tr('sumContinue', 'Continuad con las sumas pendientes');
+        errorFeedback.dataset.phase = 'error';
+        errorFeedback.hidden = false;
+        objectivePanel.classList.add('has-error-feedback');
+        document.body.classList.toggle('p1-error-hold', resetsRound);
+        if (!resetsRound) return;
+
+        // The server already blocks input for display_ms. This is a visual
+        // countdown only: start_timer remains the authority for resuming play.
+        for (const seconds of [2, 1, 0]) {
+            errorStageTimers.push(setTimeout(() => {
+                errorFeedback.dataset.phase = 'prepare';
+                action.textContent = tr('sumGetReady', 'PREPARADOS');
+                next.textContent = seconds
+                    ? tr('sumRetryCountdown', 'Nuevo intento en {count}', {count: seconds})
+                    : tr('sumRetryWaiting', 'Preparando el nuevo intento…');
+            }, Math.max(0, durationMs - seconds * 1000)));
+        }
     }
 
     function renderStatus(kind, value = null) {
@@ -452,21 +502,16 @@
 
             if (data.incorrect) {
                 clearIncorrectFeedback();
-                if (operationsDelayTimeout) {
-                    clearTimeout(operationsDelayTimeout);
-                    operationsDelayTimeout = null;
-                }
-                awaitingRecoveryOperations = false;
                 const incorrectDisplayMs = Number(data.incorrect.display_ms) || 5000;
                 const resetsRound = data.incorrect.resets_round !== false;
 
-                playEffect('incorrecte.wav');
                 setDangerScreenActive(true);
                 clearSolvedContainer();
                 const incorrectLabel = data.incorrect.reason === 'already_solved'
                     ? tr('sumAlreadySolved', 'Suma ya realizada') : tr('sumNotExisting', 'Suma no existente');
-                setObjectiveMessage(window.PyramidLanguage?.current() === 'ca' ? incorrectLabel : data.incorrect.text, 'error');
+                setObjectiveMessage(incorrectLabel, 'error');
                 setObjectiveFormula(data.incorrect.text, 'error', false, incorrectDisplayMs);
+                showErrorFeedback(incorrectLabel, data.incorrect.text, resetsRound, incorrectDisplayMs);
 
                 if (resetsRound) {
                     clearInterval(timerInterval);
@@ -482,9 +527,7 @@
                 incorrectFeedbackTimeout = setTimeout(() => {
                     incorrectFeedbackTimeout = null;
                     resetObjectiveFormula();
-                    if (resetsRound) {
-                        awaitingRecoveryOperations = true;
-                    } else {
+                    if (!resetsRound) {
                         clearIncorrectFeedback();
                         setDangerScreenActive(false);
                     }
@@ -498,24 +541,13 @@
                         resetObjectiveFormula();
                     }
 
-                    if (!timerRunning && timer === 0 && timerElement.classList.contains('expired')) {
+                    if (errorFeedback.hidden && !timerRunning && timer === 0 && timerElement.classList.contains('expired')) {
                         timerElement.classList.remove('expired');
                         startTimer();
                     }
                 };
 
-                if (awaitingRecoveryOperations) {
-                    awaitingRecoveryOperations = false;
-                    //renderStatus('reset');
-
-                    operationsDelayTimeout = setTimeout(() => {
-                        clearSolvedContainer();
-                        applyOperationsUpdate();
-                        operationsDelayTimeout = null;
-                    }, 850);
-                } else {
-                    applyOperationsUpdate();
-                }
+                applyOperationsUpdate();
             }
 
         } catch (error) {
@@ -667,7 +699,6 @@
                 timerElement.classList.remove('warning');
                 timerElement.classList.add('expired');
 
-                playEffect('fase_nocompletada.wav');
                 setDangerScreenActive(true);
 
                 // renderStatus('timeout');  // Keep for future use
@@ -677,9 +708,8 @@
                 }
                 setObjectiveMessage(tr('timeExpired', "Tiempo agotado"), 'error');
 
-                setTimeout(() => {
-                    clearSolvedContainer();
-                }, 5000);
+                clearSolvedContainer();
+                showErrorFeedback(tr('timeExpired', 'Tiempo agotado'), '', true);
 
                 fetch('/timer_expired', { method: 'POST' })
                     .catch(err => console.warn('timer_expired failed:', err));
@@ -722,6 +752,8 @@
             setTimeout(initSSE, 5000);
         };
     }
+
+    window.addEventListener('pagehide', clearIncorrectFeedback);
 
     document.addEventListener('DOMContentLoaded', () => {
         //installDebugHelpers();
