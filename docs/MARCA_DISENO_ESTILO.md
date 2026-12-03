@@ -306,6 +306,64 @@ contundentes y una pirámide de bloques reconocible. Marketing y pantallas compa
 la misma familia. La espectacularidad se concentra en momentos de apertura y logro;
 durante el puzzle manda la lectura del tablero.
 
+### Acabado industrial común · 3 diciembre de 2026
+
+**Acordado:** tras revisar las maquetas sobre capturas reales, se aprueba la
+estética industrial para todas las pantallas: bienvenida, apertura, entradas de
+ensayo, explicaciones, tableros, avisos, celebraciones, resultados y foto. El
+panel del GM comparte los materiales, preservando la jerarquía de sus controles.
+Esta decisión sustituye la restricción anterior sobre marcos ornamentales y las
+superficies lisas: grafito satinado, cobre material, bordes mecanizados y pequeñas
+fijaciones. El cobre es decorativo; no representa carga, puntos ni un estado.
+
+**Implementado en frontend:** capa compartida `static/css/industrial-theme.css`,
+con marcos vectoriales transparentes en `static/images/industrial/`. Las
+presentaciones usan módulos metálicos y las escenas narradas conservan sus
+imágenes dentro del marco común. El tablero usa un marco exterior más fino
+para conservar el área de las pistas. Se mantienen composición, tipografía,
+textos, imágenes funcionales, orden de revelado, locuciones y tiempos.
+El magenta del QUIZ y todos los colores de pistas, botones, acierto, error y
+avisos conservan su significado. No se modifican reglas ni puntuaciones.
+Los recursos generados para las maquetas siguen siendo referencias; las
+pantallas reales utilizan sus textos y objetos originales, no capturas planas.
+
+Verificado en simulación aislada a 1920 × 1080 y 1280 × 720: 468
+comprobaciones de presentaciones y tableros en tres idiomas, 132 de apertura
+y 38 de resumen, total y foto. Comparación de contenido, recursos, posiciones
+y colores con la capa activada y desactivada; aciertos, errores y tarjetas
+funcionales conservan sus superficies. Revisados también progreso parcial del
+token, repetición y controles del GM. Sin despliegue ni prueba con hardware.
+Capturas locales en `output/industrial-integrado/`; comprobación reproducible
+en `tests/industrial_theme_browser.cjs`, con el fixture aislado.
+
+**Revisión del acabado de los marcos · 3 diciembre:** se sustituyen los perfiles
+finos por cantos biselados con asientos de esquina, tornillos de mayor diámetro
+con rebaje y ranura, y un conductor de cobre con luces y sombras concéntricas.
+Las tarjetas conservan sus medidas y el área útil de texto e ilustraciones.
+Esta revisión modifica únicamente los recursos decorativos y su capa CSS.
+Capturas de la revisión en `output/industrial-marcos/`, con simulación a
+1920 × 1080 y 1280 × 720: 468 comprobaciones de pantallas y 38 de
+resultados, total y foto, sin fallos ni recursos ausentes.
+
+**Marco único y textura, solicitado e implementado el mismo día:** las tarjetas
+con marco metálico retiran el borde y el contorno decorativos anteriores. En
+la explicación de controles, la tarjeta mencionada destaca iluminando el propio
+bisel con un reflejo azul suave; al avanzar o retroceder, el realce sigue a la
+tarjeta actual. Sin un segundo recuadro ni destellos. El ámbar de Atención se
+conserva como una inserción en el marco. Metal cepillado con grano fino y marcas
+sutiles de mecanizado, limitados al marco y las fijaciones; el centro continúa
+limpio para las ilustraciones y el texto. No cambia la secuencia ni su contenido.
+
+**Corrección de tableros y cabeceras, solicitada e implementada el mismo día:**
+el tablero utiliza un marco dibujado para su margen disponible, con tornillos y
+abrazaderas proporcionados. Se retira la compresión del marco de presentación
+que deformaba sus fijaciones. Conserva el área y la distribución de las pistas.
+Las cabeceras de explicación usan una placa biselada del mismo metal que las
+tarjetas, con espacio interior para sus tornillos. Se eliminan el recuadro
+redondeado anterior y el panel vertical del objetivo; su acento de color queda
+como una pequeña inserción bajo la etiqueta. Se mantienen los textos, imágenes,
+colores funcionales y orden de la explicación.
+
 ### Pirámide
 
 **Aprobado e integrado el 30 noviembre de 2026:** el render del token de la

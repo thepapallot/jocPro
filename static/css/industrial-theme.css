@@ -1,0 +1,211 @@
+/* Industrial finish, 3 December 2026.
+ * Decorative surfaces only: no layout, timing, text, clue or state overrides.
+ * SVG rails have transparent centers; they never receive pointer events.
+ */
+:root {
+  --industrial-face: linear-gradient(125deg,#252d33,#151d23 48%,#10171d);
+  --industrial-grain: repeating-linear-gradient(0deg,#ffffff02 0 1px,transparent 1px 4px);
+  --industrial-rim: url('../images/industrial/module-rim.svg');
+  --industrial-frame: url('../images/industrial/frame.svg');
+  --industrial-board-frame: url('../images/industrial/board-frame.svg');
+  --industrial-depth: inset 0 1px #cbd9df40,inset 0 -2px #0009,0 6px 12px #0005;
+  --player-surface: var(--industrial-grain),var(--industrial-face);
+  --player-edge: inset 0 1px #cbd9df40,inset 0 -2px #0009;
+}
+
+/* Replace the old diagonal margin ornaments. No change to the 1920px canvas. */
+html body #p-stage::before { display:none; }
+html body #p-stage::after,
+body.pyramid-game #game-stage::after {
+  content:''; display:block; position:absolute; inset:0;
+  width:auto; height:auto; box-sizing:border-box;
+  border:0 solid transparent;
+  border-image:var(--industrial-frame) 84 / 84px / 0 stretch;
+  background:none; opacity:1; transform:none;
+  z-index:10000; pointer-events:none;
+}
+/* Dedicated artwork fits the existing board margin. Native-size slices avoid
+ * flattening clamps along the edges or shrinking the corner screws. */
+body.pyramid-game #game-stage::after {
+  border-image:var(--industrial-board-frame) 40 / 40px / 0 stretch;
+}
+body.pyramid-game #game-stage:has(.v-stage)::after {
+  border-image:var(--industrial-frame) 84 / 84px / 0 stretch;
+}
+
+/* Flat centers, material texture around them. Cinematic images remain visible. */
+html body .p-stage .p-screen:has(.c-briefing),
+html body .p-stage .p-screen:has(.b-equipment),
+html body .p-stage .p-screen:has(.b-scoring),
+body.pyramid-game.game-surface #game-stage {
+  background:var(--industrial-grain),radial-gradient(ellipse at 30% 0,#28323b66,transparent 65%),#0a1016;
+}
+.p-stage :is(.token-welcome,.b-title-card,.mscore,.e-recap,.e-score,.e-photo),
+.v-stage {
+  background-color:#0a1016;
+}
+.p-stage .b-title-bands { opacity:.06; }
+
+/* The cards retain their original dimensions, padding and progressive reveal. */
+html body .p-stage :is(.c-card,.b-equipment .b-elements-items>section,.b-scoring-columns section,.e-recap-row,.b-attention-card) {
+  position:relative;
+  background:var(--industrial-grain),var(--industrial-face);
+  /* Keep the legacy border's space, but paint only the machined SVG rim. */
+  border-color:transparent;
+  outline:none;
+  box-shadow:0 6px 12px #0005;
+  border-radius:16px;
+}
+html body .p-stage :is(.c-card,.b-equipment .b-elements-items>section,.b-scoring-columns section,.e-recap-row,.b-attention-card)::after {
+  content:'';position:absolute;inset:0;box-sizing:border-box;
+  border:0 solid transparent;
+  border-image:var(--industrial-rim) 32 / 32px / 0 stretch;
+  pointer-events:none;z-index:3;
+}
+/* Accent strips retain stage identity, including QUIZ and the amber attention. */
+html body .p-stage .c-card::before {
+  left:34px;right:34px;top:7px;height:2px;z-index:4;
+  opacity:.8;
+  box-shadow:0 0 5px currentColor;
+}
+html body .p-stage .b-attention-card::before {
+  content:'';position:absolute;left:18px;right:18px;top:2px;height:2px;
+  background:#edb970;z-index:4;pointer-events:none;
+}
+html body .p-stage .b-attention-card::after { border-image-width:10px; }
+html body .p-stage .b-equipment .b-elements-items>section.is-current {
+  background:var(--industrial-grain),linear-gradient(125deg,#293b46,#151d23 65%);
+  border-color:transparent;
+}
+/* The existing narration class lights the metal itself, with no second outline.
+ * Nothing new advances, pulses or changes the explanatory sequence. */
+html body .p-stage .b-equipment .b-elements-items>section.is-current::after {
+  filter:brightness(1.5) drop-shadow(0 0 3px #79ccfb99);
+}
+/* Titles use the same machined housing as the cards, inside the outer frame.
+ * A small inner inset clears the fasteners; header size and card positions stay put. */
+html body .p-stage :is(.c-briefing .b-heading,.p-head) {
+  position:relative;isolation:isolate;
+  background:none;box-shadow:none;border-color:transparent;
+  border-radius:0;outline:none;
+}
+html body .p-stage .j-blueprint.c-briefing .b-heading,
+html body .p-stage .p-head { padding-left:24px;padding-right:24px; }
+html body .p-stage :is(.c-briefing .b-heading,.p-head)::before {
+  content:'';position:absolute;inset:0;
+  background:var(--industrial-grain),var(--industrial-face);
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+  z-index:-1;pointer-events:none;
+}
+html body .p-stage :is(.c-briefing .b-heading,.p-head)::after {
+  content:'';position:absolute;inset:0;
+  width:auto;height:auto;box-sizing:border-box;background:none;
+  border:0 solid transparent;
+  border-image:var(--industrial-rim) 32 / 24px / 0 stretch;
+  z-index:1;pointer-events:none;
+}
+/* The objective remains an open text row; its existing accent is a small inlay,
+ * rather than the old tall colored side border and tinted panel. */
+html body .p-stage .c-objective {
+  border-color:transparent;background:none;box-shadow:none;
+}
+html body .p-stage .c-objective h2 { position:relative; }
+html body .p-stage .c-objective h2::after {
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:currentColor;box-shadow:0 1px #000b;pointer-events:none;
+}
+.player-team-plaque {
+  background:var(--industrial-grain),linear-gradient(170deg,#343e46,#182128 45%,#11191e);
+  box-shadow:inset 0 1px #afbdc666,inset 0 -1px #b27750,0 5px 12px #0005;
+  border-radius:7px;
+}
+.p-stage .b-title-quiz h1>span {
+  outline:2px solid #849097;outline-offset:4px;
+  border-radius:9px;
+  box-shadow:inset 0 2px #ffdbef66,inset 0 -4px #522a45,0 0 0 9px #202a31,0 12px 20px #0007;
+}
+.p-stage .e-recap-row::after { opacity:.85; }
+
+/* Neutral playing surfaces only. Confirmed answers, signal colors and tokens
+ * keep their own backgrounds, borders, shadows and animation definitions. */
+body.pyramid-game.game-surface[data-puzzle="8"] .p8-frame:not(.p8-correct):not(.p8-wrong),
+body.pyramid-game.game-surface[data-puzzle="1"] #puzzle-container .op:not(.correct),
+body.pyramid-game.game-surface[data-puzzle="5"] .player-box:not(.filled):not(.result-success):not(.result-failure) {
+  background:var(--industrial-grain),var(--industrial-face);
+  box-shadow:var(--industrial-depth);
+  border-color:#78858d80;
+}
+body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction {
+  background:var(--industrial-grain),var(--industrial-face);
+  box-shadow:inset 0 1px #adbcc52b,inset 0 -2px #0008;
+}
+/* Frame the housings, never their colored controls or answers. */
+body.pyramid-game.game-surface :is(.quiz-panel,.music-panel,.time-panel,.p10-panel,.final-panel,#p11-current-card,#objective-panel,#p2-status-hud,#p6-arena) {
+  background:var(--industrial-grain),var(--industrial-face);
+  box-shadow:var(--industrial-depth);
+}
+body.pyramid-game.game-surface[data-puzzle="4"] .legend-row {
+  background:var(--industrial-grain),var(--industrial-face);
+}
+
+/* Team strip is outside the stage iframe and uses the same metal material. */
+.pyramid-shell .player-team {
+  background:var(--industrial-grain),#0a1016;
+}
+.pyramid-shell .player-team-plaque::before {
+  background:linear-gradient(180deg,#121a20,#69767d 2%,#26323a 5%,#141d24 80%,#343f47 96%,#b47a54 98%,#492b20);
+}
+
+/* GM: same material family on neutral containers, with all controls and state
+ * badges left intact. No fixed ornament obscures the scrollable work area. */
+body.test-lab-body {
+  background:var(--industrial-grain),#0a1016;
+}
+.test-lab-body :is(.gm-header,.test-panel,.gm-main-panel,.gm-session-form) {
+  background:var(--industrial-grain),var(--industrial-face);
+  box-shadow:var(--industrial-depth);
+}
+.test-lab-body .gm-header {
+  border-bottom-color:#b67b54;
+}
+.test-lab-body .test-panel {
+  outline:1px solid #77858c66;
+  outline-offset:-1px;
+}
+/* Operator text follows the dark material; semantic button/badge palettes stay
+ * in sessions.css and game-director.css (primary, danger, test and feedback). */
+body.test-lab-body {
+  --gm-panel:#182128;
+  --gm-panel-soft:#202c34;
+  --gm-ink:#f3eee4;
+  --gm-muted:#b8cbd5;
+  --gm-line:#647680;
+  color-scheme:dark;
+}
+.test-lab-body #test-header.gm-header {
+  background:var(--industrial-grain),var(--industrial-face);
+  border-bottom-color:#b67b54;
+}
+.test-lab-body :is(input,select,textarea) {
+  background:#101a21;color:#f3eee4;border-color:#647680;
+}
+.test-lab-body :is(.session-form-heading p,.session-search,.session-filters label,
+.session-options summary,.session-options summary span) { color:#b8cbd5; }
+.test-lab-body :is(.director-route,.director-card) {
+  background:var(--industrial-grain),var(--industrial-face);
+  border-color:#647680;
+}
+.test-lab-body :is(.director-route>p,.director-music-options p,.director-game-head>span,
+#director-game-state,.director-recovery p,#director-guidance p) { color:#b8cbd5; }
+.test-lab-body .director-route-row.is-current { color:#0b2432; }
+.test-lab-body .session-result-summary { color:#25495e; }
+.test-lab-body :is(.gm-help-grid section,.gm-details[open]) {
+  background:var(--industrial-face);
+}
+.test-lab-body .gm-help-grid h3 { color:#79ccfb; }
+.test-lab-body :is(.field-label,.gm-action-note) { color:#b8cbd5; }
+/* Status pills keep the light backing on which their existing green/red ink
+ * was designed; this does not change the meaning or colors of live states. */
+.test-lab-body .gm-status-pill { background:#f3f7fa; }
+.test-lab-body .gm-status-pill span { color:#355061; }
+.test-lab-body .gm-status-pill strong { color:#0b2432; }
