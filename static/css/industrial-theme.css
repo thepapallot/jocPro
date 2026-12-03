@@ -1,5 +1,5 @@
 /* Industrial finish, 3 December 2026.
- * Decorative surfaces only: no layout, timing, text, clue or state overrides.
+ * Decorative surfaces and safe content insets; no timing, text or clue changes.
  * SVG rails have transparent centers; they never receive pointer events.
  */
 :root {
@@ -27,10 +27,12 @@ body.pyramid-game #game-stage::after {
 /* Dedicated artwork fits the existing board margin. Native-size slices avoid
  * flattening clamps along the edges or shrinking the corner screws. */
 body.pyramid-game #game-stage::after {
-  border-image:var(--industrial-board-frame) 40 / 40px / 0 stretch;
+  border-image:var(--industrial-board-frame) 84 40 40 / 84px 40px 40px / 0 stretch;
 }
-body.pyramid-game #game-stage:has(.v-stage)::after {
-  border-image:var(--industrial-frame) 84 / 84px / 0 stretch;
+body.pyramid-game #game-stage:has(.v-stage)::after,
+html body #p-stage:has(.v-stage)::after {
+  /* The celebration owns the same frame so its contact lights sit on the metal. */
+  display:none;
 }
 
 /* Flat centers, material texture around them. Cinematic images remain visible. */
@@ -83,7 +85,7 @@ html body .p-stage .b-equipment .b-elements-items>section.is-current::after {
   filter:brightness(1.5) drop-shadow(0 0 3px #79ccfb99);
 }
 /* Titles use the same machined housing as the cards, inside the outer frame.
- * A small inner inset clears the fasteners; header size and card positions stay put. */
+ * An inner inset clears the fasteners; safe header dimensions are defined below. */
 html body .p-stage :is(.c-briefing .b-heading,.p-head) {
   position:relative;isolation:isolate;
   background:none;box-shadow:none;border-color:transparent;
@@ -114,11 +116,6 @@ html body .p-stage .c-objective h2::after {
   content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
   background:currentColor;box-shadow:0 1px #000b;pointer-events:none;
 }
-.player-team-plaque {
-  background:var(--industrial-grain),linear-gradient(170deg,#343e46,#182128 45%,#11191e);
-  box-shadow:inset 0 1px #afbdc666,inset 0 -1px #b27750,0 5px 12px #0005;
-  border-radius:7px;
-}
 .p-stage .b-title-quiz h1>span {
   outline:2px solid #849097;outline-offset:4px;
   border-radius:9px;
@@ -148,13 +145,32 @@ body.pyramid-game.game-surface[data-puzzle="4"] .legend-row {
   background:var(--industrial-grain),var(--industrial-face);
 }
 
-/* Team strip is outside the stage iframe and uses the same metal material. */
-.pyramid-shell .player-team {
-  background:var(--industrial-grain),#0a1016;
+/* Only the text sits above the iframe: its metal housing is part of the SVG frame. */
+.pyramid-shell .player-team { background:none; }
+
+/* Clear the widened name rail without sacrificing the stage's width. */
+html body .p-stage .p-screen:not(.j-immersive) { padding-top:84px;padding-bottom:60px; }
+html body .p-stage[data-flow] .p-head { height:88px;padding:14px 28px; }
+html body .p-stage .p-head .pyramid-vector { width:68px;height:48px;flex:none; }
+html body .p-stage .p-head .p-brand { font-size:28px; }
+html body .p-stage .p-footer { align-items:center;padding-top:14px; }
+html body .p-stage .b-equipment-art { height:276px; }
+html body .p-stage .b-equipment-token > img { height:186px; }
+body.pyramid-game.game-surface .game-corner-hud,
+body.pyramid-game.game-surface[data-puzzle="8"] .game-corner-hud,
+body.pyramid-game.game-surface[data-puzzle="3"] .game-corner-hud {
+  inset:80px 44px auto;height:56px;
 }
-.pyramid-shell .player-team-plaque::before {
-  background:linear-gradient(180deg,#121a20,#69767d 2%,#26323a 5%,#141d24 80%,#343f47 96%,#b47a54 98%,#492b20);
+body.pyramid-game.game-surface .game-corner-status { height:56px; }
+body.pyramid-game.game-surface:not([data-puzzle="2"]):not([data-puzzle="8"]) #bottom-area {
+  padding:156px 40px 40px;
 }
+body.pyramid-game.game-surface[data-puzzle="2"] #puzzle2-container { padding:156px 40px 40px; }
+body.pyramid-game.game-surface[data-puzzle="8"] #p8-shell { padding:312px 40px 40px; }
+body.pyramid-game.game-surface[data-puzzle="8"] #p8-instruction { inset:156px 40px auto; }
+body.pyramid-game.game-surface[data-puzzle="8"] .points-hud { top:76px;height:68px; }
+body.pyramid-game.game-surface[data-puzzle="8"] .points-coin { width:52px;height:52px; }
+body.pyramid-game.game-surface[data-puzzle="8"] .points-hud strong { font-size:36px; }
 
 /* GM: same material family on neutral containers, with all controls and state
  * badges left intact. No fixed ornament obscures the scrollable work area. */

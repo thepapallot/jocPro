@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
-<!-- Transparent center. Faceted corner seats and a polished copper conductor. -->
+<!-- One continuous machined frame: the upper rail widens to house the team name. -->
 <defs>
   <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#758087"/><stop offset=".16" stop-color="#414b52"/><stop offset=".48" stop-color="#242c32"/><stop offset=".76" stop-color="#313b42"/><stop offset="1" stop-color="#59656c"/></linearGradient>
   <linearGradient id="head" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#e0e0d7"/><stop offset=".22" stop-color="#acb2ae"/><stop offset=".48" stop-color="#697372"/><stop offset=".76" stop-color="#a1aaa7"/><stop offset="1" stop-color="#35403f"/></linearGradient>
@@ -23,19 +23,19 @@
     <path d="M6 2H30M0 6H14" stroke="#040a0d" stroke-opacity=".28" stroke-width=".45"/>
   </pattern>
 </defs>
-<path d="M18 1H1902L1919 18V1062L1902 1079H18L1 1062V18Z M83 34L34 83V997L83 1046H1837L1886 997V83L1837 34Z" fill="url(#metal)" fill-rule="evenodd" filter="url(#brushed)"/>
-<path d="M18 1H1902L1919 18V1062L1902 1079H18L1 1062V18Z M83 34L34 83V997L83 1046H1837L1886 997V83L1837 34Z" fill="url(#tooling)" fill-rule="evenodd"/>
+<path d="M18 1H1902L1919 18V1062L1902 1079H18L1 1062V18Z M83 34L34 83V997L83 1046H1837L1886 997V83L1837 34H1634L1590 64H330L286 34Z" fill="url(#metal)" fill-rule="evenodd" filter="url(#brushed)"/>
+<path d="M18 1H1902L1919 18V1062L1902 1079H18L1 1062V18Z M83 34L34 83V997L83 1046H1837L1886 997V83L1837 34H1634L1590 64H330L286 34Z" fill="url(#tooling)" fill-rule="evenodd"/>
 <path d="M18 2H1902L1918 18V1062L1902 1078H18L2 1062V18Z" stroke="#79858b"/>
 <path d="M18 6H1902L1914 18V1062L1902 1074H18L6 1062V18Z" stroke="#11191d" stroke-width="3"/>
-<path d="M83 34H1837L1886 83V997L1837 1046H83L34 997V83Z" stroke="#02080b" stroke-width="4"/>
-<path d="M83 36H1837L1884 83V997L1837 1044H83L36 997V83Z" stroke="#91a0a6" stroke-opacity=".6"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#020609" stroke-width="13"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#583421" stroke-width="9"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#bd724b" stroke-width="7"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#f1b58a" stroke-width="4.5"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#e5b58c" stroke-width="2"/>
-<path d="M82 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#f7d8b5" stroke-width="0.7"/>
-<path d="M120 36H320M1600 36H1800M120 1044H320M1600 1044H1800" stroke="#79ccfb" stroke-width="1.5" stroke-opacity=".8"/>
+<path d="M83 34H286L330 64H1590L1634 34H1837L1886 83V997L1837 1046H83L34 997V83Z" stroke="#02080b" stroke-width="4"/>
+<path d="M83 36H286L330 66H1590L1634 36H1837L1884 83V997L1837 1044H83L36 997V83Z" stroke="#91a0a6" stroke-opacity=".6"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#020609" stroke-width="13"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#583421" stroke-width="9"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#bd724b" stroke-width="7"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#f1b58a" stroke-width="4.5"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#e5b58c" stroke-width="2"/>
+<path d="M82 21H286L330 52H1590L1634 21H1838Q1850 21 1860 31L1889 60Q1899 70 1899 82V998Q1899 1010 1889 1020L1860 1049Q1850 1059 1838 1059H82Q70 1059 60 1049L31 1020Q21 1010 21 998V82Q21 70 31 60L60 31Q70 21 82 21Z" stroke="#f7d8b5" stroke-width="0.7"/>
+<path d="M120 36H260M1660 36H1800M120 1044H320M1600 1044H1800" stroke="#79ccfb" stroke-width="1.5" stroke-opacity=".8"/>
 <use href="#screw" transform="translate(25 25) scale(1.25)"/>
 <use href="#screw" transform="translate(1895 25) scale(1.25)"/>
 <use href="#screw" transform="translate(25 1055) scale(1.25)"/>
@@ -48,4 +48,6 @@
 <g transform="translate(1899 240)"><rect x="-12" y="-14" width="24" height="30" rx="2" fill="#02070a"/><rect x="-11" y="-14" width="22" height="27" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".7"/><path d="M-9-11H9M-9 10H9" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
 <g transform="translate(21 840)"><rect x="-12" y="-14" width="24" height="30" rx="2" fill="#02070a"/><rect x="-11" y="-14" width="22" height="27" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".7"/><path d="M-9-11H9M-9 10H9" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
 <g transform="translate(1899 840)"><rect x="-12" y="-14" width="24" height="30" rx="2" fill="#02070a"/><rect x="-11" y="-14" width="22" height="27" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".7"/><path d="M-9-11H9M-9 10H9" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
+<use href="#screw" transform="translate(350 26) scale(.8)"/>
+<use href="#screw" transform="translate(1570 26) scale(.8)"/>
 </svg>

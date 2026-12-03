@@ -3,9 +3,9 @@
   const CUES = Object.freeze({bricks:[1.05,1.49,1.93,2.37,2.81,3.25],climax:3.80,titleFade:5.0,reward:5.55,end:8.4});
   const coin='/static/images/shared/gameplay/points-medallion';
   const COPY = {
-    ca:{title:'HO HEU ACONSEGUIT!',progress:'REPTES SUPERATS',completed:'NIVELL SUPERAT!',earned:'Heu guanyat',points:'punts'},
-    es:{title:'¡LO HABÉIS CONSEGUIDO!',progress:'RETOS SUPERADOS',completed:'¡NIVEL SUPERADO!',earned:'Habéis ganado',points:'puntos'},
-    en:{title:'YOU DID IT TOGETHER!',progress:'CHALLENGES COMPLETED',completed:'LEVEL COMPLETED!',earned:'You earned',points:'points'}
+    ca:{title:'HO HEU ACONSEGUIT!',completed:'NIVELL SUPERAT!',earned:'Heu guanyat',points:'punts'},
+    es:{title:'¡LO HABÉIS CONSEGUIDO!',completed:'¡NIVEL SUPERADO!',earned:'Habéis ganado',points:'puntos'},
+    en:{title:'YOU DID IT TOGETHER!',completed:'LEVEL COMPLETED!',earned:'You earned',points:'points'}
   };
   const TITLES = {
     ca:{11:'EQUIP A PUNT!',2:'CAMÍ TROBAT!',1:'TOT QUADRA!',8:'MEMÒRIA D’EQUIP!',3:'SABEU MÉS JUNTS!',5:'HEU CLAVAT EL TEMPS!',12:'COORDINACIÓ PERFECTA!',4:'CODI DESXIFRAT!',6:'HO HEU ACONSEGUIT!',7:'PECES ENCAIXADES!',9:'TOT AL SEU LLOC!',10:'PATRÓ COMPLET!'},
@@ -18,12 +18,27 @@
   }
   const clamp = n => Math.max(0,Math.min(1,n));
   const smooth = n => {n=clamp(n);return n*n*(3-2*n);};
+  const asset=name=>'/static/images/'+name;
+  function challengeIcon(id){
+    const images={8:'redesign-v2/memory-3d/alpha-red.png',2:'redesign-v2/snakes/symbol_4.svg',
+      3:'narrativa-electricidad/cronologia/quiz.svg',12:'redesign-v2/objects/buttons_panel_front.png',
+      6:'shared/piramide/token-principal.webp',11:'redesign-v2/objects/terminal_box.png'};
+    if(images[id])return `<img src="${asset(images[id])}" alt="" width="80" height="80">`;
+    if(id===1)return '<span class="v-sum-icon">13<span>+</span>5</span>';
+    if(id===5)return '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 18V8M91 27l8-8" stroke="#a8bbc5" stroke-width="6"/><path d="M48 7h24" stroke="#a8bbc5" stroke-width="7"/><circle cx="60" cy="66" r="44" fill="#17212d" stroke="#82929d" stroke-width="3"/><path d="M60 29a37 37 0 0 1 36 28M60 66l20-23" fill="none" stroke="#edb970" stroke-width="4"/><path d="M60 66l-16 10" stroke="#f3eee4" stroke-width="4"/><circle cx="60" cy="66" r="4" fill="#edb970"/></svg>';
+    if(id===4)return `<svg viewBox="0 0 120 120" aria-hidden="true">${[24,48,78,40,90,64,32].map((h,i)=>`<rect x="${10+i*15}" y="${60-h/2}" width="8" height="${h}" rx="3" fill="${i%2?'#bc9cef':'#79ccfb'}"/>`).join('')}</svg>`;
+    return '<img src="'+asset('redesign-v2/objects/terminal_box.png')+'" alt="" width="80" height="80">';
+  }
   function markup(){return '<section class="v-stage" aria-label="Celebration"><div class="v-atmosphere"></div><div class="v-floor"></div><canvas class="v-particles" width="1920" height="1080" aria-hidden="true"></canvas><div class="v-hero"></div><div class="v-wave" aria-hidden="true"></div><div class="v-impact" aria-hidden="true"></div><h2 class="v-title" aria-live="polite"></h2><p class="v-earned-points" role="status" hidden></p><div class="v-progress"><div class="v-progress-marks" aria-hidden="true"></div><p></p></div></section>';}
   // Keep the musical lift below the brick impacts and the final sweep.
   function musicLevel(t){return .12+(.03*smooth(t/3.8)+.05*smooth((t-3.65)/.3))*(1-smooth((t-4.8)/2.7));}
-  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null}={}) {
+  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds}={}) {
     const copy=COPY[language==='eng'?'en':language]||COPY.ca;
     total=Math.max(1,Number(total)||1);completed=Math.max(0,Math.min(total,Number(completed)||0));previous=Math.max(0,Math.min(completed,Number(previous)||0));
+    const route=[...new Set(order||window.PYRAMID_GAME?.order?.concat(window.PYRAMID_GAME.finalId)||window.PYRAMID_PAGE?.order?.concat(window.PYRAMID_PAGE.finalId)||[8,5,1,3,2,12,4,6])].filter(id=>Number.isInteger(id)&&id!==11);
+    const prior=new Set(previousIds||route.slice(0,previous));
+    const done=new Set(completedIds||route.slice(0,completed));
+    if(completedIds){total=Math.max(1,route.length);completed=route.filter(id=>done.has(id)).length;previous=route.filter(id=>prior.has(id)).length;}
     const before=100*previous/total,after=100*completed/total;
     stage.setAttribute('aria-label',language==='es'?'Celebración del equipo':language==='ca'?'Celebració de l’equip':'Team celebration');
     stage.classList.toggle('v-reduced',reduced);
@@ -45,49 +60,171 @@
     const oldCount=Math.round(bricks.length*before/100),newCount=Math.round(bricks.length*after/100);
     const awarded=bricks.slice(oldCount,newCount);
     const times=awarded.map((_,i)=>CUES.bricks[Math.min(5,Math.floor(i*6/awarded.length))]);
-    const title=stage.querySelector('.v-title');title.textContent='';
-    const progress=stage.querySelector('.v-progress');
-    progress.querySelector('.v-progress-marks').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<previous?'earned':''}"></i>`).join('');
-    const updateProgress=n=>{progress.querySelector('p').innerHTML=practice?(language==='es'?'SIMULACRO COMPLETADO':language==='ca'?'SIMULACRE COMPLETAT':'PRACTICE COMPLETED'):`<strong>${n} / ${total}</strong> ${copy.progress}`;progress.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('earned',i<n));};
-    updateProgress(previous);
-    const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
-    const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
-    // Map the visible polygon centres of both token faces into the celebration.
+    // Relight the original texture, preserving black recesses and the different
+    // face values. Progress includes the metal itself, not just its outline.
+    const NS='http://www.w3.org/2000/svg';
+    const outline=svg.querySelector('clipPath').id;
+    const lighting=document.createElementNS(NS,'defs');
+    lighting.innerHTML=`
+      <filter id="${outline}-powered" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".45"/><feComponentTransfer>
+        <feFuncR type="table" tableValues="0 .03 .57 .79 .91 .97 1 1 1 1 1"/>
+        <feFuncG type="table" tableValues="0 .04 .64 .86 .96 1 1 1 1 1 1"/>
+        <feFuncB type="table" tableValues="0 .06 .73 .95 1 1 1 1 1 1 1"/>
+        <feFuncA type="identity"/>
+      </feComponentTransfer></filter>
+      <filter id="${outline}-reflection" color-interpolation-filters="sRGB"><feComponentTransfer>
+        <feFuncR type="gamma" amplitude="1.8" exponent=".48" offset="0"/>
+        <feFuncG type="gamma" amplitude="1.85" exponent=".48" offset="0"/>
+        <feFuncB type="gamma" amplitude="1.95" exponent=".48" offset="0"/>
+        <feFuncA type="identity"/>
+      </feComponentTransfer></filter>
+      <filter id="${outline}-edge-light" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="960" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside"/>
+        <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge"/>
+        <feFlood flood-color="#d9f4ff"/><feComposite in2="edge" operator="in" result="core"/>
+        <feGaussianBlur in="core" stdDeviation="3.5" result="glow"/>
+        <feMerge><feMergeNode in="glow"/><feMergeNode in="core"/></feMerge>
+      </filter>
+      <linearGradient id="${outline}-light-falloff" gradientUnits="userSpaceOnUse" x1="60" y1="800" x2="850" y2="180"><stop stop-color="white"/><stop offset=".48" stop-color="#b8b8b8"/><stop offset="1" stop-color="white"/></linearGradient>
+      <mask id="${outline}-light-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="960"><rect width="960" height="960" fill="url(#${outline}-light-falloff)"/></mask>
+      <linearGradient id="${outline}-sweep"><stop stop-color="black"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>`;
+    svg.append(lighting);
+    // The alpha edge follows every bevel, rounded corner and step of the
+    // actual render. Interior highlights come from its texture, not polylines.
+    const lamps=[[331,720],[751,673],[433,619],[431,526],[465,449],[471,353],[482,282],[482,217]];
+    const master=svg.querySelector(':scope > image');
+    const mask=document.createElementNS(NS,'mask');
+    mask.id=outline+'-assembly';mask.setAttribute('maskUnits','userSpaceOnUse');
+    mask.setAttribute('x','0');mask.setAttribute('y','0');mask.setAttribute('width','960');mask.setAttribute('height','960');
+    mask.innerHTML='<rect width="960" height="960" fill="white"/>';
+    svg.querySelector('defs').append(mask);
+    master.setAttribute('mask',`url(#${mask.id})`);
+    const circuits=bricks.map((brick,index)=>{
+      const zone=brick.getAttribute('clip-path'),texture=brick.querySelector('.progress-fill');
+      // Cut just the awarded module from the background, and put the same
+      // unfiltered pixels into a movable clipped layer. No double-image ghost.
+      if(awarded.includes(brick)){
+        const cut=document.createElementNS(NS,'g');cut.setAttribute('clip-path',zone);
+        cut.innerHTML='<rect width="960" height="960" fill="black"/>';mask.append(cut);
+        const material=document.createElementNS(NS,'g');material.setAttribute('clip-path',zone);
+        texture.removeAttribute('filter');texture.setAttribute('class','v-module-metal');
+        material.append(texture);brick.append(material);
+      }else texture.remove();
+      brick.removeAttribute('clip-path');
+      const light=document.createElementNS(NS,'g');
+      light.setAttribute('class','v-metal-light');light.setAttribute('clip-path',zone);
+      light.innerHTML=`<image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-powered)" mask="url(#${outline}-light-mask)"/>`;
+      brick.append(light);
+      if(awarded.includes(brick)){
+        const sweepMask=document.createElementNS(NS,'mask');
+        sweepMask.id=outline+'-sweep-'+index;sweepMask.setAttribute('maskUnits','userSpaceOnUse');
+        sweepMask.setAttribute('x','0');sweepMask.setAttribute('y','0');sweepMask.setAttribute('width','960');sweepMask.setAttribute('height','960');
+        sweepMask.innerHTML=`<rect class="v-sweep-position" width="280" height="960" fill="url(#${outline}-sweep)"/>`;
+        lighting.append(sweepMask);
+        const reflection=document.createElementNS(NS,'g');reflection.setAttribute('class','v-metal-sweep');reflection.setAttribute('clip-path',zone);
+        reflection.innerHTML=`<image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-reflection)" mask="url(#${sweepMask.id})"/>`;
+        brick.append(reflection);
+      }
+      const circuit=document.createElementNS(NS,'g');
+      circuit.setAttribute('class','v-circuit');circuit.setAttribute('clip-path',zone);
+      const [x,y]=lamps[index];
+      circuit.innerHTML=`<g class="v-charge-traces"><image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-edge-light)"/></g>
+        <circle class="v-lamp-seat" cx="${x}" cy="${y}" r="5"/>
+        <circle class="v-lamp" cx="${x}" cy="${y}" r="2.5"/>`;
+      brick.append(circuit);return circuit;
+    });
     const view=svg.viewBox.baseVal,scale=Math.min(hero.clientWidth/view.width,hero.clientHeight/view.height);
     const offsetX=hero.offsetLeft+(hero.clientWidth-view.width*scale)/2;
     const offsetY=hero.offsetTop+(hero.clientHeight-view.height*scale)/2;
-    const targets=awarded.map(brick=>{
-      const {x,y}=PyramidLogo.center(brick);
-      return {x:offsetX+(x-view.x)*scale,y:offsetY+(y-view.y)*scale};
+    const project=(x,y)=>({x:offsetX+(x-view.x)*scale,y:offsetY+(y-view.y)*scale});
+    const left=project(76,692),right=project(886,628);
+    const feeds=[`H390 L430 580 V${left.y-35} L465 ${left.y} H${left.x}`,
+      `H1530 L1490 580 V${right.y-35} L1455 ${right.y} H${right.x}`];
+    stage.querySelector('.v-frame-energy')?.remove();
+    const frame=document.createElementNS(NS,'svg');
+    frame.setAttribute('class','v-frame-energy');frame.setAttribute('viewBox','0 0 1920 1080');frame.setAttribute('aria-hidden','true');
+    frame.innerHTML=`<defs>
+      <linearGradient id="${outline}-contact-metal" x2=".8" y2="1"><stop stop-color="#829097"/><stop offset=".12" stop-color="#46555d"/><stop offset=".5" stop-color="#202c34"/><stop offset=".9" stop-color="#394850"/><stop offset="1" stop-color="#708087"/></linearGradient>
+      <pattern id="${outline}-contact-grain" width="13" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H8M10 3H13" stroke="#d7e1e2" stroke-opacity=".14" stroke-width=".45"/></pattern>
+      </defs><g class="v-feed-lines">${feeds.map((d,i)=>`<path class="v-feed-recess" d="M${i?1899:21} 540 ${d}"/><path class="v-feed-shell" d="M${i?1899:21} 540 ${d}"/><path class="v-feed-copper" d="M${i?1899:21} 540 ${d}"/><path class="v-feed-highlight" d="M${i?1899:21} 540 ${d}"/><path class="v-feed-channel" d="M${i?1899:21} 540 ${d}"/><path class="v-feed-current" d="M${i?1899:21} 540 ${d}"/>`).join('')}${[120,350,1570,1800].map(x=>`<g transform="translate(${x} 540)"><rect x="-9" y="-21" width="18" height="42" rx="3" fill="url(#${outline}-contact-metal)" stroke="#9caaaf"/><path d="M-5-17V17M5-17V17" stroke="#0a141b" stroke-width="2"/></g>`).join('')}
+      ${[left,right].map((p,i)=>`<g class="v-pyramid-coupling" transform="translate(${p.x} ${p.y}) scale(${i?-1:1} 1)"><rect x="-24" y="-23" width="30" height="46" rx="6" fill="url(#${outline}-contact-metal)" stroke="#a5b6be" stroke-width="2"/><path d="M-18-17V17M-9-17V17" stroke="#101c25" stroke-width="4"/><path d="M1-14V14" stroke="#b6ecff" stroke-width="4"/></g>`).join('')}</g>`+
+      Array.from({length:10},(_,i)=>{
+        const side=i<5?0:1,x=side?1899:21,y=154+(i%5)*157;
+        return `<g class="v-frame-pulse"><path class="v-pulse-bloom" d="M${x} ${y} V540 ${feeds[side]}" pathLength="1"/><path class="v-pulse-core" d="M${x} ${y} V540 ${feeds[side]}" pathLength="1"/></g>
+          <g class="v-contact" transform="translate(${x} ${y})">
+            <path class="v-contact-seat" d="M-19-20H19V20H-19Z"/>
+            <path class="v-contact-metal" fill="url(#${outline}-contact-metal)" d="M-16-18H16V18H-16Z"/>
+            <path fill="url(#${outline}-contact-grain)" d="M-16-18H16V18H-16Z"/>
+            <path class="v-contact-groove" d="M-11-13H11M-11 13H11"/>
+            <circle class="v-contact-screw" cy="-13" r="2"/><circle class="v-contact-screw" cy="13" r="2"/>
+            <rect class="v-contact-socket" x="-10" y="-6" width="20" height="12" rx="2"/>
+            <path class="v-contact-light" d="M-6 0H6"/>
+          </g>`;
+      }).join('');
+    // A reducing T coupling covers the raw meeting of the thick branch and
+    // the thin frame conductor. Both sides share the same mirrored geometry.
+    const junctions=document.createElementNS(NS,'g');junctions.setAttribute('class','v-frame-junctions');
+    junctions.innerHTML=[21,1899].map((x,i)=>`<g class="v-frame-junction" transform="translate(${x} 540) scale(${i?-1:1} 1)">
+      <path d="M-18-37H12L27-23H46V23H27L12 37H-18Z" fill="#070d12" stroke="#111a20" stroke-width="6"/>
+      <path d="M-17-35H11L26-21H45V21H26L11 35H-17Z" fill="url(#${outline}-contact-metal)" stroke="#9caeb7" stroke-width="1.5"/>
+      <path d="M-14-31H9L24-17H41M-14 31H9L24 17H41" fill="none" stroke="#c2cbd0" stroke-opacity=".35"/>
+      <path d="M0-39V39M0 0H48" fill="none" stroke="#080f15" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M0-39V39M0 0H48" fill="none" stroke="#ab7655" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M0-39V39M0 0H48" fill="none" stroke="#f1c099" stroke-width="4" stroke-linejoin="round"/>
+      <circle r="13" fill="#172630" stroke="#c29b79" stroke-width="3"/>
+      <circle r="6" fill="#b4e6ff" opacity=".8"/>
+      <rect x="-10" y="-44" width="20" height="12" rx="2" fill="url(#${outline}-contact-metal)" stroke="#83949d"/>
+      <rect x="-10" y="32" width="20" height="12" rx="2" fill="url(#${outline}-contact-metal)" stroke="#83949d"/>
+      <rect x="39" y="-21" width="14" height="42" rx="2" fill="url(#${outline}-contact-metal)" stroke="#83949d"/>
+      <path d="M-7-40H7M-7 40H7M48-17V17" stroke="#131e26" stroke-width="2"/>
+    </g>`).join('');
+    frame.querySelector('.v-feed-lines').append(junctions);
+    stage.append(frame);
+    const contacts=[...frame.querySelectorAll('.v-contact')],pulses=[...frame.querySelectorAll('.v-frame-pulse')];
+    const title=stage.querySelector('.v-title');title.textContent='';
+    const progress=stage.querySelector('.v-progress');
+    const marks=progress.querySelector('.v-progress-marks');
+    marks.removeAttribute('aria-hidden');marks.setAttribute('role','list');
+    marks.setAttribute('aria-label',language==='ca'?'El vostre recorregut':language==='es'?'Vuestro recorrido':'Your journey');
+    marks.innerHTML=route.map(id=>`<div class="v-challenge" role="listitem" data-puzzle="${id}"><span class="v-challenge-art" aria-hidden="true"></span><span class="v-challenge-name"></span></div>`).join('');
+    progress.querySelector('p').textContent=practice?(language==='es'?'SIMULACRO COMPLETADO':language==='ca'?'SIMULACRE COMPLETAT':'PRACTICE COMPLETED'):'';
+    const updateProgress=settled=>marks.querySelectorAll('.v-challenge').forEach((el,index)=>{
+      const id=Number(el.dataset.puzzle),complete=(settled?done:prior).has(id);
+      // QUIZ and the final charge are known milestones in the introduction.
+      const revealed=complete||id===3||id===6;
+      el.classList.toggle('earned',complete);el.classList.toggle('just-earned',settled&&done.has(id)&&!prior.has(id));
+      const nextState=complete?'completed':'pending';
+      const name=window.PyramidPuzzleNames?.name(id,language)||String(id);
+      if(el.dataset.state!==nextState){
+        el.querySelector('.v-challenge-art').innerHTML=revealed
+          ?challengeIcon(id)+(complete?'<b class="v-challenge-check">✓</b>':'')
+          :`<img src="${asset('narrativa-electricidad/cronologia/primeras-pruebas.svg')}" alt="" width="80" height="80">`;
+        el.querySelector('.v-challenge-name').textContent=revealed?name:'';
+        el.dataset.state=nextState;
+      }
+      const state=complete?(language==='ca'?'Superat':language==='es'?'Superado':'Completed'):(language==='ca'?'Sense superar':language==='es'?'Sin superar':'Not completed');
+      const label=revealed?name:`${language==='ca'?'Prova':language==='es'?'Prueba':'Test'} ${index+1}`;
+      el.setAttribute('aria-label',`${label} · ${state}`);
     });
+    updateProgress(false);
+    const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
+    const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
+    const targets=awarded.map(brick=>project(...lamps[bricks.indexOf(brick)]));
     function particles(t) {
       ctx.clearRect(0,0,1920,1080);
       if(reduced)return;
-      ctx.globalCompositeOperation='lighter';
+      // One short connection spark, confined to the new module. No floating arcs.
       targets.forEach((target,i)=>{
-        const hit=times[i];
-        for(let j=0;j<12;j++) {
-          const duration=.85+(j%4)*.055,p=(t-(hit-duration-j*.013))/duration;
-          if(p<0||p>1)continue;
-          const side=j%2?1:-1,origin={x:960+side*(800+j*15),y:120+(j*131+i*67)%860};
-          const bend={x:target.x+side*340,y:target.y-250-(j%3)*90};
-          const point=q=>({x:(1-q)*(1-q)*origin.x+2*(1-q)*q*bend.x+q*q*target.x,y:(1-q)*(1-q)*origin.y+2*(1-q)*q*bend.y+q*q*target.y});
-          const head=point(p),tail=point(Math.max(0,p-.045));
-          ctx.globalAlpha=Math.sin(p*Math.PI)*.7;ctx.strokeStyle=j%4?'#71e7db':'#39d6e5';ctx.lineWidth=2+(j%3);
-          ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(head.x,head.y);ctx.stroke();
-          ctx.globalAlpha=Math.sin(p*Math.PI)*.95;ctx.fillStyle='#c6fff0';ctx.fillRect(head.x-3,head.y-2,7,4);
+        const age=t-times[i]-.36;
+        if(age<0||age>.48)return;
+        for(let j=0;j<7;j++){
+          const angle=j*2.39996,d=age*65;
+          ctx.globalAlpha=(1-age/.48)*.7;ctx.strokeStyle=j%3?'#c2edff':'#bc9cef';ctx.lineWidth=1.4;
+          ctx.beginPath();ctx.moveTo(target.x+Math.cos(angle)*d,target.y+Math.sin(angle)*d);
+          ctx.lineTo(target.x+Math.cos(angle)*(d+5),target.y+Math.sin(angle)*(d+5));ctx.stroke();
         }
-        const age=t-hit;
-        if(age>=0&&age<.6){ctx.globalAlpha=(1-age/.6)*.8;ctx.fillStyle='#bfffee';ctx.beginPath();ctx.ellipse(target.x,target.y,15+age*80,4+age*13,0,0,Math.PI*2);ctx.fill();}
       });
-      const burst=t-CUES.climax;
-      if(burst>=0&&burst<2.3)for(let i=0;i<64;i++) {
-        const angle=i*2.39996,speed=90+(i%11)*34;
-        const x=960+Math.cos(angle)*speed*burst,y=540+Math.sin(angle)*speed*burst+burst*burst*40;
-        ctx.globalAlpha=Math.pow(1-burst/2.3,2)*.65;ctx.fillStyle=i%5?'#71e7db':'#edb970';
-        ctx.save();ctx.translate(x,y);ctx.rotate(angle+burst*.25);ctx.fillRect(-4,-2,8+(i%3)*4,4);ctx.restore();
-      }
-      ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+      ctx.globalAlpha=1;
     }
     let lastTitle='',rewardVisible;
     function render(t) {
@@ -101,7 +238,18 @@
       title.setAttribute('aria-hidden',String(!showTitle));
       const fade=hasScore?smooth((t-CUES.titleFade)/(CUES.reward-CUES.titleFade)):smooth((t-7.05)/.65);
       stage.style.setProperty('--v-title',reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade));
-      stage.style.setProperty('--v-progress',reduced?1:smooth((t-4.25)/.6));
+      stage.style.setProperty('--v-progress',1);
+      const flow=!reduced&&awarded.length>0;
+      frame.querySelector('.v-feed-lines').style.opacity=flow?smooth(t/.3)*(1-smooth((t-3.5)/.35)):0;
+      frame.style.setProperty('--flow-power',flow?smooth((t-.6)/.7)*.8:0);
+      contacts.forEach((contact,i)=>{
+        const activation=reduced?0:smooth((t-.05*(i%5))/.4)*(1-smooth((t-3.65)/.55));
+        contact.style.setProperty('--contact-power',activation);
+        // Broad, slow packets remain visible throughout the transfer.
+        const age=Math.max(0,t-.18-.09*(i%5)),travel=(age/1.35)%1;
+        pulses[i].style.opacity=flow?smooth(age/.2)*(1-smooth((t-3.25)/.5))*.85:0;
+        pulses[i].style.strokeDashoffset=String(.2-travel*1.35);
+      });
       if(hasScore&&earned){
         const age=t-CUES.reward;
         const visible=age>=0;
@@ -115,18 +263,33 @@
       }
       stage.style.setProperty('--v-light',reduced?.6:.28+.4*smooth(t/.8)+.25*Math.exp(-Math.max(0,t-CUES.climax)*2)*(settled?1:0));
       hero.style.opacity=reduced?1:smooth(t/.35);
-      const kick=settled?Math.sin(Math.min(1,(t-CUES.climax)/.8)*Math.PI)*.018:0;
+
       const shift=hasScore?(reduced?Number(t>=CUES.reward):smooth((t-CUES.reward)/.65)):0;
       stage.style.setProperty('--v-hero-shift',`calc(${shift} * var(--v-reward-travel,430px))`);
-      hero.style.transform=`translateX(var(--v-hero-shift)) scale(${(reduced?1:.96+.04*smooth(t/.85)+kick)-shift*.17})`;
+      hero.style.transform=`translateX(var(--v-hero-shift)) scale(${1-shift*.17})`;
       title.style.transform=reduced?'none':`translateY(${(1-smooth((t-CUES.climax)/.4))*25}px)`;
-      const waveAge=t-CUES.climax;
-      wave.style.opacity=!reduced&&waveAge>=0?(1-smooth(waveAge/1.25))*.55:0;
-      wave.style.transform=`translate(-50%,-50%) scale(${.3+Math.max(0,waveAge)*2.6})`;
-      impact.style.opacity=reduced?0:(.6*Math.sin(Math.min(1,t/.7)*Math.PI)+(settled?.4*Math.sin(Math.min(1,waveAge/.85)*Math.PI):0));
-      awarded.forEach((brick,i)=>{const lit=reduced||t>=times[i];brick.classList.toggle('is-complete',lit);brick.classList.toggle('v-earned',lit);});
+      wave.style.opacity=0;impact.style.opacity=0;
+      bricks.forEach((brick,index)=>{
+        const i=awarded.indexOf(brick),wasActive=index<oldCount;
+        const charge=wasActive?1:i<0?0:reduced?1:smooth((t-times[i]-.28)/(3.75-times[i]-.28));
+        const lit=wasActive||(i>=0&&(reduced||t>=times[i]));
+        brick.classList.toggle('is-complete',lit);brick.classList.toggle('v-earned',i>=0&&lit);
+        // Small outward release followed by a firm seating, in master coordinates.
+        const seat=i<0||reduced?0:smooth((t-times[i]+.3)/.3)*(1-smooth((t-times[i])/.36));
+        brick.style.setProperty('transform',`translate(${seat*(index===1?4:-3)}px,${-seat*7}px)`,'important');
+        brick.querySelector('.v-metal-light').style.opacity=charge;
+        const reflection=brick.querySelector('.v-metal-sweep');
+        if(reflection){
+          const sweep=clamp((t-times[i]-.3)/1.8);
+          reflection.style.opacity=reduced?0:Math.sin(Math.PI*sweep)*.85;
+          lighting.querySelector('#'+outline+'-sweep-'+index+' rect').setAttribute('transform',`translate(${-300+sweep*1600} 0) skewX(-18)`);
+        }
+        const glow=circuits[index].querySelector('.v-charge-traces');
+        glow.style.opacity=charge;
+        circuits[index].querySelector('.v-lamp').style.opacity=charge;
+      });
       svg.dataset.progress=settled||reduced?after:before;
-      updateProgress(settled||reduced?completed:previous);
+      updateProgress(settled||reduced);
       particles(t);
     }
     render(0);

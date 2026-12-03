@@ -33,16 +33,14 @@
 .p-stage[data-puzzle="3"] .c-card-number b,.p-stage[data-puzzle="3"] .c-objective h2{color:#dc68a7}
 .p-stage[data-puzzle="3"] .c-objective{border-left-color:#dc68a7}
 
-/* Side-by-side celebration; the existing runtime still owns every cue. */
-.v-stage{background:#101012;--v-reward-travel:0px}
-.v-stage .v-hero{left:900px;top:180px;width:950px;height:694px}
-.v-stage .v-floor{left:970px;top:842px;width:820px;height:100px}
-.v-stage .v-wave{left:1375px;top:590px}
-.v-stage:not(.v-has-score) .v-title{left:112px;right:auto;top:330px;width:750px;font:700 112px/1.15 ArchitectureDisplay,'Arial Narrow',Arial,sans-serif;text-align:left;letter-spacing:0;text-wrap:balance}
-.v-stage .v-progress{left:112px;right:auto;top:885px;width:750px;text-align:left}
-.v-stage .v-progress-marks{justify-content:flex-start}
-.v-stage .v-progress p{font-size:23px;letter-spacing:.04em}
-.v-stage .v-atmosphere{background:radial-gradient(ellipse at 72% 57%,#79ccfb20,transparent 45%),radial-gradient(ellipse at 30% 30%,#bc9cef0d,transparent 55%)}
+/* Energy converges at centre; the earned reward then shares the stage. */
+.v-stage{background:#101012;--v-reward-travel:430px}
+.v-stage .v-hero{left:485px;top:104px;width:950px;height:694px}
+.v-stage .v-floor{left:550px;top:758px;width:820px;height:80px}
+.v-stage .v-wave{left:960px;top:590px}
+.v-stage:not(.v-has-score) .v-title{left:112px;right:112px;top:770px;width:auto;font:700 86px/1.1 ArchitectureDisplay,'Arial Narrow',Arial,sans-serif;text-align:center;letter-spacing:0;text-wrap:balance}
+.v-stage .v-progress{left:112px;right:112px;top:872px;width:auto;text-align:center}
+.v-stage .v-atmosphere{background:radial-gradient(ellipse at 50% 57%,#79ccfb25,transparent 48%),radial-gradient(ellipse at 30% 30%,#bc9cef14,transparent 55%)}
 .p-stage .f-atmosphere{background:radial-gradient(ellipse at 70% 44%,#79ccfb14,transparent 57%),radial-gradient(ellipse at 22% 70%,#bc9cef12,transparent 55%)}
 .p-stage .f-rule{background:linear-gradient(90deg,var(--identity-blue),var(--identity-lilac))}
 @media(prefers-reduced-motion:reduce){.token-welcome *{animation:none!important;transition:none!important}}

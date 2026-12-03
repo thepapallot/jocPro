@@ -17,7 +17,7 @@
   const feedback=(message,error=false)=>{$('feedback').hidden=false;$('feedback').textContent=message;$('feedback').classList.toggle('is-error',error);};
   function routeButton(label,path,name=label){return `<button type="button" data-director-route="${escape(path)}" aria-label="${escape(label+' · '+name)}" class="${path.startsWith('/puzzle/')?'director-route-play':''}">${label}</button>`;}
   $('route-list').innerHTML=`<div class="director-route-row" data-scene-kind="welcome"><strong>Espera</strong>${routeButton('Mostrar','/?embed=1')}</div><div class="director-route-row" data-scene-kind="opening"><strong>Apertura</strong>${routeButton('Presentar','/videoIntro')}</div>`+
-    order.map((id,i)=>`<div class="director-route-row" data-route-puzzle="${id}"><strong><small>${i===0?'P':i===order.length-1?'▲':i}</small>${escape(names[id]||'Puzzle '+id)}<span class="director-earned" aria-label="Completado" hidden>✓</span></strong><div>${routeButton('Presentar','/presentacio/'+id,names[id])}${routeButton('Iniciar','/puzzle/'+id,names[id])}</div></div>`).join('')+
+    order.map((id,i)=>(i===1?`<div class="director-route-row" data-scene-kind="scoring"><strong>Cómo funciona la puntuación</strong>${routeButton('Presentar','/videoTutorial?section=scoring','Cómo funciona la puntuación')}</div>`:'')+`<div class="director-route-row" data-route-puzzle="${id}"><strong><small>${i===0?'P':i===order.length-1?'▲':i}</small>${escape(names[id]||'Puzzle '+id)}<span class="director-earned" aria-label="Completado" hidden>✓</span></strong><div>${routeButton('Presentar','/presentacio/'+id,names[id])}${routeButton('Iniciar','/puzzle/'+id,names[id])}</div></div>`).join('')+
     `<div class="director-route-row" data-scene-kind="closing"><strong>Cierre y foto</strong>${routeButton('Celebración','/final')}${routeButton('Foto','/final-loop')}</div>`;
   function canIntervene(){const {connected,state}=player.snapshot(),game=api.snapshot();return connected&&state?.phase==='game'&&Number(state.puzzleId)===Number(game.state?.puzzle_id)&&!game.state?.puzzle_solved&&!game.state?.solved&&!game.state?.puzzle_exhausted;}
   function button(label,action,primary=false){return `<button type="button" data-director-command="${action}" class="${primary?'primary-action':''}">${escape(label)}</button>`;}
@@ -46,7 +46,7 @@
     $('connection').classList.toggle('is-online',connected);
     $('open').textContent=connected?'Mostrar ventana de jugadores ↗':'Abrir ventana de jugadores ↗';
     $('title').textContent=connected?s.name:'Abre la pantalla de jugadores';
-    $('screen').textContent=!connected?'La bienvenida esperará tu señal.':playing?'Juego en curso':s.phase==='countdown'?'Cuenta atrás · a punto de empezar':`${s.incremental?'Explicación · ':''}${s.step+1} / ${s.labels.length} · ${s.labels[s.step]}${s.automatic?(s.autoPaused?' · En pausa':' · Avance automático'):''}`;
+    $('screen').textContent=!connected?'La bienvenida esperará tu señal.':playing?'Juego en curso':s.phase==='countdown'?'Cuenta atrás · a punto de empezar':`${s.incremental?'Explicación · ':''}${s.step+1} / ${s.labels.length} · ${s.labels[s.step]}${s.automatic?(s.autoPaused?' · En pausa':s.manualAdvance?' · Animación · avance manual':' · Avance automático'):''}`;
     $('note').textContent=connected?(matched&&game.instruction?game.instruction:s.note):'Abrir recupera la misma ventana de jugadores. Si está cerrada, abre la bienvenida.';
     $('language').disabled=true;
     $('language').value=window.PyramidLanguage.normalize(session?.gameLanguage || window.TEST_DEFAULT_SUBTITLE_LANG);

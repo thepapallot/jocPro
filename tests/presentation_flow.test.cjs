@@ -14,9 +14,9 @@ function flow(order){
 test('the journey has a manual lobby, compact briefings and a final earned summit',()=>{
   const scenes=flow(),games=scenes.filter(s=>s.kind==='puzzle');
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
-  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),71);
+  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),97);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
@@ -56,7 +56,7 @@ async function shell(storage=new Map(),initialId=11,initialHistory=null){
   let activeId=initialId;
   const window={opener,addEventListener(name,fn){(handlers[name]??=[]).push(fn)}};
   const history={state:initialHistory,replaceState(state){this.state=state;}};
-  const context=vm.createContext({console,BroadcastChannel:class{postMessage(){}},window,document:{getElementById:id=>id==='game-shell-team'?teamHeading:frame},location:{origin,search:''},history,URL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({active:activeId!==null,session:{session_id:activeId,language:'ca'}})}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+  const context=vm.createContext({console,BroadcastChannel:class{postMessage(){}},window,document:{fonts:{ready:Promise.resolve(),addEventListener(){}},getElementById:id=>id==='game-shell-team'?teamHeading:frame},location:{origin,search:''},history,URL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({active:activeId!==null,session:{session_id:activeId,language:'ca'}})}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
   vm.runInContext(script('game-shell.js'),context);
   const flush=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
   const load=()=>{child.location.href=frame.src;loads.load();};
@@ -237,18 +237,19 @@ test('opening subtitles preserve the narration and cover each beat without gaps'
 
 test('practice starts with equipment and teamwork before the action cards',()=>{
  const practice=flow().find(s=>s.puzzleId===11);
- assert.deepEqual(practice.steps,['equipment-title','elements-1','elements-2','elements-3','title','objective','card-1','card-2','card-3']);
+ assert.deepEqual(practice.steps,['equipment-title','elements-1','elements-2','elements-3','elements-4','title','objective','card-1','card-2','card-3']);
  assert.equal(practice.autoAdvanceMs[1],0,'the GM advances equipment manually');
  assert.match(practice.elementsCopy.es.tokenVerb,/por persona/);
  assert.match(practice.elementsCopy.es.stepNotes[2],/personal.*conserva el suyo hasta el final/);
  assert.match(practice.elementsCopy.es.action,/lector/);
  assert.ok(practice.elementsCopy.es.team.includes('coordinaos'));
- assert.equal(practice.autoAdvanceMs[4],4200,'the practice title follows the manual equipment briefing');
+ assert.equal(practice.autoAdvanceMs[5],4200,'the practice title follows the manual equipment briefing');
  for(const lang of ['ca','es','eng']){
   const e=practice.elementsCopy[lang];
-  assert.deepEqual(practice.copy[lang].stepLabels.slice(1,4),[e.screenTitle,e.terminalTitle,e.tokenTitle]);
-  assert.deepEqual(practice.copy[lang].notes.slice(1,4),e.stepNotes);
-  assert.deepEqual(practice.autoAdvanceMs.slice(1,4),[0,0,0],'the distribution waits for the GM');
+  assert.deepEqual(practice.copy[lang].stepLabels.slice(1,5),[e.screenTitle,e.terminalTitle,e.tokenTitle,e.handoutLabel]);
+  assert.deepEqual(practice.copy[lang].notes.slice(1,5),e.stepNotes);
+  assert.deepEqual(practice.autoAdvanceMs.slice(1,5),[0,0,0,0],'the distribution waits for the GM');
+  assert.equal(practice.copy[lang].nextLabels['elements-4'],e.handoutNext);
  }
  assert.equal(practice.completed,0);
  assert.match(practice.elementsCopy.ca.tokenVerb,/per persona/);
@@ -358,7 +359,7 @@ test('simultaneous connection uses four distinct illustrated cards in every lang
 
 test('snake briefing always includes the alarm warning before its final start step',()=>{
   const snake=flow().find(s=>s.puzzleId===2&&s.kind==='puzzle');
-  assert.deepEqual(snake.steps,['scoring-guide-1','scoring-guide-2','title','objective','card-1','card-2','card-3','attention','score']);
+  assert.deepEqual(snake.steps,['title','objective','card-1','card-2','card-3','attention','score']);
   assert.equal(snake.copy.es.stepLabels.at(-2),'Atención');
   const warning='En algún momento sonará una alarma y la pantalla se volverá roja. Cuando eso pase, buscad el mismo símbolo, pero con los colores invertidos.';
   assert.equal(snake.attentionCopy.es.text,warning);
@@ -435,14 +436,15 @@ test('Pulse of Time keeps its blue light; Final Charge follows token 5 and its r
     assert.equal(charge.attentionCopy[lang].paragraphs.length,2);
     assert.match(cards[0],/token-base-05\.webp.*token-base-05\.gif/);
     assert.match(cards[1],/c-final-token-colour"><b>5<\/b>/);
-    assert.match(cards[2],/token-base-05\.gif.*terminal_box_red_light\.webp/);
-    assert.match(cards[3],/terminal_box_red_light\.webp/);
+    assert.match(cards[2],/terminal_box_red_light\.webp/);
+    assert.doesNotMatch(cards[2],/c-final-scan/);
+    assert.match(cards[3],/token-base-05\.gif.*terminal_box_red_light\.webp/);
   }
   assert.deepEqual(charge.copy.es.cardActions,[
     'Identificad el número de vuestro token',
     'buscad en la pantalla el color asociado',
-    'acercad el token a un terminal encendido de ese mismo color',
-    'buscad otro terminal encendido de ese color'
+    'las luces de los terminales se irán apagando poco a poco',
+    'acercad el token al terminal con la luz encendida de vuestro color para recargarlo'
   ]);
 });
 
@@ -526,9 +528,17 @@ test('each title advances only into its manual briefing, including custom routes
 });
 test('score explanation follows practice even when the first scored challenge changes',()=>{
  for(const order of [undefined,'8,1','3,2','6']){
-  const games=flow(order).filter(s=>s.kind==='puzzle'),first=games.find(s=>s.puzzleId!==11);
-  assert.equal(games.filter(s=>s.steps.includes('scoring-guide-1')).length,1);
-  assert.equal(first.steps[0],'scoring-guide-1');assert.equal(first.autoAdvanceMs[0],0);
+  const scenes=flow(order),games=scenes.filter(s=>s.kind==='puzzle'),first=games.find(s=>s.puzzleId!==11);
+  assert.equal(games.filter(s=>s.steps.includes('scoring-guide-1')).length,0);
+  const guides=scenes.filter(s=>s.kind==='scoring');assert.equal(guides.length,1);
+  const guide=guides[0],index=scenes.indexOf(guide);
+  assert.equal(scenes[index-1].id,'success-11');assert.equal(scenes[index+1],first);
+  assert.equal(first.steps[0],'title');assert.deepEqual(guide.autoAdvanceMs,[0,0,0,0,0]);
+  assert.deepEqual(guide.steps,['scoring-guide-1','scoring-guide-2','scoring-guide-3','scoring-guide-4','scoring-guide-5']);
+  for(const lang of ['ca','es','eng']){
+   assert.equal(guide.copy[lang].notes.length,5);
+   assert.ok(guide.copy[lang].nextLabels['scoring-guide-5'].includes(first.copy[lang].name));
+  }
   for(const game of games)for(const lang of ['ca','es','eng']){
    assert.equal(game.copy[lang].notes.length,game.localizedSteps[lang].length);
    if(game.puzzleId!==11){
@@ -644,4 +654,20 @@ test('score examples play once, restart cleanly and settle without motion when r
   }
   assert.equal(heard.length,1,'QUIZ does not play the break sound');
   assert.equal(clips.length,3);
+});
+
+test('scoring film keeps the time and error examples separate and adds QUIZ points',()=>{
+  const context=vm.createContext({window:{},URL,document:{currentScript:{src:'http://localhost/static/js/presentation-scoring-guide.js'}}});
+  vm.runInContext(script('presentation-scoring-guide.js'),context);
+  const {state,durations}=context.window.PyramidScoringGuide;
+  assert.equal(state(1,durations[0]).value,100);
+  assert.equal(state(2,2).value,95);
+  assert.equal(state(2,4).value,90);
+  assert.equal(state(2,6).value,90,'time example never restores lost points');
+  assert.equal(state(3,0).value,100,'the GM opens a separate error example');
+  assert.equal(state(3,3).value,90);
+  assert.equal(state(3,durations[2],true).value,90);
+  assert.deepEqual([0,2,4,7].map(t=>state(4,t).value),[0,10,20,40]);
+  assert.equal(state(4,7).gain,20);
+  assert.equal(state(5,durations[4]).value,null,'the team deposit does not invent a total');
 });

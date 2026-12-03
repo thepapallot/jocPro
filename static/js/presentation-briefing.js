@@ -121,7 +121,7 @@
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,coordination,panel(),holdTimer],
       4:[musicButton('blue','♪'),pair(),musicButton('green','✓'),musicButton('red','↶')],
-      6:[token('5'),finalTokenColour,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`,finalLit]
+      6:[token('5'),finalTokenColour,finalLit,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`]
     };
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
@@ -135,6 +135,10 @@
     const content=cardContent(c,t,lang,g);
     const instruction=(txt,i)=>{
       const words=txt.charAt(0).toUpperCase()+txt.slice(1);
+      if(c.puzzleId===6&&i===2){
+        const heading=L(lang,'Els llums','Las luces','The terminal lights');
+        return `<h2><strong>${heading}</strong><br> ${words.slice(heading.length+1)}</h2>`;
+      }
       if(c.puzzleId===1&&i===1&&lang!=='eng'){
         const heading=L(lang,'Busqueu als terminals','Buscad en los terminales');
         if(words.startsWith(heading+' ')){
@@ -185,10 +189,19 @@
     const t=c.elementsCopy[lang]||c.elementsCopy.es;
     const number=(n,label)=>`<div class="b-equipment-number"><b>0${n}</b><span>${label}</span></div>`;
     const copy=(verb,lead)=>`<div class="b-equipment-copy"><h2>${verb}</h2><p>${lead}</p></div>`;
-    const monitor=`<div class="b-equipment-monitor" role="img" aria-label="${t.screenTitle}"><div class="b-equipment-hud">${t.screenItems.slice(0,2).map(item=>`<div><span>${item}</span><i aria-hidden="true"></i></div>`).join('')}</div><div class="b-equipment-instructions">${t.screenItems[2]}<i aria-hidden="true"></i><i aria-hidden="true"></i></div><div class="b-equipment-board" aria-hidden="true">${'<i></i>'.repeat(10)}</div></div>`;
-    const reader=`<div class="b-equipment-scan" role="img" aria-label="${t.action}"><img src="${c.assets.token}" alt=""><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M5 20H80M64 5L80 20 64 35"/></svg><div><img src="${c.assets.terminal}" alt=""><span>${t.readerLabel}</span></div></div>`;
-    return `<div class="b-elements b-equipment" data-sequence="elements"><h1>${t.title}</h1><div class="b-elements-items"><section class="b-elements-screen" data-card="1" aria-hidden="true" inert>${number(1,t.screenTitle)}<div class="b-equipment-art">${monitor}</div>${copy(t.screenVerb,t.screenLead)}</section><section class="b-elements-terminal" data-card="2" aria-hidden="true" inert>${number(2,t.terminalTitle)}<div class="b-equipment-art"><img src="${c.assets.terminal}" alt="Terminal"></div>${copy(t.terminalVerb,t.terminalLead)}<ul class="b-elements-parts">${t.parts.map(part=>`<li>${part}</li>`).join('')}</ul></section><section class="b-elements-token" data-card="3" aria-hidden="true" inert>${number(3,t.tokenTitle)}<div class="b-equipment-art b-equipment-token"><img src="${c.assets.token}" alt="${L(lang,'Token personal','Token personal','Personal token')}">${reader}</div>${copy(t.tokenVerb,t.tokenLead)}<p class="b-equipment-action">${t.action}</p></section></div></div>`;
+    const tiles=Array.from({length:10},(_,i)=>{const x=90+(i%5)*290,y=355+Math.floor(i/5)*225;return `<g class="ed-tile" style="--tile:${i}" transform="translate(${x} ${y})"><rect width="260" height="195" rx="12" fill="#142a35" stroke="#5d7886" stroke-width="2"/><text x="22" y="42" class="ed-tile-number">${i+1}</text><g class="ed-shape">${i%2?'<path d="M130 68l42 45-42 45-42-45z" fill="#bc9cef"/>':'<circle cx="130" cy="113" r="37" fill="#79ccfb"/>'}</g></g>`;}).join('');
+    const monitor=`<div class="b-equipment-monitor ed-monitor" role="img" aria-label="${t.screenTitle}: ${t.demoLabel}"><svg viewBox="0 0 1600 900" aria-hidden="true"><rect x="5" y="5" width="1590" height="890" rx="25" fill="#35454e" stroke="#90a1a8" stroke-width="10"/><rect x="30" y="30" width="1540" height="840" rx="12" fill="#09131b"/><path d="M55 150H1545" stroke="#4b636f" stroke-width="3"/><text x="85" y="98" class="ed-demo-title">${t.demoLabel}</text><text x="1070" y="78" class="ed-hud-label">${t.screenItems[0]}</text><text x="1070" y="122" class="ed-hud-value">00:45</text><text x="1350" y="78" class="ed-hud-label">${t.screenItems[1]}</text><text x="1350" y="122" class="ed-hud-value">100</text><g class="ed-demo-instruction"><text x="85" y="240" class="ed-demo-title">${t.demoTitle}</text><path d="M85 285H1515" stroke="#79ccfb" stroke-width="5"/></g>${tiles}</svg></div>`;
+    const callouts=[
+      {i:0,x:619,y:218,d:'M619 218L455 260H255',tx:235,ty:269,anchor:'end'},
+      {i:1,x:787,y:125,d:'M787 125L970 100H1100',tx:1120,ty:109,anchor:'start'},
+      {i:2,x:706,y:162,d:'M706 162L530 90H255',tx:235,ty:99,anchor:'end'},
+      {i:3,x:762,y:354,d:'M762 354L970 400H1100',tx:1120,ty:409,anchor:'start'}
+    ];
+    const terminal=`<div class="b-equipment-art ed-terminal-map"><img class="ed-terminal-thumbnail" src="${c.assets.terminal}" alt=""><svg viewBox="0 0 1400 540" role="img" aria-label="${t.parts.join(', ')}"><image href="${c.assets.terminal}" x="390" y="-30" width="620" height="620"/>${callouts.map(p=>`<g class="ed-callout" style="--part:${p.i}"><circle class="ed-target-halo" cx="${p.x}" cy="${p.y}" r="26"/><path d="${p.d}" pathLength="1"/><circle cx="${p.x}" cy="${p.y}" r="7"/><text x="${p.tx}" y="${p.ty}" text-anchor="${p.anchor}">${t.parts[p.i]}</text></g>`).join('')}</svg></div>`;
+    const reader=`<div class="b-equipment-scan ed-scan" role="img" aria-label="${t.baseLabel} ${t.scanLabel}"><svg viewBox="0 0 1400 560" aria-hidden="true"><image href="${c.assets.terminal}" x="440" y="-40" width="650" height="650"/><path class="ed-reader-target" d="M578 193l111-56 79 58-112 61z"/><path class="ed-scan-route" d="M300 160Q440 80 620 180" pathLength="1"/><g class="ed-token-actor"><image class="ed-token-front" href="${c.assets.token}" width="270" height="270"/><image class="ed-token-bottom" href="${c.assets.tokenFiveStill}" x="25" y="25" width="220" height="220"/></g><g class="ed-base-detail"><image href="${c.assets.tokenFiveStill}" x="90" y="280" width="165" height="165"/><path d="M250 360H345"/><text x="80" y="490">${t.baseLabel}</text></g><text class="ed-scan-label" x="1120" y="100">${t.readerLabel}</text><path class="ed-reader-label" d="M1100 114H1040L660 218"/></svg></div>`;
+    return `<div class="b-elements b-equipment b-equipment-focus b-equipment-visual" data-sequence="elements"><h1>${t.title}</h1><div class="b-elements-items"><section class="b-elements-screen" data-card="1" aria-hidden="true" inert>${number(1,t.screenTitle)}<div class="b-equipment-art">${monitor}</div>${copy(t.screenCue,t.screenLead)}</section><section class="b-elements-terminal" data-card="2" aria-hidden="true" inert>${number(2,t.terminalTitle)}${terminal}</section><section class="b-elements-token" data-card="3" aria-hidden="true" inert>${number(3,t.tokenTitle)}<div class="b-equipment-art b-equipment-token"><img src="${c.assets.token}" alt="${L(lang,'Token personal','Token personal','Personal token')}"></div>${reader}<p class="b-equipment-action">${t.scanLabel}</p><div class="b-equipment-handout" aria-hidden="true"><h2>${t.handoutTitle}</h2><p>${t.handoutLead}</p></div></section></div></div>`;
   }
+
   function revealIndex(c,screen,lang){
     if(screen==='objective')return 0;
     if(screen==='attention')return c.copy[lang].cardActions.length+1;
@@ -200,11 +213,18 @@
       root.dataset.reveal=index;
       const cards=[...root.querySelectorAll('[data-card]')];
       const count=Math.max(...cards.map(el=>Number(el.dataset.card)));
+      const equipment=root.classList.contains('b-equipment-focus'), handout=equipment&&index===4;
+      if(equipment){
+        root.querySelector('.b-equipment-handout').setAttribute('aria-hidden',String(!handout));
+        root.querySelector('.b-equipment-handout').inert=!handout;
+      }
       const attention=index>count;
       cards.forEach(el=>{
-        const visible=Number(el.dataset.card)<=index;
+        const n=Number(el.dataset.card);
+        const visible=n<=index&&(!handout||n===3);
+        el.classList.toggle('is-past',equipment&&n<Math.min(index,3));
         el.classList.toggle('is-visible',visible);
-        el.classList.toggle('is-current',Number(el.dataset.card)===index);
+        el.classList.toggle('is-current',Number(el.dataset.card)===(handout?3:index));
         el.setAttribute('aria-hidden',String(!visible));el.inert=!visible;
       });
       const overlay=root.querySelector('.b-attention');
@@ -235,8 +255,7 @@
     return `<div class="b-title-card ${quiz?'b-title-quiz':'e-entry'} ${c.puzzleId===6?'e-entry-final':''}"><div class="b-title-glow" aria-hidden="true"></div>${art}${c.puzzleId===6?'<div class="e-shade"></div>':''}${quiz?'<div class="b-quiz-beams" aria-hidden="true"><i></i><i></i></div>':''}<div class="b-title-brand">${PyramidLogo.markup({progress:100*(c.completed||0)/(c.total||1)})}<span>${L(lang,'La Piràmide','La Pirámide','The Pyramid')}</span></div><div class="b-title-copy"><p>${label}</p>${name}${lead&&!quiz?`<div class="e-entry-lead">${lead}</div>`:''}</div></div>`;
   }
   function scoringGuide(c,lang){
-    const t=c.scoringGuide[lang];
-    return `<section class="b-scoring-guide" data-sequence="scoring-guide"><img src="/static/images/redesign-v2/objects/points-medallion.svg" alt="" aria-hidden="true"><h1>${t.title}</h1><p class="b-scoring-lead">${t.lead}</p><div class="b-scoring-columns"><section data-card="1" aria-hidden="true" inert><h2>${t.available}</h2><p>${t.availableText}</p></section><section data-card="2" aria-hidden="true" inert><h2>${t.earned}</h2><p>${t.earnedText}</p></section></div><p class="b-scoring-end" data-card="2" aria-hidden="true" inert>${t.end}</p></section>`;
+    return window.PyramidScoringGuide.markup(c,lang);
   }
   window.PyramidBriefing={markup,reveal,revealIndex,elements,title,scoringGuide};
 })();

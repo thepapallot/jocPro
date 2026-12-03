@@ -1439,6 +1439,10 @@
 	        <strong>Intro general</strong>
 	        <span>Inicio de partida</span>
 	      </a>
+          <a class="test-shortcut-btn test-shortcut-btn--intro" href="/videoTutorial?section=scoring" data-player-target>
+            <strong>Cómo funciona la puntuación</strong>
+            <span>Después del Simulacro Inicial</span>
+          </a>
 	      <a class="test-shortcut-btn test-shortcut-btn--intro" href="/final" data-player-target>
 	        <strong>Final</strong>
 	        <span>Tancament</span>

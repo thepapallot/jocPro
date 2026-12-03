@@ -47,7 +47,7 @@
   function connected() { return (channel || (player && !player.closed)) && !!state && (!production||(activeSessionId()!==null&&state.sessionId===activeSessionId())) && Date.now()-lastSeen < 4000; }
   function render() {
     const online = connected();
-    $('status').textContent = online ? (state.automatic?(state.autoPaused?'Secuencia en pausa':'Secuencia automática'):state.phase==='countdown'?'Cuenta atrás en curso':state.phase==='game'?`${state.name} · juego abierto`:`${state.step+1} / ${state.labels.length} · ${state.labels[state.step]}`) : 'Pantalla sin conectar';
+    $('status').textContent = online ? (state.automatic?(state.autoPaused?'Secuencia en pausa':state.manualAdvance?'Animación · avance manual':'Secuencia automática'):state.phase==='countdown'?'Cuenta atrás en curso':state.phase==='game'?`${state.name} · juego abierto`:`${state.step+1} / ${state.labels.length} · ${state.labels[state.step]}`) : 'Pantalla sin conectar';
     $('language').disabled=production||!online||state.phase!=='slides';
     $('mode').disabled=!online||state.phase!=='slides'||state.realPage;
     $('mode').parentElement.hidden=production;

@@ -28,14 +28,27 @@
     run.teamName=name;
     saveRun();
   }
+  function fitTeamName(){
+    if(teamHeading.hidden)return;
+    // Fit the complete saved name (up to 160 characters), never truncate it.
+    let size=32;
+    teamHeading.style.setProperty('--team-font-size',size);
+    while(size>12&&(teamName.scrollHeight>teamName.clientHeight+1||
+      teamName.scrollWidth>teamName.clientWidth+1)){
+      teamHeading.style.setProperty('--team-font-size',--size);
+    }
+  }
+  window.addEventListener('resize',fitTeamName,{passive:true});
+  document.fonts.ready.then(fitTeamName);
+  document.fonts.addEventListener('loadingdone',fitTeamName);
   function renderTeamName(){
     const label=run.teamName?(teamLabels[language]||teamLabels.es):'';
     if(teamLabel.textContent!==label)teamLabel.textContent=label;
     if(teamName.textContent!==run.teamName){
       teamName.textContent=run.teamName;
-      teamHeading.style.setProperty('--team-name-length',Array.from(run.teamName).length);
     }
     teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown'||(lastState?.kind==='closing'&&lastState.screen==='thanks');
+    fitTeamName();
   }
   async function synchronizeSession(){
     const response=await fetch('/test/session/active',{cache:'no-store'});

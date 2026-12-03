@@ -13,7 +13,6 @@
     <div id="puzzle-container" class="round-1" aria-label="16 números objetivo" data-i18n-aria-label="game.objectivesLabel"></div>
 
     <section id="objective-panel" aria-label="Temporizador y operación actual" data-i18n-aria-label="game.operationLabel">
-        <div class="p1-timer-caption" data-i18n="game.timeRemaining">TIEMPO RESTANTE</div>
         <div id="timer" role="timer" aria-live="off">00:45</div>
 
         <div id="p1-points" class="points-hud" role="status" aria-live="polite" aria-atomic="true">
@@ -64,6 +63,12 @@
 
         <div id="objective-message" aria-live="polite"></div>
         <div id="solved-container"></div>
+        <div id="p1-error-feedback" hidden role="status" aria-live="polite" aria-atomic="true">
+            <div class="p1-error-heading"><span class="p1-error-symbol" aria-hidden="true">×</span><strong id="p1-error-action"></strong></div>
+            <strong id="p1-error-reason"></strong>
+            <span id="p1-error-expression"></span>
+            <span id="p1-error-next"></span>
+        </div>
     </section>
 </div>
 

@@ -196,6 +196,13 @@
     updateOpeningSubtitle();
   }
   function toggleAutoplay(){
+    if(config.steps[step].startsWith('elements-')){
+      autoPaused=!autoPaused;stage.dataset.autoPaused=String(autoPaused);updateControls();return;
+    }
+    if(config.kind==='scoring'){
+      autoPaused=!autoPaused;PyramidScoringGuide.pause(autoPaused);
+      stage.dataset.autoPaused=String(autoPaused);updateControls();return;
+    }
     if(scoreScreen()){
       autoPaused=!autoPaused;PyramidScore.pause(autoPaused);
       stage.dataset.autoPaused=String(autoPaused);soundtrack();updateControls();return;
@@ -241,16 +248,17 @@
     $('p-announcement').textContent = teamName || (phase === 'game' ? text().name : `${text().name}. ${text().stepLabels[step]}`);
     const host=page&&window.parent!==window?window.parent:window.opener;
     if (host && !host.closed) host.postMessage({
-      type: 'pyramid-presentation-state', sessionId, realPage:!!page, step, revealed, phase, language, mode, automatic:scoreScreen()||narrationScreen(), autoPaused, guidance:text().guidance||null, act:config.act?.name[language],
-      incremental:!!config.incremental,nextLabel:text().nextLabels?.[nextLabelKey]||(config.incremental&&text().stepLabels[step+1]?text().stepLabels[step+1]+' →':null),
+      type: 'pyramid-presentation-state', sessionId, realPage:!!page, step, revealed, phase, language, mode, automatic:screen.startsWith('elements-')||config.kind==='scoring'||scoreScreen()||narrationScreen(), autoPaused, guidance:text().guidance||null, act:config.act?.name[language],
+      incremental:!!config.incremental,manualAdvance:screen.startsWith('elements-')||config.kind==='scoring',nextLabel:text().nextLabels?.[nextLabelKey]||(config.incremental&&text().stepLabels[step+1]?text().stepLabels[step+1]+' →':null),
       name: text().name, screen, teamName: teamName||undefined, puzzleId: config.puzzleId,
       labels: text().stepLabels, kind: config.kind || 'puzzle',
-      sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:c.kind==='success'?c.copy[language].name:c.copy[language].stepLabels[0]})),
+      sceneIndex, scenes: flow?.map(c=>({id:c.id,name:c.copy[language].name,kind:c.kind,route:page ? routeForScene(c) : null,title:['success','scoring'].includes(c.kind)?c.copy[language].name:c.copy[language].stepLabels[0]})),
       canNext: !waitingForTeamName() && (flow ? (phase==='game' ? mode==='preview' : phase==='slides' && (step<config.steps.length-1 || (config.kind!=='puzzle' && (page ? !!page.nextUrl : sceneIndex<flow.length-1)))) : phase==='slides' && step<config.steps.length-1),
       note: phase === 'game' ? (mode === 'live' ? 'Partida real abierta. Al completar la prueba se muestra la transición; el GM avanza a la siguiente presentación.' : 'Ensayo del recorrido: esta vista no reproduce la lógica del juego. Pulsa Siguiente para simular la prueba superada.') : config.kind==='welcome' ? 'Pantalla de espera. Cuando todo el grupo esté en su sitio, pulsa Comenzar presentación inicial.' : ((scoreScreen()||summaryScreen()||photoScreen())&&PyramidScore.issue)||narrationIssue||(cinematicClosing()&&PyramidClosing.issue)||text().notes[step]
     }, location.origin);
   }
   function render(preserveNarration=false) {
+    if(config.kind!=='scoring')window.PyramidScoringGuide?.stop();
     window.PyramidScore?.stop();
     stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));
     restoreProgress();
@@ -275,6 +283,10 @@
     const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')||config.steps[step]==='score'));
     // Keep the same diagram nodes in place while revealing the next layer.
     const current=stage.querySelector('.p-screen:not(.j-leaving)');
+    if(config.kind==='scoring'&&current?.dataset.scene===config.id&&current.dataset.language===language&&current.querySelector('.sg-cinema')){
+      PyramidScoringGuide.play(current.querySelector('.sg-cinema'),config,language,step+1);
+      updateControls();size();return;
+    }
     if(config.kind==='opening'&&window.PyramidOpening.timelineScreens.includes(config.steps[step])&&current?.dataset.language===language&&current.querySelector('.e-timeline')){
       updateControls();size();scheduleOpening();return;
     }
@@ -299,6 +311,7 @@
     stage.querySelectorAll('.j-leaving').forEach(node=>node.remove());
     if(old){const subtitle=old.querySelector('.o-subtitle,.f-subtitle');if(subtitle)subtitle.textContent='';old.classList.add('j-leaving');old.setAttribute('aria-hidden','true');}
     stage.append(section);
+    if(config.kind==='scoring')PyramidScoringGuide.play(section.querySelector('.sg-cinema'),config,language,step+1);
     if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
     if(summaryScreen())PyramidScore.mountSummary(section.querySelector('.e-recap'),sessionId,page?.tutorialId||11,[...(config.journey?.pre||[]),...(config.journey?.trivialId?[config.journey.trivialId]:[]),...(config.journey?.post||[]),config.journey?.finalId||6],language,updateControls);
     if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls,config.puzzleOrder);
@@ -309,7 +322,7 @@
     }
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.
-      PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);
+      PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,order:page?[...page.order,page.finalId]:undefined,previousIds:config.completedIds,completedIds:config.completedIds,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);
     }
     if(config.incremental&&section.querySelector('[data-sequence]'))PyramidBriefing.reveal(section.querySelector('[data-sequence]'),revealStep);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -346,7 +359,7 @@
     if(!path||leaving)return;
     const url=new URL(path,location.origin);url.searchParams.set('lang',language);
     if(url.origin!==location.origin)return;
-    leaving=true;pauseNarration();stopOpening();stopCountdown();window.PyramidOpening?.stop();window.PyramidClosing?.stop();
+    leaving=true;window.PyramidScoringGuide?.stop();pauseNarration();stopOpening();stopCountdown();window.PyramidOpening?.stop();window.PyramidClosing?.stop();
     const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:300;
     stage.animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'});
     setTimeout(()=>location.assign(url.href),duration);
@@ -454,7 +467,7 @@
     if (action === 'next') next();
     if (action === 'reveal') reveal();
     if (action === 'start') start();
-    if (action === 'restart') { if(page||['puzzle','closing'].includes(config.kind)){revealed=false;choose(0);}else if(flow){loadScene(0);}else {revealed=false; choose(0);} }
+    if (action === 'restart') { if(page||['puzzle','closing','scoring'].includes(config.kind)){revealed=false;choose(0);}else if(flow){loadScene(0);}else {revealed=false; choose(0);} }
     if (action === 'language' && phase === 'slides') {
       const screen=config.steps[step];language=normalizeLanguage(value);selectLanguageSteps();
       let index=config.steps.indexOf(screen);
@@ -471,7 +484,7 @@
   });
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&phase==='countdown')choose(config.steps.length-1);size();});
   addEventListener('resize',size);
-  addEventListener('pagehide',()=>{pauseNarration();stopCountdown();stopOpening();stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));window.PyramidScore?.stop();window.PyramidOpening?.stop();window.PyramidClosing?.stop();});
+  addEventListener('pagehide',()=>{window.PyramidScoringGuide?.stop();pauseNarration();stopCountdown();stopOpening();stage.querySelectorAll('.mscore').forEach(root=>window.PyramidMemoryScore?.stop(root));window.PyramidScore?.stop();window.PyramidOpening?.stop();window.PyramidClosing?.stop();});
   render();
   document.fonts.ready.then(size);
 })();

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
-<!-- Dedicated board frame: a 22px rail inside the existing 24px game margin.
-     40px slices are rendered at 40px, preserving round fasteners at native scale. -->
+<!-- Thin board rails with a continuous widened upper beam for the team name.
+     Native-size slices preserve the proportions of the metal and fasteners. -->
 <defs>
   <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#758087"/><stop offset=".16" stop-color="#414b52"/><stop offset=".48" stop-color="#242c32"/><stop offset=".76" stop-color="#313b42"/><stop offset="1" stop-color="#59656c"/></linearGradient>
   <linearGradient id="head" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#e0e0d7"/><stop offset=".22" stop-color="#acb2ae"/><stop offset=".48" stop-color="#697372"/><stop offset=".76" stop-color="#a1aaa7"/><stop offset="1" stop-color="#35403f"/></linearGradient>
@@ -24,17 +24,17 @@
     <path d="M6 2H30M0 6H14" stroke="#040a0d" stroke-opacity=".28" stroke-width=".45"/>
   </pattern>
 </defs>
-<path d="M7 1H1913L1919 7V1073L1913 1079H7L1 1073V7Z M30 22L22 30V1050L30 1058H1890L1898 1050V30L1890 22Z" fill="url(#metal)" fill-rule="evenodd" filter="url(#brushed)"/>
-<path d="M7 1H1913L1919 7V1073L1913 1079H7L1 1073V7Z M30 22L22 30V1050L30 1058H1890L1898 1050V30L1890 22Z" fill="url(#tooling)" fill-rule="evenodd"/>
+<path d="M7 1H1913L1919 7V1073L1913 1079H7L1 1073V7Z M30 22L22 30V1050L30 1058H1890L1898 1050V30L1890 22H1634L1590 64H330L286 22Z" fill="url(#metal)" fill-rule="evenodd" filter="url(#brushed)"/>
+<path d="M7 1H1913L1919 7V1073L1913 1079H7L1 1073V7Z M30 22L22 30V1050L30 1058H1890L1898 1050V30L1890 22H1634L1590 64H330L286 22Z" fill="url(#tooling)" fill-rule="evenodd"/>
 <path d="M7 1.5H1913L1918.5 7V1073L1913 1078.5H7L1.5 1073V7Z" stroke="#7c878c"/>
-<path d="M30 22H1890L1898 30V1050L1890 1058H30L22 1050V30Z" stroke="#050a0d" stroke-width="2"/>
-<path d="M30 21H1890L1899 30V1050L1890 1059H30L21 1050V30Z" stroke="#8d9ba0" stroke-opacity=".6" stroke-width=".7"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#020609" stroke-width="10"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#583421" stroke-width="7.5"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#bd724b" stroke-width="6"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#f1b58a" stroke-width="3.6"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#e5b58c" stroke-width="1.8"/>
-<path d="M34 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#f7d8b5" stroke-width="0.65"/>
+<path d="M30 22H286L330 64H1590L1634 22H1890L1898 30V1050L1890 1058H30L22 1050V30Z" stroke="#050a0d" stroke-width="2"/>
+<path d="M30 21H286L330 63H1590L1634 21H1890L1899 30V1050L1890 1059H30L21 1050V30Z" stroke="#8d9ba0" stroke-opacity=".6" stroke-width=".7"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#020609" stroke-width="10"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#583421" stroke-width="7.5"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#bd724b" stroke-width="6"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#f1b58a" stroke-width="3.6"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#e5b58c" stroke-width="1.8"/>
+<path d="M34 12H286L330 52H1590L1634 12H1886Q1892 12 1896 16L1904 24Q1908 28 1908 34V1046Q1908 1052 1904 1056L1896 1064Q1892 1068 1886 1068H34Q28 1068 24 1064L16 1056Q12 1052 12 1046V34Q12 28 16 24L24 16Q28 12 34 12Z" stroke="#f7d8b5" stroke-width="0.65"/>
 <path d="M70 21H240M1680 21H1850M70 1059H240M1680 1059H1850" stroke="#79ccfb" stroke-opacity=".65"/>
 <use href="#screw" transform="translate(10 10) scale(.83)"/>
 <use href="#screw" transform="translate(1910 10) scale(.83)"/>
@@ -48,4 +48,6 @@
 <g transform="translate(1908 260)"><rect x="-9" y="-10" width="18" height="21" rx="1" fill="#02070a"/><rect x="-8" y="-10" width="16" height="19" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".6"/><path d="M-6-8H6M-6 7H6" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
 <g transform="translate(12 820)"><rect x="-9" y="-10" width="18" height="21" rx="1" fill="#02070a"/><rect x="-8" y="-10" width="16" height="19" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".6"/><path d="M-6-8H6M-6 7H6" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
 <g transform="translate(1908 820)"><rect x="-9" y="-10" width="18" height="21" rx="1" fill="#02070a"/><rect x="-8" y="-10" width="16" height="19" rx="1" fill="url(#metal)" filter="url(#brushed)" stroke="#899599" stroke-width=".6"/><path d="M-6-8H6M-6 7H6" stroke="#a3adb0" stroke-opacity=".5"/><use href="#screw" transform="scale(.7)"/></g>
+<use href="#screw" transform="translate(350 26) scale(.8)"/>
+<use href="#screw" transform="translate(1570 26) scale(.8)"/>
 </svg>

@@ -1,5 +1,6 @@
 // Industrial surface regression: real templates, fake SSE, no hardware.
-// Run tests/victory_runtime_fixture.py first. Compare CSS on/off in one browser turn.
+// Run tests/victory_runtime_fixture.py first. Compare content/state colors with CSS on/off.
+// Layout may change to maintain safe insets; validate rendered bounds separately.
 const fs=require('node:fs'),cp=require('node:child_process'),path=require('node:path'),assert=require('node:assert/strict');
 const base=process.argv[2]||'http://127.0.0.1:8766',out=process.env.INDUSTRIAL_EVIDENCE||path.resolve(__dirname,'../output/industrial-integrado');
 fs.mkdirSync(out,{recursive:true});
@@ -24,8 +25,11 @@ async function audit(label){
  await decode();
  const r=await inside(`(()=>{const d=w.document,stage=d.querySelector('#p-stage,#game-stage'),box=stage.getBoundingClientRect();
  const visible=e=>{if(!e.getClientRects().length)return false;for(let n=e;n;n=n.parentElement){const s=w.getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)===0||n.hidden||n.classList.contains('j-leaving'))return false;}return true;};
- const selectors='.c-card-copy h2,.c-card-number,.c-objective p,.c-score p,.c-action-rule,.b-heading h1,.b-heading p,.b-reveal-track,.b-layer h2,.b-practice-objective,.b-score-rule,.b-action>span,.b-rule,.b-art-label,.a-objective,.a-actions li,.a-score p,.b-attention-card,.b-attention-card p,.b-elements h1,.b-elements-action,.b-scoring-end,.game-corner-hud,.game-corner-identity h1,#question-text,.answer-text,#p11-step-main,.legend-copy,.legend-caption,#p8-instruction-detail,#p8-points-value,.p8-answer-content,.p8-frame,.box-time,.points-hud-label,.f-score-final';
- const bad=[...d.querySelectorAll(selectors)].filter(visible).flatMap(e=>{const r=e.getBoundingClientRect(),why=[];if(r.left<box.left-2||r.top<box.top-2||r.right>box.right+2||r.bottom>box.bottom+2)why.push('outside stage');if(e.scrollWidth>e.clientWidth+3||e.scrollHeight>e.clientHeight+3)why.push('overflow');
+ const selectors='.p-head .pyramid-vector,.p-head .p-kicker,.p-brand,.c-brand,.game-corner-progress .pyramid-vector,.points-hud,.p-footer,.c-card-copy h2,.c-card-number,.c-objective p,.c-score p,.c-action-rule,.b-heading h1,.b-heading p,.b-reveal-track,.b-layer h2,.b-practice-objective,.b-score-rule,.b-action>span,.b-rule,.b-art-label,.a-objective,.a-actions li,.a-score p,.b-attention-card,.b-attention-card p,.b-elements h1,.b-elements-action,.b-scoring-end,.game-corner-hud,.game-corner-identity h1,#question-text,.answer-text,#p11-step-main,.legend-copy,.legend-caption,#p8-instruction-detail,#p8-points-value,.p8-answer-content,.p8-frame,.box-time,.points-hud-label,.f-score-final';
+ const bad=[...d.querySelectorAll(selectors)].filter(visible).flatMap(e=>{const r=e.getBoundingClientRect(),why=[];if(r.left<box.left-2||r.top<box.top-2||r.right>box.right+2||r.bottom>box.bottom+2)why.push('outside stage');
+ const scale=box.width/1920;
+ if(e.matches('.p-head .pyramid-vector,.p-head .p-kicker,.p-brand,.c-brand,.game-corner-progress .pyramid-vector,.points-hud,.game-corner-identity h1')&&(r.top<box.top+40*scale||r.left<box.left+32*scale||r.right>box.right-32*scale))why.push('too close to outer rail');
+ if(e.matches('.p-head .pyramid-vector,.p-head .p-kicker,.p-brand')){const h=e.closest('.p-head').getBoundingClientRect();if(r.top<h.top+12*scale-1||r.bottom>h.bottom-12*scale+1)why.push('header clipping');}if(e.scrollWidth>e.clientWidth+3||e.scrollHeight>e.clientHeight+3)why.push('overflow');
  if(e.matches('.b-practice-objective,.b-score-rule')){const p=e.closest('.b-monitor-art').getBoundingClientRect();if(r.top<p.top-2||r.bottom>p.bottom+2)why.push('outside objective');}
  return why.length?[{node:e.id||e.className,text:e.textContent.slice(0,160),why}]:[];});
  return {bad,missing:[...d.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src),css:[...d.styleSheets].some(s=>s.href?.includes('architecture-system.css'))};})()`);
@@ -35,16 +39,16 @@ async function audit(label){
   if(!sheet)throw Error('Missing industrial stylesheet');
   const selectors='.c-card,.c-card-copy,.c-objective,.b-title-copy,.b-equipment-copy,.e-recap-row,.p8-frame,.p8-symbol,.p8-answer-content,.token-card,.answer,.answer-text,.op,.player-box,.legend-row,.b-symbol,.b-dot,.b-press';
   const nodes=[...w.document.querySelectorAll(selectors)];
-  const read=()=>nodes.map(e=>{const b=e.getBoundingClientRect();return {text:e.textContent,images:[...e.querySelectorAll("img")].map(i=>i.currentSrc),rect:[b.x,b.y,b.width,b.height],color:w.getComputedStyle(e).color};});
+  const read=()=>nodes.map(e=>({text:e.textContent,images:[...e.querySelectorAll("img")].map(i=>i.currentSrc),color:w.getComputedStyle(e).color}));
   const after=read();sheet.disabled=true;const before=read();sheet.disabled=false;
   const differences=after.flatMap((v,i)=>JSON.stringify(v)!==JSON.stringify(before[i])?[{node:nodes[i].className,after:v,before:before[i]}]:[]);
   const stage=w.document.querySelector('#p-stage,#game-stage'),frame=w.getComputedStyle(stage,'::after');
   return {differences,frame:frame.display!=='none'&&frame.opacity==='1'&&frame.pointerEvents==='none'&&frame.borderImageSource.includes('frame.svg')};
  })()`);
- assert.deepEqual(unchanged.differences,[],label+' preserves text, original assets, geometry and text colors');
+ assert.deepEqual(unchanged.differences,[],label+' preserves text, original assets and text colors');
  assert.ok(unchanged.frame,label+' has decorative industrial frame');
 
- if(label.startsWith('intro-')&&!label.includes('-title-')){
+ if(label.startsWith('intro-')&&await inside("!!w.document.querySelector('[data-sequence]')")){
   const state=await inside(`(()=>{const d=w.document,root=d.querySelector('[data-sequence]'),c=w.PyramidFlow.find(c=>c.puzzleId===Number(d.querySelector('#p-stage').dataset.puzzle)),lang=d.documentElement.lang==='en'?'eng':d.documentElement.lang;
     const nodes=[...root.querySelectorAll('[data-card]')],index=Number(root.dataset.reveal),overlay=root.querySelector('.b-attention');
     return {kind:root.dataset.sequence,index,visible:nodes.map(n=>w.getComputedStyle(n).visibility!=='hidden'),expected:nodes.map(n=>Number(n.dataset.card)<=index),inert:nodes.map(n=>n.inert),aria:nodes.map(n=>n.getAttribute('aria-hidden')),
@@ -71,7 +75,7 @@ async function populated(puzzle){
   4:"w.auditPush({puzzle_id:4,streak:1,total_required:2,storing:true,playing_sample:false,current_progress:4,played_sequence:['5','1','8','3']})",
   5:"w.puzzle5Debug.round(1,30,10);w.puzzle5Debug.partial([{player:0,time:0.3},{player:1,time:-0.7},{player:2,time:1.2}],1,30,10)",
   6:"w.puzzle6Debug.start(60);w.puzzle6Debug.tick(42)",
-  8:"w.puzzle8Debug.numbers();w.puzzle8Debug.tokens()",
+  8:"w.puzzle8Debug.numbers();w.puzzle8Debug.tokens();w.auditPush({puzzle_id:8,available_points:100})",
   11:"w.auditPush({puzzle_id:11,current_step:3,completed_count:3})",
   12:"w.auditPush({puzzle_id:12,startRound:true,round:1,total_rounds:5,target:[1,2,3,2,1,2],duration:30,available_points:100})"
  };
@@ -87,11 +91,20 @@ async function populated(puzzle){
  for(const lang of ['es','ca','eng']){
   for(const puzzle of puzzles){
    await load('/presentacio/'+puzzle,lang);
-   for(const key of await inside(`w.PyramidFlow.find(c=>c.puzzleId===${puzzle}).steps.filter(s=>s==='title'||s==='objective'||s==='attention'||/^(card|elements|scoring-guide)-/.test(s))`)){if(!await step(puzzle,key))continue;
+   for(const key of await inside(`w.PyramidFlow.find(c=>c.puzzleId===${puzzle}).steps`)){if(!await step(puzzle,key))continue;
     for(const [width,height] of [[1920,1080],[1280,720]]){await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await audit(`intro-${puzzle}-${key}-${lang}-${width}`);if(lang==='es')await shot(`intro-${puzzle}-${key}-${width}`);}
    }
    await step(puzzle,'card-1');await audit(`intro-${puzzle}-card-1-${lang}-1280-back`);
    await step(puzzle,'card-2');await audit(`intro-${puzzle}-card-2-${lang}-1280-back`);
+   for(const [width,height] of puzzle===5?[]:[[1920,1080],[1280,720]]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    await step(puzzle,await inside(`w.PyramidFlow.find(c=>c.puzzleId===${puzzle}).steps.at(-1)`));
+    await ev(`document.getElementById('game-shell-frame').contentWindow.postMessage({type:'pyramid-presentation-command',action:'start'},location.origin)`);
+    await until(`document.getElementById('game-shell-frame').contentWindow.document.querySelector('.p-countdown')`);
+    await audit(`countdown-${puzzle}-${lang}-${width}`);if(lang==='es')await shot(`countdown-${puzzle}-${width}`);
+    await ev(`document.getElementById('game-shell-frame').contentWindow.postMessage({type:'pyramid-presentation-command',action:'cancel'},location.origin)`);
+    await delay(50);
+   }
   }
   for(const puzzle of puzzles){
    await load('/puzzle/'+puzzle,lang);await until('!!document.getElementById("game-shell-frame").contentWindow.auditStreams?.length');await populated(puzzle);
