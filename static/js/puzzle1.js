@@ -99,7 +99,9 @@
         puzzleContainer.querySelectorAll('.op.incorrect').forEach(op => op.classList.remove('incorrect'));
     }
 
-    function showErrorFeedback(reason, expression, resetsRound, durationMs = 5000) {
+    const retryPauseMs = 8000;
+
+    function showErrorFeedback(reason, expression, resetsRound, durationMs = retryPauseMs) {
         // The 0.99-second alert repeats at 0, 1 and 2 seconds, within the
         // existing hold. Reuse one player and cancel all pulses on recovery.
         if (!errorSound) {
@@ -131,7 +133,8 @@
 
         // The server already blocks input for display_ms. This is a visual
         // countdown only: start_timer remains the authority for resuming play.
-        for (const seconds of [2, 1, 0]) {
+        const countdownSeconds = Math.max(0, Math.floor((durationMs - 3000) / 1000));
+        for (let seconds = countdownSeconds; seconds >= 0; seconds--) {
             errorStageTimers.push(setTimeout(() => {
                 errorFeedback.dataset.phase = 'prepare';
                 action.textContent = tr('sumGetReady', 'PREPARADOS');
@@ -502,8 +505,8 @@
 
             if (data.incorrect) {
                 clearIncorrectFeedback();
-                const incorrectDisplayMs = Number(data.incorrect.display_ms) || 5000;
                 const resetsRound = data.incorrect.resets_round !== false;
+                const incorrectDisplayMs = Number(data.incorrect.display_ms) || (resetsRound ? retryPauseMs : 5000);
 
                 setDangerScreenActive(true);
                 clearSolvedContainer();

@@ -58,10 +58,11 @@
       if(effect.error){
         showAudioIssue('El efecto de celebración se ha interrumpido. Revisa el audio y usa Repetir desde este control.');return;
       }
-      elapsed=effect.currentTime;
+      const end=PyramidVictory.CUES.end;
+      elapsed=Number.isFinite(effect.duration)&&effect.duration>0?effect.currentTime/effect.duration*end:0;
       view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));
       if(!effect.ended){frame=requestAnimationFrame(tick);return;}
-      elapsed=8.4;view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));ready=true;report();
+      elapsed=end;view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));ready=true;report();
       if(final())advance();
     };tick();
   }

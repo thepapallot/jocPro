@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const board = [[5,1,'Y'],[8,2,'N'],[12,3,'N'],[17,4,'N']];
     const start = () => push({round:1, round_size:4, operations:board, start_timer:true});
     const duplicate = resets => push({operations:board, incorrect:{result:5,
-        text:'Suma ya realizada  2 + 3 = 5', reason:'already_solved', display_ms:5000, resets_round:resets}});
+        text:'Suma ya realizada  2 + 3 = 5', reason:'already_solved', display_ms:resets ? 8000 : 5000, resets_round:resets}});
     const timer = () => document.getElementById('timer').textContent;
     const danger = () => document.body.classList.contains('p1-danger-state');
     const message = () => document.getElementById('objective-message').textContent;
@@ -99,8 +99,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const pulses = alarms();
     test('three separated alarm pulses', pulses.length === 3 && pulses[1].at-pulses[0].at === 1000 && pulses[2].at-pulses[1].at === 1000);
     window.advance(1);
-    test('two second preparation', feedback.dataset.phase === 'prepare' && next().endsWith('2'));
-    window.advance(1000);
+    test('five second preparation', feedback.dataset.phase === 'prepare' && next().endsWith('5'));
+    window.advance(4000);
     test('one second preparation', next().endsWith('1'));
     window.advance(1000);
     test('preparation has no further error pulses', alarms().length === 3);
@@ -125,7 +125,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const timeoutMessage = message();
     test('timeout during feedback still notifies backend', window.previewRequests.filter(url => url === '/timer_expired').length === 1);
     test('timeout visible', timer() === '00:00' && danger() && timeoutMessage.length > 0);
-    window.advance(5000);
+    window.advance(3000);
+    test('timeout starts five second preparation', feedback.dataset.phase === 'prepare' && next().endsWith('5'));
+    window.advance(4999);
+    test('timeout keeps clock stopped just before restart', !feedback.hidden && timer() === '00:00' && next().endsWith('1'));
+    window.advance(1);
     test('stale feedback never clears timeout', danger() && message() === timeoutMessage);
     test('timeout uses three pulses and cancels previous alarm', alarms().length === 4);
     start();

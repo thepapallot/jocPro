@@ -96,19 +96,20 @@ class Puzzle1PointsIntegrationTests(unittest.TestCase):
         self.assertEqual(self.saved()['total_points'], 0)
         self.assertEqual(self.client.active_puzzle_row_id, self.row)
 
-    def test_nonblocking_repetition_penalizes_and_preserves_the_round(self):
+    def test_ignored_repetition_preserves_the_round_and_saved_score(self):
         for _ in range(10):
             self.error_and_restart()
         result = self.puzzle.get_state()['operations'][0][0]
         self.puzzle.handle_message(['P1', '2', str(result - 2)])
+        published = list(self.events.queue)
         self.puzzle.handle_message(['P1', '2', str(result - 2)])
         self.assertEqual(self.puzzle.round_errors, 10)
-        self.assertEqual(self.puzzle.scoring_errors, 11)
+        self.assertEqual(self.puzzle.scoring_errors, 10)
         self.assertFalse(self.puzzle.processing_wrong_result)
-        self.assertEqual(list(self.events.queue)[-1]['incorrect']['resets_round'], False)
+        self.assertEqual(list(self.events.queue), published)
         self.solve()
-        self.assertEqual(self.saved()['total_points'], 67)
-        self.assertEqual(self.puzzle.get_state()['total_points'], 67)
+        self.assertEqual(self.saved()['total_points'], 70)
+        self.assertEqual(self.puzzle.get_state()['total_points'], 70)
 
     def test_replayed_messages_cannot_change_the_saved_score(self):
         self.puzzle.scoring_errors = 3
