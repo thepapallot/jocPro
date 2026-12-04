@@ -123,7 +123,8 @@
 .b-attention-card h2{display:table;width:auto;padding:10px 24px;font:700 42px/1.1 var(--p-display);letter-spacing:.08em;color:#0a1016;background:#edb970;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);margin:0 0 28px}
 .b-attention-card p{font:600 44px/1.25 ArchitectureText, Arial,sans-serif;color:#f3eee4;margin:0;text-wrap:pretty}
 .p-stage .b-attention-card>p:first-of-type{font-weight:600}
-.b-attention-card p+p{margin-top:26px;padding-top:0;border:0;font-size:34px;font-weight:400;line-height:1.35;color:#c4cbd3}
+.b-attention-card p+p{margin-top:26px;padding-top:0;border:0}
+.b-attention-card p+p:not(.j-blueprint[data-puzzle="5"] *){font-size:34px;font-weight:400;line-height:1.35;color:#c4cbd3}
 .b-attention-card:has(.b-attention-example) p{font-size:38px}
 .b-attention-card:has(.b-attention-example) p+p{font-size:34px}
 .b-attention-example{display:flex;justify-content:center;align-items:center;gap:80px;margin-top:34px}

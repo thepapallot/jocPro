@@ -91,7 +91,7 @@
     svg.append(lighting);
     // The alpha edge follows every bevel, rounded corner and step of the
     // actual render. Interior highlights come from its texture, not polylines.
-    const lamps=[[331,720],[751,673],[433,619],[431,526],[465,449],[471,353],[482,282],[482,217]];
+    const sparkOrigins=[[331,720],[751,673],[433,619],[431,526],[465,449],[471,353],[482,282],[482,217]];
     const master=svg.querySelector(':scope > image');
     const mask=document.createElementNS(NS,'mask');
     mask.id=outline+'-assembly';mask.setAttribute('maskUnits','userSpaceOnUse');
@@ -127,10 +127,7 @@
       }
       const circuit=document.createElementNS(NS,'g');
       circuit.setAttribute('class','v-circuit');circuit.setAttribute('clip-path',zone);
-      const [x,y]=lamps[index];
-      circuit.innerHTML=`<g class="v-charge-traces"><image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-edge-light)"/></g>
-        <circle class="v-lamp-seat" cx="${x}" cy="${y}" r="5"/>
-        <circle class="v-lamp" cx="${x}" cy="${y}" r="2.5"/>`;
+      circuit.innerHTML=`<g class="v-charge-traces"><image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-edge-light)"/></g>`;
       brick.append(circuit);return circuit;
     });
     const view=svg.viewBox.baseVal,scale=Math.min(hero.clientWidth/view.width,hero.clientHeight/view.height);
@@ -209,7 +206,7 @@
     updateProgress(false);
     const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
     const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
-    const targets=awarded.map(brick=>project(...lamps[bricks.indexOf(brick)]));
+    const targets=awarded.map(brick=>project(...sparkOrigins[bricks.indexOf(brick)]));
     function particles(t) {
       ctx.clearRect(0,0,1920,1080);
       if(reduced)return;
@@ -286,7 +283,6 @@
         }
         const glow=circuits[index].querySelector('.v-charge-traces');
         glow.style.opacity=charge;
-        circuits[index].querySelector('.v-lamp').style.opacity=charge;
       });
       svg.dataset.progress=settled||reduced?after:before;
       updateProgress(settled||reduced);
