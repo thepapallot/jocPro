@@ -573,15 +573,20 @@ texto claro. Un barrido diagonal recorre el aviso al aparecer y el tablero al
 abrirse la pregunta. Después la composición queda estable. Con movimiento
 reducido se muestra directamente esa composición. Los indicadores de
 selección verde y roja y las señales de acierto y error conservan su código.
-La explicación de puntuación del QUIZ muestra «+10» junto a la moneda oficial
-giratoria y, debajo, «Cada pregunta acertada suma 10 puntos» durante tres
-segundos. Se retiran y aparece «Si aparece una pregunta dorada…» en letra
-grande. Dos segundos después vuelve la moneda junto al recuadro dorado, con
-«+20» encima de «Podréis ganar el doble de puntos». Con movimiento reducido
-se mantienen las tres fases sin animación. No anuncia la frecuencia ni añade
-texto al pie.
-El aviso del tablero
-ya no muestra «Tiempo en pausa»; el reloj se comporta igual.
+
+**Revisión solicitada e implementada el 4 diciembre de 2026:** la explicación
+de puntuación del QUIZ reúne «+10» y «+20» en una misma pantalla, en dos
+columnas con el marco industrial común. Primero aparece la izquierda: moneda
+oficial giratoria, «+10» y «Cada pregunta acertada suma 10 puntos». Tres segundos
+después aparece completa la derecha, con acabado dorado, «Si aparece una pregunta
+dorada…», moneda, «+20» y «Podréis ganar el doble de puntos». La izquierda
+permanece visible y en su sitio. Sustituye la secuencia de tres composiciones
+que retiraba el +10 antes de explicar el +20. Con movimiento reducido se
+conserva el orden de aparición, sin giro ni transición. Volver o repetir
+reinicia la secuencia; el GM mantiene el control del inicio de la prueba.
+No anuncia la frecuencia ni añade texto al pie. Verificado en simulación a
+1920 × 1080 y 1280 × 720, en los tres idiomas; sin hardware ni despliegue.
+El aviso del tablero ya no muestra «Tiempo en pausa»; el reloj se comporta igual.
 
 Decisión del 9 octubre 2026, implementada: la entrada del QUIZ se diferencia
 de las otras pruebas con cuatro paneles magenta y las letras **Q · U · I · Z**
@@ -1399,6 +1404,11 @@ El ejemplo distingue «Símbolo en pantalla» de «Símbolo que debéis buscar»
 Mientras suena la alarma, el tablero muestra un fondo rojo intenso de borde a
 borde, sin parpadeos y sin teñir los iconos originales. La inversión de los
 colores debe resolverla el equipo.
+**Refuerzo solicitado e implementado el 4 diciembre de 2026:** durante toda
+la fase inversa, el bloque central de tiempo y puntos también muestra un fondo
+rojo oscuro, borde rojo y resplandor fijo. Permanece rojo aunque termine el
+sonido de alarma y recupera su aspecto original al volver a la fase normal.
+Las cifras, la moneda y los símbolos conservan sus colores funcionales.
 La correspondencia que valida el backend se conserva sin cambios.
 Las notas del GM acompañan cada paso. Atención está disponible en los tres idiomas.
 Verificación aislada a 1920 × 1080 y 1280 × 720: `output/serpiente-presentacion/`.
@@ -1544,6 +1554,14 @@ contenido de Atención.
   registra directamente el fragmento de ese terminal; el rojo de cualquier
   terminal borra el último registro. La presentación y las notas del GM
   distinguen escuchar de registrar en los tres idiomas.
+- **Intro simplificada, solicitada e implementada el 4 diciembre de 2026:**
+  tres tarjetas: «Escuchad la canción completa», «Acercad los tokens a los
+  terminales para descubrir qué fragmento esconden» y «Pulsad el botón verde
+  para registrar el fragmento en su posición correcta». Se ilustran con las
+  ondas sonoras habituales, token y terminal, y botón verde, respectivamente.
+  Se mantienen el revelado progresivo y las notas del GM, con equivalentes
+  en catalán e inglés. El azul para repetir la canción y el rojo para borrar
+  permanecen en las notas del GM y el juego; dejan de ser tarjetas de la intro.
 
 **Carga Final (Energía):**
 
@@ -1619,8 +1637,12 @@ suspende esta pista durante el cierre y la foto.
 Volumen habitual 0,12; 0,06 durante la voz catalana de apertura, 0,14 en el ensayo sin voz y
 0,10 durante el reparto. Pausar la intro pausa también la pista; su cierre mantiene
 el fundido de 2,6 segundos y después recupera el fondo bajo. No se superpone un
-segundo reproductor de música de la intro. Código Sonoro (4) silencia el fondo,
-incluida su explicación, y el siguiente momento lo recupera sin reiniciar la pista.
+segundo reproductor de música de la intro.
+**Revisión solicitada e implementada el 4 diciembre de 2026:** Código Sonoro (4)
+mantiene la música de fondo durante toda su presentación y cuenta atrás, junto
+con los efectos de la explicación de puntos. El fondo se silencia al entrar al
+juego, para dejar espacio a su canción, y el siguiente momento lo recupera sin
+reiniciar la pista.
 Comprobación con rutas reales en fixture aislado y MQTT simulado: continuidad,
 volúmenes, pausa y ausencia de duplicación en `output/musica-fondo/`. Pendiente
 validar niveles con altavoces en sala.
@@ -1758,15 +1780,17 @@ la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
 - Conexión Simultánea: **100 → 90** por cuenta atrás agotada.
 - Carga Final: **100 → 90** cuando se apagan los terminales y se reinicia la
   carga.
-- QUIZ: **+10 → +20**, con la etiqueta «Puntos por pregunta». La pregunta
-  dorada es cada sexta; deben acertarse los diez terminales y los errores
-  no restan. El incremento se revela en menta, sin rotura roja ni penalización
+- QUIZ: **+10 y +20 en dos columnas**, con la etiqueta «Puntos por pregunta».
+  La izquierda aparece primero y permanece al revelarse la derecha dorada.
+  La pregunta dorada es cada sexta; deben acertarse los diez terminales y los errores
+  no restan. El valor doble conserva su acabado dorado, sin rotura roja ni penalización
   ficticia. No representa un total acumulado ni un máximo de cien puntos.
 
 **Implementado en frontend:** moneda autorizada con giro de ocho segundos,
 cifra grande y mensajes secuenciales en los tres idiomas. La animación se
 reproduce una vez por entrada; volver o repetir reinicia el ejemplo.
-Movimiento reducido muestra el resultado y todos los textos sin animaciones.
+Movimiento reducido muestra el resultado y todos los textos sin animaciones;
+en QUIZ conserva el orden de aparición de las dos columnas.
 Los ejemplos no leen ni escriben resultados. El GM conserva las reglas
 completas y decide cuándo iniciar; Pulso mantiene su preparación propia,
 sin añadirle la cuenta atrás de presentación.
@@ -1774,8 +1798,8 @@ sin añadirle la cuenta atrás de presentación.
 Corrección visual del 30 noviembre 2026: en los ejemplos de pérdida, la
 cifra inicial se separa en seis fragmentos de sus propios dígitos, se dispersa
 con un pulso rojo y desaparece antes de que entre la cifra resultante. La
-separación permite leer cada valor por sí solo. QUIZ conserva su transición
-de ganancia en menta y la moneda conserva su giro.
+separación permite leer cada valor por sí solo. QUIZ utiliza el revelado de
+la columna dorada descrito arriba y la moneda conserva su giro.
 En las pantallas de pérdida, `static/audios/effects/punts_trencats.wav` suena
 una vez justo al romperse el 100. No suena en QUIZ ni con movimiento reducido,
 que muestra el resultado directamente. El archivo se distribuye con el resto

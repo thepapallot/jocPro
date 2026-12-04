@@ -4,7 +4,7 @@
   const medallion = '/static/images/redesign-v2/objects/points-medallion.svg';
   const breakSound = '/static/audios/effects/punts_trencats.wav';
   const lossSequence = [['error', 1500], ['break', 2900], ['settled', 4000]];
-  const gainSequence = [['golden-cue', 3000], ['settled', 5000]];
+  const gainSequence = [['settled', 3000]];
   const fragments = [
     ['0 0, 32% 0, 29% 23%, 35% 49%, 0 56%', -176, -105, -24],
     ['32% 0, 68% 0, 62% 24%, 69% 50%, 35% 49%, 29% 23%', -14, -156, 16],
@@ -29,21 +29,22 @@
     if (example.kind === 'gain') return `<section class="mscore" data-state="points" data-kind="gain" data-lang="${lang}" aria-label="${t.label}">
       <div class="mscore-aura" aria-hidden="true"></div>
       <div class="mscore-eyebrow">${t.eyebrow}</div>
-      <div class="mscore-regular">
-        <div class="mscore-tally">
-          ${coinMarkup()}
-          <div class="mscore-value">
+      <div class="mscore-columns">
+        <div class="mscore-regular">
+          <p class="mscore-unit">${t.stake}</p>
+          <div class="mscore-tally">
+            ${coinMarkup()}
             <p class="mscore-regular-value">+${example.from}</p>
-            <span class="mscore-unit">${t.stake}</span>
           </div>
+          <p class="mscore-rule">${t.rule}</p>
         </div>
-        <p class="mscore-rule">${t.rule}</p>
-      </div>
-      <div class="mscore-golden">
-        <p class="mscore-golden-cue">${t.cue}</p>
-        <div class="mscore-tally mscore-golden-tally">
-          ${coinMarkup()}
-          <p class="mscore-penalty"><span class="mscore-penalty-delta">+${example.to}</span><span>${t.penalty}</span></p>
+        <div class="mscore-golden">
+          <p class="mscore-golden-cue">${t.cue}</p>
+          <div class="mscore-tally mscore-golden-tally">
+            ${coinMarkup()}
+            <p class="mscore-penalty-delta">+${example.to}</p>
+          </div>
+          <p class="mscore-penalty">${t.penalty}</p>
         </div>
       </div>
     </section>`;

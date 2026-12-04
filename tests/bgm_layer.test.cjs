@@ -11,6 +11,19 @@ function harness(){
 test('metadata arrival preserves the lower volume selected for narration',()=>{
  const h=harness();h.w.BGM.setVolume(.06);h.audio.listeners.loadedmetadata();h.flush();assert.equal(h.audio.volume,.06);
 });
+test('Sound Code briefing steps keep the shared track at the ordinary volume',()=>{
+ const h=harness(),child={top:h.w};
+ const context={window:child,document:{currentScript:{src:'http://localhost/static/js/presentation-opening.js'}},URL};
+ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../static/js/presentation-opening.js'),'utf8'),context);
+ const config={kind:'puzzle',puzzleId:4};
+ h.audio.currentTime=42;
+ for(const step of [0,1,2,3,4]){
+  h.w.BGM.setMode('mute',360);h.flush();
+  child.PyramidOpening.sound(config,step,false);h.flush();
+  assert.equal(h.audio.volume,.12);assert.equal(h.audio.paused,false);
+  assert.equal(h.audio.currentTime,42,'changing briefing steps never restarts the music');
+ }
+});
 test('a later scene volume cancels a pending fade instead of fighting it',()=>{
  const h=harness();h.w.BGM.setMode('mute',360);h.w.BGM.setVolume(.06);h.flush();assert.equal(h.audio.volume,.06);
  h.w.BGM.pause();assert.equal(h.audio.paused,true);h.w.BGM.play();assert.equal(h.audio.paused,false);

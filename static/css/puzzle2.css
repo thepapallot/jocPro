@@ -1624,6 +1624,13 @@ body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
     gap: 6px;
 }
 
+/* Keep the inverse-phase warning visible after the alarm sound ends. */
+body.alarm-mode #p2-hud {
+    border-color: #f15c68;
+    background: linear-gradient(125deg, #801422, #46101b);
+    box-shadow: inset 0 0 0 2px #f15c6840, 0 0 40px #f15c684d;
+}
+
 #p2-hud .p2-hud-label,
 #p2-hud .points-hud-label {
     color: #BBCCD4;
