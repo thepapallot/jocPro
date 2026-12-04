@@ -1,13 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../static/js/level-victory.js'),'utf8');
-function runtime(puzzleId=1,completedIds=[2],language='es'){
+function runtime(puzzleId=1,completedIds=[2],language='es',preparation=null){
  const handlers={},frames=new Map(),navigation=[],messages=[],draws=[],renders=[],volume=[];let raf=0,now=0,records=0;
  const stage={classList:{add(){},remove(){}},querySelector:()=>null,append(){throw Error('Player controls must not be added');}};
  const parent={addEventListener(){},removeEventListener(){},location:{origin:'http://test'},postMessage:m=>messages.push(m),BGM:{setVolume:v=>volume.push(v),play:()=>Promise.resolve()},PyramidRun:{snapshot:()=>({completedIds:[...completedIds]}),complete:id=>{records++;if(!completedIds.includes(id))completedIds.push(id);return true;}}};
  const audio={preload:'',volume:0,currentTime:0,ended:false,error:null,play:()=>Promise.resolve(),pause(){}};
  const game={puzzleId,order:[2,1,8,3,5,12,4],finalId:6,tutorialId:11,language,name:'Example'};
  const window={PYRAMID_GAME:game,parent,PyramidLanguage:{normalize:v=>v},addEventListener:(name,fn)=>handlers[name]=fn,removeEventListener(){}};
- const context={window,document:{currentScript:{src:'http://test/static/js/level-victory.js'},body:{classList:{add(){}}},querySelectorAll:()=>[],createElement:()=>({firstElementChild:stage,addEventListener(){}}),getElementById:()=>({append(){}})},Audio:class{constructor(){return audio;}},location:{origin:'http://test',assign:url=>navigation.push(url)},URL,performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),addEventListener:(name,fn)=>handlers[name]=fn,matchMedia:()=>({matches:false}),PyramidVictory:{markup:()=>'',create:(_,p)=>{draws.push(p);return{render:t=>renders.push(t)}},musicLevel:t=>t<7.5?.3:.22}};
+ const context={window,document:{currentScript:{src:'http://test/static/js/level-victory.js'},body:{classList:{add(){}}},querySelectorAll:()=>[],createElement:()=>({firstElementChild:stage,addEventListener(){}}),getElementById:()=>({append(){}})},Audio:class{constructor(){return audio;}},location:{origin:'http://test',assign:url=>navigation.push(url)},URL,performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),addEventListener:(name,fn)=>handlers[name]=fn,matchMedia:()=>({matches:false}),PyramidVictory:{prepared:!preparation,prepare:()=>preparation,markup:()=>'',create:(_,p)=>{draws.push(p);return{render:t=>renders.push(t)}},musicLevel:t=>t<7.5?.3:.22}};
  vm.runInNewContext(source,context);
  return {complete:result=>window.PyramidLevelVictory.complete(puzzleId,result),tick(t,wallTime=t){now=wallTime*1000;audio.currentTime=t;audio.ended=t>=8.4;for(const [id,fn]of [...frames]){frames.delete(id);fn();}},command(action){handlers.message({origin:'http://test',source:parent,data:{type:'pyramid-presentation-command',action}})},records:()=>records,draws,renders,navigation,messages,volume,audio,gesture:()=>handlers.click(),leave:()=>handlers.pagehide()};
 }
@@ -66,4 +66,17 @@ test('celebrations use confirmed result points, including zero, and keep them on
   const h=runtime();h.complete(result);assert.equal(h.draws[0].earnedPoints,null);
  }
  const practice=runtime(11);practice.complete({puzzle_id:11,total_points:100});assert.equal(practice.draws[0].earnedPoints,null);
+});
+
+test('cold lighting preparation does not consume the audio clock or allow early advance',async()=>{
+ let ready;const pending=new Promise(resolve=>{ready=resolve});const h=runtime(1,[2],'es',pending);
+ h.complete();h.command('next');assert.equal(h.draws.length,0);assert.equal(h.navigation.length,0);
+ assert.equal(h.messages.at(-1).canNext,false);
+ ready();await new Promise(setImmediate);assert.equal(h.draws.length,1);assert.equal(h.renders.at(-1),0);
+ h.tick(8.4);assert.equal(h.messages.at(-1).canNext,true);assert.equal(h.records(),1);
+});
+test('leaving during lighting preparation cancels the pending celebration',async()=>{
+ let ready;const pending=new Promise(resolve=>{ready=resolve});const h=runtime(1,[2],'es',pending);
+ h.complete();h.leave();ready();await new Promise(setImmediate);
+ assert.equal(h.draws.length,0);assert.equal(h.renders.length,0);
 });

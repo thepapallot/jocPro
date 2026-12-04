@@ -15,6 +15,7 @@ async function load(id,language='es'){
  await inside('w.document.fonts.ready');await delay(400);
 }
 async function draw(options,t){
+ await inside('w.PyramidVictory.prepare()');
  await inside(`(()=>{w.document.querySelector('.v-stage')?.remove();const d=w.document.createElement('div');d.innerHTML=w.PyramidVictory.markup();const stage=d.firstElementChild;w.document.getElementById('game-stage').append(stage);w.auditView=w.PyramidVictory.create(stage,${JSON.stringify(options)});w.auditView.render(${t});return true;})()`);
  await inside('Promise.all([...w.document.querySelectorAll(".v-stage img")].map(i=>i.decode()))');
 }
@@ -31,7 +32,7 @@ async function layout(label){
   }),
   revealed:[...s.querySelectorAll('.v-challenge.earned')].every(e=>e.querySelector('.v-challenge-name').textContent && !e.querySelector('img')?.src.endsWith('/cronologia/primeras-pruebas.svg')),
   bars:s.querySelectorAll('.v-progress-marks i').length,counter:s.querySelector('.v-progress p').textContent,
-  contactCount:s.querySelectorAll('.v-contact').length, floatingTerminals:s.querySelectorAll('.v-terminals').length, legacyFill:s.querySelectorAll('.v-hero .progress-fill').length, illuminatedFaces:[...s.querySelectorAll('.v-metal-light')].filter(e=>Number(e.style.opacity)===1).length, masterTexture:[...s.querySelectorAll('.v-metal-light image,.v-metal-sweep image')].every(e=>e.getAttribute('href').endsWith('/shared/piramide/token-principal.webp')), activeJoints:[...s.querySelectorAll('.v-charge-traces')].filter(e=>Number(e.style.opacity)===1).length,
+  contactCount:s.querySelectorAll('.v-contact').length, floatingTerminals:s.querySelectorAll('.v-terminals').length, legacyFill:s.querySelectorAll('.v-hero .progress-fill').length, illuminatedFaces:[...s.querySelectorAll('.v-metal-light')].filter(e=>Number(e.style.opacity)===1).length, masterTexture:[...s.querySelectorAll('.v-metal-light image,.v-metal-sweep image')].every(e=>(e.dataset.master||e.getAttribute('href')).endsWith('/shared/piramide/token-principal.webp')), activeJoints:[...s.querySelectorAll('.v-charge-traces')].filter(e=>Number(e.style.opacity)===1).length,
   fittedContours:s.querySelectorAll('.v-charge-traces image').length===8 && s.querySelectorAll('.v-charge-traces path').length===0 && !!s.querySelector('feMorphology[in="SourceAlpha"]'),
   junctions:s.querySelectorAll('.v-frame-junction').length,
   singleFrame:w.getComputedStyle(s,'::after').borderImageSource.includes('frame.svg') && w.getComputedStyle(w.document.querySelector('#game-stage,#p-stage'),'::after').display==='none'};})()`);

@@ -34,6 +34,10 @@
   }
   async function play(){
     stop();const token=serial;ready=false;elapsed=0;issue='';blocked=false;
+    if(!PyramidVictory.prepared){
+      report();await PyramidVictory.prepare();
+      if(token!==serial)return;
+    }
     view=PyramidVictory.create(stage,{...progress,earnedPoints,puzzleId:game.puzzleId,language:lang(),practice:practice(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
     stage.classList.add('v-awaiting-audio');
     report();if(effect.error)effect.load();effect.currentTime=0;
