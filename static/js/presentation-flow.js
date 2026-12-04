@@ -280,10 +280,13 @@
       Object.assign(intro.copy.es,{objectiveTitle:'Completar la serpiente correspondiente a cada token.',objectiveLead:'Completar la serpiente correspondiente a cada token.',exampleLead:'Tokens y símbolos de los terminales.',warning:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.',coordinateLead:'Identificad vuestra serpiente → buscad los símbolos en el orden indicado → pasad el token por cada terminal.'});
     }
     if(id===3){
-      const quizGoal=local(reviewedCatalan[3].objective,'Responder a todas las preguntas posibles antes de que se acabe el tiempo.','Answer as many questions as possible before time runs out.');
-      const actions='Leed la pregunta → identificad las 4 respuestas correctas y las 6 incorrectas → marcad cada respuesta en su terminal.';
-      Object.assign(intro.copy.es,{exampleLead:'Botones de los terminales.',warning:actions,coordinateLead:actions});
-      for(const lang of ['ca','es','eng'])Object.assign(intro.copy[lang],{objectiveTitle:quizGoal[lang],objectiveLead:quizGoal[lang]});
+      intro.copy.es.exampleLead='Botones de los terminales.';
+      const briefing=local(
+        {titles:['Llegiu la pregunta','Decidiu junts','Responeu a cada terminal'],details:['Deu opcions. Cada número correspon a un terminal.','Trobeu les 4 opcions correctes i les 6 incorrectes.','Verd si la seva opció és correcta. Vermell si és incorrecta.'],goal:'Responeu tantes preguntes com pugueu abans que s’acabi el temps.',closing:'Per encertar la pregunta, els 10 terminals han de ser correctes.',yes:'SÍ',no:'NO'},
+        {titles:['Leed la pregunta','Decidid juntos','Responded en cada terminal'],details:['Diez opciones. Cada número corresponde a un terminal.','Encontrad las 4 opciones correctas y las 6 incorrectas.','Verde si su opción es correcta. Rojo si es incorrecta.'],goal:'Responded tantas preguntas como podáis antes de que termine el tiempo.',closing:'Para acertar la pregunta, los 10 terminales deben estar correctos.',yes:'SÍ',no:'NO'},
+        {titles:['Read the question','Decide together','Answer at each terminal'],details:['Ten options. Each number corresponds to a terminal.','Find the 4 correct options and the 6 incorrect ones.','Green if its option is correct. Red if it is incorrect.'],goal:'Answer as many questions as you can before time runs out.',closing:'To get the question right, all 10 terminals must be correct.',yes:'YES',no:'NO'}
+      );
+      for(const lang of ['ca','es','eng'])intro.copy[lang].quizBriefing=briefing[lang];
     }
     if(reviewedCopy[id]){
       const approved=reviewedCopy[id];
@@ -297,6 +300,11 @@
     const catalan = reviewedCatalan[id];
     if(catalan){
       Object.assign(intro.copy.ca,{objectiveTitle:catalan.objective,objectiveLead:catalan.objective,exampleLead:catalan.tools,warning:catalan.action,coordinateLead:catalan.action});
+    }
+    if(id===3)for(const lang of ['ca','es','eng']){
+      const t=intro.copy[lang];
+      t.objectiveTitle=t.objectiveLead=t.quizBriefing.goal;
+      t.warning=t.coordinateLead=t.quizBriefing.details.join(' → ');
     }
     if(id===tutorialId){
       intro.elementsCopy={
@@ -447,7 +455,7 @@
       }
       if(id===journey.trivialId){
         t.stepLabels.unshift(local('El recorregut','El recorrido','The journey')[lang]);
-        t.notes.unshift(local('Ara arriba el QUIZ: compartiu el que sabeu i decidiu junts. Després vindrà el segon bloc de reptes i el final. El mapa presenta el primer bloc com a superat en arribar a aquesta etapa; no modifica la puntuació ni els assoliments de la piràmide.','Ahora llega el QUIZ: compartid lo que sabéis y decidid juntos. Después vendrá el segundo bloque de retos y el final. El mapa presenta el primer bloque como superado al llegar a esta etapa; no modifica la puntuación ni los logros de la pirámide.','Now comes the QUIZ: share what you know and decide together. The second block of challenges and the final come next. The map presents the first block as completed at this stage; it does not change the score or earned pyramid progress.')[lang]);
+        t.notes.unshift(local('Ara arriba el QUIZ: compartiu el que sabeu i decidiu junts. La mateixa cronologia de l’obertura marca «Sou aquí» al QUIZ i mostra les etapes que queden fins al resultat. Les etapes anteriors indiquen l’ordre del recorregut, no reptes superats. Avança manualment per explicar el QUIZ.','Ahora llega el QUIZ: compartid lo que sabéis y decidid juntos. La misma cronología de la apertura marca «Estáis aquí» en el QUIZ y muestra las etapas que quedan hasta el resultado. Las etapas anteriores indican el orden del recorrido, no retos superados. Avanza manualmente para explicar el QUIZ.','Now comes the QUIZ: share what you know and decide together. The opening timeline marks “You are here” at the QUIZ and shows the remaining stages through to the result. Earlier stages indicate the route order, not completed challenges. Continue manually to explain the QUIZ.')[lang]);
         t.footers.unshift(local('Compartiu el que sabeu. Decidiu junts.','Compartid lo que sabéis. Decidid juntos.','Share what you know. Decide together.')[lang]);
       }
     }
@@ -538,7 +546,7 @@
     intro.localizedSteps={};
     for(const lang of ['ca','es','eng']){
       const t=intro.copy[lang],old={labels:t.stepLabels,notes:t.notes,footers:t.footers};
-      t.cardActions=lang==='eng'?englishCardActions[intro.puzzleId]:t.coordinateLead.replace(/\.$/,'').split(' → ');
+      t.cardActions=t.quizBriefing?t.quizBriefing.details:lang==='eng'?englishCardActions[intro.puzzleId]:t.coordinateLead.replace(/\.$/,'').split(' → ');
       const steps=[],labels=[],notes=[],footers=[];
       const add=(key,label,note,footer='')=>{steps.push(key);labels.push(label);notes.push(note);footers.push(footer);};
       originalSteps.forEach((key,i)=>{
@@ -547,7 +555,9 @@
         if(key==='tools'){
           t.cardActions.forEach((action,n)=>{
             const extra=n===0?old.notes[i]:n===t.cardActions.length-1?old.notes[originalSteps.indexOf('interaction')]:'';
-            add('card-'+(n+1),`${local('Targeta','Tarjeta','Card')[lang]} ${n+1} · ${action}`,action+(extra?' '+extra:''));
+            const quiz=t.quizBriefing;
+            const note=quiz?action+(n===2?' '+quiz.closing:''):action+(extra?' '+extra:'');
+            add('card-'+(n+1),quiz?quiz.titles[n]:`${local('Targeta','Tarjeta','Card')[lang]} ${n+1} · ${action}`,note);
           });
         }else if(key==='elements'){
           const e=intro.elementsCopy[lang];

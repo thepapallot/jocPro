@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function setup(){
  const subtitle={textContent:''};
- const context=vm.createContext({window:{},URL,document:{currentScript:{src:'http://localhost/static/js/presentation-opening.js'},querySelector:()=>subtitle}});
+ const context=vm.createContext({window:{},URL,document:{currentScript:{src:'http://localhost/static/js/presentation-opening.js'},querySelector:selector=>selector.endsWith(' .o-subtitle')?subtitle:null}});
  context.PyramidLogo={markup:({progress})=>`<svg data-progress="${progress}"></svg>`};
  for(const file of ['presentation-story.js','presentation-opening.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../static/js',file),'utf8'),context);
  return {story:context.window.PyramidOpeningStory,opening:context.window.PyramidOpening,subtitle};

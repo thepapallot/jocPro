@@ -46,6 +46,13 @@
 .e-timeline-route li.is-current h2{color:var(--station-accent);font-size:44px}
 .e-timeline[data-current="quiz"] .e-timeline-heading h1,.e-timeline-route [data-node="quiz"].is-current h2{color:#dc68a7}
 .e-timeline[data-current="final"] .e-timeline-heading h1,.e-timeline-route [data-node="final"].is-current h2{color:#edb970}
+/* The QUIZ briefing reuses the opening route, held at its current station. */
+.e-timeline--quiz .e-timeline-heading{top:110px}
+.e-timeline--quiz .e-timeline-heading .e-label{margin:0}
+.e-timeline--quiz .e-timeline-heading h1{font-size:96px;line-height:1.05;margin:14px 0 12px}
+.e-timeline--quiz .e-timeline-lead{font:400 30px/1.4 var(--a-text,Arial);margin:0;color:#bac1cb}
+.e-timeline-current{position:absolute;left:50%;top:-82px;transform:translateX(-50%);padding:9px 18px;background:#dc68a7;color:#101012;font:700 29px/1 var(--a-display,Arial);text-transform:uppercase;white-space:nowrap;border-radius:5px}
+.e-timeline-current::after{content:'';position:absolute;left:calc(50% - 8px);bottom:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid #dc68a7}
 /* Official P coins leave the narrated station in a short, finite fan. */
 .e-timeline-route :is([data-node="pre"],[data-node="post"]) .e-timeline-art>img{width:144px;height:144px}
 .e-timeline-points{position:absolute;inset:0;pointer-events:none;perspective:600px}

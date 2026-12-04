@@ -161,3 +161,25 @@
 @media(prefers-reduced-motion:reduce){.o-cinema *{animation:none!important;transition:none!important}.o-atmosphere i,.o-search-dot{display:none}.o-skill{opacity:1;position:relative;flex:1;min-width:0;height:100%}.o-skill-stage{display:flex;gap:40px;padding:150px 85px 0}.o-skill-art{left:50%;right:auto;top:100px;width:900px;height:300px;transform:translateX(-50%) scale(.35)}.o-skill .o-title{font-size:42px;left:0;right:0;bottom:135px}.o-tools-stage .o-tool-focus{display:none}}
 
 .o-audio-retry{position:absolute;z-index:30;left:50%;top:40px;transform:translateX(-50%);padding:16px 32px;border:1px solid var(--g-cyan,#39d6e5);border-radius:12px;background:#0d1531;color:#fff;font-family:inherit;font-size:28px;font-weight:600;cursor:pointer}
+
+/* Opening camera and continuous scenes. All poses are set by the voice clock;
+ * these layers deliberately have no autonomous CSS animation or transition. */
+.p-stage[data-kind=opening] .e-cinema .e-backdrop{will-change:transform}
+.p-stage[data-kind=opening] .e-cinema[data-beat=need] .e-backdrop{transform-origin:75% 45%}
+.p-stage[data-kind=opening] .e-cinema[data-beat=prototype] .e-backdrop{transform-origin:100% 50%}
+.e-opening-system .e-system-floor{position:absolute;left:160px;right:160px;top:380px;height:430px;background:radial-gradient(ellipse at 50% 70%,#79ccfb12,transparent 65%);pointer-events:none}
+.e-opening-system .e-system-heading{position:absolute;z-index:2;left:120px;right:120px;top:145px;margin:0;text-align:center;font:700 104px/1.03 var(--a-display,Arial);letter-spacing:-.02em;color:#f3eee4;text-wrap:balance}
+.e-opening-system .e-system-mission{top:130px;font-size:96px}
+.e-opening-system .e-system-mission span{display:block;opacity:0}
+.e-opening-system .e-system-mission span+span{color:#a6e2ff}
+.e-system-objects{position:absolute;inset:0;pointer-events:none}
+.e-system-terminal{position:absolute;left:0;top:0;width:300px;height:300px;object-fit:contain;transform-origin:center;opacity:0;will-change:transform,opacity}
+.e-system-token{position:absolute;left:580px;top:185px;width:760px;height:760px;object-fit:contain;opacity:0;will-change:transform,opacity}
+.e-material-shot{position:absolute;inset:0;visibility:hidden}
+.e-material-shot .e-backdrop{transform-origin:70% 45%}
+.p-stage[data-kind=opening] .e-opening-materials .e-copy{top:320px;left:140px;width:760px}
+.p-stage[data-kind=opening] .e-opening-materials .e-copy h1{font-size:120px}
+.p-stage[data-kind=opening] .e-cinema:is([data-beat=need],[data-beat=prototype],[data-opening-group]) .o-subtitle{text-shadow:0 2px 8px #000,0 1px 3px #000}
+@media(prefers-reduced-motion:reduce){
+  .p-stage[data-kind=opening] .e-cinema .e-backdrop,.e-system-terminal,.e-system-token{will-change:auto}
+}

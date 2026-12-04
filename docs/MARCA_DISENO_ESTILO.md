@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **2 diciembre
+Referencia editorial vigente del proyecto. Última actualización: **4 diciembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -212,6 +212,38 @@ El tramo de colaboración se presenta en tres planos: «Encontrad»,
 propio fondo. La apertura castellana sigue los tiempos de la voz aportada.
 Estos recursos amplían el catálogo narrativo autorizado y se guardan en
 `static/images/narrativa-electricidad/`; no sustituyen los objetos funcionales.
+
+**Dinamismo de apertura, aprobado e implementado en frontend el 4 diciembre:**
+el primer tramo evoluciona con la narración. La bombilla apagada recibe una
+aproximación lenta y su titular entra después de comenzar la voz. El laboratorio
+abre progresivamente el encuadre, conservando la pirámide completa. Se reutilizan
+las imágenes autorizadas, sin modificar sus símbolos ni colores.
+
+«Diez terminales. Un sistema.» comienza con un terminal grande, revela los
+demás y los ordena al hablar del conjunto. La misma escena continúa en la
+misión: los diez terminales se desplazan a los laterales y dejan aparecer el
+token maestro apagado en el centro. «Poned en marcha» y «La Pirámide» entran
+en dos tiempos, con sus equivalentes en catalán e inglés. El token conserva
+su contorno completo; el movimiento no representa progreso ni un encendido.
+
+«Encontrad», «Compartid» y «Descubrid» forman un montaje continuo de bobina,
+conductores y conector. Los encuadres se desplazan en la misma dirección y se
+solapan brevemente al cambiar de frase. Los titulares dejan espacio a la imagen
+y los subtítulos conservan su zona inferior, sin franja opaca.
+
+Los movimientos siguen el reloj de la locución o el tiempo provisional del
+idioma: pausa, retroceso y repetición restauran el mismo plano. Con movimiento
+reducido se muestran composiciones estables, sin desplazamientos ni solapamientos.
+Se mantienen el guion, la grabación, los subtítulos y la duración, así como
+«Vuestro recorrido», la elección del nombre y las notas del GM. Sin cambios en
+puzzles, reglas o puntuación. Integrado en código; validación en sala y despliegue
+pendientes.
+
+Verificado en simulación aislada a 1920 × 1080 y 1280 × 720, en los tres idiomas,
+con pausa, reanudación, navegación y movimiento reducido. Recursos presentes y
+textos sin desbordes. Capturas en `output/apertura-dinamica/`; comprobación
+reproducible en `tests/opening_motion_browser.cjs` y regresión de apertura en
+`tests/opening_spanish_browser.cjs`. Sin MQTT ni hardware.
 
 Guion visual y alcance: [Propuesta de pantallas](PROPUESTA_VISUAL_ELECTRICIDAD.md).
 Los fondos generados viven en `static/images/narrativa-electricidad/` y se
@@ -848,28 +880,58 @@ el recorrido vigente antes de cambiar su representación.
 Acordado: el QUIZ constituye una etapa central entre dos bloques de retos,
 con tres pruebas por bloque como configuración inicial, sin exigir esa cantidad.
 El Trivial sigue contando como reto puntuable.
-Diagrama común en la apertura automática y como primer paso manual
-de la presentación del QUIZ. Muestra práctica → primer bloque → QUIZ →
-segundo bloque → final, con cantidades y casillas del recorrido vigente.
-«Estáis aquí» identifica la etapa. Decisión actualizada el 6 octubre 2026: en la
-intro del QUIZ el mapa presenta las pruebas del primer bloque como superadas
-y las del segundo bloque pendientes, también al abrir directamente la intro.
-Es un esquema explicativo de esa etapa; no modifica los logros registrados,
-la puntuación ni el progreso real de la pirámide. La apertura muestra todos los
-retos pendientes. La nueva apertura revela el mapa en varios momentos del guion
-y permite pausar o repetir.
+**Revisión solicitada e implementada el 4 diciembre de 2026:** la pantalla
+«Ahora, el QUIZ» reutiliza la cronología de la apertura inicial: terminal del
+Simulacro, tarjetas de primeras pruebas, paneles Q · U · I · Z, tarjetas de nuevos
+retos, token del empujón final y moneda del resultado. Comparte las imágenes,
+la línea horizontal, las posiciones y el realce de la estación actual. Se omiten
+los bloques vacíos según el recorrido configurado.
+
+El QUIZ destaca ampliado, con marco y superficie magenta, y el rótulo
+«Estáis aquí» encima. Las demás estaciones quedan atenuadas. Se conserva
+«Compartid lo que sabéis. Decidid juntos», con equivalentes en catalán e inglés.
+Esta composición sustituye los rombos, casillas, interrogación y marcas de
+superación del mapa anterior: las etapas anteriores indican posición en el
+recorrido, sin afirmar resultados ni modificar puntuaciones o logros reales.
+Las notas del GM explican esa misma lectura. El mapa espera al avance manual;
+la entrada animada de cuatro letras anterior y las reglas del QUIZ se conservan.
+
+**Corrección del 4 diciembre de 2026, solicitada e implementada:** se retira
+la demostración de países porque se apartaba del formato compartido. El QUIZ
+recupera las tres tarjetas habituales, con el mismo material, cabecera, objetivo
+y revelado manual de izquierda a derecha. Las anteriores permanecen visibles.
+
+Cada tarjeta explica una acción sin resolver una pregunta concreta:
+«Leed la pregunta», con diez opciones numeradas y la correspondencia entre
+número y terminal; «Decidid juntos», con cuatro opciones correctas y seis
+incorrectas; «Responded en cada terminal», con la botonera autorizada y el
+significado del verde y del rojo. Las ilustraciones son esquemáticas y no
+contienen países, respuestas de ejemplo ni una animación de resolución.
+
+El objetivo permanece arriba: «Responded tantas preguntas como podáis antes
+de que termine el tiempo». Al revelar la tercera tarjeta aparece el recordatorio:
+«Para acertar la pregunta, los 10 terminales deben estar correctos». Equivalentes
+en catalán e inglés y notas del GM coherentes con cada tarjeta. Atención,
+puntuación, reglas e inicio explícito se conservan; el recorrido anterior no cambia.
+
+Verificado en simulación aislada a 1920 × 1080 y 1280 × 720, en los tres idiomas,
+con movimiento normal y reducido, revelado y retroceso, Atención y puntuación.
+Textos y recursos completos, sin respuestas ni cambios de progreso. Capturas en
+`output/quiz-tarjetas-claras/`. Pendiente validación en sala; sin despliegue.
 
 Explicación del GM al llegar al Trivial: «Ahora llega el QUIZ: compartid lo que
 sabéis y decidid juntos. Después vendrá el segundo bloque de retos y el final».
 Esta nota aparece en el control de presentación. A continuación siguen los tres
-revelados habituales: objetivo, terminales y tokens, interacción. La cuenta atrás
+tarjetas, precedidas por el objetivo. La cuenta atrás
 solo se habilita después de Atención, incorporada el 7 octubre 2026,
 también con el paso previo de recorrido.
 
-Verificado el 6 octubre 2026: Chrome con fixtures aislados, tres idiomas a
-1920 × 1080 y 1280 × 720; bloques vacíos/desiguales, progreso parcial y retorno
-desde las reglas al mapa. Solo simulación; legibilidad desde la sala y ritmo con
-público pendientes. Capturas y comprobaciones: `output/recorrido/`.
+Verificado el 4 diciembre 2026: Chrome con fixtures aislados, tres idiomas a
+1920 × 1080 y 1280 × 720, movimiento normal y reducido; bloques vacíos/desiguales
+y retorno desde las reglas al mapa conservando el QUIZ como estación actual.
+Las imágenes coinciden con la apertura y no cambian los logros ni las puntuaciones.
+Solo simulación; legibilidad desde la sala y ritmo con público pendientes.
+Capturas y comprobaciones: `output/quiz-cronologia/`.
 
 ### Apertura narrativa: Despertar la Pirámide
 
@@ -1281,6 +1343,31 @@ Decisión del 30 noviembre 2026, implementada: «Atención» se reserva para
 indicaciones que aportan información nueva al terminar las tarjetas. El paso
 se muestra antes de la puntuación cuando hay contenido en el idioma de la
 sesión. Cálculo Extremo y Código Sonoro pasan directamente a la puntuación.
+
+**Diseño de Atención, aprobado e implementado el 4 diciembre de 2026:** el aviso
+adopta una tarjeta compacta de grafito satinado. **Corrección solicitada e
+implementada el mismo día:** conserva el carácter industrial con el bisel de
+metal cepillado y las fijaciones de las tarjetas. Una inserción ámbar luminosa
+en el lateral del marco identifica el aviso. Las tarjetas anteriores permanecen
+visibles detrás, oscurecidas y desenfocadas, para mantener el contexto.
+
+«Atención» debe llamar claramente la atención: aparece grande en una placa
+ámbar de esquinas cortadas, con letras grafito. Sustituye la etiqueta pequeña
+de la primera revisión. La primera indicación tiene mayor
+tamaño y peso en blanco cálido; las aclaraciones usan un segundo nivel de texto,
+sin divisores entre párrafos. La anchura se adapta a los avisos de una sola frase
+y se amplía cuando hay ilustraciones. Serpiente conserva sus dos símbolos,
+colores y etiquetas originales. Se mantienen íntegros todos los textos, las
+notas del GM y el carácter obligatorio del paso.
+
+La tarjeta entra con un fundido y un desplazamiento suave de 250 ms, después
+queda estable. Con movimiento reducido aparece directamente. Retroceder y
+volver al aviso restaura el mismo contenido; el avance sigue a cargo del GM.
+
+Verificado en simulación aislada en los seis avisos, en castellano, catalán e
+inglés, a 1920 × 1080 y 1280 × 720, con movimiento normal y reducido. Textos,
+símbolos, navegación y recursos comprobados. Capturas en `output/atencion-tarjeta/`.
+Sin MQTT ni hardware; validación en sala y despliegue pendientes.
 
 Composición aprobada e implementada para el Simulacro en castellano: cabecera
 con título y logo en la misma fila, sin repetir «Descubrir · Simulacro Inicial».

@@ -112,12 +112,19 @@
     </svg>`;
     const musicButton=(colour,icon)=>`<div class="c-decisions">${button(colour,icon)}</div>`;
     const screen=content=>`<div class="c-screen-art">${content}</div>`;
+    if(c.puzzleId===3){
+      const q=t.quizBriefing;
+      return {actions:t.cardActions,rule:q.closing,arts:[
+        `<div class="c-quiz-question"><span>?</span><div>${Array.from({length:10},(_,i)=>`<b>${i+1}</b>`).join('')}</div></div>`,
+        `<div class="c-quiz-counts"><div><b>4</b><span>✓ ${q.yes}</span></div><div><b>6</b><span>× ${q.no}</span></div></div>`,
+        `<div class="c-quiz-controls">${panel()}<div><span>${button('green','✓')}<b>${q.yes}</b></span><span>${button('red','×')}<b>${q.no}</b></span></div></div>`
+      ]};
+    }
     const arts={
       11:[screen(g.screen),pair(),screen('<span class="c-wait-dots">…</span>')],
       2:[`<div class="c-snake-example">${token('5')}<div class="b-snake"><b>5</b>${[4,0,9,6,2].map(sym).join('')}</div></div>`,snakeTerminal(),pair()],
       1:[token('13'),terminal('5'),`<div class="c-sum-scan"><span class="c-sum-equation">13 + 5</span>${pair()}</div>`],
       8:[token('5'),pedestal,findShape,panel()],
-      3:[screen('<span class="c-question-mark">?</span>'),`<div class="c-decisions">${button('green','✓')}${button('red','×')}</div>`,panel()],
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,coordination,panel(),holdTimer],
       4:[musicButton('blue','♪'),pair(),musicButton('green','✓'),musicButton('red','↶')],
@@ -134,6 +141,7 @@
   function cards(c,t,lang,g){
     const content=cardContent(c,t,lang,g);
     const instruction=(txt,i)=>{
+      if(c.puzzleId===3)return `<h2><strong>${t.quizBriefing.titles[i]}</strong></h2><p class="c-card-detail">${txt}</p>`;
       const words=txt.charAt(0).toUpperCase()+txt.slice(1);
       if(c.puzzleId===6&&i===2){
         const heading=L(lang,'Els llums','Las luces','The terminal lights');
