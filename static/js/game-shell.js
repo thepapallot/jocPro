@@ -157,7 +157,7 @@
     try {
       // The outer audio player survives HTML navigation; a new scene sets only its volume.
       if(frame.contentWindow.PYRAMID_PAGE?.sceneId!=='opening'){
-        const mode=frame.contentWindow.BGM_CONTEXT?.mode||(frame.contentWindow.PYRAMID_PAGE?.puzzleId===4?'mute':'medium');
+        const mode=frame.contentWindow.BGM_CONTEXT?.mode||'medium';
         window.BGM?.setMode(mode,500);
         window.BGM?.play().catch(()=>{});
       }

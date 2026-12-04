@@ -127,7 +127,7 @@
       8:[token('5'),pedestal,findShape,panel()],
       5:[clock,lit,clock,pair()],
       12:[sampleBalls,coordination,panel(),holdTimer],
-      4:[musicButton('blue','♪'),pair(),musicButton('green','✓'),musicButton('red','↶')],
+      4:[wave(),pair(),musicButton('green','✓')],
       6:[token('5'),finalTokenColour,finalLit,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`]
     };
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};

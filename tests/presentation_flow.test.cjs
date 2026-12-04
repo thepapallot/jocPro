@@ -14,9 +14,9 @@ function flow(order){
 test('the journey has a manual lobby, compact briefings and a final earned summit',()=>{
   const scenes=flow(),games=scenes.filter(s=>s.kind==='puzzle');
   assert.deepEqual(games.map(g=>g.puzzleId),[11,2,1,8,3,5,12,4,6]);
-  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),70);
+  assert.equal(games.reduce((n,g)=>n+g.steps.length,0),69);
   assert.ok(games.every(g=>g.incremental&&g.steps.includes('objective')&&g.steps.filter(s=>s.startsWith('card-')).length===g.copy.ca.cardActions.length));
-  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),101);
+  assert.equal(scenes.reduce((n,s)=>n+s.steps.length,0),100);
   assert.ok(games.every(g=>!g.steps.includes('example')));
   assert.ok(games.every(g=>!g.previewPath), 'rehearsal uses current diagrams, never the retired pilot');
   assert.equal(scenes[0].autoAdvanceMs,null);
@@ -48,13 +48,13 @@ test('configured order is respected without duplicates or early summit',()=>{
   assert.equal(scenes.at(-1).total,3);
   assert.equal(scenes.find(s=>s.puzzleId===6).completed,2);
 });
-async function shell(storage=new Map(),initialId=11,initialHistory=null){
+async function shell(storage=new Map(),initialId=11,initialHistory=null,BGM){
   const handlers={},loads={},child={postMessage(){},location:{href:'about:blank'}},opener={postMessage(){}},frame={contentWindow:child,addEventListener(name,fn){loads[name]=fn;}},origin='http://localhost';
   const teamLabel={textContent:''},teamName={textContent:''};
   const teamHeading={get textContent(){return [teamLabel.textContent,teamName.textContent].filter(Boolean).join(' ');},
     hidden:true,style:{setProperty(){}},querySelector(selector){return selector==='.player-team-label'?teamLabel:teamName;}};
   let activeId=initialId;
-  const window={opener,addEventListener(name,fn){(handlers[name]??=[]).push(fn)}};
+  const window={opener,BGM,addEventListener(name,fn){(handlers[name]??=[]).push(fn)}};
   const history={state:initialHistory,replaceState(state){this.state=state;}};
   const context=vm.createContext({console,BroadcastChannel:class{postMessage(){}},window,document:{fonts:{ready:Promise.resolve(),addEventListener(){}},getElementById:id=>id==='game-shell-team'?teamHeading:frame},location:{origin,search:''},history,URL,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({active:activeId!==null,session:{session_id:activeId,language:'ca'}})}),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
   vm.runInContext(script('game-shell.js'),context);
@@ -63,6 +63,16 @@ async function shell(storage=new Map(),initialId=11,initialHistory=null){
   await flush();load();
   return {run:window.PyramidRun,child,frame,opener,storage,history,load,teamHeading,setSession(id){activeId=id;},async emit(data,source=child){if(data.type==='pyramid-presentation-state')data={sessionId:window.PyramidRun.snapshot().sessionId,...data};for(const fn of handlers.message)fn({origin,source,data});await flush();}};
 }
+test('Sound Code keeps the soundtrack through the briefing and mutes only the game',async()=>{
+  const modes=[],BGM={setMode:mode=>modes.push(mode),play:()=>Promise.resolve()};
+  const s=await shell(new Map(),11,null,BGM);
+  s.child.PYRAMID_PAGE={sceneId:'puzzle',puzzleId:4};s.load();
+  assert.equal(modes.at(-1),'medium');
+  delete s.child.PYRAMID_PAGE;s.child.BGM_CONTEXT={mode:'mute'};s.load();
+  assert.equal(modes.at(-1),'mute');
+  delete s.child.BGM_CONTEXT;s.child.PYRAMID_PAGE={sceneId:'success',puzzleId:4};s.load();
+  assert.equal(modes.at(-1),'medium');
+});
 test('the team heading stays with its session and hides during the large reveal',async()=>{
   const s=await shell();
   const name='Amon & <Ra>';
@@ -319,18 +329,17 @@ test('Sums asks for a displayed sum on step 2 and labels the icon pair on step 3
   }
 });
 
-test('Music illustrates preview, direct registration and global blue and red actions',()=>{
+test('Music explains the full song, fragment discovery and direct registration in three cards',()=>{
   const music=flow().find(s=>s.puzzleId===4&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;
   for(const lang of ['ca','es','eng']){
     const markup=PyramidBriefing.markup(music,music.copy[lang],lang);
     const cards=[...markup.matchAll(/<article\b[^>]*data-card="\d+"[^>]*>([\s\S]*?)<\/article>/g)].map(match=>match[1]);
-    assert.equal(cards.length,4);
-    assert.match(cards[0],/data-colour="blue"/);
+    assert.equal(cards.length,3);
+    assert.match(cards[0],/b-wave/);
     assert.match(cards[1],/b-token.*b-terminal/);
     assert.match(cards[2],/data-colour="green"/);
     assert.doesNotMatch(cards[2],/b-token/);
-    assert.match(cards[3],/data-colour="red"/);
   }
 });
 
@@ -495,7 +504,7 @@ test('the flow and rendered briefings only include nonempty, localized warnings'
     assert.ok(scene.copy.es.stepLabels[3].startsWith('Tarjeta 2'));
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy.es,'es');
     assert.ok(markup.includes('c-briefing'));
-    assert.equal((markup.match(/class="c-card"/g)||[]).length,id===1?3:4);
+    assert.equal((markup.match(/class="c-card"/g)||[]).length,[1,4].includes(id)?3:4);
     for(const action of scene.copy.es.coordinateLead.split(' → '))assert.ok(markup.replace(/<[^>]*>/g,'').includes((action.charAt(0).toUpperCase()+action.slice(1)).replace(/\.$/,'')));
     assert.ok(markup.includes(scene.copy.es.objectiveTitle));
     assert.ok(!markup.includes('c-score'),'scoring moves to its dedicated screen');
@@ -648,10 +657,10 @@ test('score examples play once, restart cleanly and settle without motion when r
   for(const prefersReducedMotion of [false,true]){
     reduced=prefersReducedMotion;root.dataset.kind='gain';score.mount(root);
     assert.equal(root.dataset.state,'points');
-    assert.deepEqual([...timers.values()].map(t=>t.ms),[3000,5000]);
+    assert.deepEqual([...timers.values()].map(t=>t.ms),[3000]);
     for(const [id,timer] of [...timers]){
       timers.delete(id);timer.fn();
-      assert.equal(root.dataset.state,timer.ms===3000?'golden-cue':'settled');
+      assert.equal(root.dataset.state,'settled');
     }
     score.mount(root);score.stop(root);
     assert.equal(timers.size,0,'leaving cancels the golden reveal');

@@ -191,56 +191,88 @@
     text-shadow: 0 0 20px #f15c6859;
 }
 .mscore-detail { margin: 6px 0 0; font: 400 30px/1.4 var(--a-text); color: var(--a-muted); }
+/* QUIZ keeps both awards on one fixed, industrial two-column layout. */
+.mscore-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    width: 100%;
+}
 .mscore-regular,
 .mscore-golden {
-    display: none;
     position: relative;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: 100px 260px 140px;
     align-items: center;
-    gap: 32px;
+    justify-items: center;
+    gap: 20px;
+    min-width: 0;
+    padding: 40px;
+    border-radius: 16px;
+    background: var(--industrial-grain), var(--industrial-face);
+    box-shadow: 0 6px 12px #0005;
 }
-.mscore[data-state="points"] .mscore-regular,
-.mscore:is([data-state="golden-cue"], [data-state="settled"]) .mscore-golden { display: flex; }
-.mscore-regular-value {
-    width: 560px;
+.mscore-regular::after,
+.mscore-golden::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0 solid transparent;
+    border-image: var(--industrial-rim) 32 / 32px / 0 stretch;
+    pointer-events: none;
+}
+.mscore-golden {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 420ms ease, transform 420ms ease;
+    background: var(--industrial-grain), linear-gradient(125deg,#47331d,#231c16 65%,#17191b);
+}
+.mscore[data-state="settled"] .mscore-golden {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+.mscore-golden::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 34px;
+    right: 34px;
+    height: 3px;
+    background: #ffc648;
+    box-shadow: 0 0 10px #ffc64880;
+}
+.mscore-columns .mscore-tally { gap: 28px; justify-content: center; }
+.mscore-columns .mscore-coin { width: 180px; height: 180px; }
+.mscore-columns .mscore-unit { margin: 0; letter-spacing: .14em; }
+.mscore-regular-value,
+.mscore[data-kind="gain"] .mscore-penalty-delta {
+    width: 360px;
     margin: 0;
     text-align: center;
-    font: 500 250px/1.32 var(--a-data);
+    font: 500 200px/1.3 var(--a-data);
     letter-spacing: -.04em;
 }
-.mscore-regular .mscore-rule { opacity: 1; transform: none; }
+.mscore-regular .mscore-rule,
+.mscore[data-kind="gain"] .mscore-penalty {
+    opacity: 1;
+    transform: none;
+    font: 600 38px/1.25 var(--a-text);
+    text-wrap: balance;
+}
 .mscore-golden-cue {
     margin: 0;
-    font: 700 60px/1.15 var(--a-text);
+    font: 700 36px/1.2 var(--a-text);
     color: #ffe6ad;
     text-wrap: balance;
-    text-shadow: 0 0 24px #ffc64855;
 }
-.mscore-golden-tally { display: none; }
-.mscore[data-state="settled"] .mscore-golden-tally { display: flex; }
-.mscore[data-kind="gain"] .mscore-penalty {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 24px 56px 32px;
-    border: 2px solid #ffc648;
-    border-radius: 20px;
-    background: linear-gradient(110deg, #5c360f, #291a10 65%, #3b2411);
-    box-shadow: inset 0 0 38px #ffbd4424, 0 0 50px #ffc64842;
-    font: 750 54px/1.12 var(--a-text);
-    color: #fff1bd;
-}
-.mscore[data-kind="gain"][data-state="settled"] .mscore-penalty {
-    display: flex;
-    animation: mscore-pop 520ms cubic-bezier(.22, 1, .36, 1) both;
-}
-.mscore[data-kind="gain"] .mscore-penalty-delta { font-size: 150px; line-height: 1.2; }
+.mscore[data-kind="gain"] .mscore-penalty { display: block; color: #fff1bd; }
 .p-stage[data-puzzle="3"] .mscore-aura::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 57% 47%, #ffc64850 0%, #ba741628 38%, transparent 72%);
+    background: radial-gradient(ellipse at 76% 47%, #ffc64830 0%, #ba741618 30%, transparent 60%);
     opacity: 0;
     transition: opacity 660ms ease-out;
 }
@@ -298,6 +330,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .p-stage[data-puzzle="3"] .mscore-aura::after { transition: none; }
+    .mscore-golden { transition: none; transform: none; }
     .mscore-coin-body { animation: none; transform: rotateY(-12deg); }
     .mscore-number-from,.mscore-fragments { display: none; }
     .mscore-number-next { visibility: visible; }

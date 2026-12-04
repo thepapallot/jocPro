@@ -12,7 +12,7 @@
     if(persistent){
       score?.pause();
       if(!narratedOpening){
-        persistent.setMode(c.kind==='opening'?'low':c.puzzleId===4?'mute':'medium',500);
+        persistent.setMode(c.kind==='opening'?'low':'medium',500);
         persistent.play().catch(()=>{});return;
       }
       scoreLevel=window.PyramidOpeningStory?.recording(language,c.journey)? .06 : .14;

@@ -127,7 +127,7 @@
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsad todos los botones de la pantalla.',tools:'Botones de los terminales.',action:'Contad las bolas de colores de la pantalla → coordinad el equipo → pulsad tantos botones de colores como bolas haya en pantalla → mantened todos los botones pulsados durante al menos 3 segundos.'},
-    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Pulsad el azul de cualquier terminal para escuchar la canción → acercad el token para escuchar un fragmento → pulsad el verde de ese terminal para registrarlo → pulsad el rojo de cualquier terminal para borrar el último registro.'},
+    4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción completa → acercad los tokens a los terminales para descubrir qué fragmento esconden → pulsad el botón verde para registrar el fragmento en su posición correcta.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → las luces de los terminales se irán apagando poco a poco → acercad el token al terminal con la luz encendida de vuestro color para recargarlo.'}
   };
   const reviewedCatalan={
@@ -169,7 +169,7 @@
   "4": {
     "objective": "Reconstruir i ordenar els fragments de la cançó.",
     "tools": "Tokens i terminals.",
-    "action": "Premeu el blau de qualsevol terminal per escoltar la cançó → acosteu el token per escoltar un fragment → premeu el verd d’aquell terminal per registrar-lo → premeu el vermell de qualsevol terminal per esborrar l’últim registre."
+    "action": "Escolteu la cançó sencera → acosteu els tokens als terminals per descobrir quin fragment amaguen → premeu el botó verd per registrar el fragment en la seva posició correcta."
   },
   "6": {
     "objective": "Mantenir els llums encesos fins que el compte enrere arribi a 0.",
@@ -538,7 +538,7 @@
     3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count the coloured balls on the screen','Coordinate as a team','Press as many buttons of each colour as there are balls on screen','Hold all the buttons down for at least 3 seconds'],
-    4:['Press blue on any terminal to hear the song','Scan your token to hear a fragment','Press green on that terminal to record it','Press red on any terminal to delete the last fragment'],
+    4:['Listen to the complete song','Hold your tokens near the terminals to discover the fragment each one contains','Press the green button to record the fragment in its correct position'],
     6:['Identify your token number','Find its colour on the screen','The terminal lights will gradually go out','Hold your token near the terminal with a light in your colour to recharge it']
   };
   for(const intro of flow.filter(c=>c.kind==='puzzle')){
