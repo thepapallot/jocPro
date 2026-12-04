@@ -131,7 +131,7 @@
     svg.append(lighting);
     // The alpha edge follows every bevel, rounded corner and step of the
     // actual render. Interior highlights come from its texture, not polylines.
-    const lamps=[[331,720],[751,673],[433,619],[431,526],[465,449],[471,353],[482,282],[482,217]];
+    const sparkOrigins=[[331,720],[751,673],[433,619],[431,526],[465,449],[471,353],[482,282],[482,217]];
     const master=svg.querySelector(':scope > image');
     const mask=document.createElementNS(NS,'mask');
     mask.id=outline+'-assembly';mask.setAttribute('maskUnits','userSpaceOnUse');
@@ -167,10 +167,7 @@
       }
       const circuit=document.createElementNS(NS,'g');
       circuit.setAttribute('class','v-circuit');circuit.setAttribute('clip-path',zone);
-      const [x,y]=lamps[index];
-      circuit.innerHTML=`<g class="v-charge-traces">${lightImage('edge','edge-light')}</g>
-        <circle class="v-lamp-seat" cx="${x}" cy="${y}" r="5"/>
-        <circle class="v-lamp" cx="${x}" cy="${y}" r="2.5"/>`;
+      circuit.innerHTML=`<g class="v-charge-traces">${lightImage('edge','edge-light')}</g>`;
       brick.append(circuit);return circuit;
     });
     const view=svg.viewBox.baseVal,scale=Math.min(hero.clientWidth/view.width,hero.clientHeight/view.height);
@@ -253,7 +250,7 @@
     const travel=getComputedStyle(stage).getPropertyValue('--v-reward-travel').trim()||'430px';
     progress.style.opacity=1;
     const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
-    const targets=awarded.map(brick=>project(...lamps[bricks.indexOf(brick)]));
+    const targets=awarded.map(brick=>project(...sparkOrigins[bricks.indexOf(brick)]));
     let particlesDirty=false;
     function particles(t) {
       const active=!reduced&&times.some(time=>t-time-.36>=0&&t-time-.36<=.48);
@@ -344,7 +341,6 @@
           }
           const glow=circuits[index].querySelector('.v-charge-traces');
           glow.style.opacity=charge;
-          circuits[index].querySelector('.v-lamp').style.opacity=charge;
         });
       }
       svg.dataset.progress=settled||reduced?after:before;

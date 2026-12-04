@@ -21,6 +21,7 @@ async function draw(options,t){
 }
 async function layout(label){
  await inside('Promise.all([...w.document.querySelectorAll(".v-stage img")].map(i=>i.decode()))');
+ assert.equal(await inside('w.document.querySelectorAll(".v-hero circle").length'),0,label+' has no circular markers on the pyramid');
  const r=await inside(`(()=>{const s=w.document.querySelector('.v-stage'),b=s.getBoundingClientRect(),scale=b.width/1920;return {
   icons:[...s.querySelectorAll('.v-challenge')].map(e=>({id:Number(e.dataset.puzzle),state:e.dataset.state})),
   overflow:[...s.querySelectorAll('.v-challenge,.v-challenge-name,.v-title,.v-earned-points')].filter(e=>!e.hidden&&e.textContent).filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left+70*scale||r.right>b.right-70*scale||r.top<b.top+80*scale||r.bottom>b.bottom-40*scale||e.scrollWidth>e.clientWidth+1;}).map(e=>e.className),
