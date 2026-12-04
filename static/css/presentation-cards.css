@@ -58,8 +58,8 @@
 .p-stage [data-sequence] [data-card].is-visible { visibility: visible; opacity: 1; pointer-events: auto; }
 .p-stage .c-briefing .b-layer { transform: none; }
 .p-stage .b-elements[data-sequence] > h1 { line-height: 1.4; }
-.p-stage .c-briefing .b-attention { background: #0a0a0eeb; backdrop-filter: blur(10px); }
-.p-stage .c-briefing .b-attention-card { border-radius: 20px; background: linear-gradient(140deg, #34313b, #202028); box-shadow: inset 0 1px #ffffff40, 0 35px 90px #0007; }
+.p-stage .c-briefing .b-attention { background: #0a1016a3; backdrop-filter: blur(6px); }
+.p-stage .c-briefing .b-attention-card { border-radius: 16px; background: linear-gradient(140deg, #34313b, #202028); box-shadow: inset 0 1px #ffffff20, 0 24px 70px #0008; }
 /* Existing explanatory resources, fitted within a card without changing their codes. */
 .c-device-pair { display: flex; align-items: center; width: 100%; height: 100%; }
 .p-stage .j-blueprint.c-briefing .c-device-pair .b-token { width: 42%; height: 70%; }
@@ -294,3 +294,23 @@ html body .p-stage .b-equipment-visual .is-past .ed-monitor > svg {display:block
   .b-equipment-visual[data-reveal="3"] .ed-token-bottom {animation:equipment-token-base 9s .4s both;}
   .b-equipment-visual[data-reveal="3"] .ed-base-detail {animation:equipment-base-reveal 9s .4s both;}
 }
+
+/* QUIZ keeps the shared three-card composition, with concise visual rules. */
+.c-quiz-question { width: 390px; padding: 18px 22px; border: 1px solid #77717b; border-radius: 10px; background: #15151c; text-align: center; }
+.c-quiz-question > span { display: block; font: 700 66px/1 var(--a-display); color: #dc68a7; margin-bottom: 18px; }
+.c-quiz-question > div { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+.c-quiz-question b { padding: 9px 0; border: 1px solid #66606c; border-radius: 5px; font: 500 26px/1 var(--a-data); color: #f3eee4; }
+.c-quiz-counts { display: flex; justify-content: center; gap: 66px; width: 100%; }
+.c-quiz-counts > div { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #44d87b; }
+.c-quiz-counts > div:last-child { color: #f15c68; }
+.c-quiz-counts b { font: 700 120px/1 var(--a-display); }
+.c-quiz-counts span { font: 700 36px/1 var(--a-display); }
+.c-quiz-controls { display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; height: 100%; }
+.p-stage .j-blueprint.c-briefing .c-quiz-controls .b-buttons-panel { width: 230px; height: 250px; }
+.c-quiz-controls > div { display: flex; flex-direction: column; gap: 28px; }
+.c-quiz-controls > div > span { display: flex; align-items: center; gap: 14px; }
+.c-quiz-controls .b-press { width: 62px; height: 62px; font-size: 34px; }
+.c-quiz-controls b { font: 700 32px/1 var(--a-display); color: #f3eee4; }
+.p-stage .c-briefing[data-puzzle="3"] .c-card-copy h2 strong { font-size: 40px; }
+.c-briefing[data-puzzle="3"] .c-card-copy { min-height: 198px; }
+.c-briefing[data-puzzle="3"] .c-action-rule { font-size: 30px; color: #f3eee4; }

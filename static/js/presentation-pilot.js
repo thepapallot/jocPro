@@ -184,13 +184,13 @@
     if(openingHeld)return;
     if(recording){
       if(!narrationScreen())return;
-      if(phase==='slides'&&!autoPaused){subtitleTimer=setInterval(tickNarration,50);playNarration();}
+      if(phase==='slides'&&!autoPaused){subtitleTimer=setInterval(tickNarration,1000/60);playNarration();}
       updateOpeningSubtitle();return;
     }
     const duration=autoRemaining??config.autoAdvanceMs?.[step];
     if(phase==='slides'&&!autoPaused&&duration>0){
       autoDeadline=performance.now()+duration;
-      if(config.kind==='opening'||cinematicClosing())subtitleTimer=setInterval(updateOpeningSubtitle,cinematicClosing()?1000/60:80);
+      if(config.kind==='opening'||cinematicClosing())subtitleTimer=setInterval(updateOpeningSubtitle,1000/60);
       openingTimer=setTimeout(()=>{openingTimer=null;autoRemaining=null;if(config.kind==='opening'&&config.story?.[step]?.holdAfter)finishOpeningHold();else next();},duration);
     }
     updateOpeningSubtitle();
@@ -280,7 +280,7 @@
     stage.dataset.scene=config.id;
     stage.dataset.puzzle=config.puzzleId||'';
     stage.style.setProperty('--act-colour',config.accent||config.act?.colour||'#39d6e5');
-    const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')||config.steps[step]==='score'));
+    const immersive=flow&&(['welcome','opening','success','closing'].includes(config.kind)||(['title','equipment-title','journey'].includes(config.steps[step])||config.steps[step].startsWith('scoring-guide-')||config.steps[step]==='score'));
     // Keep the same diagram nodes in place while revealing the next layer.
     const current=stage.querySelector('.p-screen:not(.j-leaving)');
     if(config.kind==='scoring'&&current?.dataset.scene===config.id&&current.dataset.language===language&&current.querySelector('.sg-cinema')){
@@ -288,6 +288,10 @@
       updateControls();size();return;
     }
     if(config.kind==='opening'&&window.PyramidOpening.timelineScreens.includes(config.steps[step])&&current?.dataset.language===language&&current.querySelector('.e-timeline')){
+      updateControls();size();scheduleOpening();return;
+    }
+    const openingGroup=config.kind==='opening'&&window.PyramidOpening.continuousGroup(config.steps[step]);
+    if(openingGroup&&current?.dataset.language===language&&current.querySelector(`[data-opening-group="${openingGroup}"]`)){
       updateControls();size();scheduleOpening();return;
     }
     const revealStep=window.PyramidBriefing?.revealIndex(config,config.steps[step],language)??-1;
@@ -328,7 +332,7 @@
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       // Briefings share the short reveal cadence; narrated scenes keep their pace.
       const cinematic=['opening','closing','success'].includes(config.kind);
-      section.animate(cinematicClosing()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:cinematic?750:280,easing:'cubic-bezier(.22,1,.36,1)'});
+      section.animate(cinematicClosing()||config.kind==='opening'?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:cinematic?750:280,easing:'cubic-bezier(.22,1,.36,1)'});
       if(old)old.animate([{opacity:1},{opacity:0}],{duration:cinematic?450:180,fill:'forwards'}).finished.then(()=>old.remove());
     }else old?.remove();
     updateControls();

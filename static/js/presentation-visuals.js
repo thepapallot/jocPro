@@ -34,20 +34,6 @@
       default:return '';
     }
   }
-  function journey(c,lang){
-    const j=c.journey,quiz=c.kind==='puzzle';
-    // The intro explains the route at this stage, including when opened directly.
-    // These diagram marks do not award progress in PyramidRun or the live game.
-    const completed=new Set(quiz?j.pre:[]);
-    const count=n=>`${n} ${n===1?L(lang,'repte','reto','challenge'):L(lang,'reptes','retos','challenges')}`;
-    const current=L(lang,'Sou aquí','Estáis aquí','You are here');
-    const earned=L(lang,'Superat','Superado','Completed');
-    const cell=id=>`<span class="j-journey-cell ${completed.has(id)?'earned':''}" aria-label="${L(lang,'Repte','Reto','Challenge')} ${[...j.pre,j.trivialId,...j.post].indexOf(id)+1}${completed.has(id)?' · '+earned:''}">${completed.has(id)?'✓':'◆'}</span>`;
-    const marker=(active)=>active?`<span class="j-journey-current">${current}</span>`:'';
-    const node=(label,detail,active,cls,glyph)=>`<li class="j-journey-node ${cls} ${active?'current':''}">${marker(active)}<div class="j-journey-art" aria-hidden="true">${glyph}</div><h2>${label}</h2><p>${detail}</p></li>`;
-    const block=(ids,label)=>`<li class="j-journey-node block"><div class="j-journey-cells">${ids.map(cell).join('')||'<span class="j-journey-empty">—</span>'}</div><h2>${count(ids.length)}</h2><p>${label}</p></li>`;
-    return `<div class="j-journey ${quiz?'at-quiz':'at-opening'}"><div class="j-journey-heading"><span class="j-eyebrow">${quiz?L(lang,'CANVI DE RITME','CAMBIO DE RITMO','A CHANGE OF PACE'):L(lang,'EL VOSTRE RECORREGUT','VUESTRO RECORRIDO','YOUR JOURNEY')}</span><h1>${quiz?L(lang,'ARA, EL QUIZ.','AHORA, EL QUIZ.','NOW, THE QUIZ.'):L(lang,'UN EQUIP. TOT UN RECORREGUT.','UN EQUIPO. TODO UN RECORRIDO.','ONE TEAM. A SHARED JOURNEY.')}</h1><p>${quiz?L(lang,'Compartiu el que sabeu. Decidiu junts.','Compartid lo que sabéis. Decidid juntos.','Share what you know. Decide together.'):L(lang,'Practiqueu, resoleu els reptes i arribeu junts al final.','Practicad, resolved los retos y llegad juntos al final.','Practise, solve the challenges and reach the final together.')}</p></div><ol class="j-journey-route" aria-label="${L(lang,'Recorregut del joc','Recorrido del juego','Game journey')}">${node(L(lang,'Pràctica','Práctica','Practice'),L(lang,'Coneixeu el sistema','Conoced el sistema','Learn the system'),!quiz,'practice','◎')}${block(j.pre,j.trivialId?L(lang,'Primer bloc','Primer bloque','First block'):L(lang,'Reptes en equip','Retos en equipo','Team challenges'))}${j.trivialId?node('QUIZ',L(lang,'Decidiu junts','Decidid juntos','Decide together'),quiz,'quiz','?'):''}${j.trivialId?block(j.post,L(lang,'Segon bloc','Segundo bloque','Second block')):''}${node(window.PyramidPuzzleNames.name(j.finalId,lang),L(lang,'L’últim impuls','El último impulso','The final push'),false,'final',PyramidLogo.markup({className:'j-journey-pyramid',progress:0,bloom:.15}))}</ol><div class="j-journey-caption">${quiz?`<span>◆ ${L(lang,'Reptes del recorregut','Retos del recorrido','Journey challenges')}</span><span class="earned">✓ ${L(lang,'Reptes superats','Retos superados','Completed challenges')}</span>`:L(lang,'Cada repte superat reactiva una part de la piràmide.','Cada reto superado reactiva una parte de la pirámide.','Each completed challenge reactivates part of the pyramid.')}</div></div>`;
-  }
   window.PyramidVisuals={
     numberedToken,
     body(c,screen,t,lang,revealed){
@@ -59,7 +45,7 @@
       if(c.kind==='closing'&&screen==='thanks')return PyramidClosing.photoMarkup(c,lang);
       if(window.PyramidClosing?.active(c,lang))return PyramidClosing.markup(c,screen,lang);
       if(screen.startsWith('elements-')&&c.elementsCopy)return PyramidBriefing.elements(c,lang);
-      if(screen==='journey')return journey(c,lang);
+      if(screen==='journey')return window.PyramidOpening.quizJourney(c,lang);
       if(c.kind==='puzzle'&&c.incremental&&(['objective','attention'].includes(screen)||screen.startsWith('card-')))return PyramidBriefing.markup(c,t,lang);
       if(c.kind==='puzzle'&&screen==='score')return PyramidMemoryScore.markup(lang,c.puzzleScore);
       if(c.kind==='welcome')return `<div class="a-welcome token-welcome"><header class="token-identity"><img src="${c.assets.token}" alt=""><span>${L(lang,'LA PIRÀMIDE','LA PIRÁMIDE','THE PYRAMID')}</span></header><div class="token-welcome-copy"><h1><span>${L(lang,'LA','LA','THE')}</span>${L(lang,'PIRÀMIDE','PIRÁMIDE','PYRAMID')}</h1><p>${L(lang,'Electricitat allà on cal.','Electricidad allí donde hace falta.','Electricity where it is needed.')}</p><div class="token-double-rule" aria-hidden="true"></div></div><img class="token-welcome-object" src="${c.assets.token}" alt="${L(lang,'Token de La Piràmide','Token de La Pirámide','The Pyramid token')}"><div class="a-welcome-footer"><span>${L(lang,'Deu terminals. Un únic equip.','Diez terminales. Un único equipo.','Ten terminals. One team.')}</span><span>${L(lang,'Benvinguts a l’equip','Bienvenidos al equipo','Welcome to the team')}</span></div></div>`;

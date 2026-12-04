@@ -58,7 +58,7 @@ html body .p-stage :is(.c-card,.b-equipment .b-elements-items>section,.b-scoring
   box-shadow:0 6px 12px #0005;
   border-radius:16px;
 }
-html body .p-stage :is(.c-card,.b-equipment .b-elements-items>section,.b-scoring-columns section,.e-recap-row,.b-attention-card)::after {
+html body .p-stage :is(.c-card,.b-equipment .b-elements-items>section,.b-scoring-columns section,.e-recap-row)::after {
   content:'';position:absolute;inset:0;box-sizing:border-box;
   border:0 solid transparent;
   border-image:var(--industrial-rim) 32 / 32px / 0 stretch;
@@ -71,10 +71,16 @@ html body .p-stage .c-card::before {
   box-shadow:0 0 5px currentColor;
 }
 html body .p-stage .b-attention-card::before {
-  content:'';position:absolute;left:18px;right:18px;top:2px;height:2px;
-  background:#edb970;z-index:4;pointer-events:none;
+  content:'';position:absolute;left:5px;right:auto;top:36px;bottom:36px;width:6px;height:auto;border-radius:2px;
+  background:#edb970;box-shadow:0 0 12px #edb97060;z-index:4;pointer-events:none;
 }
-html body .p-stage .b-attention-card::after { border-image-width:10px; }
+html body .p-stage .b-attention section.b-attention-card { border:1px solid transparent;box-shadow:inset 0 1px #ffffff18,0 24px 70px #000a; }
+html body .p-stage .b-attention-card::after {
+  content:'';position:absolute;inset:0;box-sizing:border-box;
+  border:0 solid transparent;
+  border-image:var(--industrial-rim) 32 / 32px / 0 stretch;
+  pointer-events:none;z-index:3;
+}
 html body .p-stage .b-equipment .b-elements-items>section.is-current {
   background:var(--industrial-grain),linear-gradient(125deg,#293b46,#151d23 65%);
   border-color:transparent;

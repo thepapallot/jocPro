@@ -116,16 +116,23 @@
 
 /* Mandatory warning reveal, controlled by the GM like the other steps. */
 .b-attention[hidden]{display:none}
-.b-attention{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0a1016dc;backdrop-filter:blur(5px)}
-.b-attention-card{width:1320px;padding:54px 70px;background:#14232c;border:1px solid #edb97088;border-top:5px solid #edb970;border-radius:8px;box-shadow:0 24px 90px #0008}
-.b-attention-card h2{font:900 60px/1.1 var(--p-display);color:#edb970;margin:0 0 30px}
-.b-attention-card p{font:700 36px/1.35 ArchitectureText, Arial,sans-serif;color:#f3eee4;margin:0;text-wrap:balance}
-.b-attention-card p+p{margin-top:32px;padding-top:32px;border-top:1px solid #a8bbc544}
-.b-attention-example{display:flex;justify-content:center;align-items:center;gap:100px;margin-top:44px}
+.b-attention{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0a1016a3;backdrop-filter:blur(6px)}
+.b-attention-card{width:1120px;max-width:calc(100% - 240px);padding:48px 60px 48px 72px;background:#14232c;border:1px solid #62616b;border-radius:16px;box-shadow:0 24px 70px #0008}
+.b-attention-card:has(>p:only-of-type):not(:has(.b-attention-example)){width:940px}
+.b-attention-card:has(.b-attention-example){width:1240px}
+.b-attention-card h2{display:table;width:auto;padding:10px 24px;font:700 42px/1.1 var(--p-display);letter-spacing:.08em;color:#0a1016;background:#edb970;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);margin:0 0 28px}
+.b-attention-card p{font:600 44px/1.25 ArchitectureText, Arial,sans-serif;color:#f3eee4;margin:0;text-wrap:pretty}
+.p-stage .b-attention-card>p:first-of-type{font-weight:600}
+.b-attention-card p+p{margin-top:26px;padding-top:0;border:0;font-size:34px;font-weight:400;line-height:1.35;color:#c4cbd3}
+.b-attention-card:has(.b-attention-example) p{font-size:38px}
+.b-attention-card:has(.b-attention-example) p+p{font-size:34px}
+.b-attention-example{display:flex;justify-content:center;align-items:center;gap:80px;margin-top:34px}
 .b-attention-example>div{display:flex;flex-direction:column;align-items:center;gap:22px}
 .b-attention-example .b-symbol{width:170px;height:170px;image-rendering:pixelated}
 .b-attention-example span{font:900 27px/1.2 var(--p-display);color:#a8bbc5}
 .b-attention-example>div:last-child span{color:#edb970}
+@keyframes attention-card-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.b-attention:not([hidden]) .b-attention-card{animation:attention-card-enter 250ms cubic-bezier(.22,1,.36,1)}}
 .b-practice-layout .b-reveal-track{gap:14px}
 .b-buttons-panel{width:350px;height:320px;object-fit:contain;flex:none}
 .b-practice-layout .b-buttons-panel{width:350px;height:350px;object-fit:contain;flex:none}

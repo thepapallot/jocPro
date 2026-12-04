@@ -173,7 +173,7 @@ test('journey blocks follow the configured order, including empty and unequal bl
   assert.deepEqual(noQuiz[1].journey.pre,[2,8]);
 });
 
-test('Trivial intro shows the previous block completed even when opened without saved achievements',()=>{
+test('QUIZ reuses opening illustrations and marks the current station without awarding achievements',()=>{
   const context=vm.createContext({window:{PYRAMID_PAGE:{order:[2,1,8,3,5,12,4],tutorialId:11,finalId:6}},URL,URLSearchParams,location:{search:''},document:{currentScript:{src:'http://localhost/static/js/presentation-flow.js'}},PyramidLogo:{markup:()=>'<svg></svg>'}});
   vm.runInContext(script('puzzle-names.js'),context);
   vm.runInContext(script('presentation-story.js'),context);
@@ -181,15 +181,19 @@ test('Trivial intro shows the previous block completed even when opened without 
   vm.runInContext(script('presentation-opening.js'),context);
   vm.runInContext(script('presentation-visuals.js'),context);
   const quiz=context.window.PyramidFlow.find(s=>s.puzzleId===3),opening=context.window.PyramidFlow[1];
-  for(const ids of [[],[2],[2,1,8,5]]){
+  for(const lang of ['ca','es','eng'])for(const ids of [[],[2],[2,1,8,5]]){
     quiz.completedIds=ids;
-    const markup=context.window.PyramidVisuals.body(quiz,'journey',quiz.copy.es,'es',false);
-    assert.equal((markup.match(/class="j-journey-cell earned"/g)||[]).length,3);
-    assert.equal((markup.match(/class="j-journey-cell "/g)||[]).length,3);
+    const markup=context.window.PyramidVisuals.body(quiz,'journey',quiz.copy[lang],lang,false);
+    const openingMarkup=context.window.PyramidVisuals.body(opening,'journey',opening.copy[lang],lang,false);
+    const images=html=>[...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(images(markup),images(openingMarkup),'same six images in the same order');
+    assert.equal(images(markup).length,6);
+    assert.match(markup,/data-node="quiz" class="is-current" aria-current="step"/);
+    assert.match(markup,/class="e-timeline-current"/);
+    assert.match(markup,/data-node="pre" class="is-past"/);
+    assert.doesNotMatch(markup,/j-journey-cell|✓|◆|e-timeline-points|e-timeline-electric/);
     assert.equal(JSON.stringify(quiz.completedIds),JSON.stringify(ids),'diagram does not mutate earned progress');
   }
-  const markup=context.window.PyramidVisuals.body(opening,'journey',opening.copy.es,'es',false);
-  assert.equal((markup.match(/class="j-journey-cell earned"/g)||[]).length,0);
 });
 
 test('every intro uses the shared editorial catalog in all three languages',()=>{
@@ -417,8 +421,8 @@ test('QUIZ states the timed objective and reveals double points without exposing
     assert.match(quiz.copy[lang].notes.at(-2),/6, 12, 18/);
     assert.match(quiz.copy[lang].notes.at(-2),/4/);
   }
-  assert.equal(quiz.copy.es.objectiveTitle,'Responder a todas las preguntas posibles antes de que se acabe el tiempo.');
-  assert.equal(quiz.copy.es.cardActions[1],'identificad las 4 respuestas correctas y las 6 incorrectas');
+  assert.equal(quiz.copy.es.objectiveTitle,'Responded tantas preguntas como podáis antes de que termine el tiempo.');
+  assert.equal(quiz.copy.es.cardActions[1],'Encontrad las 4 opciones correctas y las 6 incorrectas.');
 });
 
 test('Pulse of Time keeps its blue light; Final Charge follows token 5 and its red light',()=>{
