@@ -111,12 +111,13 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def test_all_ten_attempts_points_margins_and_retry_only_increments_on_start(self):
         self.start()
+        limits = (10, 10, 13, 16, 19, 22, 25, 28, 31, 34)
         for attempt in range(1, 11):
             state = self.puzzle.get_state()
             self.assertEqual(state['attempt'], attempt)
             self.assertEqual(state['round'], 1)
             self.assertEqual(state['total_rounds'], 1)
-            self.assertEqual(state['limit'], 10 + 4 * (attempt - 1))
+            self.assertEqual(state['limit'], limits[attempt - 1])
             self.assertEqual(state['available_points'], 110 - 10 * attempt)
             self.assertEqual(state['total_points'], 0)
             result = self.result(state['limit'] + 1 if attempt < 10 else state['limit'])
@@ -127,7 +128,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
                 pending = self.puzzle.get_state()
                 self.assertEqual(pending['attempt'], attempt)
                 self.assertEqual(pending['available_points'], 110 - 10 * attempt)
-                self.assertEqual(pending['limit'], 10 + 4 * attempt)
+                self.assertEqual(pending['limit'], limits[attempt])
                 self.assertEqual(pending['objective'], 30)
                 self.assertEqual(pending['waiting_seconds'], 9)
                 self.assertEqual(pending['countdown_deadline'], 1009)
@@ -167,7 +168,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.start()
         self.assertFalse(self.result(10.000001)['success'])
         self.retry()
-        self.assertTrue(self.result(14)['success'])
+        self.assertTrue(self.result(10)['success'])
         self.fire(5)
         self.assertEqual(self.puzzle.total_points, 90)
 
@@ -198,7 +199,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.assertFalse(state['active_round'])
         self.assertEqual(state['available_points'], 0)
         self.assertEqual(state['total_points'], 0)
-        self.assertEqual(state['round_result']['limit'], 46)
+        self.assertEqual(state['round_result']['limit'], 34)
         self.assertEqual(len(state['times']), 10)
         count = self.client.push_update.call_count
         self.submit(0, 0)
@@ -286,13 +287,13 @@ class Puzzle5ScoringTest(unittest.TestCase):
         retry_timer.fire()
         self.assertEqual(self.puzzle.attempt, 2)
         self.assertEqual(self.client.push_update.call_count, count)
-        self.result(14)
+        self.result(10)
         self.fire(5)
         state = self.puzzle.get_state()
         state['times'][0]['time'] = 999
         state['round_result']['success'] = False
         self.assertTrue(self.puzzle.get_state()['round_result']['success'])
-        self.assertEqual(self.puzzle.get_state()['times'][0]['time'], -14)
+        self.assertEqual(self.puzzle.get_state()['times'][0]['time'], -10)
         count = self.client.push_update.call_count
         self.submit(0, 0)
         with self.puzzle.lock:
@@ -356,7 +357,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
             self.result(100)
             self.retry()
             self.assertEqual(self.puzzle.get_state()['available_points'], 64)
-            self.result(14)
+            self.result(10)
             self.fire(5)
             self.assertEqual(self.puzzle.total_points, 64)
             self.puzzle.reset()

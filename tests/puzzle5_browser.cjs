@@ -168,22 +168,23 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             assert.equal(await inner("w.document.querySelectorAll('.result-failure').length"), 10);
             assert.equal(await inner("w.document.getElementById('error-text').textContent"), '50.0 / 10');
             await inspect(lang, width, height, 'failure', board);
-            await push({attempt: 2, available_points: 90, limit: 14, countdown_message: 'retry', waiting_seconds: 9});
+            await push({attempt: 2, available_points: 90, limit: 10, countdown_message: 'retry', waiting_seconds: 9});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '9 s');
-            assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '14 S');
+            assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '10 S');
             assert.equal(await inner("w.document.getElementById('p5-points-value').textContent"), '90');
             await inspect(lang, width, height, 'retry', countdown);
             await until("document.getElementById('game-shell-frame').contentWindow.document.getElementById('p5-countdown-value').textContent==='8 s'");
             // Deadline recovery takes priority over a stale waiting_seconds value.
-            await push({attempt: 2, available_points: 90, limit: 14, waiting: true, active_round: false,
+            await push({attempt: 3, available_points: 80, limit: 13, waiting: true, active_round: false,
                 waiting_seconds: 9, countdown_deadline: (Date.now() + 3200) / 1000});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '4 s');
+            assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '13 S');
             // Expiring preparation never fabricates the terminal's start signal.
-            await push({attempt: 2, waiting: true, active_round: false, waiting_seconds: 0});
+            await push({attempt: 3, limit: 13, waiting: true, active_round: false, waiting_seconds: 0});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '…');
             assert.equal(await inner("w.getComputedStyle(w.document.getElementById('players-section')).display"), 'none');
-            await push({attempt: 10, available_points: 10, limit: 46, times,
-                round_result: {success: false, total: 50, limit: 46}});
+            await push({attempt: 10, available_points: 10, limit: 34, times,
+                round_result: {success: false, total: 50, limit: 34}});
             await inspect(lang, width, height, 'tenth-failure', board);
             assert.equal(await inner("w.document.getElementById('p5-exhausted-screen').hidden"), true);
             // One real five-second review, without advancing browser clocks.
@@ -192,7 +193,7 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
                 assert.equal(await inner("w.document.getElementById('p5-exhausted-screen').hidden"), true);
                 assert.equal(await inner("w.document.querySelectorAll('.result-failure').length"), 10);
             }
-            await push({attempt: 10, available_points: 0, limit: 46, puzzle_exhausted: true});
+            await push({attempt: 10, available_points: 0, limit: 34, puzzle_exhausted: true});
             assert.equal(await inner("w.document.getElementById('p5-exhausted-screen').hidden"), false);
             assert.equal(await inner('w.PyramidLevelVictory.active'), false);
             assert.equal(await inner("w.getComputedStyle(w.document.getElementById('puzzle5-shell')).display"), 'none');
