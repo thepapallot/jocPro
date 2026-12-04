@@ -32,6 +32,64 @@
   function markup(){return '<section class="v-stage" aria-label="Celebration"><div class="v-atmosphere"></div><div class="v-floor"></div><canvas class="v-particles" width="1920" height="1080" aria-hidden="true"></canvas><div class="v-hero"></div><div class="v-wave" aria-hidden="true"></div><div class="v-impact" aria-hidden="true"></div><h2 class="v-title" aria-live="polite"></h2><p class="v-earned-points" role="status" hidden></p><div class="v-progress"><div class="v-progress-marks" aria-hidden="true"></div><p></p></div></section>';}
   // Keep the musical lift below the brick impacts and the final sweep.
   function musicLevel(t){return .12+(.03*smooth(t/3.8)+.05*smooth((t-3.65)/.3))*(1-smooth((t-4.8)/2.7));}
+  const masterURL=new URL('../images/shared/piramide/token-principal.webp',document.currentScript.src).href;
+  const surfaceOwner=(()=>{try{return window.parent.location.origin===location.origin?window.parent:window;}catch{return window;}})();
+  function lightDefinitions(outline){return `
+      <filter id="${outline}-powered" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".45"/><feComponentTransfer>
+        <feFuncR type="table" tableValues="0 .03 .57 .79 .91 .97 1 1 1 1 1"/>
+        <feFuncG type="table" tableValues="0 .04 .64 .86 .96 1 1 1 1 1 1"/>
+        <feFuncB type="table" tableValues="0 .06 .73 .95 1 1 1 1 1 1 1"/>
+        <feFuncA type="identity"/>
+      </feComponentTransfer></filter>
+      <filter id="${outline}-reflection" color-interpolation-filters="sRGB"><feComponentTransfer>
+        <feFuncR type="gamma" amplitude="1.8" exponent=".48" offset="0"/>
+        <feFuncG type="gamma" amplitude="1.85" exponent=".48" offset="0"/>
+        <feFuncB type="gamma" amplitude="1.95" exponent=".48" offset="0"/>
+        <feFuncA type="identity"/>
+      </feComponentTransfer></filter>
+      <filter id="${outline}-edge-light" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="960" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside"/>
+        <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge"/>
+        <feFlood flood-color="#d9f4ff"/><feComposite in2="edge" operator="in" result="core"/>
+        <feGaussianBlur in="core" stdDeviation="3.5" result="glow"/>
+        <feMerge><feMergeNode in="glow"/><feMergeNode in="core"/></feMerge>
+      </filter>
+      <linearGradient id="${outline}-light-falloff" gradientUnits="userSpaceOnUse" x1="60" y1="800" x2="850" y2="180"><stop stop-color="white"/><stop offset=".48" stop-color="#b8b8b8"/><stop offset="1" stop-color="white"/></linearGradient>
+      <mask id="${outline}-light-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="960"><rect width="960" height="960" fill="url(#${outline}-light-falloff)"/></mask>
+      <linearGradient id="${outline}-sweep"><stop stop-color="black"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>`;}
+  // Rasterize the unchanged lighting once, ahead of the win. Full-size SVG
+  // morphology/color filters otherwise run again on every illuminated module.
+  // The shell owns the cache so navigating to another puzzle reuses it.
+  function prepare(){
+    if(surfaceOwner.PyramidVictorySurfaces)return surfaceOwner.PyramidVictorySurfaces.ready;
+    const cache={images:null,ready:null,decoded:[],settled:false},urls=[];surfaceOwner.PyramidVictorySurfaces=cache;
+    cache.ready=(async()=>{
+      const response=await surfaceOwner.fetch(masterURL);
+      if(!response.ok)throw Error('Victory texture unavailable');
+      const blob=await response.blob();
+      const source=await new Promise((resolve,reject)=>{const reader=new surfaceOwner.FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+      const images={};
+      for(const [name,filter,mask] of [['powered','powered','light-mask'],['reflection','reflection',null],['edge','edge-light',null]]){
+        const image=new surfaceOwner.Image();
+        const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960"><defs>${lightDefinitions('cached')}</defs><image href="${source}" width="960" height="960" filter="url(#cached-${filter})"${mask?` mask="url(#cached-${mask})"`:''}/></svg>`;
+        const url=surfaceOwner.URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+        try{
+          image.src=url;await image.decode();
+          const canvas=surfaceOwner.document.createElement('canvas');canvas.width=canvas.height=960;
+          canvas.getContext('2d').drawImage(image,0,0);
+          const raster=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+          if(!raster)throw Error('Victory texture unavailable');
+          images[name]=surfaceOwner.URL.createObjectURL(raster);
+          urls.push(images[name]);
+          const decoded=new surfaceOwner.Image();decoded.src=images[name];await decoded.decode();
+          cache.decoded.push(decoded);
+        }finally{surfaceOwner.URL.revokeObjectURL(url);}
+      }
+      cache.images=images;return images;
+    })().catch(()=>{urls.forEach(url=>surfaceOwner.URL.revokeObjectURL(url));cache.decoded=[];return null;})
+      .finally(()=>{cache.settled=true;}); // Keep the original SVG rendering if caching is unavailable.
+    return cache.ready;
+  }
   function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds}={}) {
     const copy=COPY[language==='eng'?'en':language]||COPY.ca;
     total=Math.max(1,Number(total)||1);completed=Math.max(0,Math.min(total,Number(completed)||0));previous=Math.max(0,Math.min(completed,Number(previous)||0));
@@ -64,30 +122,12 @@
     // face values. Progress includes the metal itself, not just its outline.
     const NS='http://www.w3.org/2000/svg';
     const outline=svg.querySelector('clipPath').id;
+    const surfaces=surfaceOwner.PyramidVictorySurfaces?.images;
+    const lightImage=(name,filter,mask='')=>surfaces
+      ?`<image href="${surfaces[name]}" data-master="${masterURL}" width="960" height="960"/>`
+      :`<image href="${masterURL}" width="960" height="960" filter="url(#${outline}-${filter})"${mask?` mask="url(#${outline}-${mask})"`:''}/>`;
     const lighting=document.createElementNS(NS,'defs');
-    lighting.innerHTML=`
-      <filter id="${outline}-powered" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".45"/><feComponentTransfer>
-        <feFuncR type="table" tableValues="0 .03 .57 .79 .91 .97 1 1 1 1 1"/>
-        <feFuncG type="table" tableValues="0 .04 .64 .86 .96 1 1 1 1 1 1"/>
-        <feFuncB type="table" tableValues="0 .06 .73 .95 1 1 1 1 1 1 1"/>
-        <feFuncA type="identity"/>
-      </feComponentTransfer></filter>
-      <filter id="${outline}-reflection" color-interpolation-filters="sRGB"><feComponentTransfer>
-        <feFuncR type="gamma" amplitude="1.8" exponent=".48" offset="0"/>
-        <feFuncG type="gamma" amplitude="1.85" exponent=".48" offset="0"/>
-        <feFuncB type="gamma" amplitude="1.95" exponent=".48" offset="0"/>
-        <feFuncA type="identity"/>
-      </feComponentTransfer></filter>
-      <filter id="${outline}-edge-light" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="960" color-interpolation-filters="sRGB">
-        <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside"/>
-        <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge"/>
-        <feFlood flood-color="#d9f4ff"/><feComposite in2="edge" operator="in" result="core"/>
-        <feGaussianBlur in="core" stdDeviation="3.5" result="glow"/>
-        <feMerge><feMergeNode in="glow"/><feMergeNode in="core"/></feMerge>
-      </filter>
-      <linearGradient id="${outline}-light-falloff" gradientUnits="userSpaceOnUse" x1="60" y1="800" x2="850" y2="180"><stop stop-color="white"/><stop offset=".48" stop-color="#b8b8b8"/><stop offset="1" stop-color="white"/></linearGradient>
-      <mask id="${outline}-light-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="960"><rect width="960" height="960" fill="url(#${outline}-light-falloff)"/></mask>
-      <linearGradient id="${outline}-sweep"><stop stop-color="black"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>`;
+    lighting.innerHTML=lightDefinitions(outline);
     svg.append(lighting);
     // The alpha edge follows every bevel, rounded corner and step of the
     // actual render. Interior highlights come from its texture, not polylines.
@@ -113,7 +153,7 @@
       brick.removeAttribute('clip-path');
       const light=document.createElementNS(NS,'g');
       light.setAttribute('class','v-metal-light');light.setAttribute('clip-path',zone);
-      light.innerHTML=`<image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-powered)" mask="url(#${outline}-light-mask)"/>`;
+      light.innerHTML=lightImage('powered','powered','light-mask');
       brick.append(light);
       if(awarded.includes(brick)){
         const sweepMask=document.createElementNS(NS,'mask');
@@ -122,12 +162,12 @@
         sweepMask.innerHTML=`<rect class="v-sweep-position" width="280" height="960" fill="url(#${outline}-sweep)"/>`;
         lighting.append(sweepMask);
         const reflection=document.createElementNS(NS,'g');reflection.setAttribute('class','v-metal-sweep');reflection.setAttribute('clip-path',zone);
-        reflection.innerHTML=`<image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-reflection)" mask="url(#${sweepMask.id})"/>`;
+        reflection.innerHTML=`<g mask="url(#${sweepMask.id})">${lightImage('reflection','reflection')}</g>`;
         brick.append(reflection);
       }
       const circuit=document.createElementNS(NS,'g');
       circuit.setAttribute('class','v-circuit');circuit.setAttribute('clip-path',zone);
-      circuit.innerHTML=`<g class="v-charge-traces"><image href="${master.getAttribute('href')}" width="960" height="960" filter="url(#${outline}-edge-light)"/></g>`;
+      circuit.innerHTML=`<g class="v-charge-traces">${lightImage('edge','edge-light')}</g>`;
       brick.append(circuit);return circuit;
     });
     const view=svg.viewBox.baseVal,scale=Math.min(hero.clientWidth/view.width,hero.clientHeight/view.height);
@@ -205,11 +245,18 @@
     });
     updateProgress(false);
     const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,1920,1080); // Replaying mid-spark reuses this canvas.
+    const atmosphere=stage.querySelector('.v-atmosphere'),floor=stage.querySelector('.v-floor');
+    const travel=getComputedStyle(stage).getPropertyValue('--v-reward-travel').trim()||'430px';
+    progress.style.opacity=1;
     const wave=stage.querySelector('.v-wave'),impact=stage.querySelector('.v-impact');
     const targets=awarded.map(brick=>project(...sparkOrigins[bricks.indexOf(brick)]));
+    let particlesDirty=false;
     function particles(t) {
-      ctx.clearRect(0,0,1920,1080);
-      if(reduced)return;
+      const active=!reduced&&times.some(time=>t-time-.36>=0&&t-time-.36<=.48);
+      if(particlesDirty)ctx.clearRect(0,0,1920,1080);
+      particlesDirty=active;
+      if(!active)return;
       // One short connection spark, confined to the new module. No floating arcs.
       targets.forEach((target,i)=>{
         const age=t-times[i]-.36;
@@ -223,9 +270,12 @@
       });
       ctx.globalAlpha=1;
     }
-    let lastTitle='',rewardVisible;
+    let lastTitle='',rewardVisible,lastTime,lastPowerTime,lastModuleTime,lastSettled;
+    const feedLines=frame.querySelector('.v-feed-lines');
     function render(t) {
       t=Math.max(0,t);
+      if(t===lastTime)return;
+      lastTime=t;
       stage.dataset.time=t.toFixed(3);
       stage.dataset.phase=t>=8?'hold':t>=CUES.climax?'victory':'build';
       const settled=t>=CUES.climax;
@@ -234,19 +284,22 @@
       if(text!==lastTitle){title.textContent=text;lastTitle=text;}
       title.setAttribute('aria-hidden',String(!showTitle));
       const fade=hasScore?smooth((t-CUES.titleFade)/(CUES.reward-CUES.titleFade)):smooth((t-7.05)/.65);
-      stage.style.setProperty('--v-title',reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade));
-      stage.style.setProperty('--v-progress',1);
+      title.style.opacity=reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade);
       const flow=!reduced&&awarded.length>0;
-      frame.querySelector('.v-feed-lines').style.opacity=flow?smooth(t/.3)*(1-smooth((t-3.5)/.35)):0;
-      frame.style.setProperty('--flow-power',flow?smooth((t-.6)/.7)*.8:0);
-      contacts.forEach((contact,i)=>{
-        const activation=reduced?0:smooth((t-.05*(i%5))/.4)*(1-smooth((t-3.65)/.55));
-        contact.style.setProperty('--contact-power',activation);
-        // Broad, slow packets remain visible throughout the transfer.
-        const age=Math.max(0,t-.18-.09*(i%5)),travel=(age/1.35)%1;
-        pulses[i].style.opacity=flow?smooth(age/.2)*(1-smooth((t-3.25)/.5))*.85:0;
-        pulses[i].style.strokeDashoffset=String(.2-travel*1.35);
-      });
+      const powerTime=Math.min(t,4.2);
+      if(powerTime!==lastPowerTime){
+        lastPowerTime=powerTime;
+        feedLines.style.opacity=flow?smooth(t/.3)*(1-smooth((t-3.5)/.35)):0;
+        frame.style.setProperty('--flow-power',flow?smooth((t-.6)/.7)*.8:0);
+        contacts.forEach((contact,i)=>{
+          const activation=reduced?0:smooth((t-.05*(i%5))/.4)*(1-smooth((t-3.65)/.55));
+          contact.style.setProperty('--contact-power',activation);
+          // Broad, slow packets remain visible throughout the transfer.
+          const age=Math.max(0,t-.18-.09*(i%5)),travel=(age/1.35)%1;
+          pulses[i].style.opacity=flow?smooth(age/.2)*(1-smooth((t-3.25)/.5))*.85:0;
+          pulses[i].style.strokeDashoffset=String(.2-travel*1.35);
+        });
+      }
       if(hasScore&&earned){
         const age=t-CUES.reward;
         const visible=age>=0;
@@ -258,38 +311,45 @@
         rewardValue.style.transform=reduced?'none':`translateY(${(1-rise)*46}px) scale(${pop})`;
         rewardValue.style.opacity=reduced?1:rise;
       }
-      stage.style.setProperty('--v-light',reduced?.6:.28+.4*smooth(t/.8)+.25*Math.exp(-Math.max(0,t-CUES.climax)*2)*(settled?1:0));
+      const light=reduced?.6:.28+.4*smooth(t/.8)+.25*Math.exp(-Math.max(0,t-CUES.climax)*2)*(settled?1:0);
+      atmosphere.style.opacity=light;floor.style.opacity=light;
       hero.style.opacity=reduced?1:smooth(t/.35);
 
       const shift=hasScore?(reduced?Number(t>=CUES.reward):smooth((t-CUES.reward)/.65)):0;
-      stage.style.setProperty('--v-hero-shift',`calc(${shift} * var(--v-reward-travel,430px))`);
-      hero.style.transform=`translateX(var(--v-hero-shift)) scale(${1-shift*.17})`;
+      const displacement=`translateX(calc(${shift} * ${travel}))`;
+      floor.style.transform=displacement;
+      hero.style.transform=`${displacement} scale(${1-shift*.17})`;
       title.style.transform=reduced?'none':`translateY(${(1-smooth((t-CUES.climax)/.4))*25}px)`;
       wave.style.opacity=0;impact.style.opacity=0;
-      bricks.forEach((brick,index)=>{
-        const i=awarded.indexOf(brick),wasActive=index<oldCount;
-        const charge=wasActive?1:i<0?0:reduced?1:smooth((t-times[i]-.28)/(3.75-times[i]-.28));
-        const lit=wasActive||(i>=0&&(reduced||t>=times[i]));
-        brick.classList.toggle('is-complete',lit);brick.classList.toggle('v-earned',i>=0&&lit);
-        // Small outward release followed by a firm seating, in master coordinates.
-        const seat=i<0||reduced?0:smooth((t-times[i]+.3)/.3)*(1-smooth((t-times[i])/.36));
-        brick.style.setProperty('transform',`translate(${seat*(index===1?4:-3)}px,${-seat*7}px)`,'important');
-        brick.querySelector('.v-metal-light').style.opacity=charge;
-        const reflection=brick.querySelector('.v-metal-sweep');
-        if(reflection){
-          const sweep=clamp((t-times[i]-.3)/1.8);
-          reflection.style.opacity=reduced?0:Math.sin(Math.PI*sweep)*.85;
-          lighting.querySelector('#'+outline+'-sweep-'+index+' rect').setAttribute('transform',`translate(${-300+sweep*1600} 0) skewX(-18)`);
-        }
-        const glow=circuits[index].querySelector('.v-charge-traces');
-        glow.style.opacity=charge;
-      });
+      const moduleTime=Math.min(t,5.35);
+      if(moduleTime!==lastModuleTime){
+        lastModuleTime=moduleTime;
+        bricks.forEach((brick,index)=>{
+          const i=awarded.indexOf(brick),wasActive=index<oldCount;
+          const charge=wasActive?1:i<0?0:reduced?1:smooth((t-times[i]-.28)/(3.75-times[i]-.28));
+          const lit=wasActive||(i>=0&&(reduced||t>=times[i]));
+          brick.classList.toggle('is-complete',lit);brick.classList.toggle('v-earned',i>=0&&lit);
+          // Small outward release followed by a firm seating, in master coordinates.
+          const seat=i<0||reduced?0:smooth((t-times[i]+.3)/.3)*(1-smooth((t-times[i])/.36));
+          brick.style.setProperty('transform',`translate(${seat*(index===1?4:-3)}px,${-seat*7}px)`,'important');
+          brick.querySelector('.v-metal-light').style.opacity=charge;
+          const reflection=brick.querySelector('.v-metal-sweep');
+          if(reflection){
+            const sweep=clamp((t-times[i]-.3)/1.8);
+            reflection.style.opacity=reduced?0:Math.sin(Math.PI*sweep)*.85;
+            lighting.querySelector('#'+outline+'-sweep-'+index+' rect').setAttribute('transform',`translate(${-300+sweep*1600} 0) skewX(-18)`);
+          }
+          const glow=circuits[index].querySelector('.v-charge-traces');
+          glow.style.opacity=charge;
+        });
+      }
       svg.dataset.progress=settled||reduced?after:before;
-      updateProgress(settled||reduced);
+      if(lastSettled!==(settled||reduced)){lastSettled=settled||reduced;updateProgress(lastSettled);}
       particles(t);
     }
     render(0);
     return {render,cues:CUES,oldCount,newCount,awarded:awarded.length};
   }
-  window.PyramidVictory={create,markup,musicLevel,CUES,titleFor};
+  window.PyramidVictory={create,markup,musicLevel,CUES,titleFor,prepare,get prepared(){return !!surfaceOwner.PyramidVictorySurfaces?.settled;}};
+  prepare();
 })();
