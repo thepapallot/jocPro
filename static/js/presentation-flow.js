@@ -18,7 +18,7 @@
         coverTitle: 'CÀLCUL<br>EXTREM', slogan: 'El repte és de tots.', coverLead: 'Combineu els vostres valors.<br>Completeu el repte junts.',
         objectiveTitle: 'UN OBJECTIU<br>COMPARTIT.', objectiveLead: 'Completeu tots els resultats<br>que apareixen a la pantalla.', targetLabel: 'Resultats de mostra',
         exampleTitle: 'COM FUNCIONA?', exampleLead: 'El valor del token + el valor del terminal.', exampleLabel: 'Exemple', token: 'El vostre token', terminal: 'Un terminal', result: 'Un resultat objectiu',
-        coordinateTitle: 'COORDINEU-VOS.', coordinateLead: 'Cada resultat, una sola vegada.', solved: 'Ja completat', pending: 'Pendent', warning: 'Una suma incorrecta o repetida reinicia els objectius.',
+        coordinateTitle: 'COORDINEU-VOS.', coordinateLead: 'Cada resultat, una sola vegada.', solved: 'Ja completat', pending: 'Pendent', warning: 'Després de deu reinicis, les sumes repetides s’ignoren.',
         readyTitle: 'TOTHOM<br>PREPARAT?', readyLead: 'Deu terminals. Un únic equip.', readyFooter: 'El GM dona el senyal de sortida.',
         countdownLabel: 'Comencem tots alhora', go: 'JA!',
         footers: ['Escolteu el Game Master.', 'Busqueu les combinacions que necessiteu.', 'Relacioneu el token amb el terminal.', 'Parleu-vos. Compartiu les combinacions.', 'El GM dona el senyal de sortida.'],
@@ -27,7 +27,7 @@
           'Presenta el nom de la prova i el repte compartit. Aquesta pantalla es manté fins que decideixis avançar.',
           'Explica que cal completar tots els resultats de la pantalla. Els quatre números són només una mostra visual; no són la partida.',
           'Mostra el token 13 i el terminal 5. Prem «Mostrar resultat» per descobrir el 18 i repeteix l’exemple si cal.',
-          'Explica la coordinació i les condicions actuals de Sumes: una suma incorrecta o repetida reinicia els objectius.',
+          'Explica que, després de deu reinicis, repetir una suma resolta no té cap efecte. Una suma inexistent o el temps esgotat encara reinicien la ronda.',
           'Comprova que els jugadors estan preparats. Només «Començar» o Enter activa el compte enrere i l’entrada al joc.'
         ]
       },
@@ -36,7 +36,7 @@
         coverTitle: 'CÁLCULO<br>EXTREMO', slogan: 'El reto es de todos.', coverLead: 'Combinad vuestros valores.<br>Completad el reto juntos.',
         objectiveTitle: 'UN OBJETIVO<br>COMPARTIDO.', objectiveLead: 'Completad todos los resultados<br>que aparecen en la pantalla.', targetLabel: 'Resultados de ejemplo',
         exampleTitle: '¿CÓMO FUNCIONA?', exampleLead: 'El valor del token + el valor del terminal.', exampleLabel: 'Ejemplo', token: 'Vuestro token', terminal: 'Un terminal', result: 'Un resultado objetivo',
-        coordinateTitle: 'COORDINAOS.', coordinateLead: 'Cada resultado, una sola vez.', solved: 'Ya completado', pending: 'Pendiente', warning: 'Una suma incorrecta o repetida reinicia los objetivos.',
+        coordinateTitle: 'COORDINAOS.', coordinateLead: 'Cada resultado, una sola vez.', solved: 'Ya completado', pending: 'Pendiente', warning: 'Tras diez reinicios, las sumas repetidas se ignoran.',
         readyTitle: '¿TODOS<br>PREPARADOS?', readyLead: 'Diez terminales. Un único equipo.', readyFooter: 'El GM da la señal de salida.',
         countdownLabel: 'Empezamos todos a la vez', go: '¡YA!',
         footers: ['Escuchad al Game Master.', 'Buscad las combinaciones que necesitáis.', 'Relacionad el token con el terminal.', 'Hablad. Compartid las combinaciones.', 'El GM da la señal de salida.'],
@@ -45,7 +45,7 @@
           'Presenta el nombre de la prueba y el reto compartido. Esta pantalla espera hasta que decidas avanzar.',
           'Explica que hay que completar todos los resultados de la pantalla. Los cuatro números son una muestra visual; no son la partida.',
           'Muestra el token 13 y el terminal 5. Pulsa «Mostrar resultat» para descubrir el 18 y repite el ejemplo si hace falta.',
-          'Explica la coordinación y las condiciones actuales de Sumes: una suma incorrecta o repetida reinicia los objetivos.',
+          'Explica que, tras diez reinicios, repetir una suma resuelta no tiene efecto. Una suma inexistente o el tiempo agotado siguen reiniciando la ronda.',
           'Comprueba que los jugadores están preparados. El control «Comenzar partida real» del GM activa la cuenta atrás y la entrada al juego.'
         ]
       },
@@ -54,7 +54,7 @@
         coverTitle: 'EXTREME<br>CALCULATION', slogan: 'One team. One shared challenge.', coverLead: 'Combine your values.<br>Complete the challenge together.',
         objectiveTitle: 'ONE SHARED<br>OBJECTIVE.', objectiveLead: 'Complete every target number<br>shown on the screen.', targetLabel: 'Example targets',
         exampleTitle: 'HOW DOES IT WORK?', exampleLead: 'The token value + the terminal value.', exampleLabel: 'Example', token: 'Your token', terminal: 'A terminal', result: 'A target number',
-        coordinateTitle: 'WORK TOGETHER.', coordinateLead: 'Complete each target only once.', solved: 'Completed', pending: 'Pending', warning: 'An incorrect or repeated sum resets the targets.',
+        coordinateTitle: 'WORK TOGETHER.', coordinateLead: 'Complete each target only once.', solved: 'Completed', pending: 'Pending', warning: 'After ten restarts, repeated sums are ignored.',
         readyTitle: 'EVERYONE<br>READY?', readyLead: 'Ten terminals. One team.', readyFooter: 'The GM gives the starting signal.',
         countdownLabel: 'We start together', go: 'GO!',
         footers: ['Listen to the Game Master.', 'Find the combinations you need.', 'Match a token with a terminal.', 'Talk. Share your combinations.', 'The GM gives the starting signal.'],
@@ -63,7 +63,7 @@
           'Introduce the challenge and the shared goal. This screen waits until you advance.',
           'Explain that every target on the screen must be completed. These four numbers are an illustration, not the live game.',
           'Show token 13 and terminal 5. Use «Mostrar resultat» to reveal 18 and repeat the example if needed.',
-          'Explain the current Sumes rules: an incorrect or repeated sum resets the targets.',
+          'Explain that after ten restarts, repeating a completed sum has no effect. A sum not on the board or a timeout still restarts the round.',
           'Check that everyone is ready. Only «Començar» or Enter starts the countdown and enters the game.'
         ]
       }
@@ -213,7 +213,7 @@
     '100 puntos al primer intento. −10 por intento fallido.',
     '100 points on the first attempt. −10 per failed attempt.');
   const scoringRules={
-    1:local('100 punts. −3 per resposta incorrecta, repetida o fora de temps.', '100 puntos. −3 por respuesta incorrecta, repetida o fuera de tiempo.', '100 points. −3 per wrong, repeated or timed-out answer.'),
+    1:local('100 punts. −3 per error que reinicia la ronda.', '100 puntos. −3 por cada fallo que reinicia la ronda.', '100 points. −3 for each error that restarts the round.'),
     2:timedScore,4:timedScore,5:attemptScore,8:attemptScore,
     3:local('Sumem punts: +10 per pregunta encertada; +20 si és daurada.', 'Sumamos puntos: +10 por pregunta acertada; +20 si es dorada.', 'Earn points: +10 per correct question; +20 for a golden question.'),
     6:local('100 punts. −10 cada cop que s’apaguen els llums i es reinicia la càrrega.', '100 puntos. −10 cada vez que se apagan las luces y se reinicia la carga.', '100 points. −10 whenever the lights go out and charging restarts.'),
@@ -255,7 +255,7 @@
   };
   const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
   const scoringExamples={
-    1:{delta:3,rule:local('Resposta incorrecta, repetida o fora de temps…','Respuesta incorrecta, repetida o fuera de tiempo…','A wrong, repeated or timed-out answer…'),penalty:local('Perdreu 3 punts i la ronda es reiniciarà.','Perderéis 3 puntos y la ronda se reiniciará.','You lose 3 points, and the round will restart.')},
+    1:{delta:3,rule:local('Si un error obliga a reiniciar…','Si un fallo obliga a reiniciar…','If an error forces a restart…'),penalty:local('Perdreu 3 punts i la ronda es reiniciarà.','Perderéis 3 puntos y la ronda se reiniciará.','You lose 3 points, and the round will restart.')},
     2:timedExample,4:timedExample,
     3:{kind:'gain',rule:local('Cada pregunta encertada suma 10 punts.','Cada pregunta acertada suma 10 puntos.','Each correct question earns 10 points.'),cue:local('Si apareix una pregunta daurada…','Si aparece una pregunta dorada…','If a golden question appears…'),penalty:local('Podreu guanyar el doble de punts','Podréis ganar el doble de puntos','You can earn double the points')},
     5:{rule:local('Si supereu el marge d’error, repetireu la ronda.','Si superáis el margen de error, repetiréis la ronda.','If you exceed the error margin, you repeat the round.'),penalty:loseTen},

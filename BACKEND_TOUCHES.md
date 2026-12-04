@@ -14,6 +14,28 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-04 — Cálculo Extremo: sumas repetidas sin aviso
+
+Tipo: `pendiente de revisar`. Continuación del cambio de Cálculo Extremo.
+
+- `mqtt/puzzles/puzzle1.py`: después de diez reinicios por error o tiempo
+  agotado, una suma ya resuelta se ignora sin publicar aviso, restar puntos
+  ni reiniciar. Las sumas inexistentes y el tiempo agotado no cambian.
+- Para revisión de Pep: repetir una suma ya resuelta tras el décimo reinicio
+  y comprobar que el reloj y los puntos no cambian por esa lectura.
+
+## 2026-12-04 — Cálculo Extremo: pausa entre reintentos
+
+Tipo: `pendiente de revisar`. Cambio de frontend y backend autorizado.
+
+- `mqtt/puzzles/puzzle1.py`: espera ocho segundos antes de reiniciar tras una
+  respuesta incorrecta que reinicia la ronda o tras agotarse el tiempo. Los
+  errores sin reinicio mantienen su aviso de cinco segundos y el reloj activo.
+- `static/js/puzzle1.js`: muestra tres segundos de aviso y una cuenta atrás de
+  cinco. Solo `start_timer` reactiva el juego. Sin cambios de MQTT ni de puntos.
+- Para revisión de Pep: verificar en sala que los terminales no reanuden
+  antes de terminar la pausa y que los aciertos no cambien de ritmo.
+
 ## 2026-12-04 — Pulso de Tiempo: margen por intento
 
 Tipo: `pendiente de revisar`. Cambio de backend autorizado.

@@ -18,7 +18,7 @@ class Puzzle1(BasePuzzle):
         self.round = 1
         self.round_sizes = {1: 16}
         self.total_rounds = len(self.round_sizes)
-        self.incorrect_feedback_seconds = 5
+        self.retry_pause_seconds = 8
         self.round_errors = 0
         self.scoring_errors = 0
         self.total_points = 0
@@ -195,15 +195,14 @@ class Puzzle1(BasePuzzle):
                 reason = "Suma no existente"
                 reason_key = "not_existing"
             else:
+                if self.round_errors >= self.duplicate_reset_limit:
+                    return
                 reason = "Suma ya realizada"
                 reason_key = "already_solved"
 
-            # Every accepted error penalizes; only restart-causing errors set the threshold.
             self.scoring_errors += 1
-            resets_round = matching_operation is None or self.round_errors < self.duplicate_reset_limit
-            if resets_round:
-                self.round_errors += 1
-                self.processing_wrong_result = True
+            self.round_errors += 1
+            self.processing_wrong_result = True
 
             self._push({
                 "operations": self.operations_with_metadata.copy(),
@@ -211,18 +210,17 @@ class Puzzle1(BasePuzzle):
                     "result": result,
                     "text": f"{reason}  {a} + {b} = {result}",
                     "reason": reason_key,
-                    "resets_round": resets_round,
-                    "display_ms": self.incorrect_feedback_seconds * 1000
+                    "resets_round": True,
+                    "display_ms": self.retry_pause_seconds * 1000
                 },
                 "round": self.round,
                 "round_size": self.round_sizes[self.round]
             })
-            if resets_round:
-                threading.Thread(target=self._delayed_reset, args=(self._run_serial,), daemon=True).start()
+            threading.Thread(target=self._delayed_reset, args=(self._run_serial,), daemon=True).start()
             
     def _delayed_reset(self, run_serial):
         """Reset operations after wrong answer"""
-        time.sleep(self.incorrect_feedback_seconds)
+        time.sleep(self.retry_pause_seconds)
         with self.lock:
             if run_serial != self._run_serial:
                 return
@@ -247,7 +245,7 @@ class Puzzle1(BasePuzzle):
             self._push({})
             
         def _later():
-            time.sleep(5)  # Show timeout message
+            time.sleep(self.retry_pause_seconds)
             with self.lock:
                 if run_serial != self._run_serial:
                     return

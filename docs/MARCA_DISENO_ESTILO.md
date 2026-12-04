@@ -1499,12 +1499,12 @@ contenido de Atención.
   El sonido de error suena tres veces, separadas por un segundo, durante el
   aviso. Las repeticiones pendientes se cancelan al reanudar, resolver o salir
   de la pantalla; también se aplica al tiempo agotado.
-  La pausa de cinco segundos que ya aplica el servidor se hace visible: tres
-  segundos de aviso y dos de preparación. La pantalla espera `start_timer`
+  La pausa entre reintentos es de ocho segundos: tres segundos de aviso y
+  cinco de preparación con cuenta atrás. La pantalla espera `start_timer`
   para reanudar; no adelanta el reinicio de los terminales. El tiempo agotado
-  utiliza el mismo aviso. Las sumas repetidas que el servidor indica como
-  no reiniciables muestran «Continuad con las sumas pendientes» y conservan
-  el reloj en marcha, de acuerdo con la regla existente.
+  utiliza el mismo aviso. Tras alcanzar el umbral de diez reinicios, las
+  sumas ya resueltas se ignoran: no hay aviso, alarma ni penalización, y el
+  reloj sigue en marcha. Las sumas inexistentes siguen reiniciando la ronda.
 
 **Pulso de Tiempo (Cronómetro):**
 
@@ -1884,10 +1884,12 @@ mecánica superada; no anuncian la siguiente prueba ni cambian sus reglas.
 | Patrón Maestro | Patró complet! | ¡Patrón completo! | Pattern complete! |
 
 La música del juego continúa desde el mismo punto, gana presencia en el clímax
-y vuelve suavemente a su nivel habitual. Un barrido ascendente y un impacto sin
-afinación acompañan los 8,4 segundos de celebración, sin otra canción, acordes
-ni ritmo superpuesto. Código Sonoro recupera el fondo al terminar la prueba.
-El efecto común es `static/audios/effects/victory-celebration.wav`.
+y vuelve suavemente a su nivel habitual. Código Sonoro recupera el fondo al
+terminar la prueba. El 4 diciembre se incorpora el WAV de victoria industrial
+aportado por el equipo (5,65 segundos) como efecto común, en la ruta habitual
+`static/audios/effects/victory-celebration.wav`. La secuencia de iluminación y
+puntos se ajusta a la duración del efecto. El WAV se distribuye con el paquete
+de audio por USB; no se versiona en Git.
 
 Decisión del 9 octubre 2026, implementada: no mostrar botones de reintento ni
 avisos técnicos de audio ante los jugadores. La animación sigue el sonido real:

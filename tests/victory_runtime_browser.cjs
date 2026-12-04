@@ -3,7 +3,7 @@ const fs=require('node:fs'),cp=require('node:child_process'),path=require('node:
 const base=process.argv[2]||'http://127.0.0.1:8766';
 const out=path.resolve(__dirname,'../output/victoria-integrada');fs.mkdirSync(out,{recursive:true});
 const profile=process.env.VICTORY_CHROME_PROFILE||fs.mkdtempSync('/tmp/victory-chrome-');
-const chrome=process.env.VICTORY_CHROME_PROFILE?null:cp.spawn('google-chrome',['--headless','--no-sandbox','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+profile,'--hide-scrollbars','--mute-audio','about:blank'],{stdio:'ignore'});
+const chrome=process.env.VICTORY_CHROME_PROFILE?null:cp.spawn('google-chrome',['--headless','--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0','--user-data-dir='+profile,'--hide-scrollbars','--mute-audio','about:blank'],{stdio:'ignore'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let ws,id=0,session;const pending=new Map(),errors=[],requests=[],reports=[];
 async function cmd(method,params={},sid=session){const n=++id;return new Promise((resolve,reject)=>{pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params,...sid?{sessionId:sid}:{}}));});}
@@ -64,10 +64,9 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
   await inner(`w.auditPush({puzzle_id:${puzzle},puzzle_solved:true})`);
   assert.equal(await inner('w.document.querySelectorAll(".v-stage").length'),1);
   assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds.filter(id=>[2,1,8,3,5,12,4,6].includes(id))'),earned);
-  await delay(200);
-  assert.equal(await inner('w.parent.PyramidVictoryEffect.paused'),false,'effect plays '+puzzle);
+  await until('window.PyramidVictoryEffect?.currentTime>0&&!window.PyramidVictoryEffect.paused');
   assert.equal(await inner('w.parent.PyramidVictoryEffect.muted'),false);
-  await inner('(w.parent.PyramidVictoryEffect.pause(),w.parent.PyramidVictoryEffect.currentTime=4.6)');await delay(60);
+  await inner('(w.parent.PyramidVictoryEffect.pause(),w.parent.PyramidVictoryEffect.currentTime=4.6/8.4*w.parent.PyramidVictoryEffect.duration)');await delay(60);
   for(const [width,height]of [[1920,1080],[1280,720]]){
    await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await until(`Math.abs(document.getElementById('game-shell-frame').contentWindow.document.querySelector('.v-stage').getBoundingClientRect().width-${width})<1`);
    await inner('w.document.fonts.ready');
@@ -86,7 +85,7 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
    assert.equal(await inner('w.document.querySelector(".v-earned-points").textContent'),language==='ca'?'Heu guanyat 97 punts':'You earned 97 points');
   }}
   if(score!==null){
-   await inner('w.parent.PyramidVictoryEffect.currentTime=6.35');
+  await inner('w.parent.PyramidVictoryEffect.currentTime=6.35/8.4*w.parent.PyramidVictoryEffect.duration');
    await until('Number(document.getElementById("game-shell-frame").contentDocument.querySelector(".v-stage")?.dataset.time)>=6.35');
    for(const [width,height]of [[1920,1080],[1280,720]]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -103,11 +102,11 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
     await screenshot('reward-'+puzzle+'-'+width);
    }
   }
-  await inner('(w.parent.PyramidVictoryEffect.currentTime=8.35,w.parent.PyramidVictoryEffect.play().then(()=>true))');await delay(250);
+  await inner('(w.parent.PyramidVictoryEffect.currentTime=w.parent.PyramidVictoryEffect.duration-0.05,w.parent.PyramidVictoryEffect.play().then(()=>true))');await delay(250);
   {
    assert.equal(await inner('w.document.querySelector(".v-stage").dataset.phase'),'hold');
    assert.equal(await evaluate('auditStates.at(-1).canNext'),![7,9,10].includes(puzzle));
-   if(puzzle===1){const before=await evaluate('PyramidRun.snapshot()');await gm('restart');await delay(100);assert.deepEqual(await evaluate('PyramidRun.snapshot()'),before);await inner('w.parent.PyramidVictoryEffect.currentTime=8.35');await delay(250);}
+  if(puzzle===1){const before=await evaluate('PyramidRun.snapshot()');await gm('restart');await delay(100);assert.deepEqual(await evaluate('PyramidRun.snapshot()'),before);await until('window.PyramidVictoryEffect?.currentTime>0&&!window.PyramidVictoryEffect.paused');await inner('w.parent.PyramidVictoryEffect.currentTime=w.parent.PyramidVictoryEffect.duration-0.05');await delay(250);}
    if(![7,9,10].includes(puzzle)){await gm('next');await until('document.getElementById("game-shell-frame").contentWindow.location.pathname.startsWith("/presentacio/")');}
   }
   console.log('Verified puzzle '+puzzle);
