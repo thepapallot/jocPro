@@ -71,7 +71,7 @@ class Puzzle5(BasePuzzle):
         round_number = self._pending_round or self.current_round or 1
         # Preparation previews the next margin, without consuming an attempt.
         attempt = self.attempt + int(self._pending_retry)
-        return self.round_limits[round_number] + 4 * (attempt - 1)
+        return self.round_limits[round_number] + 3 * max(0, attempt - 2)
 
     def _state_locked(self):
         times = self.round_times.get(self.current_round, {})

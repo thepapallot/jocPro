@@ -14,6 +14,17 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-04 — Pulso de Tiempo: margen por intento
+
+Tipo: `pendiente de revisar`. Cambio de backend autorizado.
+
+- `mqtt/puzzles/puzzle5.py`: el margen máximo de error absoluto acumulado es
+  de 10 segundos en los dos primeros intentos y aumenta 3 por intento a partir
+  del tercero (13, 16, …, 34 en el décimo). El límite se aplica a la preparación
+  y al resultado. No cambian la puntuación, la duración ni el protocolo MQTT.
+- Para revisión de Pep: comprobar que el segundo intento sigue aceptando un
+  total de hasta 10 segundos y que la preparación del tercero muestra 13.
+
 ## 2026-12-02 — Música: iniciar el reloj después de la muestra
 
 Tipo: `pendiente de revisar`. Continuación del cambio autorizado de Música.
