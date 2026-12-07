@@ -83,6 +83,13 @@
 <script src="{{ url_for('static', filename='js/puzzle6.js') }}"></script>
 {% endblock %}
 
+{% block stage_overlay %}
+<section id="p6-retry-screen" hidden>
+    <h2 id="p6-retry-title" role="alert"></h2>
+    <p id="p6-retry-countdown"></p>
+</section>
+{% endblock %}
+
 {% block after_body %}
 <div id="p6-solved-banner" class="p6-solved-banner hidden">
         <div class="p6-solved-text" data-i18n="game.pyramidCompleted">PIRAMIDE COMPLETADA</div>

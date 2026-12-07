@@ -7,6 +7,9 @@
     const statusBadgeEl = document.getElementById('status-badge');
     const trackerPanelEl = document.getElementById('tracker-panel');
     const shellEl = document.getElementById('puzzle6-shell');
+    const retryScreen = document.getElementById('p6-retry-screen');
+    const retryTitle = document.getElementById('p6-retry-title');
+    const retryCountdown = document.getElementById('p6-retry-countdown');
     const DEFAULT_MESSAGE = tr('energyAction', "Alinea cada token con su color antes de que desaparezca.");
     const WAITING_MESSAGE = tr('waitingSync', "Esperando sincronizacion del sistema.");
 
@@ -35,6 +38,12 @@
         clearInterval(resetTimer);
         countdownTimer = null;
         resetTimer = null;
+    }
+
+    function hideRetryScreen() {
+        retryScreen.hidden = true;
+        retryTitle.textContent = '';
+        retryCountdown.textContent = '';
     }
 
     function setMessage(text = DEFAULT_MESSAGE, isFailure = false) {
@@ -131,6 +140,7 @@
 
     function startLocalCountdown(remainingSeconds) {
         clearTimers();
+        hideRetryScreen();
         window.PyramidCountdownAudio?.reset('p6-reset');
         if (!active) window.PyramidCountdownAudio?.reset('p6-round');
         active = true;
@@ -169,44 +179,36 @@
         }
     }
 
-    function handleReset(waitSeconds, msg) {
+    function handleReset(waitSeconds, playError = true) {
+        const entering = retryScreen.hidden;
+        if (!entering && playError) return;
         window.PyramidCountdownAudio?.reset('p6-round');
         active = false;
         lastRenderedSecond = null;
         clearTimers();
-        // Play KO sound on reset
-        playSound(PHASE_KO_SOUND_URL);
+        if (entering && playError) playSound(PHASE_KO_SOUND_URL);
 
-        // Show error message
-        setMessage(msg, true);
-
-        // Add failure class to make countdown red
-        countdownEl.classList.add('failure');
-        countdownEl.classList.remove('expired');
+        retryScreen.hidden = false;
+        if (entering) {
+            retryTitle.textContent = tr('energyTerminalEmpty', 'Un terminal se ha quedado sin energía.');
+        }
         setStatusBadge('failure', tr('recharging', "Recargando"));
         setTrackerState('failure');
         setUrgency(null);
-        triggerBurst('error');
-        
-        // Show countdown in the main timer display
-        let end = Date.now() + waitSeconds * 1000;
+        const end = Date.now() + waitSeconds * 1000;
         function tick() {
             const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-            countdownEl.textContent = format(left);
+            retryCountdown.textContent = left > 0
+                ? tr('energyRetryIn', `Nuevo intento en ${left}`, { count: left })
+                : tr('energyRestart', 'Reiniciando…');
             window.PyramidCountdownAudio?.tick('p6-reset', left);
             if (left <= 0) {
                 clearInterval(resetTimer);
                 resetTimer = null;
-                // Remove failure class when countdown ends
-                countdownEl.classList.remove('failure');
-                setMessage(WAITING_MESSAGE, false);
-                setTrackerState('waiting');
-                setUrgency(null);
-                shellEl?.classList.remove('tick-pulse', 'tick-pulse-warning', 'tick-pulse-low', 'tick-pulse-critical');
             }
         }
+        if (waitSeconds > 0) resetTimer = setInterval(tick, 120);
         tick();
-        resetTimer = setInterval(tick, 500);
     }
 
     function applySolvedState() {
@@ -217,6 +219,7 @@
         lastRenderedSecond = null;
         endTime = null;
         clearTimers();
+        hideRetryScreen();
         countdownEl.textContent = '0';
         countdownEl.classList.add('expired');
         countdownEl.classList.remove('failure');
@@ -244,8 +247,7 @@
             return;
         }
         if (d.restart_pending) {
-            const msg = window.PyramidLanguage?.current() === 'ca' ? tr('energyRestart', 'Reiniciant…') : (d.last_reset_message || 'Reiniciando...');
-            handleReset(d.waiting_seconds || 5, msg);
+            handleReset(d.waiting_seconds ?? 0, false);
             return;
         }
         if (d.active) {
@@ -259,6 +261,7 @@
         lastRenderedSecond = null;
         endTime = null;
         clearTimers();
+        hideRetryScreen();
         countdownEl.classList.remove('failure', 'expired');
         countdownEl.textContent = format(d.remaining ?? 60);
         setMessage(WAITING_MESSAGE, false);
@@ -286,9 +289,7 @@
         }
 
         if (d.countdown_reset) {
-            const r = d.countdown_reset;
-            const msg = window.PyramidLanguage?.current() === 'ca' ? tr('energyReset', '', {box: r.box, count: r.waiting_seconds || 10}) : (r.message || `Error: Caja ${r.box} sin energía. Vuelta a empezar en 10 segundos`);
-            handleReset(r.waiting_seconds || 10, msg);
+            handleReset(d.countdown_reset.waiting_seconds ?? 10);
         }
 
         if (d.puzzle_solved && !solved) {

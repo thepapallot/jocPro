@@ -1,0 +1,157 @@
+# Guió de sala · La Piràmide
+
+**Recorregut actual:** vídeo d’obertura → nom de l’equip → pantalla, terminals i tokens → repartiment → Simulacre Inicial → explicació general dels punts → Memòria Extrema → Pols del Temps → Càlcul Extrem → QUIZ → Rere la Serp → Connexió Simultània → Codi Sonor → Càrrega Final → tancament, resultat i foto.
+
+El text entre cometes és una proposta per dir en veu alta. Les notes **GM** són per a tu. L’ordre dels reptes és configurable: si el canvies, segueix l’ordre del control i consulta la fitxa corresponent.
+
+## 1. Vídeo d’obertura i nom de l’equip
+
+**Digues:** «Benvinguts a La Piràmide. Abans de començar, mireu la pantalla: el vídeo us explicarà la vostra missió.»
+
+**GM:** Engega el vídeo i deixa que faci l’obertura. La missió és posar en marxa La Piràmide treballant com un sol equip. Quan aparegui la tria del nom, deixa que el grup es posi d’acord, desa’l i mostra’l. Quan estiguin a punt, avança a **Explicar el funcionament**.
+
+**Digues:** «La primera decisió és vostra: quin nom voleu posar a l’equip?»
+
+## 2. Funcionament i repartiment
+
+1. **Pantalla.** «Aquí veureu les instruccions i les pistes. Segons la prova, també hi veureu el temps i els punts. El que veieu ara és un exemple. Tindreu un únic resultat per a tot l’equip.» **GM:** assenyala la pantalla real i els tres elements a la demostració.
+2. **Terminals.** «Aquí teniu el lector del token, els botons, el llum i els símbols. No fareu servir el mateix a totes les proves. Quan trobeu informació útil, compartiu-la.» **GM:** assenyala cada part en un terminal físic.
+3. **Tokens.** «El token és personal. El número és a la base: mireu el vostre. Quan la prova us ho indiqui, acosteu-lo al lector tal com veieu a la pantalla.» **GM:** mostra la base i el lector; el 5 de la demostració és només un exemple.
+4. **Repartiment.** «Un token per persona. Conserveu-lo fins al final i no l’intercanvieu.» **GM:** la pantalla espera sense compte enrere. Reparteix-los, comprova que no en falta cap i prem **Tothom té token → Presentar el simulacre**. Aquest pas obre la presentació, no inicia la pràctica.
+
+## 3. Simulacre Inicial
+
+**Objectiu:** familiaritzar-se amb els controls abans de les proves puntuables.
+
+1. Mireu la pantalla.
+2. Feu l’acció indicada.
+3. Espereu la instrucció següent.
+
+**Atenció:** no. **Punts:** no puntua ni encén cap tram puntuable.
+
+**Digues:** «Ara practicarem els controls. Feu només el que us demani la pantalla i, si acabeu abans, espereu la instrucció següent.» **GM:** inicia’l quan tothom estigui a punt. Després de la celebració, obre **Explicar la puntuació**.
+
+## 4. Explicació general dels punts
+
+1. **100 punts disponibles.** «Excepte al QUIZ, cada prova puntuable comença amb 100 punts disponibles. Encara no els heu guanyat: us quedeu els que restin quan supereu la prova.»
+2. **El temps pot restar.** «En algunes proves, com més trigueu, menys punts quedaran.»
+3. **Els errors poden restar.** «En d’altres, resten els errors o els intents fallits. Abans de començar cada prova us diré quina regla s’hi aplica.»
+4. **Al QUIZ, sumeu.** «Quan els deu terminals encerten, guanyeu 10 punts, o 20 si la pregunta és daurada. Els errors no resten.»
+5. **Un únic equip.** «Tots els punts guanyats van al mateix marcador. Coneixereu el resultat conjunt al final.»
+
+**GM:** els números de l’explicació són exemples. Avança manualment per les cinc pantalles i presenta la primera prova.
+
+## 5. Reptes del recorregut
+
+**Rutina de sala:** presenta l’objectiu, passa una targeta cada vegada, llegeix **Atenció** quan n’hi hagi i explica els punts. A l’última pantalla, pregunta «Tothom a punt?» i inicia el repte quan ho estiguin. Quan superin una prova normal, deixa acabar la celebració: la piràmide s’il·lumina i mostra els punts guanyats. Prem **Presentar el repte següent** quan el grup estigui preparat; això n’obre l’explicació, no l’inicia.
+
+### Memòria Extrema
+
+**Objectiu:** recordar les formes i els colors assignats al vostre token i introduir-los als terminals.
+
+1. Busqueu el número del vostre token a la pantalla.
+2. Memoritzeu les formes i els seus colors.
+3. Busqueu les formes als terminals.
+4. Introduïu els colors corresponents.
+
+**Atenció:** «Podeu introduir les formes en qualsevol ordre.»
+
+**Punts:** 100 al primer intent; cada intent fallit que obliga a repetir en resta 10. **GM:** les dues formes i colors que ja estan ben resolts dins d’un contenidor es conserven. Hi ha 10 intents com a màxim; si s’esgoten, el joc passa a la presentació següent sense donar per superat el repte.
+
+### Pols del Temps
+
+**Objectiu:** comptar el temps exacte que apareix a la pantalla.
+
+1. Memoritzeu el temps que cal comptar.
+2. Espereu que s’encengui el vostre terminal.
+3. Quan s’encengui, comenceu a comptar.
+4. Acosteu el token al lector quan vulgueu aturar el vostre temps.
+
+**Atenció:** «Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps. Els segons de més i de menys se sumen a l’error de l’equip.» No es compensen entre si.
+
+**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge és de 10 s als dos primers intents, 13 s al tercer, 16 s al quart i puja 3 s per intent fins als 34 s del desè. Si s’esgoten els 10 intents, el joc passa a la presentació següent sense donar per superat el repte.
+
+### Càlcul Extrem
+
+**Objectiu:** resoldre les 16 sumes abans que el compte enrere arribi a zero.
+
+1. Identifiqueu el número del vostre token.
+2. Busqueu als terminals el número que, sumat al vostre, doni un dels resultats pendents de la pantalla.
+3. Acosteu el token al lector d’aquell terminal.
+
+**Atenció:** no hi ha pantalla separada. Pots dir: «Coordineu-vos perquè cada resultat es faci una sola vegada.»
+
+**Punts:** 100 disponibles; −3 per error que reinicia la ronda. **GM:** quan hi ha reinici, deixeu passar els 3 s d’avís i els 5 s de compte enrere abans de tornar-hi. Després de deu reinicis, les sumes ja resoltes s’ignoren: no hi ha avís, alarma ni pèrdua de punts. Una suma que no és al tauler o el temps esgotat encara reinicien.
+
+### QUIZ
+
+**GM:** després del títol, mostra el recorregut i presenta l’objectiu abans de les tres targetes.
+
+**Objectiu:** posar-vos d’acord sobre quines opcions són correctes i aconseguir que encertin els deu terminals.
+
+1. Llegiu les deu opcions: el número de cada opció indica quin terminal hi ha de respondre.
+2. Trobeu les quatre opcions correctes i les sis incorrectes.
+3. A cada terminal, premeu **verd** si la seva opció és correcta o **vermell** si és incorrecta.
+
+**Atenció:** «Podeu canviar la resposta fins que hagin respost tots els terminals. Els errors no resten punts.»
+
+**Punts:** +10 si les deu respostes són correctes; +20 si la pregunta és daurada. Si no encerten els deu, aquella pregunta no suma. **GM:** el joc dura cinc minuts de rellotge actiu. Cada sisena pregunta és daurada, comptant també les fallades; l’avís de pregunta daurada i les pantalles de resultats no consumeixen temps de resposta.
+
+### Rere la Serp
+
+**Objectiu:** completar el recorregut de la vostra serp trobant els símbols en ordre.
+
+1. Identifiqueu la vostra serp a la pantalla.
+2. Busqueu als terminals els símbols en l’ordre indicat.
+3. Passeu el token pel lector de cada terminal quan us toqui aquell símbol.
+
+**Atenció:** «Quan soni l’alarma i la pantalla es torni vermella, busqueu el mateix símbol però amb els colors invertits.» **GM:** assenyala els dos símbols que mostra l’avís; no canvia la forma, canvien els colors.
+
+**Punts:** 100 disponibles; −5 cada 30 s. Si no s’acaba abans del límit de 10 min, 0 punts.
+
+### Connexió Simultània
+
+**Objectiu:** reproduir alhora el patró de colors que indica la pantalla.
+
+1. Compteu les boles de cada color.
+2. Coordineu qui prem cadascun dels botons.
+3. Premeu tants botons de cada color com boles d’aquell color hi ha a la pantalla.
+4. Manteniu tots els botons necessaris premuts alhora durant almenys 3 s.
+
+**Atenció:** «Quan s’acaba el temps, canvia el patró de botons.»
+
+**Punts:** 100 disponibles; −10 cada vegada que s’esgota el compte enrere.
+
+### Codi Sonor
+
+**Objectiu:** reconstruir la cançó registrant els fragments en l’ordre correcte.
+
+1. Premeu el **blau** de qualsevol terminal per escoltar la cançó.
+2. Acosteu el token al lector per escoltar un fragment.
+3. Premeu el **verd del mateix terminal** per registrar-lo.
+4. Premeu el **vermell** de qualsevol terminal per esborrar l’últim registre.
+
+**Atenció:** no hi ha pantalla separada. Pots recordar que el verd registra i el vermell desfà l’últim registre.
+
+**Punts:** 100 disponibles; −5 cada 30 s de temps de prova. Si no s’acaba abans del límit de 10 min, 0 punts. **GM:** demana silenci per a l’escolta inicial i recorda que el blau no pausa el rellotge.
+
+### Càrrega Final
+
+**Objectiu:** mantenir els llums encesos fins que el compte enrere arribi a zero.
+
+1. Identifiqueu el número del vostre token.
+2. Busqueu a la pantalla quin color li correspon.
+3. Fixeu-vos en els llums dels terminals: s’aniran apagant de mica en mica.
+4. Per recarregar, acosteu el token al terminal que encara tingui encès el llum del vostre color.
+
+**Atenció:** «Els llums s’aniran apagant de mica en mica. Afanyeu-vos a mantenir-los encesos!»
+
+**Punts:** 100 disponibles; −10 cada cop que s’apaguen els llums i s’ha de reiniciar la càrrega. **GM:** l’objectiu és aguantar un minut. Quan ho aconsegueixen, comença el tancament propi de Càrrega Final, sense passar abans per la celebració comuna.
+
+## 6. Tancament, resultat i foto
+
+1. **Tancament audiovisual.** Deixa que acabi la càrrega cinematogràfica i el muntatge. No cal parlar-hi a sobre.
+2. **Resultat.** Quan el grup estigui preparat, avança al recompte. «Ara veureu el resultat que heu aconseguit entre tots.» El resultat és conjunt: no és una classificació individual.
+3. **Foto.** Avança a la composició final quan vulguis fer la foto. «Veniu tots aquí per a la foto de l’equip.»
+
+**Fonts de manteniment:** [ordre dels reptes](../config.py), [presentacions i notes de sala](../static/js/presentation-flow.js), [regles de puntuació](../scoring_config.py) i [guia de marca](MARCA_DISENO_ESTILO.md).
