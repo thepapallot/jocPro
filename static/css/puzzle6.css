@@ -1,3 +1,51 @@
+#p6-retry-screen:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 28px;
+    padding: 84px 120px 40px;
+    box-sizing: border-box;
+    background: var(--industrial-grain), radial-gradient(ellipse at center, #791924, #350c15);
+    color: var(--a-paper);
+    text-align: center;
+}
+
+#p6-retry-screen:not([hidden])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, #ac303b, transparent 78%);
+    opacity: .55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #p6-retry-screen:not([hidden])::before {
+        animation: p6-retry-alarm 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes p6-retry-alarm {
+    0%, 100% { opacity: .92; }
+    50% { opacity: .22; }
+}
+
+#p6-retry-title {
+    max-width: 1200px;
+    margin: 0;
+    font: 700 100px/1.16 var(--a-display);
+    text-wrap: balance;
+}
+
+#p6-retry-countdown {
+    margin: 0;
+    font: 500 32px/1.25 var(--a-data);
+    font-variant-numeric: tabular-nums;
+}
 /* Solved banner styles (matching puzzle8 green) */
 .p6-solved-banner {
     position: fixed;
