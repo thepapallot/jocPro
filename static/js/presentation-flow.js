@@ -126,7 +126,7 @@
     8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las formas y sus colores → buscad las formas en los terminales → introducid los colores.'},
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
-    12:{objective:'Reproducid el patrón de colores en 45 segundos.',tools:'Botones de los terminales.',action:'Contad las bolas de cada color → repartíos los colores → pulsad a la vez un botón por cada bola de su color → si no falta ni sobra ningún botón, superáis la prueba al instante.'},
+    12:{objective:'Pulsad los botones que indica la pantalla antes de que la cuenta atrás llegue a cero.',tools:'Botones de los terminales.',action:'Contad las bolas de cada color → repartíos los colores → mantened pulsados los botones indicados para que las bolas correspondientes desaparezcan de la pantalla → si no falta ni sobra ningún botón, superáis la prueba al instante.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción completa → acercad los tokens a los terminales para descubrir qué fragmento esconden → pulsad el botón verde para registrar el fragmento en su posición correcta.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → las luces de los terminales se irán apagando poco a poco → acercad el token al terminal con la luz encendida de vuestro color para recargarlo.'}
   };
@@ -162,9 +162,9 @@
     "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → compteu el temps → acosteu el token al terminal."
   },
   "12": {
-    "objective": "Reproduïu el patró de colors en 45 segons.",
+    "objective": "Premeu els botons que indica la pantalla abans que el compte enrere arribi a zero.",
     "tools": "Botons dels terminals.",
-    "action": "Compteu les boles de cada color → repartiu-vos els colors → premeu alhora un botó per cada bola del seu color → si no falta ni sobra cap botó, supereu la prova al moment."
+    "action": "Compteu les boles de cada color → repartiu-vos els colors → manteniu premuts els botons indicats perquè les boles corresponents desapareguin de la pantalla → si no falta ni sobra cap botó, supereu la prova al moment."
   },
   "4": {
     "objective": "Reconstruir i ordenar els fragments de la cançó.",
@@ -200,9 +200,9 @@
       ['Podéis introducir las formas en cualquier orden.'],
       ['You can enter the shapes in either order.'])},
     12:{copy:local(
-      ['Si deixeu anar un botó que cal mantenir, la seva bola torna.', 'Si teniu botons de més durant 1 segon, perdeu 3 segons de rellotge.'],
-      ['Si soltáis un botón que hay que mantener pulsado, su bola vuelve.', 'Si mantenéis botones de más durante 1 segundo, perdéis 3 segundos de reloj.'],
-      ['If you release a button that is still needed, its ball comes back.', 'If you hold extra buttons for 1 second, you lose 3 seconds on the clock.'])}
+      ['Per superar la prova, tots els botons indicats han d’estar premuts alhora.', 'Si manteniu premut un botó de més durant un segon, perdreu tres segons del compte enrere.'],
+      ['Para superar la prueba, todos los botones indicados deben estar pulsados a la vez.', 'Si mantenéis pulsado un botón de más durante un segundo, perderéis tres segundos de la cuenta atrás.'],
+      ['To pass the challenge, hold down all the indicated buttons at the same time.', 'If you hold an extra button for one second, you will lose three seconds from the countdown.'])}
   };
   const timedScore=local(
     '100 punts. −5 cada 30 segons. Si no acabeu abans dels 10 minuts, 0 punts.',
@@ -294,7 +294,7 @@
       Object.assign(intro.copy.es,{objectiveTitle:approved.objective,objectiveLead:approved.objective,exampleLead:approved.tools,warning:approved.action,coordinateLead:approved.action});
     }
     if(id===12){
-      const objective='Match the colour pattern in 45 seconds.';
+      const objective='Press the buttons shown on screen before the countdown reaches zero.';
       Object.assign(intro.copy.eng,{objectiveTitle:objective,objectiveLead:objective});
     }
     const catalan = reviewedCatalan[id];
@@ -537,7 +537,7 @@
     8:['Find your token number on the screen and remember the shapes and colours','The shapes disappear','Find the shapes at the terminals and scan your token'],
     3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
-    12:['Count the balls of each colour','Share out the colours','Press one matching button per ball at the same time','No missing or extra buttons? You pass immediately'],
+    12:['Count the balls of each colour','Share out the colours','Hold down the indicated buttons to make the matching balls disappear from the screen','No missing or extra buttons? You pass immediately'],
     4:['Listen to the complete song','Hold your tokens near the terminals to discover the fragment each one contains','Press the green button to record the fragment in its correct position'],
     6:['Identify your token number','Find its colour on the screen','The terminal lights will gradually go out','Hold your token near the terminal with a light in your colour to recharge it']
   };

@@ -346,12 +346,16 @@ test('Music explains the full song, fragment discovery and direct registration i
 test('simultaneous connection uses four distinct illustrated cards in every language',()=>{
   const scene=flow().find(s=>s.puzzleId===12&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;
-  const objectives={ca:'Reproduïu el patró de colors en 45 segons.',es:'Reproducid el patrón de colores en 45 segundos.',eng:'Match the colour pattern in 45 seconds.'};
+  const objectives={ca:'Premeu els botons que indica la pantalla abans que el compte enrere arribi a zero.',es:'Pulsad los botones que indica la pantalla antes de que la cuenta atrás llegue a cero.',eng:'Press the buttons shown on screen before the countdown reaches zero.'};
   assert.deepEqual(scene.copy.es.cardActions,[
     'Contad las bolas de cada color',
     'repartíos los colores',
-    'pulsad a la vez un botón por cada bola de su color',
+    'mantened pulsados los botones indicados para que las bolas correspondientes desaparezcan de la pantalla',
     'si no falta ni sobra ningún botón, superáis la prueba al instante'
+  ]);
+  assert.deepEqual(scene.attentionCopy.es.paragraphs,[
+    'Para superar la prueba, todos los botones indicados deben estar pulsados a la vez.',
+    'Si mantenéis pulsado un botón de más durante un segundo, perderéis tres segundos de la cuenta atrás.'
   ]);
   assert.match(scene.copy.ca.cardActions[3],/no falta ni sobra.*al moment/);
   assert.match(scene.copy.eng.cardActions[3],/No missing or extra buttons.*immediately/);
