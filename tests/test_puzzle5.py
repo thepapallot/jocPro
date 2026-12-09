@@ -86,7 +86,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         state = self.puzzle.get_state()
         self.assertEqual(state['round'], 0)
         self.assertEqual(state['objective'], 30)
-        self.assertEqual(state['limit'], 10)
+        self.assertEqual(state['limit'], 14)
         self.assertEqual(state['attempt'], 1)
         self.assertEqual(state['max_attempts'], 10)
         self.assertEqual(state['available_points'], 100)
@@ -111,7 +111,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def test_all_ten_attempts_points_margins_and_retry_only_increments_on_start(self):
         self.start()
-        limits = (10, 10, 13, 16, 19, 22, 25, 28, 31, 34)
+        limits = (14, 17, 20, 23, 26, 29, 32, 35, 38, 41)
         for attempt in range(1, 11):
             state = self.puzzle.get_state()
             self.assertEqual(state['attempt'], attempt)
@@ -149,12 +149,12 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def test_first_success_awards_one_hundred_after_result_display_not_before(self):
         self.start()
-        self.assertTrue(self.result(10)['success'])
+        self.assertTrue(self.result(14)['success'])
         state = self.puzzle.get_state()
         self.assertEqual(state['total_points'], 0)
         self.assertFalse(state['puzzle_solved'])
         self.assertEqual(len(state['times']), 10)
-        self.assertEqual(state['round_result'], {'success': True, 'total': 10, 'limit': 10})
+        self.assertEqual(state['round_result'], {'success': True, 'total': 14, 'limit': 14})
         self.fire(5)
         state = self.puzzle.get_state()
         self.assertEqual(state['total_points'], 100)
@@ -166,21 +166,21 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def test_second_success_awards_ninety_and_above_boundary_fails(self):
         self.start()
-        self.assertFalse(self.result(10.000001)['success'])
+        self.assertFalse(self.result(14.000001)['success'])
         self.retry()
-        self.assertTrue(self.result(10)['success'])
+        self.assertTrue(self.result(17)['success'])
         self.fire(5)
         self.assertEqual(self.puzzle.total_points, 90)
 
     def test_total_is_sum_of_absolute_errors(self):
         self.start()
-        self.submit(0, -6)
-        self.submit(1, 6)
+        self.submit(0, -8)
+        self.submit(1, 8)
         for player in range(2, 10):
             self.submit(player, 0)
         self.fire(2)
         self.assertEqual(self.puzzle.get_state()['round_result'],
-                         {'success': False, 'total': 12, 'limit': 10})
+                         {'success': False, 'total': 16, 'limit': 14})
 
     def test_tenth_failure_result_then_exhausted_five_seconds_then_advance(self):
         self.start()
@@ -199,7 +199,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.assertFalse(state['active_round'])
         self.assertEqual(state['available_points'], 0)
         self.assertEqual(state['total_points'], 0)
-        self.assertEqual(state['round_result']['limit'], 34)
+        self.assertEqual(state['round_result']['limit'], 41)
         self.assertEqual(len(state['times']), 10)
         count = self.client.push_update.call_count
         self.submit(0, 0)
@@ -280,7 +280,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def test_retry_start_is_one_shot_and_completed_snapshot_is_independent(self):
         self.start()
-        self.result(11)
+        self.result(15)
         self.fire(5)
         retry_timer = self.fire(9)
         count = self.client.push_update.call_count

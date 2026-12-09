@@ -10,7 +10,7 @@ class Puzzle5(BasePuzzle):
         super().__init__(puzzle_id=5, mqtt_client=mqtt_client)
         self.initial_countdown_seconds = 5
         self.round_objectives = {1: 30}
-        self.round_limits = {1: 10}
+        self.round_limits = {1: 14}
         self.total_rounds = len(self.round_objectives)
         self.current_round = 0
         self.round_times = {}
@@ -71,7 +71,7 @@ class Puzzle5(BasePuzzle):
         round_number = self._pending_round or self.current_round or 1
         # Preparation previews the next margin, without consuming an attempt.
         attempt = self.attempt + int(self._pending_retry)
-        return self.round_limits[round_number] + 3 * max(0, attempt - 2)
+        return self.round_limits[round_number] + 3 * (attempt - 1)
 
     def _state_locked(self):
         times = self.round_times.get(self.current_round, {})

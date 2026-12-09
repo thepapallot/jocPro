@@ -346,13 +346,15 @@ test('Music explains the full song, fragment discovery and direct registration i
 test('simultaneous connection uses four distinct illustrated cards in every language',()=>{
   const scene=flow().find(s=>s.puzzleId===12&&s.kind==='puzzle');
   const {PyramidBriefing}=briefingContext().window;
-  const objectives={ca:'Premeu tots els botons de la pantalla.',es:'Pulsad todos los botones de la pantalla.',eng:'Press all the buttons on the screen.'};
+  const objectives={ca:'Reproduïu el patró de colors en 45 segons.',es:'Reproducid el patrón de colores en 45 segundos.',eng:'Match the colour pattern in 45 seconds.'};
   assert.deepEqual(scene.copy.es.cardActions,[
-    'Contad las bolas de colores de la pantalla',
-    'coordinad el equipo',
-    'pulsad tantos botones de colores como bolas haya en pantalla',
-    'mantened todos los botones pulsados durante al menos 3 segundos'
+    'Contad las bolas de cada color',
+    'repartíos los colores',
+    'pulsad a la vez un botón por cada bola de su color',
+    'si no falta ni sobra ningún botón, superáis la prueba al instante'
   ]);
+  assert.match(scene.copy.ca.cardActions[3],/no falta ni sobra.*al moment/);
+  assert.match(scene.copy.eng.cardActions[3],/No missing or extra buttons.*immediately/);
   for(const lang of ['ca','es','eng']){
     const markup=PyramidBriefing.markup(scene,scene.copy[lang],lang);
     assert.equal(scene.copy[lang].objectiveTitle,objectives[lang]);
@@ -365,8 +367,8 @@ test('simultaneous connection uses four distinct illustrated cards in every lang
     assert.deepEqual([...cards[1].matchAll(/class="c-team-bubble">([\s\S]*?)<\/div>/g)].map(match=>colours(match[1])),[['green','blue'],['red','black','blue']]);
     assert.equal((cards[1].match(/<svg /g)||[]).length,2);
     assert.match(cards[2],/buttons_panel_front\.png/);
-    assert.match(cards[3],/<svg class="c-hold"[\s\S]*<text [^>]+>3&#8239;s<\/text>[\s\S]*<\/svg>/);
-    assert.doesNotMatch(cards[3],/buttons_panel_front/);
+    assert.match(cards[3],/<svg class="c-exact-match"[\s\S]*<path [^>]+>[\s\S]*<\/svg>/);
+    assert.doesNotMatch(cards[3],/c-hold|buttons_panel_front/);
   }
 });
 

@@ -46,7 +46,9 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.puzzle = Puzzle12(self.client)
         self.enterContext(patch('builtins.print'))
         self.timer = self.enterContext(patch('mqtt.puzzles.puzzle12.threading.Timer'))
+        self.timer.side_effect = lambda *args, **kwargs: Mock()
         self.enterContext(patch('mqtt.puzzles.puzzle12.time.sleep'))
+        self.clock = self.enterContext(patch('mqtt.puzzles.puzzle12.time.time', return_value=100))
         self.puzzle.reset()
         self.client.puzzles = {12: self.puzzle}
         app = Flask('isolated-puzzle12-gm')
@@ -67,15 +69,19 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
     def saved(self):
         return self.queries.get_session_puzzles(self.session)[0]
 
-    def retry(self):
+    def expire(self):
+        self.clock.return_value = self.puzzle.get_state()['deadline']
         self.puzzle.timer_expired()
+
+    def retry(self):
+        self.expire()
         self.timer.call_args.args[1](*self.timer.call_args.kwargs['args'])
+        self.clock.return_value = self.puzzle.get_state()['starts_at']
 
     def complete(self):
         for box in range(1, 11):
             buttons = ''.join('1' if box <= count else '0' for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
-        self.timer.call_args.args[1](*self.timer.call_args.kwargs['args'])
 
     def test_first_success_persists_one_hundred_points(self):
         self.complete()
@@ -133,7 +139,7 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(self.saved()['ended_at'])
 
     def test_gm_button_during_retry_cancels_late_callbacks(self):
-        self.puzzle.timer_expired()
+        self.expire()
         callback = self.timer.call_args.args[1]
         args = self.timer.call_args.kwargs['args']
         timer = self.puzzle._retry_timer
@@ -146,17 +152,15 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.assertEqual(self.saved()['total_points'], 90)
         self.assertFalse(self.puzzle.processing_wrong_result)
 
-    def test_gm_button_during_confirmation_saves_only_once(self):
-        for box in range(1, 11):
+    def test_gm_button_before_exact_match_saves_only_once(self):
+        for box in range(1, 10):
             buttons = ''.join('1' if box <= count else '0' for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
-        callback = self.timer.call_args.args[1]
-        args = self.timer.call_args.kwargs['args']
-        timer = self.puzzle._solve_timer
+        timer = self.puzzle._clock_timer
         with patch.object(self.writer, 'end_puzzle', wraps=self.writer.end_puzzle) as end:
             self.force_complete()
             self.force_complete()
-            callback(*args)
+            self.puzzle.handle_message(['P12', '10', '000010'])
             self.client.push_update(self.puzzle.get_state())
             end.assert_called_once_with(self.row, total_points=100)
         timer.cancel.assert_called_once()

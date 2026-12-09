@@ -3510,25 +3510,80 @@
 
   function renderPuzzle12Simulator() {
     els.simContent.innerHTML = `
-      <div class="sim-note">Resolver puzzle marca la prueba como superada aunque los jugadores sigan pulsando botones.</div>
-      <div class="sim-actions">
-	        <button type="button" class="sim-button" data-sim-p12-refresh-state>Actualizar estado</button>
-      </div>
+      <form data-sim-p12-form>
+        <div class="sim-grid answer-grid">
+          ${puzzle12ButtonLabels.map((label, index) => `
+            <div>
+              <label>
+                ${label}
+                <input type="number" min="0" max="10" step="1" placeholder="Terminales" data-sim-p12-count="${index}">
+              </label>
+              <button type="button" class="sim-button" data-sim-p12-release="${index}" aria-label="Volver a terminales: ${label}">Volver a terminales</button>
+            </div>`).join("")}
+        </div>
+        <div class="sim-actions">
+          <button type="submit" class="sim-button primary-action">Aplicar prioridades</button>
+          <button type="button" class="sim-button" data-sim-p12-refresh-state>Cargar prioridades actuales</button>
+        </div>
+        <p class="sim-note"><strong>Vacío:</strong> cuentan los terminales. <strong>0:</strong> fuerza cero pulsaciones. <strong>1 a 10:</strong> fija el total del color e ignora sus pulsaciones físicas. Los cambios se guardan al pulsar «Aplicar prioridades».</p>
+      </form>
       <div data-sim-p12-state>
         <div class="sim-note">Cargando current state...</div>
       </div>
     `;
 
-    els.simContent.querySelector("[data-sim-p12-refresh-state]").addEventListener("click", async () => {
+    const form = els.simContent.querySelector("[data-sim-p12-form]");
+    const inputs = Array.from(form.querySelectorAll("[data-sim-p12-count]"));
+    const loadCounts = (data) => {
+      if (String(data?.puzzle_id) !== "12" || !Array.isArray(data.target)) {
+        throw new Error("Inicia la prueba antes de simular pulsaciones.");
+      }
+      inputs.forEach((input, index) => { input.value = data.test_overrides?.[index] ?? ""; });
+    };
+
+    form.querySelector("[data-sim-p12-refresh-state]").addEventListener("click", async () => {
       try {
-        await refreshPuzzle12SimulatorState();
-        setStatus("Puzzle 12 · estado actualizado");
+        loadCounts(await refreshPuzzle12SimulatorState());
+        setStatus("Puzzle 12 · prioridades cargadas");
       } catch (error) {
         setStatus(`Puzzle 12 · ${error.message || "error"}`);
       }
     });
 
-    refreshPuzzle12SimulatorState().catch(() => {
+    form.querySelectorAll("[data-sim-p12-release]").forEach((button, index) => {
+      button.addEventListener("click", () => {
+        form.dataset.edited = "true";
+        inputs[index].value = "";
+        inputs[index].focus();
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      if (submit.disabled || !form.reportValidity()) return;
+      form.dataset.edited = "true";
+      const counts = inputs.map((input) => input.value === "" ? null : input.valueAsNumber);
+      submit.disabled = true;
+      try {
+        const response = await fetch("/test/puzzle12_overrides", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ counts })
+        });
+        if (!response.ok) throw new Error((await response.json()).error);
+        setStatus("Puzzle 12 · prioridades aplicadas");
+      } catch (error) {
+        setStatus(`Puzzle 12 · ${error.message || "error"}`);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    inputs.forEach((input) => input.addEventListener("input", () => { form.dataset.edited = "true"; }));
+    refreshPuzzle12SimulatorState().then((data) => {
+      if (!form.dataset.edited && String(data?.puzzle_id) === "12" && Array.isArray(data.target)) loadCounts(data);
+    }).catch(() => {
       const container = els.simContent.querySelector("[data-sim-p12-state]");
       if (container) {
         container.innerHTML = '<div class="sim-note">No se ha podido cargar el current state.</div>';
@@ -3560,13 +3615,13 @@
     }
 
     const target = Array.isArray(data.target) ? data.target : [0, 0, 0, 0, 0, 0];
-    const totals = getPuzzle12Totals(data.box_states);
+    const totals = data.totals ?? getPuzzle12Totals(data.box_states);
     const activeBoxes = data.box_states && typeof data.box_states === "object"
       ? Object.keys(data.box_states).length
       : 0;
     const rows = puzzle12ButtonLabels.map((label, index) => `
       <div class="state-metric">
-        <span>${label}</span>
+        <span>${label}${Number.isInteger(data.test_overrides?.[index]) ? " · Test" : ""}</span>
         <strong>${totals[index]} / ${Number(target[index] || 0)}</strong>
       </div>
     `).join("");

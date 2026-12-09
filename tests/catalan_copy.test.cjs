@@ -44,6 +44,6 @@ test('Catalan briefings use the approved layout, warnings and button duration',(
       assert.equal(scene.copy.ca.notes[scene.localizedSteps.ca.indexOf('attention')].startsWith(scene.attentionCopy.ca.text),true,scene.id);
     }
   }
-  assert.match(games.find(scene=>scene.puzzleId===12).copy.ca.coordinateLead,/durant 3 segons/);
+  assert.match(games.find(scene=>scene.puzzleId===12).copy.ca.coordinateLead,/que no falti ni sobri cap botó/);
   assert.equal(context.window.PyramidPuzzleNames.name(8,'ca'),'Memòria Extrema');
 });

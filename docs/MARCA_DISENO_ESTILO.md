@@ -1534,14 +1534,13 @@ contenido de Atención.
 
 **Conexión Simultánea (Botones):**
 
-- Objetivo: «Pulsad todos los botones de la pantalla».
-- Cuatro pasos: «Contad las bolas de colores de la pantalla» (nueve bolas:
+- Objetivo: «Reproducid el patrón de colores».
+- Cuatro pasos: «Contad las bolas de cada color» (nueve bolas:
   dos rojas, tres verdes y una de cada uno de los otros colores);
   «Coordinad el equipo» (dos personas con bocadillos: verde–azul y
-  rojo–negro–azul); «Pulsad tantos botones de colores como bolas haya en
-  pantalla» (panel frontal de seis botones); «Mantened todos los botones
-  pulsados durante al menos 3 segundos» (cronómetro con «3 s» integrado en su esfera, sin panel).
-- Atención: «Cuando se acaba el tiempo, cambia el patrón de botones».
+  rojo–negro–azul); «Pulsad a la vez un botón por cada bola de su color»
+  (panel frontal de seis botones); «Si no falta ni sobra ningún botón,
+  superáis la prueba al instante» (marca de confirmación, sin cronómetro).
 
 **Código Sonoro (Música):**
 
