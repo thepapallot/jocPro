@@ -14,6 +14,18 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-09 — Cierre audiovisual sin archivar la partida
+
+Tipo: `pendiente de revisar`. Separación de cierre y archivo autorizada por la usuaria.
+
+- `app.py`: `/final` y `/final-loop` muestran el cierre y la foto sin detener ni
+  desvincular la partida. El archivo se mantiene en `POST /test/session/<id>/close`.
+- `telemetry/queries.py`: `game_completed_at` usa el cierre registrado del último
+  reto cuando es Carga Final. El reloj y el resumen usan esa hora, no la del archivo.
+  No hay migración de base de datos ni cambios MQTT.
+- Para revisión de Pep: comprobar que se mantiene el control tras ganar y recargar
+  el cierre, y que el archivo manual conserva tiempos y puntos de la misma partida.
+
 ## 2026-12-09 — Conexión Simultánea: prioridad de test por color
 
 Tipo: `pendiente de revisar`. Cambio de test autorizado por la usuaria.

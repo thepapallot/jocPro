@@ -2328,6 +2328,9 @@ resultados sin premiar puzzles incompletos. No confundir copiar datos para
 una partida nueva con continuar resultados anteriores. La interfaz del GM
 conserva el castellano; no cambia el idioma ni las señales de los jugadores.
 
+La celebración y la foto no archivan la partida. El GM conserva el control
+durante el cierre y archiva la sesión al pulsar **Finalizar y archivar #ID**.
+
 - Destacar la acción siguiente según la fase. Acordado e implementado el
   27 octubre 2026: botones de creación más grandes y en negrita; preparar ocupa
   una fila completa del formulario. Preparar, iniciar y volver al control tienen

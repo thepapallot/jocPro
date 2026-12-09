@@ -239,15 +239,14 @@ def scene_player_assets(filename):
 def final():
     with _active_game_lock:
         _sid = _active_game_session_id
-    if _sid is not None:
-        result = test_session_close(_sid)
-        if result[1] != 200:
-            return result
     return render_presentation('closing', session_id=_sid)
 
 @app.route('/final-loop', methods=['GET'])
 def final_loop():
-    return render_presentation('closing', initial_step=2)
+    with _active_game_lock:
+        _sid = _active_game_session_id
+    return render_presentation('closing', initial_step=2,
+                               session_id=request.args.get('session_id', type=int, default=_sid))
 
 
 @app.route('/puzzle/final', methods=['GET', 'POST'])
