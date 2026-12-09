@@ -1396,8 +1396,18 @@ body.alarm-mode .snake-head {
     box-shadow: 0 0 18px rgba(255, 98, 98, 0.28);
 }
 
-body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
-    background: radial-gradient(ellipse at center, #b52334, #801422 100%), #801422;
+body.pyramid-game.game-surface[data-puzzle="2"]:is(.p2-alarm-entering, .p2-alarm-active) #game-stage {
+    background: radial-gradient(ellipse at center, #ff536440, transparent 100%), #801422;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
+        animation: p2-alarm-background-pulse 1.25s ease-in-out 3;
+    }
+}
+
+@keyframes p2-alarm-background-pulse {
+    50% { background-color: #361219; }
 }
 
 @keyframes snake-drift {
@@ -1559,9 +1569,10 @@ body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
 
 .snake-head {
     z-index: 2;
-    width: 64px;
-    height: 64px;
-    font-size: 34px;
+    box-sizing: border-box;
+    width: 70px;
+    height: 70px;
+    font-size: 38px;
 }
 
 .pyramid-game.game-surface[data-puzzle="2"]:not(.alarm-mode) .snake-head {
@@ -1581,22 +1592,10 @@ body.pyramid-game.game-surface[data-puzzle="2"].p2-alarm-sounding #game-stage {
 }
 
 .snake-segment {
-    width: 54px;
-    height: 54px;
+    box-sizing: border-box;
+    width: 64px;
+    height: 64px;
     padding: 2px;
-}
-
-@media (max-width: 640px) {
-    .snake-head {
-        width: 54px;
-        height: 54px;
-        font-size: 28px;
-    }
-
-    .snake-segment {
-        width: 45px;
-        height: 45px;
-    }
 }
 
 /* Central time + points panel; the snakes treat its area as a wall. */

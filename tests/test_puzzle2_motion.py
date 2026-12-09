@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return window.previewAudios.at(-1);
     };
     const normalBackground = getComputedStyle(surface).background;
+    const isRed = () => getComputedStyle(surface).backgroundColor === 'rgb(128, 20, 34)';
     test('initially normal', !active());
     const symbolsBeforeAlarm = [...stage.querySelectorAll('.snake-segment')].map(el => el.src);
     window.puzzle2Debug.alarm(true);
@@ -97,43 +98,49 @@ document.addEventListener('DOMContentLoaded', async () => {
     test('alarm keeps the symbols shown on screen',
         JSON.stringify(symbolsDuringAlarm) === JSON.stringify(symbolsBeforeAlarm));
     test('alarm still marks the snakes red', document.body.classList.contains('alarm-mode'));
+    test('inverted snapshot has a steady red background', isRed());
     window.puzzle2Debug.alarm(false);
     const symbolFilters = () => [...stage.querySelectorAll('.snake-segment')]
         .map(el => getComputedStyle(el).filter);
     const normalFilters = symbolFilters();
     const first = start();
     const alarmStyle = getComputedStyle(surface);
-    test('opaque red from centre to edge during playback', active() &&
-        alarmStyle.backgroundColor === 'rgb(128, 20, 34)' &&
-        alarmStyle.backgroundImage.includes('rgb(181, 35, 52)') &&
-        alarmStyle.backgroundImage.includes('rgb(128, 20, 34) 100%'));
+    test('radial red background during playback', active() &&
+        alarmStyle.backgroundImage.includes('radial-gradient'));
     const bounds = surface.getBoundingClientRect();
     test('alarm covers the viewport', bounds.left <= 1 && bounds.top <= 1 &&
         bounds.right >= innerWidth - 1 && bounds.bottom >= innerHeight - 1);
     test('red background does not tint symbols', JSON.stringify(symbolFilters()) === JSON.stringify(normalFilters));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    test('red background does not pulse', alarmStyle.animationName === 'none');
+    test('red background pulses unless reduced motion is requested',
+        alarmStyle.animationName === (reduced ? 'none' : 'p2-alarm-background-pulse'));
     const second = start();
     test('previous audio stopped', first.paused && active());
     first.dispatchEvent(new Event('ended'));
     test('old ended event does not stop new effect', active());
     second.dispatchEvent(new Event('ended'));
-    test('normal immediately after audio ends', !active() && getComputedStyle(surface).background === normalBackground);
+    test('steady red after audio ends, before symbols invert', !active() && isRed());
+    window.puzzle2Debug.alarm(true);
+    test('red stays while symbols are inverted', isRed());
+    window.puzzle2Debug.push({play_normal_sound: {url: '/fixture-normal.wav'}, alarm_mode: true});
+    test('return cue keeps red until symbols change', isRed());
+    window.puzzle2Debug.alarm(false);
+    test('normal background returns with normal symbols', getComputedStyle(surface).background === normalBackground);
     start().dispatchEvent(new Event('error'));
-    test('audio error clears effect', !active());
+    test('audio error leaves a steady red visual cue', !active() && isRed());
     window.rejectNextAudioPlay = true;
     start();
     await Promise.resolve();
-    test('rejected playback clears effect', !active());
+    test('rejected playback leaves a steady red visual cue', !active() && isRed());
     const interrupted = start();
     window.puzzle2Debug.push({play_normal_sound: {url: '/fixture-normal.wav'}});
     test('normal audio interrupts alarm', interrupted.paused && !active());
     start();
     window.puzzle2Debug.reset();
-    test('reset clears effect', !active());
+    test('reset clears effect', !active() && !isRed());
     start();
     window.puzzle2Debug.solved();
-    test('solved clears effect', !active());
+    test('solved clears effect', !active() && !isRed());
     document.body.dataset.alarmResult = JSON.stringify({width: innerWidth, height: innerHeight, reduced, checks});
 });
 """

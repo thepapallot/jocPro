@@ -2042,7 +2042,9 @@ culminación, conservando la música de fondo y el progreso real.
   cálido `#F3EEE4`, número grafito `#0A1016` y cabeza de alarma roja. Casillas y
   serpientes completadas en verde `#2DFF9B`; siguiente casilla en ámbar `#EDB970`.
   Error con cruz roja `#F15C68`. Alarma con resplandor radial rojo que se desvanece
-  hacia los bordes, sin relleno rectangular. Conservar las imágenes de símbolos.
+  hacia los bordes: pulsa con el aviso de entrada y queda fijo hasta que vuelven
+  los símbolos normales. Con movimiento reducido, el rojo aparece sin pulsos.
+  Conservar las imágenes de símbolos.
   Decisión del 7 octubre 2026, implementada: retirar el popup inferior
   «Restablecimiento completo · 10 rutas sincronizadas» al completar las diez
   serpientes. La confirmación final del nivel y la transición se conservan.

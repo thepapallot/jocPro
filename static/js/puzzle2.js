@@ -57,11 +57,12 @@
         const audio = alarmAudio;
         alarmAudio = null;
         if (audio) audio.pause();
-        document.body.classList.remove('p2-alarm-sounding');
+        document.body.classList.remove('p2-alarm-sounding', 'p2-alarm-entering');
     }
 
     function playAlarmAudio(url) {
         stopAlarmAudio();
+        document.body.classList.add('p2-alarm-entering');
         const audio = new Audio(url);
         alarmAudio = audio;
         const finish = () => {
@@ -84,6 +85,7 @@
         alarmMode = !!active;
         document.body.classList.toggle('alarm-mode', alarmMode);
         document.body.classList.toggle('p2-alarm-active', alarmMode);
+        if (alarmMode) document.body.classList.remove('p2-alarm-entering');
         renderSnakes();
         updateHudState();
     }
@@ -489,6 +491,7 @@
         if (data.puzzle_solved && !redirected) {
             redirected = true;
             stopAlarmAudio();
+            setAlarmMode(false);
             window.PyramidLevelVictory.complete(2, data);
         }
     }
@@ -503,6 +506,7 @@
                 clearErrorMarkers();
                 handleUpdate({
                     puzzle_id: 2,
+                    alarm_mode: false,
                     players: Array.from({ length: 10 }, (_, index) => ({
                         player: index + 1,
                         progress: 0,
