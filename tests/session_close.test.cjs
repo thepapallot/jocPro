@@ -7,6 +7,28 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/js/test.js'), 'utf8');
 const closeSource = source.slice(source.indexOf('  async function closeSelectedSession('), source.indexOf('  async function confirmSession('));
 
+test('completed game time stays frozen across polls and reloads', () => {
+    const timerSource = source.slice(source.indexOf('  function parseBackendTimestamp('), source.indexOf('  async function syncConfirmedSession('));
+    const completed = {started_at: '2026-12-09 09:30:00', game_completed_at: '2026-12-09 10:00:00'};
+    for (const startedAt of [Date.parse('2026-12-09T09:30:00Z'), null]) {
+        const puzzleRuntime = {startedAt, elapsedBeforePause: 0, gameStatus: 'Preparado', timerId: 42};
+        const stopped = [];
+        const sync = vm.runInNewContext(`${timerSource}\nsyncTimerFromBackendSession`, {
+            puzzleRuntime,
+            window: {clearInterval: id => stopped.push(id)},
+            saveGameState() {},
+            renderGameTimer() {},
+            startGameTimer: () => assert.fail('completed game timer restarted')
+        });
+        sync(completed);
+        sync(completed);
+        assert.equal(puzzleRuntime.startedAt, null);
+        assert.equal(puzzleRuntime.elapsedBeforePause, 30 * 60 * 1000);
+        assert.equal(puzzleRuntime.gameStatus, 'Juego completado');
+        assert.deepEqual(stopped, [42, 42]);
+    }
+});
+
 function harness(options = {}) {
     const calls = [], writes = [], errors = [], controls = [{disabled: false}];
     const context = {

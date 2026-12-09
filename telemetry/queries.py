@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from config import PUZZLE_FINAL
+
 from .database import DatabaseConnection
 
 
@@ -47,11 +49,14 @@ class TelemetryQueries:
                 notes, session_type, game_master, observations,
                 started_at,
                 ended_at,
+                (SELECT CASE WHEN p.puzzle_num = ? THEN p.ended_at END
+                 FROM puzzles p WHERE p.session_id = sessions.session_id
+                 ORDER BY p.puzzle_id DESC LIMIT 1) AS game_completed_at,
                 (SELECT COUNT(*) FROM puzzles p WHERE p.session_id = sessions.session_id) AS puzzle_count
             FROM sessions
             WHERE session_id = ?
             """,
-            (session_id,),
+            (PUZZLE_FINAL, session_id),
         )
         
         row = cursor.fetchone()

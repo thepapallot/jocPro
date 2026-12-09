@@ -1086,7 +1086,7 @@
   function renderActiveSession() {
     const s = activeSession;
     window.PyramidSessions?.active(s);
-    const sessionStarted = Boolean(puzzleRuntime.startedAt);
+    const sessionStarted = Boolean(s?.startedAt || puzzleRuntime.startedAt);
     const languageSignature = JSON.stringify([s?.dbSessionId, s?.gameLanguage]);
     if (languageSignature !== publishedSessionLanguage) {
       publishedSessionLanguage = languageSignature;
@@ -1097,7 +1097,7 @@
       : "SIN PARTIDA ACTIVA · Crea o selecciona una partida en Sesiones";
     if (els.activeSessionLine) els.activeSessionLine.textContent = line;
     if (els.headerSessionStatus) {
-      els.headerSessionStatus.textContent = s ? (sessionStarted ? "En curso" : "Preparada") : "Sin preparar";
+      els.headerSessionStatus.textContent = !s ? "Sin preparar" : s.gameCompletedAt ? "Juego completado" : sessionStarted ? "En curso" : "Preparada";
       els.headerSessionStatus.className = s ? "gm-status-ok" : "gm-status-muted";
     }
     if (els.gmStartBtn) {
@@ -1149,10 +1149,24 @@
       return;
     }
 
+    const completedMs = parseBackendTimestamp(session.game_completed_at);
+    if (completedMs !== null) {
+      const elapsedMs = Math.max(0, completedMs - startedMs);
+      const changed = puzzleRuntime.startedAt !== null || puzzleRuntime.elapsedBeforePause !== elapsedMs
+        || puzzleRuntime.gameStatus !== "Juego completado";
+      puzzleRuntime.startedAt = null;
+      puzzleRuntime.elapsedBeforePause = elapsedMs;
+      puzzleRuntime.gameStatus = "Juego completado";
+      window.clearInterval(puzzleRuntime.timerId);
+      if (changed) saveGameState();
+      renderGameTimer();
+      return;
+    }
+
     const changed = puzzleRuntime.startedAt !== startedMs || puzzleRuntime.elapsedBeforePause !== 0;
     puzzleRuntime.startedAt = startedMs;
     puzzleRuntime.elapsedBeforePause = 0;
-    if (puzzleRuntime.gameStatus === "Preparado") {
+    if (puzzleRuntime.gameStatus === "Preparado" || puzzleRuntime.gameStatus === "Juego completado") {
       puzzleRuntime.gameStatus = "En juego";
     }
 
@@ -1207,6 +1221,7 @@
       gameMaster: session.game_master || "",
       observations: session.observations || "",
       startedAt: session.started_at || null,
+      gameCompletedAt: session.game_completed_at || null,
       status: "confirmed",
     };
     // Updating the active session must never change which row the editor saves.

@@ -20,9 +20,9 @@ def presentation_preview():
  with visual_app.test_client() as client:
   return client.get(request.full_path).get_data(as_text=True)
 app.view_functions['final']=presentation_preview
+app.view_functions['final_loop']=presentation_preview
 app.view_functions['play_video_intro']=presentation_preview
 app.add_url_rule('/videoTutorial', view_func=presentation_preview)
-app.add_url_rule('/final-loop', view_func=presentation_preview)
 @app.get('/state_stream')
 def inactive_stream():
  return '', 204

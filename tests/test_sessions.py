@@ -36,7 +36,7 @@ class SessionTests(unittest.TestCase):
                   'test_session_update','test_session_save','test_session_delete',
                   'test_session_confirm','test_session_active','test_session_close',
                   'test_session_start','test_session_team_name','active_session_error','start_puzzle_route',
-                  'restart_puzzle_route','start_puzzle_final','play_video_intro','final'}
+                  'restart_puzzle_route','start_puzzle_final','play_video_intro','final','final_loop'}
         nodes = [n for n in ast.parse((ROOT/'app.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name in wanted]
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'isolated-sessions','exec'),namespace)
         self.client = self.app.test_client()
@@ -293,21 +293,26 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(self.client.post('/start_puzzle/2').status_code, 503)
         self.assertEqual(self.client.get('/test/session/active').json['session']['session_id'], sid)
 
-    def test_closing_presentation_uses_same_verified_session_close(self):
+    def test_closing_presentation_keeps_session_active(self):
         sid = self.create()
         self.client.post('/test/session/confirm', json={'session_id': sid})
         self.writer.start_session(sid)
-        self.assertEqual(self.client.get('/final').status_code, 200)
-        self.assertIsNotNone(self.queries.get_session_stats(sid)['ended_at'])
-        self.assertFalse(self.client.get('/test/session/active').json['active'])
-        self.namespace['mqtt_client'].stop_current_puzzle.assert_called_once()
-        self.namespace['render_presentation'].assert_called_once_with('closing', session_id=sid)
+        for url in ('/final?charge=1', '/final?charge=1', '/final-loop'):
+            self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertIsNone(self.queries.get_session_stats(sid)['ended_at'])
+        self.assertEqual(self.client.get('/test/session/active').json['session']['session_id'], sid)
+        self.namespace['mqtt_client'].stop_current_puzzle.assert_not_called()
+        self.namespace['render_presentation'].assert_any_call('closing', session_id=sid)
+        self.namespace['render_presentation'].assert_called_with('closing', initial_step=2, session_id=sid)
+        self.assertEqual(self.client.get('/final-loop?session_id=37').status_code, 200)
+        self.namespace['render_presentation'].assert_called_with('closing', initial_step=2, session_id=37)
 
-    def test_closing_presentation_does_not_hide_storage_failure(self):
+    def test_closing_presentation_does_not_write_to_storage(self):
         sid = self.create()
         self.client.post('/test/session/confirm', json={'session_id': sid})
-        with patch.object(self.writer, 'end_session', side_effect=RuntimeError('Storage offline')):
-            self.assertEqual(self.client.get('/final').status_code, 500)
+        with patch.object(self.writer, 'end_session') as archive:
+            self.assertEqual(self.client.get('/final').status_code, 200)
+            archive.assert_not_called()
         self.assertTrue(self.client.get('/test/session/active').json['active'])
         self.namespace['mqtt_client'].stop_current_puzzle.assert_not_called()
 
@@ -316,17 +321,25 @@ class SessionTests(unittest.TestCase):
         other = self.create()
         self.client.post('/test/session/confirm', json={'session_id': sid})
         self.writer.start_session(sid)
+        final_time = '2026-12-09 10:00:00'
         for session_id, num, points in [(sid, 2, 80), (sid, 4, None),
                                         (sid, 4, 85), (sid, 6, 90), (other, 2, 100)]:
             row = self.writer.record_puzzle_start(session_id, num, 1, 1)
-            self.writer.end_puzzle(row, total_points=points)
+            if num == 6:
+                self.assertIsNone(self.queries.get_session_stats(sid)['game_completed_at'])
+            self.writer.end_puzzle(row, ended_at=final_time if num == 6 else None, total_points=points)
         self.assertEqual(self.client.get('/final').status_code, 200)
         self.namespace['render_presentation'].assert_called_once_with('closing', session_id=sid)
+        active = self.client.get('/test/session/active').json
+        self.assertEqual(active['session']['game_completed_at'], final_time)
+        self.assertIsNone(active['session']['ended_at'])
+        self.assertEqual(self.client.post(f'/test/session/{sid}/close').status_code, 200)
         detail = self.client.get(f'/test/session/{sid}').json
         self.assertEqual(detail['session']['session_id'], sid)
         self.assertEqual([p['total_points'] for p in detail['puzzles']], [80, 0, 85, 90])
         self.assertEqual(sum(p['total_points'] or 0 for p in detail['puzzles']), 255)
         self.assertIsNotNone(detail['session']['ended_at'])
+        self.assertEqual(detail['session']['game_completed_at'], final_time)
 
     def mqtt_runtime(self, sid):
         client = MQTTClient.__new__(MQTTClient)

@@ -152,5 +152,6 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 1. **Tancament audiovisual.** Deixa que acabi la càrrega cinematogràfica i el muntatge. No cal parlar-hi a sobre.
 2. **Resultat.** Quan el grup estigui preparat, avança al recompte. «Ara veureu el resultat que heu aconseguit entre tots.» El resultat és conjunt: no és una classificació individual.
 3. **Foto.** Avança a la composició final quan vulguis fer la foto. «Veniu tots aquí per a la foto de l’equip.»
+4. **Arxiu.** En acabar la foto, prem **«Finalizar y archivar»** al control del GM. El rellotge s’atura en superar Càrrega Final, però la sessió es manté vinculada fins que l’arxives.
 
 **Fonts de manteniment:** [ordre dels reptes](../config.py), [presentacions i notes de sala](../static/js/presentation-flow.js), [regles de puntuació](../scoring_config.py) i [guia de marca](MARCA_DISENO_ESTILO.md).
