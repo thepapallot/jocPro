@@ -30,11 +30,12 @@ class Puzzle12TargetsTest(unittest.TestCase):
                 update = self.client.push_update.call_args.args[0]
                 self.assertEqual(update['target'], list(target))
                 self.assertEqual(update['level_id'], 3)
-                self.assertEqual(update['duration'], 90)
+                self.assertEqual(update['duration'], 45)
+                self.assertEqual(update['deadline'] - update['starts_at'], 45)
                 self.assertEqual(update['total_rounds'], 1)
                 self.assertEqual(self.puzzle.get_state()['target'], list(target))
 
-    def test_each_target_needs_tenth_terminal_and_cancels_when_it_releases(self):
+    def test_each_target_solves_immediately_only_when_all_colors_match(self):
         for level, combinations in enumerate(self.puzzle.botons, start=1):
             for combination, target in enumerate(combinations, start=1):
                 with self.subTest(level=level, combination=combination):
@@ -42,26 +43,24 @@ class Puzzle12TargetsTest(unittest.TestCase):
                     puzzle.current_streak = level
                     puzzle.current_giff = combination
                     puzzle.current_target = list(target)
-                    shared_color = target.index(10)
+                    extra_color = next(index for index, count in enumerate(target) if count < 10)
                     with patch('mqtt.puzzles.puzzle12.threading.Timer') as timer:
                         for box in range(1, 11):
                             buttons = ''.join('1' if box <= count else '0' for count in target)
-                            puzzle.handle_message(['P12', str(box), buttons])
-                            if box < 10:
-                                timer.assert_not_called()
-                        timer.assert_called_once_with(2.0, puzzle._confirm_solved,
-                                                      args=(puzzle._generation,))
-                        timer.return_value.start.assert_called_once()
+                            reported = list(buttons)
+                            if box == 10:
+                                reported[extra_color] = '1'
+                            puzzle.handle_message(['P12', str(box), ''.join(reported)])
+                            self.assertFalse(puzzle.solved)
+                        puzzle.handle_message(['P12', '10', buttons])
+                        self.assertTrue(puzzle.solved)
+                        self.assertTrue(self.client.push_update.call_args.args[0]['puzzle_solved'])
+                        timer.assert_not_called()
                         self.assertEqual(
                             [sum(state[color] for state in puzzle.box_states.values())
                              for color in range(6)],
                             list(target),
                         )
-                        released = list(buttons)
-                        released[shared_color] = '0'
-                        puzzle.handle_message(['P12', '10', ''.join(released)])
-                        timer.return_value.cancel.assert_called_once()
-                        self.assertIsNone(puzzle._solve_timer)
 
 
 class Puzzle12RetryTests(unittest.TestCase):
@@ -72,21 +71,29 @@ class Puzzle12RetryTests(unittest.TestCase):
         self.timer = self.enterContext(patch('mqtt.puzzles.puzzle12.threading.Timer'))
         self.choice = self.enterContext(patch('mqtt.puzzles.puzzle12.random.choice', return_value=1))
         self.enterContext(patch('mqtt.puzzles.puzzle12.time.sleep'))
+        self.clock = self.enterContext(patch('mqtt.puzzles.puzzle12.time.time', return_value=100))
         self.puzzle.reset()
+        self.initial_clock = self.timer.call_args
+        self.timer.reset_mock()
+
+    def expire(self):
+        deadline = self.puzzle.get_state()['deadline']
+        if deadline is not None:
+            self.clock.return_value = deadline
+        self.puzzle.timer_expired()
 
     def retry(self):
-        self.puzzle.timer_expired()
+        self.expire()
         callback = self.timer.call_args.args[1]
         args = self.timer.call_args.kwargs['args']
         callback(*args)
+        self.clock.return_value = self.puzzle.get_state()['starts_at']
 
     def solve(self):
         for box in range(1, 11):
             buttons = ''.join('1' if box <= count else '0'
                               for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
-        callback = self.timer.call_args.args[1]
-        callback(*self.timer.call_args.kwargs['args'])
 
     def test_scoring_all_retries_and_zero_does_not_end_puzzle(self):
         for retries in (0, 1, 4, 5, 9, 10, 12):
@@ -128,8 +135,8 @@ class Puzzle12RetryTests(unittest.TestCase):
 
     def test_duplicate_timeout_only_penalizes_once_and_clears_boxes(self):
         self.puzzle.box_states = {1: [1] * 6}
-        self.puzzle.timer_expired()
-        self.puzzle.timer_expired()
+        self.expire()
+        self.expire()
         self.assertEqual(self.puzzle.timeout_count, 1)
         self.timer.assert_called_once()
         callback = self.timer.call_args.args[1]
@@ -143,7 +150,7 @@ class Puzzle12RetryTests(unittest.TestCase):
     def test_reset_clears_score_help_boxes_and_pending_retry(self):
         for _ in range(6):
             self.retry()
-        self.puzzle.timer_expired()
+        self.expire()
         callback = self.timer.call_args.args[1]
         args = self.timer.call_args.kwargs['args']
         self.puzzle.reset()
@@ -154,18 +161,12 @@ class Puzzle12RetryTests(unittest.TestCase):
         self.assertEqual(self.puzzle.box_states, {})
         self.assertFalse(self.puzzle.processing_wrong_result)
 
-    def test_stop_invalidates_retry_and_solve_callbacks(self):
-        for mode in ('retry', 'solve'):
+    def test_stop_invalidates_retry_and_clock_callbacks(self):
+        for mode in ('retry', 'clock'):
             with self.subTest(mode=mode):
                 self.puzzle.reset()
                 if mode == 'retry':
-                    self.puzzle.timer_expired()
-                else:
-                    self.puzzle.box_states = {
-                        box: [int(box <= count) for count in self.puzzle.current_target]
-                        for box in range(1, 11)
-                    }
-                    self.puzzle.handle_message(['P12', '10', '000010'])
+                    self.expire()
                 callback = self.timer.call_args.args[1]
                 args = self.timer.call_args.kwargs['args']
                 self.puzzle.stop()
@@ -178,10 +179,9 @@ class Puzzle12RetryTests(unittest.TestCase):
         original = self.puzzle.current_target.copy()
         for _ in range(5):
             self.retry()
-        self.puzzle.box_states = {
-            box: [int(box <= count) for count in original] for box in range(1, 11)
-        }
-        self.puzzle._confirm_solved(self.puzzle._generation)
+        for box in range(1, 11):
+            buttons = ''.join('1' if box <= count else '0' for count in original)
+            self.puzzle.handle_message(['P12', str(box), buttons])
         self.assertFalse(self.puzzle.solved)
         self.solve()
         self.assertTrue(self.puzzle.solved)
@@ -198,6 +198,65 @@ class Puzzle12RetryTests(unittest.TestCase):
             self.puzzle.handle_message(['P12', str(box), buttons])
         self.assertEqual(self.puzzle.box_states, {})
         self.timer.assert_not_called()
+
+    def test_test_override_replaces_only_selected_colors_and_reset_clears_it(self):
+        self.puzzle.current_target = [10, 4, 4, 4, 4, 4]
+        overrides = [10, None, 0, None, None, None]
+        self.assertTrue(self.puzzle.set_test_overrides(overrides))
+        self.puzzle.handle_message(['P12', '1', '111000'])
+        self.puzzle.handle_message(['P12', '2', '101000'])
+        state = self.puzzle.get_state()
+        self.assertEqual(state['totals'], [10, 1, 0, 0, 0, 0])
+        self.assertEqual(state['test_overrides'], overrides)
+        self.assertTrue(self.puzzle.set_test_overrides([None] * 6))
+        self.assertEqual(self.puzzle.get_state()['totals'], [2, 1, 2, 0, 0, 0])
+        self.assertTrue(self.puzzle.set_test_overrides(overrides))
+        with self.assertRaises(ValueError):
+            self.puzzle.set_test_overrides([True, None, None, None, None, None])
+        self.puzzle.reset()
+        self.assertEqual(self.puzzle.get_state()['test_overrides'], [None] * 6)
+
+    def test_sustained_excess_costs_time_once_and_release_rearms(self):
+        self.puzzle.current_target = [1, 1, 1, 1, 10, 1]
+        self.puzzle.handle_message(['P12', '1', '100000'])
+        self.puzzle.handle_message(['P12', '2', '100000'])
+        delay, callback = self.timer.call_args.args
+        args = self.timer.call_args.kwargs['args']
+        self.assertEqual(delay, 1)
+        self.assertEqual(self.client.push_update.call_args.args[0]['totals'], [2, 0, 0, 0, 0, 0])
+        self.puzzle.handle_message(['P12', '2', '000000'])
+        callback(*args)
+        self.assertEqual(self.puzzle.get_state()['deadline'], 145)
+
+        for deadline in (142, 139):
+            self.puzzle.handle_message(['P12', '2', '100000'])
+            charge = self.timer.call_args
+            self.clock.return_value += 1
+            charge.args[1](*charge.kwargs['args'])
+            self.assertEqual(self.client.push_update.call_args.args[0]['time_penalty'], 3)
+            self.puzzle.handle_message(['P12', '2', '100000'])
+            charge.args[1](*charge.kwargs['args'])
+            self.assertEqual(self.puzzle.get_state()['deadline'], deadline)
+            self.assertEqual(self.puzzle.get_state()['available_points'], 100)
+            self.assertNotIn('time_penalty', self.puzzle.get_state())
+            self.puzzle.handle_message(['P12', '2', '000000'])
+
+    def test_penalty_can_expire_round_only_once(self):
+        self.puzzle.current_target = [1, 1, 1, 1, 10, 1]
+        self.puzzle.timer_expired()
+        self.assertEqual(self.puzzle.timeout_count, 0)
+        old_clock = self.initial_clock
+        self.clock.return_value = 142
+        self.puzzle.handle_message(['P12', '1', '100000'])
+        self.puzzle.handle_message(['P12', '2', '100000'])
+        charge = self.timer.call_args
+        self.clock.return_value = 143
+        charge.args[1](*charge.kwargs['args'])
+        old_clock.args[1](*old_clock.kwargs['args'])
+        charge.args[1](*charge.kwargs['args'])
+        self.assertTrue(self.puzzle.get_state()['round_timed_out'])
+        self.assertEqual(self.puzzle.get_state()['available_points'], 90)
+        self.assertEqual(self.puzzle.timeout_count, 1)
 
 
 if __name__ == '__main__':

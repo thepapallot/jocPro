@@ -223,6 +223,52 @@ body.p12-danger-state #final-viewport {
     gap: clamp(8px, 1.6vh, 18px);
 }
 
+#p12-live-status {
+    display: grid;
+    align-content: center;
+    inline-size: clamp(250px, 25cqw, 390px);
+    block-size: 4.25em;
+    color: #f3eee4;
+    font: 700 clamp(14px, 2.45cqh, 22px)/1.35 ArchitectureText, Arial, sans-serif;
+    text-align: center;
+    text-shadow: none;
+}
+
+.p12-excess-colors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.p12-excess-color::before {
+    content: '';
+    display: inline-block;
+    margin-inline-end: 0.3em;
+    inline-size: 0.65em;
+    block-size: 0.65em;
+    border-radius: 50%;
+    border: 1px solid #8996a8;
+    background: var(--ball-color);
+}
+
+.p12-excess-color {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#p12-time-penalty {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    margin-block-start: clamp(86px, 22cqh, 175px);
+    z-index: 4;
+    padding: 0.18em 0.6em;
+    border: 1px solid #ffd28a;
+    border-radius: 6px;
+    background: #21211e;
+    color: #ffd28a;
+    font: 800 clamp(22px, 4cqh, 38px)/1.2 ArchitectureText, Arial, sans-serif;
+}
+
 #p12-points {
     display: grid;
     --p12-coin: clamp(48px, 8cqh, 84px);
@@ -414,18 +460,60 @@ body.p12-danger-state #final-viewport {
     width: clamp(26px, min(6.5cqw, 12cqh), 104px);
     aspect-ratio: 1;
     will-change: transform;
+}
+
+.button-ball::before {
+    content: '';
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 45%), var(--ball-color);
     border: 2px solid rgba(255, 255, 255, 0.4);
     box-shadow: inset -5px -7px 12px rgba(0, 0, 0, 0.35), 0 5px 12px rgba(0, 0, 0, 0.4);
 }
 
-.button-ball--black { --ball-color: #101010; border-color: #8996a8; }
+.button-ball--black { --ball-color: #101010; }
+.button-ball--black::before { border-color: #8996a8; }
 .button-ball--green { --ball-color: #23d85f; }
 .button-ball--red { --ball-color: #f52c3b; }
 .button-ball--yellow { --ball-color: #ffe035; }
 .button-ball--blue { --ball-color: #2673ff; }
 .button-ball--white { --ball-color: #ffffff; }
+
+.button-ball.is-spent::before { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .button-ball.is-spent.is-pop::before { animation: p12BallPop 140ms ease-out; }
+
+    .button-ball.is-spent.is-pop::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 50% 9%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 84% 23%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 91% 66%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 66% 90%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 27% 87%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 10% 64%, var(--ball-color) 4%, transparent 6%),
+            radial-gradient(circle at 18% 25%, var(--ball-color) 4%, transparent 6%);
+        filter: drop-shadow(0 0 2px #c4d5e8);
+        opacity: 0;
+        animation: p12BallFragments 280ms ease-out 45ms;
+    }
+}
+
+@keyframes p12BallPop {
+    0% { scale: 1; opacity: 1; }
+    45% { scale: 1.14; opacity: 1; }
+    100% { scale: 1.27; opacity: 0; }
+}
+
+@keyframes p12BallFragments {
+    0% { scale: 0.7; opacity: 1; }
+    30% { opacity: 1; }
+    100% { scale: 1.65; opacity: 0; }
+}
 
 #wrong-img,
 #good-img {

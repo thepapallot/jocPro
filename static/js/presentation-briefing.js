@@ -67,7 +67,7 @@
       case 12:return {
         screen:`<div class="b-ball-pattern">${['green','red','yellow','blue','white','black'].map((co,i)=>`<div>${dot(co)}${i%2===0?dot(co):''}</div>`).join('')}</div>${label(text('Cada bola és un botó del seu color','Cada bola es un botón de su color','Each ball is one button of that colour'))}`,
         tools:row(terminalButtons(c,lang)),
-        interaction:route(action('● ●',text('Compteu per colors','Contad por colores','Count by colour'))+arrow+action('↓ ↓',text('Repartiu les pulsacions','Repartid las pulsaciones','Share the presses'))+arrow+action('━',text('Manteniu-les alhora','Mantenedlas a la vez','Hold them together'))),
+        interaction:route(action('● ●',text('Compteu per colors','Contad por colores','Count by colour'))+arrow+action('↓ ↓',text('Repartiu les pulsacions','Repartid las pulsaciones','Share the presses'))+arrow+action('=',text('Ni en falten ni en sobren','Sin pulsaciones de más ni de menos','No missing or extra buttons'))),
         rule:text('La suma de tots els terminals ha de coincidir amb el patró complet.','La suma de todos los terminales debe coincidir con el patrón completo.','All terminals together must match the complete pattern.')};
       case 4:return {
         screen:wave()+`<div class="b-song-slots">${[1,2,3].map(n=>`<span>${n}<i>♪</i></span>`).join('')}<b>…</b></div>`,
@@ -104,11 +104,9 @@
       </svg>
     </div>`;
     const coordination=`<div class="c-team-talk">${speaker(['green','blue'])}${speaker(['red','black','blue'])}</div>`;
-    const holdTimer=`<svg class="c-hold" viewBox="0 0 220 234" focusable="false">
-      <path d="M92 12h36m-18 0v18m69 15 13-13" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
-      <circle cx="110" cy="128" r="95" fill="#24232b" stroke="currentColor" stroke-width="5"/>
-      <circle cx="110" cy="128" r="82" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="2"/>
-      <text x="110" y="130" dominant-baseline="central" text-anchor="middle" fill="currentColor">3&#8239;s</text>
+    const exactMatch=`<svg class="c-exact-match" viewBox="0 0 220 220" focusable="false" aria-hidden="true">
+      <circle cx="110" cy="110" r="91" fill="#24232b" stroke="currentColor" stroke-width="5"/>
+      <path d="m64 112 31 31 61-63" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
     const musicButton=(colour,icon)=>`<div class="c-decisions">${button(colour,icon)}</div>`;
     const screen=content=>`<div class="c-screen-art">${content}</div>`;
@@ -126,7 +124,7 @@
       1:[token('13'),terminal('5'),`<div class="c-sum-scan"><span class="c-sum-equation">13 + 5</span>${pair()}</div>`],
       8:[token('5'),pedestal,findShape,panel()],
       5:[clock,lit,clock,pair()],
-      12:[sampleBalls,coordination,panel(),holdTimer],
+      12:[sampleBalls,coordination,panel(),exactMatch],
       4:[wave(),pair(),musicButton('green','✓')],
       6:[token('5'),finalTokenColour,finalLit,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`]
     };

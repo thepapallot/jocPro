@@ -226,6 +226,9 @@ body.test-lab-body {
 }
 .test-lab-body .gm-help-grid h3 { color:#79ccfb; }
 .test-lab-body :is(.field-label,.gm-action-note) { color:#b8cbd5; }
+.test-lab-body #test-sim-content .sim-note:not(.sim-note-success) { color:#fff; }
+.test-lab-body #test-sim-content input::placeholder { color:var(--gm-muted); opacity:1; }
+.test-lab-body #test-sim-content .state-card h3 { color:#12384b; }
 /* Status pills keep the light backing on which their existing green/red ink
  * was designed; this does not change the meaning or colors of live states. */
 .test-lab-body .gm-status-pill { background:#f3f7fa; }

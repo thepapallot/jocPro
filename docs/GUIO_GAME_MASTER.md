@@ -69,7 +69,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps. Els segons de més i de menys se sumen a l’error de l’equip.» No es compensen entre si.
 
-**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge és de 10 s als dos primers intents, 13 s al tercer, 16 s al quart i puja 3 s per intent fins als 34 s del desè. Si s’esgoten els 10 intents, el joc passa a la presentació següent sense donar per superat el repte.
+**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge comú és de 14 s al primer intent, 17 s al segon i augmenta 3 s a cada reintent fins als 41 s del desè. Si s’esgoten els 10 intents, el joc passa a la presentació següent sense donar per superat el repte.
 
 ### Càlcul Extrem
 
@@ -111,14 +111,13 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 ### Connexió Simultània
 
-**Objectiu:** reproduir alhora el patró de colors que indica la pantalla.
+**Objectiu:** reproduir alhora el patró de colors en 45 s.
 
-1. Compteu les boles de cada color.
-2. Coordineu qui prem cadascun dels botons.
-3. Premeu tants botons de cada color com boles d’aquell color hi ha a la pantalla.
-4. Manteniu tots els botons necessaris premuts alhora durant almenys 3 s.
+1. Mireu quines boles queden i repartiu-vos els colors.
+2. Premeu un botó del color de cada bola per fer-la petar. Si el deixeu anar i encara cal, la bola torna.
+3. La prova se supera al moment que no falta ni sobra cap botó de cap color.
 
-**Atenció:** «Quan s’acaba el temps, canvia el patró de botons.»
+**Atenció:** el tauler indica quins botons sobren. Si l’excés dura 1 s, el rellotge perd 3 s una sola vegada. No es torna a penalitzar fins que l’equip corregeix tot l’excés i en provoca un de nou.
 
 **Punts:** 100 disponibles; −10 cada vegada que s’esgota el compte enrere.
 

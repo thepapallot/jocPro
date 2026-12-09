@@ -1118,6 +1118,17 @@ textarea[readonly] {
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 }
 
+[data-sim-p12-form] label {
+    display: grid;
+    gap: 4px;
+}
+
+[data-sim-p12-count] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
 .sim-grid.box-grid {
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 }

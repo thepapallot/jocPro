@@ -113,11 +113,10 @@
     background: inherit; transform: rotate(45deg);
 }
 .c-team-bubble .b-press { width: 32px; height: 32px; flex: none; }
-.c-hold {
-    display: block; width: 220px; height: 234px; max-width: 100%; max-height: 100%;
-    color: #edb970;
+.c-exact-match {
+    display: block; width: 220px; height: 220px; max-width: 100%; max-height: 100%;
+    color: #a7e2b4;
 }
-.c-hold text { font: 500 65px var(--a-data); }
 .c-register { display: flex; align-items: center; width: 100%; height: 100%; gap: 10px; }
 .c-register > .b-press { width: 56px; height: 56px; font-size: 26px; flex: none; }
 .c-register > .b-arrow { font-size: 32px; }

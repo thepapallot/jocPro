@@ -14,6 +14,51 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-09 — Conexión Simultánea: prioridad de test por color
+
+Tipo: `pendiente de revisar`. Cambio de test autorizado por la usuaria.
+
+- `app.py` y `mqtt/puzzles/puzzle12.py`: el panel puede fijar el total efectivo
+  por color sin reemplazar los estados físicos ni enviar MQTT simulado.
+- Un valor nulo devuelve el control a los terminales; 0 fuerza cero pulsaciones.
+  Se conservan las prioridades entre reintentos y se borran al reiniciar o salir.
+- Para revisión de Pep: probar entradas físicas mientras un color está forzado
+  y comprobar que se usa el último estado físico al devolver el control.
+
+## 2026-12-09 — Conexión Simultánea: validación inmediata
+
+Tipo: `pendiente de revisar`. Cambio de mecánica solicitado por la usuaria.
+
+- `mqtt/puzzles/puzzle12.py`: valida al recibir el estado que deja los seis
+  colores exactos, sin temporizador de confirmación ni pausa final. Un botón
+  sobrante bloquea el éxito, aunque estén pulsados todos los necesarios.
+- No cambian el protocolo MQTT, la penalización por exceso ni los puntos.
+- Para revisión de Pep: probar con terminales que el último cambio exacto
+  dispara el éxito y comprobar también una combinación con un botón de más.
+
+## 2026-12-08 — Conexión Simultánea: botones en directo y reloj
+
+Tipo: `pendiente de revisar`. Cambio de mecánica autorizado.
+
+- `mqtt/puzzles/puzzle12.py`: el intento activo dura 45 s. Los estados SSE
+  y snapshots incluyen totales por color y las marcas del reloj del servidor.
+- Un exceso sostenido durante 1 s resta 3 s una vez hasta corregirlo. El
+  vencimiento sigue aplicando la única penalización de puntos (−10). No se
+  modifica el protocolo MQTT ni la confirmación de 2 s.
+- Para revisión de Pep: probar con terminales las pulsaciones simultáneas,
+  su liberación y el reloj al reconectar durante un exceso o un reintento.
+
+## 2026-12-08 — Pulso de Tiempo: margen común desde el primer reintento
+
+Tipo: `pendiente de revisar`. Cambio de dificultad autorizado por la usuaria.
+
+- `mqtt/puzzles/puzzle5.py`: el margen inicial sube de 10 a 14 s y aumenta
+  3 s desde el segundo intento, hasta 41 s en el décimo. La preparación sigue
+  mostrando el margen del próximo intento antes de consumirlo.
+- No cambian el objetivo de 30 s, la puntuación ni los contratos MQTT y SSE.
+- Para revisión de Pep: confirmar con terminales que se muestran 14 s al
+  iniciar y 17 s en la preparación del primer reintento.
+
 ## 2026-12-04 — Cálculo Extremo: sumas repetidas sin aviso
 
 Tipo: `pendiente de revisar`. Continuación del cambio de Cálculo Extremo.

@@ -1,11 +1,15 @@
 """Player feedback with real templates and isolated clocks, without MQTT."""
-import html
 import json
 import re
 import shutil
+import socket
 import subprocess
 import threading
+import time
 import unittest
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 from flask import request
 from werkzeug.serving import make_server
@@ -13,7 +17,7 @@ from presentation_fixture import create_runtime
 
 
 SETUP = """
-window.EventSource = class {};
+window.EventSource = class { constructor() { window.previewStream = this; } };
 window.previewRequests = [];
 window.previewSounds = [];
 window.Audio = class {
@@ -23,12 +27,13 @@ window.Audio = class {
 };
 window.fetch = (url, options) => {
     window.previewRequests.push({url, options});
-    return Promise.resolve({json: () => Promise.resolve({})});
+    return Promise.resolve({ok: true, json: () => Promise.resolve(window.previewSnapshot || {})});
 };
 window.requestAnimationFrame = () => 1;
 window.cancelAnimationFrame = () => {};
 const previewTimers = new Map();
 let previewTime = 0;
+Date.now = () => 100000 + previewTime;
 let previewId = 0;
 window.setTimeout = (callback, delay = 0) => {
     const id = ++previewId;
@@ -60,7 +65,11 @@ window.PyramidLevelVictory = {active: false, complete: id => {window.PyramidLeve
 """
 
 CHECK = """
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => runPreview().catch(error => {
+    document.body.dataset.feedbackResult = JSON.stringify({error: error.stack});
+    document.dispatchEvent(new Event('preview-ready'));
+}));
+async function runPreview() {
     await document.fonts.ready;
     const checks = [];
     const test = (name, ok) => checks.push({name, ok});
@@ -141,6 +150,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.advancePreview(3000);
     test('minimum help target has fifteen balls', pattern.children.length === 15);
     test('minimum help target fits viewport', [...pattern.children].every(fits));
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const status = document.getElementById('p12-live-status');
+    const penalty = document.getElementById('p12-time-penalty');
+    const timer = document.getElementById('timer-text');
+    const round = {puzzle_id: 12, round: 1, total_rounds: 1, target, duration: 45, available_points: 100,
+        starts_at: Date.now() / 1000, deadline: Date.now() / 1000 + 45, totals: [0, 0, 0, 0, 0, 0]};
+    const send = data => window.previewStream.onmessage({data: JSON.stringify({puzzle_id: 12, ...data})});
+    send({...round, startRound: true});
+    test('server round starts at 45 seconds', timer.textContent === '00:45');
+    const blue = pattern.querySelector('[data-color="blue"]');
+    send({starts_at: round.starts_at, deadline: round.deadline, totals: [0, 0, 0, 0, 1, 0]});
+    test('press consumes one ball of the matching color', blue.classList.contains('is-spent') &&
+        pattern.querySelectorAll('.is-spent').length === 1);
+    test('pop respects reduced motion', getComputedStyle(blue, '::before').animationName === (reduced ? 'none' : 'p12BallPop') &&
+        getComputedStyle(blue, '::after').animationName === (reduced ? 'none' : 'p12BallFragments'));
+    send({starts_at: round.starts_at, deadline: round.deadline, totals: round.totals});
+    test('release restores the ball', !blue.classList.contains('is-spent') && getComputedStyle(blue, '::before').opacity === '1');
+    const excess = {starts_at: round.starts_at, deadline: round.deadline, totals: [10, 5, 7, 5, 10, 3]};
+    send(excess);
+    const excessCopy = {
+        ca: ['1 botó verd', '2 botons blaus'], es: ['1 botón verde', '2 botones azules'], eng: ['1 green button', '2 blue buttons']
+    }[language];
+    test('excess uses singular and plural per color', status.querySelector('.button-ball--green').textContent === excessCopy[0] &&
+        status.querySelector('.button-ball--blue').textContent === excessCopy[1]);
+    test('excess lists each color without overflow', status.querySelectorAll('.p12-excess-color').length === 5 &&
+        [...status.querySelectorAll('.p12-excess-color')].every(element => fits(element) && element.scrollWidth <= element.clientWidth));
+    window.advancePreview(1000);
+    send({...excess, deadline: round.deadline - 3, time_penalty: 3});
+    test('penalty changes clock without dropping points', penalty.textContent === '−3 s' && shown(penalty) && fits(penalty) &&
+        timer.textContent === '00:41' && document.getElementById('p12-points-value').textContent === '100');
+    window.advancePreview(1400);
+    window.previewSnapshot = {...round, ...excess, deadline: round.deadline - 3};
+    await window.previewStream.onopen();
+    await window.previewStream.onopen();
+    test('reconnect preserves penalty without replaying it', !shown(penalty) && timer.textContent === '00:40' &&
+        window.previewRequests.filter(request => request.url === '/start_puzzle/12').length === 1);
+    send({starts_at: round.starts_at, deadline: round.deadline - 3, totals: target});
+    test('exact pattern clears the excess warning without asking players to wait',
+        !status.textContent.trim() && pattern.querySelectorAll('.is-spent').length === 34);
+    const expiryRequests = window.previewRequests.filter(item => item.url === '/timer_expired').length;
+    window.advancePreview(42000);
+    test('authoritative countdown does not ask the server to expire', timer.textContent === '00:00' &&
+        window.previewRequests.filter(item => item.url === '/timer_expired').length === expiryRequests);
+    send({round_timed_out: true, available_points: 90, time_penalty: 3});
+    test('server timeout shows the final penalty and updates points', shown(wrong) && shown(penalty) &&
+        document.getElementById('p12-points-value').textContent === '90');
     window.puzzle12Debug.success();
     window.puzzle12Debug.solved();
     test('final confirmation delegates to the shared victory', window.previewCompleted.join(',') === '12');
@@ -149,11 +205,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.advancePreview(4000);
     test('duplicate confirmation does not replay victory', window.previewCompleted.join(',') === '12');
     document.body.dataset.feedbackResult = JSON.stringify({width: innerWidth, height: innerHeight, checks});
-});
+    document.dispatchEvent(new Event('preview-ready'));
+}
 """
 
 
-@unittest.skipUnless(shutil.which('google-chrome'), 'Chrome is required for layout checks')
+@unittest.skipUnless(shutil.which('firefox') and shutil.which('geckodriver'),
+                     'Firefox and geckodriver are required for layout checks')
 class Puzzle12FeedbackTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -180,24 +238,70 @@ class Puzzle12FeedbackTests(unittest.TestCase):
         cls.server.server_close()
         cls.thread.join(timeout=5)
 
+    @staticmethod
+    def webdriver(method, url, payload=None):
+        data = None if payload is None else json.dumps(payload).encode()
+        request = Request(url, data=data, method=method, headers={'Content-Type': 'application/json'})
+        with urlopen(request, timeout=35) as response:
+            return json.load(response)['value']
+
     def test_phase_timeout_retry_and_final_feedback(self):
-        for width, height in [(1920, 1080), (1280, 720)]:
-            for language in ['es', 'ca', 'en']:
+        with socket.socket() as port:
+            port.bind(('127.0.0.1', 0))
+            driver_port = port.getsockname()[1]
+        driver_url = f'http://127.0.0.1:{driver_port}'
+        snap_dir = Path('/snap/firefox/current/usr/lib/firefox')
+        snap_profile_root = Path.home() / 'snap/firefox/common'
+        options = {'args': ['-headless']}
+        command = ['geckodriver', '--port', str(driver_port)]
+        if shutil.which('geckodriver').startswith('/snap/bin/') and (snap_dir / 'geckodriver').is_file():
+            command[0] = str(snap_dir / 'geckodriver')
+            command.extend(['--profile-root', str(snap_profile_root)])
+            options['binary'] = str(snap_dir / 'firefox')
+        with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as driver:
+            try:
+                deadline = time.monotonic() + 10
+                while True:
+                    try:
+                        self.webdriver('GET', driver_url + '/status')
+                        break
+                    except URLError:
+                        if driver.poll() is not None or time.monotonic() >= deadline:
+                            raise
+                        threading.Event().wait(0.05)
                 for reduced in [False, True]:
+                    self.check_firefox_session(driver_url, reduced, options)
+            finally:
+                driver.terminate()
+
+    def check_firefox_session(self, driver_url, reduced, options):
+        value = self.webdriver('POST', driver_url + '/session', {'capabilities': {'alwaysMatch': {
+            'browserName': 'firefox', 'moz:firefoxOptions': {**options,
+                'prefs': {'ui.prefersReducedMotion': int(reduced), 'layout.css.devPixelsPerPx': '1.0'}}}}})
+        session = driver_url + '/session/' + value['sessionId']
+        self.webdriver('POST', session + '/timeouts', {'script': 5000, 'pageLoad': 10000})
+        execute = lambda script: self.webdriver('POST', session + '/execute/sync', {'script': script, 'args': []})
+        try:
+            for width, height in [(1920, 1080), (1280, 720)]:
+                extra_width, extra_height = execute('return [outerWidth-innerWidth, outerHeight-innerHeight]')
+                self.webdriver('POST', session + '/window/rect', {'width': width + extra_width,
+                                                                  'height': height + extra_height})
+                for language in ['es', 'ca', 'en']:
                     with self.subTest(width=width, height=height, language=language, reduced=reduced):
-                        args = ['google-chrome', '--headless', '--no-sandbox', '--disable-gpu',
-                                '--hide-scrollbars', f'--window-size={width},{height + 87}',
-                                '--virtual-time-budget=1000', '--dump-dom']
-                        if reduced:
-                            args.append('--force-prefers-reduced-motion')
-                        args.append(f'http://127.0.0.1:{self.server.server_port}/feedback-preview?lang={language}')
-                        result = subprocess.run(args, capture_output=True, text=True, check=True, timeout=20)
-                        match = re.search(r'data-feedback-result="([^"]*)"', result.stdout)
-                        self.assertIsNotNone(match, 'Browser did not finish the feedback fixture')
-                        data = json.loads(html.unescape(match[1]))
+                        self.webdriver('POST', session + '/url', {'url':
+                            f'http://127.0.0.1:{self.server.server_port}/feedback-preview?lang={language}'})
+                        data = self.webdriver('POST', session + '/execute/async', {'args': [], 'script': '''
+                            const done = arguments[arguments.length - 1];
+                            const finish = () => done(JSON.parse(document.body.dataset.feedbackResult));
+                            if (document.body.dataset.feedbackResult) finish();
+                            else document.addEventListener('preview-ready', finish, {once: true});
+                        '''})
+                        self.assertNotIn('error', data)
                         self.assertEqual((data['width'], data['height']), (width, height))
                         failures = [check['name'] for check in data['checks'] if not check['ok']]
                         self.assertEqual(failures, [])
+        finally:
+            self.webdriver('DELETE', session)
 
 
 if __name__ == '__main__':

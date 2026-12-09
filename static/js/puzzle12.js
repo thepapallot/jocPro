@@ -21,11 +21,23 @@
     let currentLevelId = null;
     let hasStartedRound = false;
     let ballAnimationFrame = null;
+    let liveRound = null;
+    let liveState = null;
+    let liveBoard = false;
+    let liveDeadline = null;
+    let penaltyTimeout = null;
+    const liveCopy = {
+        ca: { release: 'Deixeu anar', colors: ['negre', 'verd', 'vermell', 'groc', 'blau', 'blanc'], plurals: ['negres', 'verds', 'vermells', 'grocs', 'blaus', 'blancs'], button: ['botó', 'botons'] },
+        es: { release: 'Soltad', colors: ['negro', 'verde', 'rojo', 'amarillo', 'azul', 'blanco'], plurals: ['negros', 'verdes', 'rojos', 'amarillos', 'azules', 'blancos'], button: ['botón', 'botones'] },
+        eng: { release: 'Release', colors: ['black', 'green', 'red', 'yellow', 'blue', 'white'], button: ['button', 'buttons'] }
+    };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const patternEl = document.getElementById('button-pattern');
     const timerEl = document.getElementById('timer-overlay');
     const timerTextEl = document.getElementById('timer-text');
+    const penaltyEl = document.getElementById('p12-time-penalty');
+    const liveStatusEl = document.getElementById('p12-live-status');
     const pointsValueEl = document.getElementById('p12-points-value');
     const wrongEl = document.getElementById('wrong-img');
     const goodEl = document.getElementById('good-img');
@@ -114,6 +126,10 @@
         window.PyramidCountdownAudio?.reset('p12-wait');
         window.PyramidCountdownAudio?.reset('p12-round');
         stopBallMotion();
+        liveBoard = false;
+        clearTimeout(penaltyTimeout);
+        penaltyEl.hidden = true;
+        liveStatusEl.replaceChildren();
         document.body.classList.remove('p12-danger-state', 'p12-success-state');
         patternEl.style.display = 'none';
         wrongEl.style.display = 'none';
@@ -225,6 +241,7 @@
         elements.forEach(el => { el.style.width = `${diameter}px`; });
         function render() {
             elements.forEach((el, index) => {
+                if (el.classList.contains('is-pop')) return;
                 const distance = (offset + index * spacing) % perimeter;
                 let x;
                 let y;
@@ -259,7 +276,7 @@
         ballAnimationFrame = requestAnimationFrame(animate);
     }
 
-    function showButtonPattern(target, duration) {
+    function showButtonPattern(target, duration, state = null) {
         resetViewport();
         patternEl.replaceChildren();
         patternEl.setAttribute('aria-label', BUTTON_COLORS.map((color, index) =>
@@ -278,13 +295,84 @@
         colors.forEach(color => {
             const ball = document.createElement('span');
             ball.className = `button-ball button-ball--${color.className}`;
+            ball.dataset.color = color.className;
             ball.setAttribute('aria-hidden', 'true');
             patternEl.appendChild(ball);
         });
         patternEl.style.display = 'block';
         timerEl.style.display = 'flex';
-        startTimer(duration);
+        liveBoard = Boolean(state);
+        if (state) {
+            applyLiveState(state, false);
+            clearInterval(timerInterval);
+            timerInterval = setInterval(syncLiveTimer, 100);
+        } else {
+            startTimer(duration);
+        }
         startBallMotion();
+    }
+
+    function syncLiveTimer() {
+        if (!Number.isFinite(liveDeadline)) return;
+        const remaining = Math.max(0, Math.ceil(liveDeadline - Date.now() / 1000));
+        if (remaining !== timeLeft) {
+            timeLeft = remaining;
+            updateTimerDisplay();
+        }
+    }
+
+    function applyLiveState(state, animate) {
+        if (!Array.isArray(state.totals) || !liveRound) return;
+        liveDeadline = state.deadline;
+        timeLeft = -1;
+        syncLiveTimer();
+        const copy = liveCopy[window.PYRAMID_GAME?.language] || liveCopy.es;
+        const excess = [];
+        const remaining = BUTTON_COLORS.map(({className}, index) => {
+            const held = state.totals[index];
+            const needed = liveRound.target[index];
+            if (held > needed) {
+                const count = held - needed;
+                const noun = copy.button[Number(count > 1)];
+                const color = (count > 1 ? copy.plurals?.[index] : null) ?? copy.colors[index];
+                excess.push({className, label: `${count} ${copy.plurals ? `${noun} ${color}` : `${color} ${noun}`}`});
+            }
+            const balls = patternEl.querySelectorAll(`[data-color="${className}"]`);
+            balls.forEach((ball, ballIndex) => {
+                const spent = ballIndex < held;
+                if (spent === ball.classList.contains('is-spent')) return;
+                ball.classList.toggle('is-pop', spent && animate);
+                ball.classList.toggle('is-spent', spent);
+            });
+            return `${copy.colors[index]}: ${Math.max(0, needed - held)}`;
+        });
+        patternEl.setAttribute('aria-label', remaining.join(', '));
+        const statusKey = JSON.stringify(excess);
+        if (liveStatusEl.dataset.state !== statusKey || !liveStatusEl.hasChildNodes()) {
+            liveStatusEl.dataset.state = statusKey;
+            liveStatusEl.replaceChildren();
+            if (excess.length) {
+                const instruction = document.createElement('strong');
+                instruction.textContent = copy.release;
+                const colors = document.createElement('span');
+                colors.className = 'p12-excess-colors';
+                excess.forEach(({className, label}) => {
+                    const entry = document.createElement('span');
+                    entry.className = `p12-excess-color button-ball--${className}`;
+                    entry.textContent = label;
+                    colors.appendChild(entry);
+                });
+                liveStatusEl.append(instruction, colors);
+            }
+        }
+        if (animate && Number.isFinite(state.time_penalty)) showTimePenalty(state.time_penalty);
+    }
+
+    function showTimePenalty(seconds) {
+        penaltyEl.textContent = `−${seconds} s`;
+        penaltyEl.hidden = false;
+        clearTimeout(penaltyTimeout);
+        penaltyTimeout = setTimeout(() => { penaltyEl.hidden = true; }, 1300);
     }
 
     function refreshBallMotion() {
@@ -318,7 +406,7 @@
         window.PyramidCountdownAudio?.tick('p12-round', timeLeft);
     }
 
-    function showWaitCountdown(onDone) {
+    function showWaitCountdown(onDone, startsAt = null) {
         clearInterval(countdownInterval);
         resetViewport();
         timerEl.style.display = 'none';
@@ -335,12 +423,14 @@
             'Cada bola representa un botó del mateix color que cal mantenir premut.'
         );
 
-        let count = 3;
+        const remaining = () => Math.max(0, Math.ceil(startsAt - Date.now() / 1000));
+        let count = startsAt === null ? 3 : remaining();
         countdownEl.textContent = count;
         window.PyramidCountdownAudio?.tick('p12-wait', count);
 
         countdownInterval = setInterval(() => {
-            count--;
+            const previous = count;
+            count = startsAt === null ? count - 1 : remaining();
             if (count <= 0) {
                 clearInterval(countdownInterval);
                 countdownInterval = null;
@@ -349,11 +439,11 @@
                 countdownEl.textContent = '';
                 window.PyramidCountdownAudio?.reset('p12-wait');
                 onDone();
-            } else {
+            } else if (count !== previous) {
                 countdownEl.textContent = count;
                 window.PyramidCountdownAudio?.tick('p12-wait', count);
             }
-        }, 1000);
+        }, startsAt === null ? 1000 : 100);
     }
 
     function showIdlePyramid() {
@@ -364,10 +454,10 @@
         countdownEl.textContent = '';
     }
 
-    function handleUpdate(d) {
+    function handleUpdate(d, snapshot = false) {
         if (window.PyramidLevelVictory?.active) return;
         if (!d || d.puzzle_id !== 12) return;
-        if (interRoundPauseActive && d.startRound) {
+        if (interRoundPauseActive && d.startRound && !Number.isFinite(d.starts_at)) {
             queuedStartRoundUpdate = d;
             return;
         }
@@ -375,17 +465,32 @@
         console.log("Received update:", d);
         updatePoints(d);
 
+        if (d.round_timed_out) {
+            if (wrongEl.style.display !== 'flex') {
+                showTimeoutFeedback();
+                if (!snapshot) playEffect('fase_nocompletada.wav');
+            }
+            if (!snapshot && Number.isFinite(d.time_penalty)) showTimePenalty(d.time_penalty);
+            return;
+        }
+
+        if (!d.startRound && !d.puzzle_solved && Number.isFinite(d.deadline) && !Array.isArray(d.target)) {
+            liveState = d;
+            if (liveBoard) applyLiveState(d, !snapshot);
+            return;
+        }
+
         if (d.streak_solved) {
             clearInterval(countdownInterval);
             playEffect('fase_completada.wav');
-            if (currentRound > 0 && totalRounds > 0 && currentRound < totalRounds) {
+            if (!liveRound && currentRound > 0 && totalRounds > 0 && currentRound < totalRounds) {
                 startInterRoundPause();
             }
             showSuccessFeedback();
             setStatus(
                 'success',
                 'Nivell completat',
-                'La configuració s’ha mantingut estable. El sistema valida la fase abans de saltar a la següent ronda.',
+                'La combinació coincideix exactament amb el patró.',
                 'Correcte'
             );
             setPhase(
@@ -394,12 +499,22 @@
             );
         }
 
-        if (d.startRound) {
+        if (!d.puzzle_solved && (d.startRound || (snapshot && Number.isFinite(d.deadline)))) {
             if (!Array.isArray(d.target) || d.target.length !== BUTTON_COLORS.length ||
                 !d.target.every(count => Number.isInteger(count) && count >= 0)) {
                 console.warn('Missing or invalid puzzle 12 button target:', d.target);
                 return;
             }
+            const authoritative = Number.isFinite(d.starts_at) && Number.isFinite(d.deadline);
+            if (authoritative && liveRound?.starts_at === d.starts_at) {
+                liveState = d;
+                if (liveBoard) applyLiveState(d, false);
+                return;
+            }
+            liveRound = authoritative ? d : null;
+            liveState = authoritative ? d : null;
+            clearInterval(timerInterval);
+            clearInterval(countdownInterval);
             // Save round info for later use in streak_solved event
             currentRound = d.round;
             totalRounds = d.total_rounds;
@@ -412,20 +527,24 @@
                 return;
             }
             const beginRound = () => {
-                showButtonPattern(d.target, d.duration);
+                showButtonPattern(d.target, d.duration, authoritative ? liveState : null);
                 updateRoundIndicator(d.round, d.total_rounds, 'active');
                 setStatus(
                     'active',
                     `Ronda ${d.round} en curs`,
-                    'La projecció està activa. Manteniu la combinació correcta fins que el temporitzador arribi a zero o la fase es validi.',
+                    'Completeu el patró abans que s’acabi el temps.',
                     'Activa'
                 );
                 setPhase(
                     `Sincronitzeu el nivell ${currentLevelId}`,
-                    'Premeu un botó per cada bola del mateix color i manteniu la combinació fins que es validi.'
+                    'Premeu un botó per cada bola del mateix color. No n’ha de faltar ni sobrar cap.'
                 );
             };
-            if (hasStartedRound) {
+            if (authoritative) {
+                hasStartedRound = true;
+                if (d.starts_at > Date.now() / 1000) showWaitCountdown(beginRound, d.starts_at);
+                else beginRound();
+            } else if (hasStartedRound) {
                 showWaitCountdown(beginRound);
             } else {
                 // The presentation already counts down before the game starts.
@@ -451,12 +570,30 @@
 
     function initSSE() {
         const es = new EventSource("/state_stream");
-        es.onopen = () => {
-            fetch("/start_puzzle/12", { method: "POST" })
-                .catch(err => console.warn("Failed to start puzzle 12:", err));
+        let updateVersion = 0;
+        let started = false;
+        es.onopen = async () => {
+            try {
+                if (!started) {
+                    const response = await fetch('/start_puzzle/12', { method: 'POST' });
+                    if (!response.ok) return;
+                    started = true;
+                }
+                const version = updateVersion;
+                const response = await fetch('/current_state', { cache: 'no-store' });
+                if (!response.ok) return;
+                const state = await response.json();
+                if (version === updateVersion || !liveRound) handleUpdate(state, true);
+            } catch (error) {
+                console.warn('Failed to synchronize puzzle 12:', error);
+            }
         };
         es.onmessage = (evt) => {
-            try {handleUpdate(JSON.parse(evt.data));} catch (e) { console.warn("Bad SSE data", e);}
+            try {
+                const state = JSON.parse(evt.data);
+                if (state.puzzle_id === 12) updateVersion += 1;
+                handleUpdate(state);
+            } catch (error) { console.warn('Bad SSE data', error); }
         };
     }
 

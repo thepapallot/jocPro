@@ -25,7 +25,7 @@
     let currentRound = 0;
     let countdownInterval = null;
     let roundObjectives = 30;
-    let roundLimits = 10;
+    let roundLimits = 14;
     let lastRoundResult = null;  // Track if we just showed a result
     let snapshotPending = false;
     let activeCountdownDeadlineMs = null;
@@ -388,7 +388,7 @@
         }
 
         function getDebugLimit(attempt) {
-            return 10 + 4 * (attempt - 1);
+            return 14 + 3 * (attempt - 1);
         }
 
         function debugState(attempt = 1) {

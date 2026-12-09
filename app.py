@@ -387,6 +387,26 @@ def timer_expired():
 
 
 ##### Entorn de desenvolupament per fer Tests#####
+@app.route('/test/puzzle12_overrides', methods=['POST'])
+def test_puzzle12_overrides():
+    data = request.get_json(silent=True)
+    counts = data.get('counts') if isinstance(data, dict) else None
+    with _active_game_lock:
+        error = active_session_error()
+        if error:
+            return error
+        puzzle = mqtt_client.puzzles.get(12)
+        if mqtt_client.current_puzzle_id != 12 or puzzle is None:
+            return jsonify({'error': 'Inicia la prueba antes de aplicar prioridades.'}), 409
+        try:
+            applied = puzzle.set_test_overrides(counts)
+        except ValueError:
+            return jsonify({'error': 'Introduce un número de 0 a 10 o deja el color en Terminales.'}), 400
+        if not applied:
+            return jsonify({'error': 'Espera a que haya un intento activo.'}), 409
+    return '', 204
+
+
 @app.route('/test', methods=['GET'])
 def test_lab():
     return render_template(

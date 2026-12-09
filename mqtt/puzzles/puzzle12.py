@@ -6,6 +6,8 @@ import time
 
 class Puzzle12(BasePuzzle):
     HELP_START_RESTART = 5
+    EXCESS_GRACE = 1.0
+    EXCESS_COST = 3
 
     def __init__(self, mqtt_client):
         super().__init__(puzzle_id=12, mqtt_client=mqtt_client)
@@ -21,15 +23,21 @@ class Puzzle12(BasePuzzle):
         self.counters = [
             { "id": 1, "duration": 30, "num_giff": 5 },
             { "id": 2, "duration": 45, "num_giff": 5 },
-            { "id": 3, "duration": 90, "num_giff": 5 }
+            { "id": 3, "duration": 45, "num_giff": 5 }
         ]
         # box_states[box_id] = list of 6 ints (0/1), box_id 1-based
         self.box_states = {}
+        self.test_overrides = [None] * 6
         self.current_target = None
         self.timeout_count = 0
         self.total_points = 0
-        self._solve_timer = None
         self._retry_timer = None
+        self._clock_timer = None
+        self._clock_token = None
+        self._excess_timer = None
+        self._excess_token = None
+        self._starts_at = None
+        self._deadline = None
         self._generation = 0
         self._stopped = False
 
@@ -67,8 +75,79 @@ class Puzzle12(BasePuzzle):
             "num_giff": self.current_giff,
             "target": self.current_target.copy() if self.current_target is not None else None,
             "duration": self.counters[self.current_streak - 1]["duration"],
+            **self._live_state(),
             **self._score_state(),
         }
+
+    def _totals(self):
+        return [override if override is not None else
+            sum(buttons[color] for buttons in self.box_states.values())
+            for color, override in enumerate(self.test_overrides)]
+
+    def _live_state(self):
+        return {"totals": self._totals(), "starts_at": self._starts_at,
+                "deadline": self._deadline,
+            "test_overrides": self.test_overrides.copy(),
+                "round_timed_out": self.processing_wrong_result}
+
+    def _clear_excess(self):
+        if self._excess_timer is not None:
+            self._excess_timer.cancel()
+        self._excess_timer = self._excess_token = None
+
+    def _clear_clock(self):
+        if self._clock_timer is not None:
+            self._clock_timer.cancel()
+        self._clock_timer = self._clock_token = None
+        self._starts_at = self._deadline = None
+        self._clear_excess()
+
+    def _schedule_clock(self, timestamp):
+        if self._clock_timer is not None:
+            self._clock_timer.cancel()
+        self._clock_token = object()
+        self._clock_timer = threading.Timer(max(0, timestamp - time.time()), self._clock_tick,
+                                            args=(self._clock_token,))
+        self._clock_timer.daemon = True
+        self._clock_timer.start()
+
+    def _begin_round(self, preparation=0):
+        self._starts_at = time.time() + preparation
+        self._deadline = self._starts_at + self.counters[self.current_streak - 1]["duration"]
+        self._schedule_clock(self._starts_at if preparation else self._deadline)
+        self._push({**self._round_state(), "startRound": True})
+
+    def _clock_tick(self, token):
+        with self.lock:
+            if token is not self._clock_token:
+                return
+            self._clock_timer = None
+            now = time.time()
+            if now >= self._deadline:
+                self._timeout_locked()
+            elif now < self._starts_at:
+                self._schedule_clock(self._starts_at)
+            else:
+                self._schedule_clock(self._deadline)
+                self._push(self._live_state())
+                self._evaluate_buttons(self._totals())
+
+    def _charge_excess(self, token):
+        with self.lock:
+            if token is not self._excess_token or self._excess_timer is None:
+                return
+            self._excess_timer = None
+            now = time.time()
+            if now < self._deadline:
+                self._deadline -= self.EXCESS_COST
+                if now >= self._deadline:
+                    self._timeout_locked(time_penalty=self.EXCESS_COST)
+                    return
+                self._push({**self._live_state(), "time_penalty": self.EXCESS_COST})
+            if now >= self._deadline:
+                self._timeout_locked()
+            else:
+                self._schedule_clock(self._deadline)
 
     def reset(self):
         print("Starting Puzzle 12")
@@ -82,7 +161,7 @@ class Puzzle12(BasePuzzle):
             self.box_states = {}
             self._set_active_round(0)
             self._prepare_target()
-            self._push({**self._round_state(), "startRound": True})
+            self._begin_round()
 
     def complete_by_gm(self):
         """Use the normal scoring rule without requiring held terminal buttons."""
@@ -92,16 +171,14 @@ class Puzzle12(BasePuzzle):
             self._complete_locked(forced_by_gm=True)
 
     def _complete_locked(self, forced_by_gm=False):
-        """Finish once under self.lock, invalidating pending confirmation/retry work."""
+        """Finish once under self.lock, invalidating pending retry work."""
         self._generation += 1
-        for timer in (self._solve_timer, self._retry_timer):
-            if timer is not None:
-                timer.cancel()
-        self._solve_timer = self._retry_timer = None
+        if self._retry_timer is not None:
+            self._retry_timer.cancel()
+        self._retry_timer = None
+        self._clear_clock()
         self.processing_wrong_result = False
         self.mqtt_client.send_message("FROM_FLASK", f"P{self.id}End")
-        if not forced_by_gm:
-            time.sleep(3)  # Preserve the normal pause before declaring success.
         self.solved = True
         self.total_points = calculate_points("puzzle12", self.timeout_count)
         payload = {"puzzle_solved": True, **self._score_state()}
@@ -127,52 +204,52 @@ class Puzzle12(BasePuzzle):
             if self._stopped or self.solved or self.processing_wrong_result or self.current_target is None:
                 return
 
+            if self._deadline is not None and time.time() >= self._deadline:
+                self._timeout_locked()
+                return
+            previous = self._totals()
             self.box_states[box_id] = buttons
+            totals = self._totals()
+            if self._starts_at is not None and time.time() < self._starts_at:
+                return
+            if totals != previous:
+                self._push(self._live_state())
+            self._evaluate_buttons(totals)
 
-            # Sum each button position across all boxes
-            totals = [0] * 6
-            for state in self.box_states.values():
-                for i, v in enumerate(state):
-                    totals[i] += v
+    def set_test_overrides(self, counts):
+        if (not isinstance(counts, list) or len(counts) != 6 or
+                any(count is not None and (type(count) is not int or not 0 <= count <= 10)
+                    for count in counts)):
+            raise ValueError("invalid_button_counts")
 
-            print(f"Received box {box_id} state: {buttons}, Totals so far: {totals}")
-
-            target = self.current_target
-
-            print(f"Totals: {totals}, Target: {target}")
-
-            if totals == target:
-                # Start 2-second confirmation timer if not already running
-                if self._solve_timer is None:
-                    self._solve_timer = threading.Timer(2.0, self._confirm_solved,
-                                                        args=(self._generation,))
-                    self._solve_timer.start()
-                    print("Correct! Starting 2s confirmation timer.")
-            else:
-                # Cancel confirmation timer if state no longer matches
-                if self._solve_timer is not None:
-                    self._solve_timer.cancel()
-                    self._solve_timer = None
-                    self._generation += 1
-
-    def _confirm_solved(self, generation):
         with self.lock:
-            if (generation != self._generation or self._stopped or self.solved
-                    or self.processing_wrong_result or self.current_target is None):
-                return
-            self._solve_timer = None
-            # Re-check before publishing success.
-            totals = [0] * 6
-            for state in self.box_states.values():
-                for i, v in enumerate(state):
-                    totals[i] += v
+            if (self._stopped or self.solved or self.processing_wrong_result
+                    or self._deadline is None):
+                return False
+            now = time.time()
+            if now >= self._deadline:
+                self._timeout_locked()
+                return False
+            self.test_overrides = counts.copy()
+            self._push(self._live_state())
+            if now >= self._starts_at:
+                self._evaluate_buttons(self._totals())
+            return True
 
-            target = self.current_target
+    def _evaluate_buttons(self, totals):
+        target = self.current_target
+        if self._deadline is not None and any(held > needed for held, needed in zip(totals, target)):
+            if self._excess_token is None:
+                self._excess_token = object()
+                self._excess_timer = threading.Timer(self.EXCESS_GRACE, self._charge_excess,
+                                                     args=(self._excess_token,))
+                self._excess_timer.daemon = True
+                self._excess_timer.start()
+        else:
+            self._clear_excess()
 
-            if totals != target:
-                print("State changed during confirmation, not solved.")
-                return
-
+        if totals == target:
+            self._clear_clock()
             print(f"Streak {self.current_streak} solved!")
             self._push({"puzzle_id": self.id, "streak_solved": True})
 
@@ -186,7 +263,7 @@ class Puzzle12(BasePuzzle):
                 if self.current_streak == 4:
                     self.mqtt_client.send_message("FROM_FLASK", f"P{self.id}Color{self.current_giff}")
                 self.box_states = {}
-                self._push({**self._round_state(), "startRound": True})
+                self._begin_round(preparation=5)
 
     def get_state(self):
         with self.lock:
@@ -203,22 +280,23 @@ class Puzzle12(BasePuzzle):
         return self.current_giff
     
     def timer_expired(self):
-        print("Final puzzle timer expired. Resetting current round.")
         with self.lock:
-            if self._stopped or self.solved or self.processing_wrong_result or self.current_target is None:
-                return
-            self.processing_wrong_result = True
-            self.timeout_count += 1
-            self._generation += 1
-            generation = self._generation
+            if self._deadline is not None and time.time() >= self._deadline:
+                self._timeout_locked()
 
-            # Cancel solve confirmation timer if running
-            if self._solve_timer is not None:
-                self._solve_timer.cancel()
-                self._solve_timer = None
-
-            self._retry_timer = threading.Timer(5.0, self._restart_round, args=(generation,))
-            self._retry_timer.start()
+    def _timeout_locked(self, time_penalty=None):
+        if self._stopped or self.solved or self.processing_wrong_result or self.current_target is None:
+            return
+        self.processing_wrong_result = True
+        self.timeout_count += 1
+        self._generation += 1
+        self._clear_clock()
+        update = {**self._live_state(), **self._score_state()}
+        if time_penalty is not None:
+            update["time_penalty"] = time_penalty
+        self._push(update)
+        self._retry_timer = threading.Timer(5.0, self._restart_round, args=(self._generation,))
+        self._retry_timer.start()
 
     def _restart_round(self, generation):
         with self.lock:
@@ -232,14 +310,14 @@ class Puzzle12(BasePuzzle):
                 self._prepare_target()
             self.processing_wrong_result = False
             self.box_states = {}
-            self._push({**self._round_state(), "startRound": True})
+            self._begin_round(preparation=3)
 
     def stop(self):
         with self.lock:
             self._stopped = True
+            self.test_overrides = [None] * 6
             self._generation += 1
-            for timer in (self._solve_timer, self._retry_timer):
-                if timer is not None:
-                    timer.cancel()
-            self._solve_timer = None
+            self._clear_clock()
+            if self._retry_timer is not None:
+                self._retry_timer.cancel()
             self._retry_timer = None
