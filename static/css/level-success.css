@@ -2,7 +2,7 @@
 body.level-success-visible .game-corner-hud {
     display: none;
 }
-.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p7-solved-banner, #p8-solved-banner, #p9-solved-banner, #p10-solved-banner, #p11-solved-banner, #p12-solved-banner) {
+.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p8-solved-banner, #p11-solved-banner, #p12-solved-banner) {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -28,11 +28,11 @@ body.level-success-visible .game-corner-hud {
     animation: level-success-enter .35s ease-out;
 }
 
-.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p7-solved-banner, #p8-solved-banner, #p9-solved-banner, #p10-solved-banner, #p11-solved-banner, #p12-solved-banner).hidden {
+.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p8-solved-banner, #p11-solved-banner, #p12-solved-banner).hidden {
     display: none !important;
 }
 
-.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p7-solved-banner, #p8-solved-banner, #p9-solved-banner, #p10-solved-banner, #p11-solved-banner, #p12-solved-banner) .level-success-title {
+.pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p8-solved-banner, #p11-solved-banner, #p12-solved-banner) .level-success-title {
     margin: 0;
     padding: 0;
     color: #0A1016;
@@ -53,7 +53,7 @@ body.pyramid-game:is(.p1-solved-flash, .p2-solved-flash, .p3-solved-flash, .p4-s
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p7-solved-banner, #p8-solved-banner, #p9-solved-banner, #p10-solved-banner, #p11-solved-banner, #p12-solved-banner) {
+    .pyramid-game :is(#p1-solved-banner, #p2-solved-banner, #p3-solved-banner, #p4-solved-banner, #p5-solved-banner, #p6-solved-banner, #p8-solved-banner, #p11-solved-banner, #p12-solved-banner) {
         animation: none;
     }
 }

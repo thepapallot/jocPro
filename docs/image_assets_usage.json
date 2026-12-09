@@ -509,7 +509,6 @@
         "static/js/presentation-flow.js",
         "static/js/test.js",
         "templates/puzzle1.html",
-        "templates/puzzle10.html",
         "templates/puzzle5.html"
       ]
     },
@@ -523,8 +522,7 @@
         "static/js/test.js",
         "templates/puzzle1.html",
         "templates/puzzle6.html",
-        "templates/puzzle8.html",
-        "templates/puzzle9.html"
+        "templates/puzzle8.html"
       ]
     },
     {

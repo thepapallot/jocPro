@@ -4,10 +4,7 @@ from .puzzles.puzzle3 import Puzzle3
 from .puzzles.puzzle4 import Puzzle4
 from .puzzles.puzzle5 import Puzzle5
 from .puzzles.puzzle6 import Puzzle6
-from .puzzles.puzzle7 import Puzzle7
 from .puzzles.puzzle8 import Puzzle8
-from .puzzles.puzzle9 import Puzzle9
-from .puzzles.puzzle10 import Puzzle10
 from .puzzles.puzzle11 import Puzzle11
 from .puzzles.puzzle12 import Puzzle12
 from config import PUZZLE_FINAL, PUZZLE_TUTORIAL
@@ -20,10 +17,7 @@ PUZZLE_CLASSES = {
     4: Puzzle4,
     5: Puzzle5,
     6: Puzzle6,
-    7: Puzzle7,
     8: Puzzle8,
-    9: Puzzle9,
-    10: Puzzle10,
     11: Puzzle11,
     12: Puzzle12
 }

@@ -52,10 +52,7 @@ LEGACY_ALIAS_TO_SCENE = {
     "musica": "scene_intro_musica",
     "cronometro": "scene_intro_cronometro",
     "energia": "scene_intro_energia",
-    "segments": "scene_intro_segments",
-    "segments dificil": "scene_intro_segments",
     "memory": "scene_intro_memory",
-    "token a lloc": "scene_intro_token_a_lloc",
     "apreta botons": "scene_intro_apreta_botons",
 }
 

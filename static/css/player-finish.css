@@ -94,10 +94,6 @@
 /* Briefings: titles carry the identity; labels and instructions carry the task. */
 .p-stage[data-kind="puzzle"]:is([data-step="objective"], [data-step="tools"], [data-step="interaction"], [data-step="attention"], [data-step="elements"])::before,
 .p-stage[data-kind="puzzle"]:is([data-step="objective"], [data-step="tools"], [data-step="interaction"], [data-step="attention"], [data-step="elements"])::after { display: none; }
-.p-stage .b-practice-layout .b-heading { margin-bottom: 28px; }
-.p-stage .b-practice-layout .b-heading h1 { font-size: 82px; line-height: 1.4; letter-spacing: -.015em; }
-.p-stage .b-practice-brand { opacity: .85; }
-.p-stage .b-practice-layout .b-map { column-gap: 48px; row-gap: 28px; }
 .p-stage .b-layer h2 {
     font: 700 22px/1.3 var(--player-body);
     letter-spacing: .08em;
@@ -118,45 +114,9 @@
 }
 .p-stage .b-reveal-track b { font: 400 24px/1.25 var(--player-body); font-variant-numeric: tabular-nums; }
 .p-stage .b-reveal-track .is-active { color: var(--player-ink); }
-.p-stage .b-practice-layout .b-monitor {
-    border: 1px solid var(--player-line);
-    border-left: 2px solid var(--act-colour);
-    border-radius: var(--player-radius);
-    background: var(--player-surface);
-    box-shadow: var(--player-edge), var(--player-depth);
-}
-.p-stage .b-practice-layout .b-monitor-art { align-items: stretch; padding: 32px; }
-.p-stage .b-practice-layout .b-practice-objective {
-    font: 700 40px/1.25 var(--player-body);
-    text-align: left;
-    text-wrap: pretty;
-}
 .p-stage .b-monitor-art:has(.b-score-rule) .b-practice-objective { font-size: 36px; }
 .p-stage .b-score-rule { border-top-color: var(--player-line); font-size: 30px; line-height: 1.3; text-align: left; }
 .p-stage .b-score-rule strong { font: 700 20px/1.3 var(--player-body); letter-spacing: .08em; color: var(--player-muted); }
-.p-stage .b-practice-layout .b-tools-art {
-    border-radius: var(--player-radius);
-    border-bottom: 1px solid var(--player-line);
-    background: linear-gradient(180deg, transparent 50%, #14232c55);
-}
-.p-stage .b-practice-layout .b-interaction-zone {
-    border: 0;
-    border-top: 1px solid var(--player-line);
-    border-radius: 0;
-    background: none;
-    padding: 24px 0 12px;
-}
-.p-stage .b-practice-layout .b-action > span {
-    display: block;
-    font: 700 32px/1.3 var(--player-body);
-    text-transform: none;
-    max-width: 410px;
-    text-wrap: balance;
-}
-.p-stage .b-practice-layout .b-action > span::first-letter { text-transform: uppercase; }
-.p-stage .b-practice-layout .b-action-four .b-action > span { font-size: 30px; max-width: 340px; }
-.p-stage .b-practice-layout .b-action-route > .b-arrow { font-size: 38px; }
-.p-stage .b-practice-layout .b-action-four > .b-arrow { font-size: 32px; }
 .p-stage .b-attention-card {
     border-radius: var(--player-radius);
     border-width: 1px;

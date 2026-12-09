@@ -42,7 +42,7 @@
 
 /* The approved corner HUD leaves 986px of game height on the 1080p canvas. */
 .pyramid-game.game-surface:not([data-puzzle="2"]):not([data-puzzle="8"]) #bottom-area{height:100%;padding:70px 24px 24px;display:block}
-.game-surface :is(#puzzle3-shell,#puzzle4-shell,#puzzle5-shell,#puzzle6-shell,#puzzle7-shell,#p9-shell,#puzzle10-shell,#p11-shell,#final-shell){height:100%;min-height:0;padding:0}
+.game-surface :is(#puzzle3-shell,#puzzle4-shell,#puzzle5-shell,#puzzle6-shell,#p11-shell,#final-shell){height:100%;min-height:0;padding:0}
 .game-corner-status{position:absolute;left:540px;right:300px;top:0;height:46px;display:flex;align-items:center;justify-content:center;gap:16px;color:#f3eee4}
 .game-corner-status :is(#streak-panel,#final-top-hud){display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px}
 .game-corner-status .hud-label{font:700 18px/1.2 ArchitectureText, Arial,sans-serif;color:#bbccd4;text-transform:uppercase;letter-spacing:.06em}
