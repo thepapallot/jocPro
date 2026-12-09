@@ -240,37 +240,6 @@
         "El mensaje P6,box simula un terminal que ha fallado y reinicia la ventana."
       ].join("\n")
     },
-    "7": {
-      label: "Puzzle 7",
-      route: "/puzzle/7",
-      startRoute: "/start_puzzle/7",
-      restartRoute: "/restart_puzzle/7",
-      help: "Formato MQTT: P7,boxIndex,code. code es la secuencia de colores del terminal.",
-      fields: [
-        { id: "box", label: "Terminal", type: "number", min: 0, max: 9, value: 0 },
-        { id: "code", label: "Codigo", type: "text", value: "0424", fullWidth: true }
-      ],
-      build(values) {
-        return `P7,${values.box},${values.code}`;
-      },
-      examples: [
-        { label: "Terminal 0 codigo 0424", payload: "P7,0,0424" },
-        { label: "Terminal 5 codigo 4310", payload: "P7,5,4310" }
-      ],
-      reference: [
-        "Codigos correctos por terminal:",
-        "0 -> 0424",
-        "1 -> 4143",
-        "2 -> 1234",
-        "3 -> 1134",
-        "4 -> 3333",
-        "5 -> 4310",
-        "6 -> 1143",
-        "7 -> 2220",
-        "8 -> 1111",
-        "9 -> 2234"
-      ].join("\n")
-    },
     "8": {
       label: "Puzzle 8",
       route: "/puzzle/8",
@@ -333,92 +302,6 @@
         "0->5, 1->10, 2->13, 3->14, 4->17, 5->18, 6->20, 7->22, 8->31, 9->35",
         "",
         "La combinacion correcta cambia aleatoriamente en cada ronda."
-      ].join("\n")
-    },
-    "9": {
-      label: "Puzzle 9",
-      route: "/puzzle/9",
-      startRoute: "/start_puzzle/9",
-      restartRoute: "/restart_puzzle/9",
-      help: "Formato MQTT: P9,box,token. Usa -1 para vaciar el terminal.",
-      fields: [
-        { id: "box", label: "Terminal", type: "number", min: 0, max: 9, value: 4 },
-        {
-          id: "token",
-          label: "Token",
-          type: "select",
-          value: "8",
-          options: [
-            { value: "-1", label: "-1 · vaciar" },
-            { value: "0", label: "0 · token 5" },
-            { value: "1", label: "1 · token 10" },
-            { value: "2", label: "2 · token 13" },
-            { value: "3", label: "3 · token 14" },
-            { value: "4", label: "4 · token 17" },
-            { value: "5", label: "5 · token 18" },
-            { value: "6", label: "6 · token 20" },
-            { value: "7", label: "7 · token 22" },
-            { value: "8", label: "8 · token 31" },
-            { value: "9", label: "9 · token 35" }
-          ]
-        }
-      ],
-      build(values) {
-        return `P9,${values.box},${values.token}`;
-      },
-      examples: [
-        { label: "Terminal 4 <- token 31", payload: "P9,4,8" },
-        { label: "Vaciar terminal 4", payload: "P9,4,-1" }
-      ],
-      reference: [
-        "Solucion por terminal -> token index:",
-        "0 -> 5",
-        "1 -> 6",
-        "2 -> 3",
-        "3 -> 7",
-        "4 -> 0",
-        "5 -> 8",
-        "6 -> 4",
-        "7 -> 2",
-        "8 -> 1",
-        "9 -> 9",
-        "",
-        "Token index -> token real:",
-        "0->5, 1->10, 2->13, 3->14, 4->17, 5->18, 6->20, 7->22, 8->31, 9->35"
-      ].join("\n")
-    },
-    "10": {
-      label: "Puzzle 10",
-      route: "/puzzle/10",
-      startRoute: "/start_puzzle/10",
-      restartRoute: "/restart_puzzle/10",
-      help: "Formato MQTT: P10,box,code. code es un codigo de 3 digitos (0..4) para cada caja.",
-      fields: [
-        { id: "box", label: "Caja", type: "number", min: 0, max: 9, value: 0 },
-        { id: "code", label: "Codigo", type: "text", value: "042", fullWidth: true }
-      ],
-      build(values) {
-        return `P10,${values.box},${values.code}`;
-      },
-      examples: [
-        { label: "Caja 0 / 042", payload: "P10,0,042" },
-        { label: "Caja 5 / 431", payload: "P10,5,431" }
-      ],
-      reference: [
-        "Codigos objetivo por caja:",
-        "0 -> 042",
-        "1 -> 414",
-        "2 -> 323",
-        "3 -> 104",
-        "4 -> 033",
-        "5 -> 431",
-        "6 -> 104",
-        "7 -> 222",
-        "8 -> 110",
-        "9 -> 423",
-        "",
-        "Cada mensaje correcto resuelve una caja: P10,box,code",
-        "Al completar las 10 cajas, el puzzle se marca como superado."
       ].join("\n")
     },
     "12": {
@@ -1286,15 +1169,12 @@
     puzzle3Correct: null,
     puzzle5Error: "-0.5",
     puzzle6Box: "4",
-    puzzle7Digits: ["0", "4", "2", "4"],
     puzzle8Token: "5",
     puzzle8Entries: [
       { symbol: "0", color: "1" },
       { symbol: "0", color: "1" },
       { symbol: "0", color: "1" }
     ],
-    puzzle9Token: "8",
-    puzzle10Box: "0",
     puzzle11: {
       active: false,
       currentStep: 0,
@@ -1322,42 +1202,6 @@
   const p4StreakOrders = {
     0: [5, 1, 8, 3],
     1: [6, 1, 0, 9, 8, 4, 2, 7]
-  };
-  const p7TargetsByBox = {
-    0: "0424",
-    1: "4143",
-    2: "1234",
-    3: "1134",
-    4: "3333",
-    5: "4310",
-    6: "1143",
-    7: "2220",
-    8: "1111",
-    9: "2234"
-  };
-  const p9SolutionPayloads = [
-    "P9,0,5",
-    "P9,1,6",
-    "P9,2,3",
-    "P9,3,7",
-    "P9,4,0",
-    "P9,5,8",
-    "P9,6,4",
-    "P9,7,2",
-    "P9,8,1",
-    "P9,9,9"
-  ];
-  const p10TargetsByBox = {
-    0: "042",
-    1: "414",
-    2: "323",
-    3: "104",
-    4: "033",
-    5: "431",
-    6: "104",
-    7: "222",
-    8: "110",
-    9: "423"
   };
 
   function initPuzzleSelect() {
@@ -1892,27 +1736,6 @@
       };
     }
 
-    if (id === "7") {
-      return {
-        element: [manualPayloadAction],
-        phase: [{
-          id: "p7-solve-selected",
-          label: "Resolver terminal actual",
-          detail: "Usa el código objetivo",
-          tone: "primary",
-          getPayloads: getPuzzle7SelectedPayloads
-        }],
-        all: [{
-          id: "p7-solve-all",
-          label: "Resolver todo",
-          detail: "Los 10 terminales",
-          tone: "danger",
-          confirm: true,
-          getPayloads: () => Object.entries(p7TargetsByBox).map(([box, code]) => `P7,${box},${code}`)
-        }]
-      };
-    }
-
     if (id === "8") {
       return {
         element: [{
@@ -1936,65 +1759,6 @@
           tone: "danger",
           confirm: true,
           run: resolvePuzzle8Phase
-        }]
-      };
-    }
-
-    if (id === "9") {
-      return {
-        element: [manualPayloadAction],
-        phase: [{
-          id: "p9-solve-all",
-          label: "Colocar solución completa",
-          detail: "Rellena los 10 terminales",
-          tone: "primary",
-          getPayloads: () => p9SolutionPayloads
-        }],
-        all: [{
-          id: "p9-solve-all-confirm",
-          label: "Resolver todo",
-          detail: "Los 10 tokens",
-          tone: "danger",
-          confirm: true,
-          getPayloads: () => p9SolutionPayloads
-        }]
-      };
-    }
-
-    if (id === "10") {
-      return {
-        element: [{
-          id: "p10-solve-box",
-          label: "Resolver caja seleccionada",
-          detail: `Caja ${simState.puzzle10Box || 0}`,
-          tone: "primary",
-          getPayloads: getPuzzle10SelectedPayloads
-        }],
-        phase: [{
-          id: "p10-solve-unsolved",
-          label: "Resolver cajas pendientes",
-          detail: "Solo las no resueltas aún",
-          tone: "primary",
-          run: async () => {
-            const data = await fetchCurrentStateForPuzzle(10);
-            const solvedBoxes = new Set(Array.isArray(data.solved_boxes) ? data.solved_boxes : []);
-            const boxTargets = data.box_targets || {};
-            const payloads = Object.entries(boxTargets)
-              .filter(([box]) => !solvedBoxes.has(Number(box)))
-              .map(([box, code]) => `P10,${box},${code}`);
-            if (payloads.length === 0) {
-              throw new Error("no_cajas_pendientes");
-            }
-            await sendPayloads(payloads);
-          }
-        }],
-        all: [{
-          id: "p10-solve-all-confirm",
-          label: "Resolver todo",
-          detail: "Los 10 códigos",
-          tone: "danger",
-          confirm: true,
-          getPayloads: () => Object.entries(p10TargetsByBox).map(([box, code]) => `P10,${box},${code}`)
         }]
       };
     }
@@ -2258,13 +2022,6 @@
       .map((index) => `P5,${index},0.0`);
   }
 
-  function getPuzzle7SelectedPayloads() {
-    const boxInput = document.getElementById("field-box");
-    const box = boxInput ? Number(boxInput.value || 0) : 0;
-    const code = p7TargetsByBox[box];
-    return code ? [`P7,${box},${code}`] : [];
-  }
-
   async function getPuzzle8Payloads(mode, completeAttempt = false, snapshot = null) {
     const data = snapshot || await fetchCurrentStateForPuzzle(8);
     if (data.phase !== "input") {
@@ -2320,12 +2077,6 @@
     return true;
   }
 
-  function getPuzzle10SelectedPayloads() {
-    const box = Number(simState.puzzle10Box || 0);
-    const code = p10TargetsByBox[box];
-    return code ? [`P10,${box},${code}`] : [];
-  }
-
   async function getPuzzle11Payloads(mode) {
     const data = await fetchCurrentStateForPuzzle(11);
     const step = Number(data.current_step || 0);
@@ -2364,34 +2115,8 @@
       renderPuzzle6Simulator();
       return;
     }
-    if (puzzleId === "7") {
-      renderPuzzle7Simulator();
-      return;
-    }
     if (puzzleId === "8") {
       renderPuzzle8Simulator();
-      return;
-    }
-    if (puzzleId === "9") {
-      renderPuzzle9Simulator();
-      return;
-    }
-    if (puzzleId === "10") {
-      try {
-        renderPuzzle10Simulator();
-      } catch (error) {
-        console.error("Puzzle 10 simulator render failed", error);
-        els.simContent.innerHTML = `
-          <div class="sim-note">Error cargando la simulacion del puzzle 10.</div>
-          <div class="sim-actions">
-            <button type="button" class="sim-button" data-sim-p10-retry>Reintentar</button>
-          </div>
-        `;
-        const retryButton = els.simContent.querySelector("[data-sim-p10-retry]");
-        if (retryButton) {
-          retryButton.addEventListener("click", () => renderForm());
-        }
-      }
       return;
     }
     if (puzzleId === "11") {
@@ -2929,62 +2654,6 @@
     }
   }
 
-  function renderPuzzle7Simulator() {
-    const digitButtons = [0, 1, 2, 3, 4].map((digit) => {
-      return `<button type="button" class="sim-token" data-sim-p7-digit="${digit}">${digit}</button>`;
-    }).join("");
-
-    const rows = Array.from({ length: 10 }, (_, index) => {
-      return `<button type="button" class="sim-box" data-sim-p7-box="${index}">Terminal ${index}</button>`;
-    }).join("");
-
-    const code = simState.puzzle7Digits.join("");
-
-    els.simContent.innerHTML = `
-      <div class="sim-note">Construye el codigo de 4 digitos y luego pulsa el terminal. Cada digito representa un color de la tira.</div>
-      <div class="sim-selected-readout">Codigo activo: <strong>${code}</strong></div>
-      <div class="sim-grid answer-grid">
-        <label><span class="field-label">D1</span><input data-sim-p7-slot="0" type="number" min="0" max="4" value="${simState.puzzle7Digits[0]}"></label>
-        <label><span class="field-label">D2</span><input data-sim-p7-slot="1" type="number" min="0" max="4" value="${simState.puzzle7Digits[1]}"></label>
-        <label><span class="field-label">D3</span><input data-sim-p7-slot="2" type="number" min="0" max="4" value="${simState.puzzle7Digits[2]}"></label>
-        <label><span class="field-label">D4</span><input data-sim-p7-slot="3" type="number" min="0" max="4" value="${simState.puzzle7Digits[3]}"></label>
-      </div>
-      <div class="sim-palette">${digitButtons}</div>
-      <div class="sim-grid box-grid">${rows}</div>
-      <div class="sim-actions">
-        <button type="button" class="sim-button" data-sim-p7-fill="0424">0424</button>
-        <button type="button" class="sim-button" data-sim-p7-fill="4310">4310</button>
-        <button type="button" class="sim-button" data-sim-p7-fill="1234">1234</button>
-      </div>
-    `;
-
-    els.simContent.querySelectorAll("[data-sim-p7-slot]").forEach((input) => {
-      input.addEventListener("change", () => {
-        const slot = Number(input.dataset.simP7Slot);
-        let value = String(input.value || "0");
-        if (!/^[0-4]$/.test(value)) value = "0";
-        simState.puzzle7Digits[slot] = value;
-        renderPuzzle7Simulator();
-      });
-    });
-
-    els.simContent.querySelectorAll("[data-sim-p7-fill]").forEach((button) => {
-      button.addEventListener("click", () => {
-        simState.puzzle7Digits = button.dataset.simP7Fill.split("");
-        renderPuzzle7Simulator();
-      });
-    });
-
-    els.simContent.querySelectorAll("[data-sim-p7-box]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const box = Number(button.dataset.simP7Box);
-        const payload = `P7,${box},${simState.puzzle7Digits.join("")}`;
-        await sendPayloads([payload]);
-        appendLog({ local: true, payload, simulated: "puzzle7" });
-      });
-    });
-  }
-
   function renderPuzzle3Simulator() {
     if (![1,5].includes(simState.puzzle3Answer)) simState.puzzle3Answer=1;
     const refreshPuzzle3Solution = async () => {
@@ -3077,127 +2746,6 @@
       });
     }
 
-  }
-
-  function renderPuzzle9Simulator() {
-    const tokens = [
-      { value: "-1", label: "Vaciar" },
-      { value: "0", label: "5" },
-      { value: "1", label: "10" },
-      { value: "2", label: "13" },
-      { value: "3", label: "14" },
-      { value: "4", label: "17" },
-      { value: "5", label: "18" },
-      { value: "6", label: "20" },
-      { value: "7", label: "22" },
-      { value: "8", label: "31" },
-      { value: "9", label: "35" }
-    ];
-
-    const tokenButtons = tokens.map((token) => {
-      const selected = simState.puzzle9Token === token.value ? " is-selected" : "";
-      return `<button type="button" class="sim-token${selected}" data-sim-p9-token="${token.value}">${token.label}</button>`;
-    }).join("");
-
-    const rows = [
-      [0],
-      [1, 2],
-      [3, 4, 5],
-      [6, 7, 8, 9]
-    ];
-
-    const solutionMap = [
-      { box: 0, token: "18" },
-      { box: 1, token: "20" },
-      { box: 2, token: "14" },
-      { box: 3, token: "22" },
-      { box: 4, token: "5" },
-      { box: 5, token: "31" },
-      { box: 6, token: "17" },
-      { box: 7, token: "13" },
-      { box: 8, token: "10" },
-      { box: 9, token: "35" }
-    ];
-
-    const board = rows.map((row) => {
-      const cells = row.map((box) => `<button type="button" class="sim-box" data-sim-p9-box="${box}">Terminal ${box}</button>`).join("");
-      return `<div class="sim-p9-row">${cells}</div>`;
-    }).join("");
-
-    const solutionList = solutionMap
-      .map((item) => `<div class="sim-solution-item"><span>Terminal ${item.box}</span><strong>${item.token}</strong></div>`)
-      .join("");
-
-    const currentLabel = tokens.find((token) => token.value === simState.puzzle9Token)?.label || simState.puzzle9Token;
-
-    els.simContent.innerHTML = `
-      <div class="sim-note">Selecciona un token y despues pulsa un terminal de la piramide para colocarlo.</div>
-      <div class="sim-selected-readout">Token activo: <strong>${currentLabel}</strong></div>
-      <div class="sim-palette">${tokenButtons}</div>
-      <div class="sim-p9-layout">
-        <div class="sim-p9-board">${board}</div>
-        <div class="sim-solution-card">
-          <div class="field-label">Solucion</div>
-          <div class="sim-solution-list">${solutionList}</div>
-        </div>
-      </div>
-    `;
-
-    els.simContent.querySelectorAll("[data-sim-p9-token]").forEach((button) => {
-      button.addEventListener("click", () => {
-        simState.puzzle9Token = button.dataset.simP9Token;
-        renderPuzzle9Simulator();
-      });
-    });
-
-    els.simContent.querySelectorAll("[data-sim-p9-box]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const box = Number(button.dataset.simP9Box);
-        const payload = `P9,${box},${simState.puzzle9Token}`;
-        await sendPayloads([payload]);
-        appendLog({ local: true, payload, simulated: "puzzle9" });
-      });
-    });
-  }
-
-  function syncPuzzle10FormAndEditor() {
-    const codeInput = document.getElementById("field-code");
-    const code = codeInput ? codeInput.value : "000";
-    setFormValue("box", simState.puzzle10Box);
-    setFormValue("code", code);
-    if (els.topicSelect.value === "TO_FLASK") {
-      els.messageEditor.value = buildPayload();
-    }
-  }
-
-  function renderPuzzle10Simulator() {
-    // Selection is controlled by simulator buttons, not form input
-    const targetCode = p10TargetsByBox[Number(simState.puzzle10Box)] || "---";
-
-    const boxButtons = Array.from({ length: 10 }, (_, index) => {
-      const selected = simState.puzzle10Box === String(index) ? " is-selected" : "";
-      return `<button type="button" class="sim-box${selected}" data-sim-p10-box="${index}">Caja ${index}</button>`;
-    }).join("");
-
-    els.simContent.innerHTML = `
-	      <div class="sim-note">Selecciona una caja y pulsa el botón para marcarla como resuelta.</div>
-      <div class="sim-selected-readout">Caja seleccionada: <strong>${simState.puzzle10Box}</strong> · Codigo objetivo: <strong>${targetCode}</strong></div>
-      <div class="field-label">Caja</div>
-      <div class="sim-grid box-grid">${boxButtons}</div>
-      <div class="sim-actions">
-      </div>
-    `;
-
-    els.simContent.querySelectorAll("[data-sim-p10-box]").forEach((button) => {
-      button.addEventListener("click", () => {
-        simState.puzzle10Box = button.dataset.simP10Box;
-        renderPuzzle10Simulator();
-      });
-    });
-
-    setFormValue("box", simState.puzzle10Box);
-    setFormValue("code", targetCode);
-    syncPuzzle10FormAndEditor();
   }
 
   function renderPuzzle11Simulator() {
@@ -3757,17 +3305,9 @@
         { label: "Start", payload: "P6Start" },
         { label: "End", payload: "P6End" }
       ],
-      "7": [
-        { label: "Start", payload: startPayload },
-        { label: "End", payload: "P7End" }
-      ],
       "8": [
         { label: "Start", payload: startPayload },
         { label: "End", payload: "P8End" }
-      ],
-      "9": [
-        { label: "Start", payload: startPayload },
-        { label: "End", payload: "P9End" }
       ],
       "-1": [
         { label: "Start", payload: "P6Start" },
@@ -4085,20 +3625,8 @@
 	    if (puzzleId === "6") {
 	      return { status: data.restart_pending ? "Reinicio pendiente" : (data.active ? "Final activo" : "Preparado"), progress: `${data.remaining ?? data.duration ?? "--"} s`, action: "Vigilar terminales o finalizar" };
 	    }
-	    if (puzzleId === "7") {
-	      const solved = Array.isArray(data.solved_boxes) ? data.solved_boxes.length : 0;
-	      return { status: "En juego", progress: `${solved}/10 terminales`, action: "Marcar terminales desde Ayudas" };
-	    }
 	    if (puzzleId === "8") {
       return { status: data.phase || "En juego", progress: `Fase ${data.round || 0}/${data.round_total || 3}`, action: "Resolver token o fase si se atascan" };
-	    }
-	    if (puzzleId === "9") {
-	      const boxes = data.boxes && typeof data.boxes === "object" ? Object.keys(data.boxes).length : 0;
-	      return { status: "En juego", progress: `${boxes}/10 posiciones`, action: "Revisar colocación de tokens" };
-	    }
-	    if (puzzleId === "10") {
-	      const solved = Array.isArray(data.solved_boxes) ? data.solved_boxes.length : 0;
-	      return { status: "En juego", progress: `${solved}/10 cajas`, action: "Marcar caja como resuelta" };
 	    }
 	    if (puzzleId === "11") {
 	      const step = Number(data.current_step || 0);
@@ -4820,24 +4348,6 @@
       `;
     }
 
-    if (puzzleId === "7") {
-      const solvedBoxes = Array.isArray(data.solved_boxes) ? data.solved_boxes : [];
-      return `
-        <div class="state-summary">
-          <div class="state-grid">
-            <section class="state-card">
-              <h3>Codigos</h3>
-              <div class="state-metrics">
-                ${stateMetric("Resueltos", `${solvedBoxes.length}/10`)}
-                ${stateMetric("Puzzle resuelto", data.puzzle_solved)}
-              </div>
-            </section>
-            ${stateList("Terminales resueltos", solvedBoxes.map((item) => `Terminal ${item}`))}
-          </div>
-        </div>
-      `;
-    }
-
     if (puzzleId === "8") {
       const symbols = Array.isArray(data.symbols) ? data.symbols : [];
       const colors = data.colors && typeof data.colors === "object"
@@ -4874,52 +4384,6 @@
             ${stateList("Correctas", solutionRows)}
             ${stateList("Entradas simbolo", inputSymbols)}
             ${stateList("Entradas color", inputColors)}
-          </div>
-        </div>
-      `;
-    }
-
-    if (puzzleId === "9") {
-      const boxes = data.boxes && typeof data.boxes === "object"
-        ? Object.entries(data.boxes).map(([terminal, token]) => `T${terminal}: ${token}`)
-        : [];
-      const status = data.status && typeof data.status === "object"
-        ? Object.entries(data.status).map(([key, value]) => `${key}: ${formatStateValue(value)}`)
-        : [];
-      return `
-        <div class="state-summary">
-          <div class="state-grid">
-            <section class="state-card">
-              <h3>Piramide</h3>
-              <div class="state-metrics">
-                ${stateMetric("Puzzle resuelto", data.puzzle_solved)}
-              </div>
-            </section>
-            ${stateList("Terminales", boxes)}
-            ${stateList("Estado interno", status)}
-          </div>
-        </div>
-      `;
-    }
-
-    if (puzzleId === "10") {
-      const solvedBoxes = Array.isArray(data.solved_boxes) ? data.solved_boxes : [];
-      const targets = data.box_targets && typeof data.box_targets === "object"
-        ? Object.entries(data.box_targets).map(([box, code]) => `Caja ${box}: ${code}`)
-        : [];
-      return `
-        <div class="state-summary">
-          <div class="state-grid">
-            <section class="state-card">
-              <h3>Codigos</h3>
-              <div class="state-metrics">
-                ${stateMetric("Resueltas", `${solvedBoxes.length}/10`)}
-                ${stateMetric("Puzzle resuelto", data.puzzle_solved)}
-                ${stateMetric("Tiempo ronda", data.round_seconds)}
-              </div>
-            </section>
-            ${stateList("Cajas resueltas", solvedBoxes.map((box) => `Caja ${box}`))}
-            ${stateList("Objetivos", targets)}
           </div>
         </div>
       `;

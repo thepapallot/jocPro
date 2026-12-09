@@ -340,7 +340,6 @@
       "reason": "Efecto funcional cargado por URL explícita o mediante playEffect(file).",
       "references": [
         "static/js/puzzle3.js",
-        "static/js/puzzle10.js",
         "static/js/puzzle1.js",
         "static/js/puzzle8.js"
       ],
@@ -371,7 +370,6 @@
       "references": [
         "static/js/puzzle5.js",
         "static/js/puzzle3.js",
-        "static/js/puzzle9.js",
         "static/js/puzzle8.js",
         "static/js/puzzle4.js"
       ],
@@ -398,9 +396,6 @@
       "reason": "Efecto funcional cargado por URL explícita o mediante playEffect(file).",
       "references": [
         "static/js/puzzle3.js",
-        "static/js/puzzle7.js",
-        "static/js/puzzle10.js",
-        "static/js/puzzle9.js",
         "static/js/puzzle1.js",
         "static/js/puzzle2.js",
         "static/js/puzzle11.js"
@@ -436,7 +431,6 @@
         "static/js/puzzle12.js",
         "static/js/puzzle5.js",
         "static/js/puzzle6.js",
-        "static/js/puzzle10.js",
         "static/js/puzzle1.js",
         "static/js/puzzle8.js",
         "static/js/puzzle4.js"
@@ -452,7 +446,6 @@
       "reason": "Efecto funcional cargado por URL explícita o mediante playEffect(file).",
       "references": [
         "static/js/puzzle3.js",
-        "static/js/puzzle9.js",
         "static/js/puzzle1.js",
         "static/js/puzzle2.js"
       ],
@@ -469,9 +462,6 @@
         "static/js/puzzle12.js",
         "static/js/puzzle5.js",
         "static/js/puzzle3.js",
-        "static/js/puzzle7.js",
-        "static/js/puzzle10.js",
-        "static/js/puzzle9.js",
         "static/js/puzzle1.js",
         "static/js/puzzle8.js",
         "static/js/puzzle2.js",

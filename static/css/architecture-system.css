@@ -30,7 +30,6 @@
 }
 .p-stage .j-blueprint:not(.a-memory-briefing) .b-heading h1 { font: 700 72px/1.4 var(--a-display); letter-spacing: .005em; }
 .p-stage .j-blueprint:not(.a-memory-briefing) .b-heading p { font: 500 25px/1.3 var(--a-text); }
-.p-stage .b-practice-brand { font-family: var(--a-display); }
 .p-stage .j-blueprint .b-reveal-track { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; gap: 28px; }
 .p-stage .b-reveal-track span { font: 500 17px/1.3 var(--a-data); min-width: 120px; padding-top: 8px; }
 .p-stage .b-reveal-track b { font: 500 19px/1.3 var(--a-data); }

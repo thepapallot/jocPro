@@ -2,8 +2,7 @@
 (() => {
   function init() {
     const stage = document.getElementById('game-stage');
-    const banners = Array.from({length: 12}, (_, index) =>
-      document.getElementById(`p${index + 1}-solved-banner`)).filter(Boolean);
+    const banners = Array.from(document.querySelectorAll('[id^="p"][id$="-solved-banner"]'));
     for (const banner of banners) {
       if (stage) stage.append(banner);
       const title = banner.firstElementChild;

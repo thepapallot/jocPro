@@ -113,8 +113,9 @@ Copia previa de recursos y archivos editados:
 
 Mantener los audios funcionales de Música, los efectos utilizados, la música
 ambiental, los símbolos de Laberinto y Memory y los GIF de Botones.
-Los puzzles 7, 9 y 10 requieren revisar su importación en el backend antes
-de retirar sus archivos.
+Los puzzles 7, 9 y 10 se retiraron del backend el 9 de diciembre de 2026.
+También se retiraron sus pantallas y simuladores del panel de Test.
+Se conservan los nombres del historial y los archivos multimedia.
 
 ## 5 octubre 2026 · Cuarta fase
 

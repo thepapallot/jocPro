@@ -16,21 +16,20 @@ test('Catalan covers every declared player UI key and preserves dynamic values',
     assert.deepEqual(vars(copy.ca[key]),vars(copy.es[key]),key);
   }
   for(const file of fs.readdirSync(path.join(root,'templates')).filter(name=>/^puzzle\d+\.html$/.test(name))){
-    const source=fs.readFileSync(path.join(root,'templates',file),'utf8');
-    for(const [,key] of source.matchAll(/data-i18n(?:-[a-z-]+)?="game\.(\w+)"/g))assert.ok(copy.ca[key],file+': '+key);
-  }
-  for(let id=1;id<=12;id++){
-    const source=fs.readFileSync(path.join(root,`static/js/puzzle${id}.js`),'utf8');
-    for(const [,key] of source.matchAll(/tr\('([^']+)'\s*,/g)){
+    const template=fs.readFileSync(path.join(root,'templates',file),'utf8');
+    for(const [,key] of template.matchAll(/data-i18n(?:-[a-z-]+)?="game\.(\w+)"/g))assert.ok(copy.ca[key],file+': '+key);
+    const scriptFile=path.parse(file).name+'.js';
+    const script=fs.readFileSync(path.join(root,'static/js',scriptFile),'utf8');
+    for(const [,key] of script.matchAll(/tr\('([^']+)'\s*,/g)){
       if(key==='colour')continue; // Colour keys are assembled from unchanged hardware codes.
-      assert.ok(copy.ca[key],`puzzle${id}: ${key}`);
+      assert.ok(copy.ca[key],`${scriptFile}: ${key}`);
     }
   }
   assert.equal(copy.ca.levelCompleted,'NIVELL SUPERAT');
   assert.match(copy.ca.memoryInputDetail,/qualsevol ordre/);
   assert.match(copy.ca.startOnTerminal,/s’encengui el vostre terminal/);
 });
-test('Catalan briefings use the approved layout, warnings and button duration',()=>{
+test('Catalan briefings use the approved layout, warnings and button rules',()=>{
   const context={window:{},location:{search:''},URL,URLSearchParams,document:{currentScript:{src:'http://localhost/static/js/presentation-flow.js'}}};
   vm.createContext(context);
   for(const file of ['puzzle-names.js','presentation-story.js','presentation-flow.js'])vm.runInContext(fs.readFileSync(path.join(root,'static/js',file),'utf8'),context);
@@ -44,6 +43,6 @@ test('Catalan briefings use the approved layout, warnings and button duration',(
       assert.equal(scene.copy.ca.notes[scene.localizedSteps.ca.indexOf('attention')].startsWith(scene.attentionCopy.ca.text),true,scene.id);
     }
   }
-  assert.match(games.find(scene=>scene.puzzleId===12).copy.ca.coordinateLead,/que no falti ni sobri cap botó/);
+  assert.match(games.find(scene=>scene.puzzleId===12).copy.ca.coordinateLead,/si no falta ni sobra cap botó, supereu la prova al moment/);
   assert.equal(context.window.PyramidPuzzleNames.name(8,'ca'),'Memòria Extrema');
 });

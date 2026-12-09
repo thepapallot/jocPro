@@ -14,6 +14,19 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-09 — Retirada de los puzzles 7, 9 y 10 del backend
+
+Tipo: `pendiente de revisar`. Retirada confirmada por la usuaria.
+
+- Se eliminan los tres módulos de `mqtt/puzzles/` y sus entradas e importaciones
+  en `mqtt/puzzle_factory.py`. Ya no se pueden activar cambiando el orden.
+- Se quitan sus alias de `config.py` y del mapa de escenas de `app.py`; las
+  rutas y redirecciones de los puzzles activos siguen disponibles.
+- No se cambia el recorrido actual, el protocolo MQTT ni las rutas de
+  compatibilidad. Se conservan las plantillas y los recursos visuales.
+- Para revisión de Pep: confirmar que ningún despliegue usa un orden local
+  que incluya estos tres identificadores.
+
 ## 2026-12-09 — Cierre audiovisual sin archivar la partida
 
 Tipo: `pendiente de revisar`. Separación de cierre y archivo autorizada por la usuaria.

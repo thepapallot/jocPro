@@ -1,7 +1,8 @@
 import json
 import re
 import unittest
-from config import PUZZLE_ORDER, PUZZLE_TUTORIAL, PUZZLE_FINAL
+from config import PUZZLE_ALIASES, PUZZLE_ORDER, PUZZLE_TUTORIAL, PUZZLE_FINAL
+from mqtt.puzzle_factory import PUZZLE_CLASSES
 from presentation_fixture import create_runtime
 
 class PresentationRoutesTests(unittest.TestCase):
@@ -24,6 +25,12 @@ class PresentationRoutesTests(unittest.TestCase):
             self.assertEqual(data['puzzleId'], pid)
             self.assertEqual(data['nextUrl'], f'/puzzle/{pid}')
         self.assertEqual(self.mqtt.starts, [])
+
+    def test_alias_catalog_matches_registered_puzzles(self):
+        self.assertEqual(set(PUZZLE_ALIASES), set(PUZZLE_CLASSES))
+        for retired in (7, 9, 10):
+            self.assertNotIn(retired, PUZZLE_ALIASES)
+            self.assertEqual(self.client.get(f'/presentacio/{retired}').status_code, 404)
 
     def test_each_completed_game_has_a_manual_transition_before_the_next_intro(self):
         sequence = [PUZZLE_TUTORIAL, *PUZZLE_ORDER, PUZZLE_FINAL]

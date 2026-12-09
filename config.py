@@ -30,10 +30,7 @@ PUZZLE_ALIASES = {
     4: "musica",
     5: "cronometro",
     6: "energia",
-    7: "segments dificil",
     8: "memory",
-    9: "token a lloc",
-    10: "segments",
     11: "simulacro",
     12: "apreta botons"
 }

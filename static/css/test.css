@@ -1177,28 +1177,6 @@ textarea[readonly] {
     box-shadow: 0 10px 20px rgba(122, 88, 180, 0.1);
 }
 
-.sim-p10-action {
-    color: #f2fbff;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.sim-p10-action.sim-p10-green {
-    border-color: rgba(27, 150, 107, 0.45);
-    background: linear-gradient(180deg, #2dcf9d, #1a9c72);
-}
-
-.sim-p10-action.sim-p10-red {
-    border-color: rgba(165, 40, 55, 0.46);
-    background: linear-gradient(180deg, #ea5d6f, #b43145);
-}
-
-.sim-p10-action.sim-p10-black {
-    border-color: rgba(42, 53, 64, 0.55);
-    background: linear-gradient(180deg, #454f59, #262d35);
-}
-
 .sim-box {
     min-height: 56px;
     padding: 0.72rem 0.64rem;
@@ -1810,28 +1788,6 @@ textarea[readonly] {
     }
 }
 
-
-.sim-p9-board {
-    display: grid;
-    gap: 8px;
-}
-
-.sim-p9-layout {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
-    align-items: start;
-}
-
-.sim-p9-row {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-}
-
-.sim-p9-row .sim-box {
-    min-width: 64px;
-}
 
 .sim-solution-card {
     padding: 12px;
