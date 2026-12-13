@@ -11,6 +11,33 @@ function setup(response,reduced=false){
 }
 const result=points=>({session:{session_id:7},puzzles:points.map(([puzzle_num,total_points])=>({session_id:7,puzzle_num,total_points}))});
 const ok=data=>({ok:true,json:async()=>data});
+test('competition screen distinguishes podium, ranking and unknown teams',async()=>{
+ const create=()=>({children:[],style:{},textContent:'',append(...children){this.children.push(...children);}});
+ async function render(data){
+  const heading=create(),status=create(),list=create(),classes=[];
+  const root={isConnected:true,classList:{toggle:(name,on)=>{if(on)classes.push(name);}},querySelector:s=>({h1:heading,'.competition-status':status,'.competition-list':list}[s])};
+  const context={window:{PyramidFinaleEffects:{create:()=>({render(){}})}},performance,matchMedia:()=>({matches:true}),document:{createElement:create},fetch:async()=>ok(data),Intl,console};
+  const query=root.querySelector;
+  root.querySelector=s=>s==='canvas'?{isConnected:true,closest:()=>null}:query(s);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js/presentation-competition.js'),'utf8'),context);
+  await context.window.PyramidCompetition.mount(root,1,'ca');
+  return {heading,status,list,classes};
+ }
+ const podium=await render({team_count:3,ranking:[{rank:1,team_name:'Equip <A>',points:20}]});
+ assert.equal(podium.heading.textContent,'PODI');
+ assert.equal(podium.status.textContent,'Provisional · 1/3');
+ assert.deepEqual(podium.classes,['competition-podium']);
+ assert.equal(podium.list.children.length,3);
+ assert.equal(podium.list.children[0].children[1].textContent,'Equip <A>');
+ assert.equal(podium.list.children[1].children[1].textContent,'?');
+ const ranking=await render({team_count:10,ranking:[]});
+ assert.equal(ranking.heading.textContent,'CLASSIFICACIÓ');
+ assert.equal(ranking.list.children.length,10);
+ assert.deepEqual(ranking.classes,[]);
+ const tied=await render({team_count:2,ranking:['A','B'].map(team_name=>({team_name,rank:1,points:42}))});
+ assert.equal(tied.status.textContent,'Resultat final');
+ assert.ok(tied.list.children.every(row=>row.className.includes('is-first')));
+});
 test('final tally reuses the authorized points coin, without replacing the number',()=>{
  const {api}=setup();
  assert.match(api.markup('ca'),/images\/shared\/gameplay\/points-medallion\.svg/);

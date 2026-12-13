@@ -109,12 +109,27 @@ pruebas y las reglas permanecen.
 
 El cierre recupera la introducción y presenta el resultado de cada una
 de las ocho pruebas con su imagen representativa. El total común se revela
-en una pantalla posterior por decisión del GM. La clasificación histórica de **equipos** se conserva como
-idea futura; la versión preparada para el viernes no la anuncia ni la muestra.
-No se evalúan personas ni se convierten puntos en porcentajes de habilidades.
-El resumen está integrado con los resultados registrados. La clasificación
-permanece pendiente y fuera de esta versión. Esta decisión
-sustituye el criterio anterior de no repasar las pruebas al terminar.
+en una pantalla posterior por decisión del GM. El resumen está integrado con
+los resultados registrados y sustituye el criterio anterior de no repasar las
+pruebas al terminar. No se evalúan personas ni se convierten puntos en
+porcentajes de habilidades.
+
+**Modo competición acordado e implementado:** es opcional, agrupa de 2 a 10
+equipos con una partida independiente por equipo y mantiene el cierre habitual
+de las partidas normales. Después del total y antes de la foto, el GM puede
+mostrar el podio de hasta tres equipos o la clasificación completa de cuatro a
+diez. Los resultados empatados comparten posición; los equipos sin resultado
+aparecen como «?». Se suman los puntos registrados, excluido el Simulacro. El
+nombre se elige durante la apertura de cada equipo y las partidas incompletas
+no se presentan como resultados completados. La puesta en sala y el hardware
+requieren validación.
+
+**Final de competición, implementado en frontend:** el podio usa alturas
+iguales en caso de empate, metal y aristas iluminadas. Los puestos se revelan
+en orden inverso, con los haces y partículas del desenlace al llegar al primer
+puesto. El ranking mantiene la misma identidad y la moneda P. Se distingue
+«Provisional» con el número de resultados del total de equipos de «Resultado
+final». Con movimiento reducido la composición aparece fija.
 
 **Revisión de la apertura aceptada tras los comentarios de Olalla, aplicada a
 las pantallas reales:** expresar pronto «Vuestra misión es poner en marcha
@@ -1201,7 +1216,8 @@ cuando el GM avanza a «Puntuación final». Esa pantalla dedica el espacio a la
 moneda y a la cifra común, sin repetir el desglose. La foto requiere otro avance
 manual. Un resultado ausente se distingue de cero; los registros repetidos de
 una misma prueba se suman, en coherencia con el total de sesión. El Simulacro
-queda excluido. No hay clasificación ni medición de habilidades.
+queda excluido. Esta decisión histórica no incluía clasificación ni medición
+de habilidades; el modo competición opcional figura en la decisión vigente.
 
 **Acordado e implementado el 28 octubre 2026:** después del montaje final y
 antes de la foto se presenta la puntuación del equipo. Una cifra grande sube
@@ -2295,7 +2311,8 @@ pendiente; las claves aún sin traducción conservan el texto actual. Contrato y
 
 Tres espacios: **Sesiones** para los datos del grupo; **Agenda e historial** para
 consultar y seleccionar sesiones; **Control de juego** para conducción. Resumen
-discreto de sesión activa, jugadores e idioma.
+discreto de sesión activa, jugadores e idioma. «Jugadores de este equipo»
+indica el tamaño del grupo que juega esa partida, no el total de la competición.
 
 Implementado en Agenda e historial: búsqueda y filtros, estados
 pendiente/preparada/en curso/finalizada, GM responsable y separación entre notas

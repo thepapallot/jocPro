@@ -35,6 +35,7 @@ class SessionTests(unittest.TestCase):
         wanted = {'session_form_fields','test_sessions_agenda','test_session_detail',
                   'test_session_update','test_session_save','test_session_delete',
                   'test_session_confirm','test_session_active','test_session_close',
+                  'test_competition','test_competition_next',
                   'test_session_start','test_session_team_name','active_session_error','start_puzzle_route',
                   'restart_puzzle_route','start_puzzle_final','play_video_intro','final','final_loop'}
         nodes = [n for n in ast.parse((ROOT/'app.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name in wanted]
@@ -53,6 +54,66 @@ class SessionTests(unittest.TestCase):
         response = self.client.post('/test/session/save',json=data)
         self.assertEqual(response.status_code,201,response.json)
         return response.json['session_id']
+
+    def test_competition_progress_ranking_and_retry(self):
+        first = self.create(competition_team_count=3)
+        other = self.create(competition_team_count=2)
+        competition_id = self.queries.get_session_stats(first)['competition_id']
+        url = f'/test/competition/{competition_id}'
+        self.assertEqual(self.client.get(url).json['ranking'], [])
+        self.assertNotEqual(self.queries.get_session_stats(other)['competition_id'], competition_id)
+        self.writer.start_session(first)
+        self.writer.update_team_name(first, 'Primer')
+        practice = self.writer.record_puzzle_start(first, 11, 1, 0)
+        self.writer.end_puzzle(practice, total_points=999)
+        for points in (8, 2):
+            puzzle = self.writer.record_puzzle_start(first, 1, 1, 1)
+            self.writer.end_puzzle(puzzle, total_points=points)
+        final = self.writer.record_puzzle_start(first, 6, 1, 2)
+        self.assertEqual(self.client.get(url).json['ranking'], [])
+        self.writer.end_puzzle(final, total_points=3)
+        self.assertEqual(self.client.get(url).json['ranking'][0]['points'], 13)
+        self.assertEqual(self.client.post(url+'/next').status_code, 409)
+        self.writer.end_session(first)
+        second = self.client.post(url+'/next').json['session_id']
+        self.assertNotEqual(first, second)
+        self.assertEqual(self.client.post(url+'/next').json['session_id'], second)
+        self.writer.start_session(second)
+        self.writer.update_team_name(second, 'Segon')
+        puzzle = self.writer.record_puzzle_start(second, 6, 1, 2)
+        self.writer.end_puzzle(puzzle, total_points=13)
+        ranking = self.client.get(url).json['ranking']
+        self.assertEqual([(t['team_name'], t['rank']) for t in ranking], [('Primer', 1), ('Segon', 1)])
+        self.assertEqual(self.client.delete(f'/test/session/{first}').status_code, 409)
+
+    def test_competition_team_count_validation(self):
+        fields = dict(name='Grupo', company='Empresa', expected_day='2026-10-07',
+                      players_num=10, language='ca')
+        for invalid in (1, 11, '3', True):
+            self.assertEqual(self.client.post('/test/session/save', json={**fields, 'competition_team_count': invalid}).status_code, 400)
+
+    def test_version_six_migration_preserves_session_and_points(self):
+        sid = self.create()
+        puzzle = self.writer.record_puzzle_start(sid, 1, 1, 1)
+        self.writer.end_puzzle(puzzle, total_points=17)
+        self.writer.shutdown()
+        self.queries.close()
+        db = sqlite3.connect(self.path / 'telemetry.sqlite3')
+        db.execute('DROP TABLE competition_sessions')
+        db.execute('DROP TABLE competitions')
+        db.execute('UPDATE schema_info SET version = 6')
+        db.commit()
+        db.close()
+        init_schema(self.path)
+        init_schema(self.path)
+        db = sqlite3.connect(self.path / 'telemetry.sqlite3')
+        try:
+            self.assertEqual(db.execute('SELECT version FROM schema_info').fetchone()[0], 7)
+            self.assertEqual(db.execute('SELECT session_id, name FROM sessions').fetchall(), [(sid, 'Grupo')])
+            self.assertEqual(db.execute('SELECT total_points FROM puzzles').fetchall(), [(17,)])
+            self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(), [])
+        finally:
+            db.close()
 
     def test_test_session_survives_reload_and_stays_out_of_real_reports(self):
         real = self.create()

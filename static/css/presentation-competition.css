@@ -1,0 +1,164 @@
+.competition {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #f3eee4;
+  background: var(--industrial-grain),
+    radial-gradient(ellipse at 50% 84%, #54326155, transparent 56%),
+    radial-gradient(ellipse at 50% 32%, #20485c, transparent 56%), #090f15;
+}
+.competition canvas { position: absolute; top: 70px; left: 0; pointer-events: none; }
+.competition-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin: 85px auto 0;
+  height: 210px;
+}
+.competition-heading::before, .competition-heading::after {
+  content: "";
+  width: 300px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #79ccfb);
+  box-shadow: 0 6px 16px #79ccfb44;
+}
+.competition-heading::after { background: linear-gradient(90deg, #bc9cef, transparent); }
+.competition-heading img { width: 184px; filter: drop-shadow(0 0 22px #79ccfb55); }
+.competition-status {
+  margin: 0;
+  font: 500 30px/1.25 ArchitectureData, monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #bceaff;
+  max-width: 980px;
+}
+.competition h1 {
+  margin: 0;
+  font: 700 116px/.96 ArchitectureDisplay, sans-serif;
+  letter-spacing: .025em;
+  text-shadow: 0 5px 0 #10171d, 0 0 32px #79ccfb44;
+}
+.competition-list {
+  position: absolute;
+  inset: 312px 110px 110px;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-content: center;
+  gap: 18px 32px;
+}
+.competition-single { grid-template-columns: 1320px; justify-content: center; }
+.competition-entry {
+  --light: #bc9cef;
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 20px;
+  height: 116px;
+  padding: 0 28px 0 0;
+  background: var(--player-surface);
+  box-shadow: var(--industrial-depth);
+  border-left: 5px solid var(--light);
+  animation: competition-rise .78s cubic-bezier(.16,.85,.25,1) backwards;
+}
+.competition-entry.is-first { --light: #ffda86; }
+.competition-entry.is-second { --light: #91dbff; }
+.competition-entry.is-unknown { --light: #8798ac; color: #abbaca; }
+.competition-entry strong {
+  font: 700 72px/1 ArchitectureDisplay, sans-serif;
+  color: var(--light);
+  text-align: center;
+  background: linear-gradient(90deg, color-mix(in srgb,var(--light) 20%,transparent),transparent);
+  text-shadow: 0 0 28px color-mix(in srgb,var(--light) 50%,transparent);
+}
+.competition-entry span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 750 40px/1.12 ArchitectureText, sans-serif;
+}
+.competition-entry .long-name { font-size: 31px; }
+.competition-entry b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  font: 700 43px/1 ArchitectureDisplay, sans-serif;
+  color: #8af2dd;
+}
+.competition-entry b:not(:empty)::before {
+  content: "";
+  width: 1.2em;
+  height: 1.2em;
+  background: url('../images/shared/gameplay/points-medallion.svg') center/contain no-repeat;
+}
+.competition-podium .competition-list {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 12px;
+  border-bottom: 8px ridge #b58162;
+  box-shadow: 0 28px 35px -25px #79ccfb77;
+}
+.competition-podium .competition-entry {
+  --height: 196px;
+  flex: 0 1 550px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  height: auto;
+  padding: 0;
+  border: 0;
+  text-align: center;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+.competition-podium .is-first { --height: 366px; }
+.competition-podium .is-second { --height: 266px; }
+.competition-podium .is-unknown { --height: 160px; }
+.competition-podium .competition-entry::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -130px 0 var(--height);
+  background: linear-gradient(transparent, var(--light));
+  opacity: .23;
+  clip-path: polygon(18% 0,82% 0,100% 100%,0 100%);
+}
+.competition-podium strong {
+  order: 3;
+  width: 100%;
+  height: var(--height);
+  display: grid;
+  place-items: center;
+  border-top: 8px solid var(--light);
+  background: var(--industrial-grain),linear-gradient(105deg,#ffffff15,transparent 38%),
+    linear-gradient(#354452,#10171d 80%);
+  box-shadow: 0 -8px 35px -6px var(--light), inset 0 4px 0 #fff5, inset 0 -12px 26px #0009;
+  font-size: 150px;
+}
+.competition-podium strong::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 0;
+  height: var(--height);
+  border-image: var(--industrial-rim) 32 / 32px stretch;
+}
+.competition-podium .is-first strong { font-size: 248px; }
+.competition-podium span { font-size: 55px; width: 100%; text-wrap: balance; }
+.competition-podium .long-name { font-size: 40px; }
+.competition-podium b { font-size: 64px; margin-bottom: 18px; }
+.competition-podium .is-unknown span { font: 700 128px/1 ArchitectureDisplay,sans-serif; }
+@keyframes competition-rise {
+  from { opacity: 0; transform: translateY(100px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .competition-entry { animation: none; }
+}

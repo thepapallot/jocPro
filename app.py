@@ -133,10 +133,12 @@ def presentation_page_data(scene_id, next_url="", puzzle_id=None, initial_step=0
         routes[f"puzzle-{pid}"] = url_for('puzzle_presentation', puzzle_id=pid)
         if index + 1 < len(sequence):
             routes[f"success-{pid}"] = url_for('play_video_puzzles', puzzle_id=sequence[index + 1])
+    effective_session_id = session_id if session_id is not None else request.args.get("session_id", type=int)
+    session = _telemetry_queries.get_session_stats(effective_session_id) if scene_id == 'closing' and effective_session_id and _telemetry_queries else None
     return {"routes": routes, "sceneId": scene_id, "nextUrl": next_url, "puzzleId": puzzle_id,
             "initialStep": initial_step, "language": language, "order": PUZZLE_ORDER,
             "tutorialId": PUZZLE_TUTORIAL, "finalId": PUZZLE_FINAL, "mode": "live",
-            "sessionId": session_id if session_id is not None else request.args.get("session_id", type=int)}
+            "sessionId": effective_session_id, "competitionId": session.get("competition_id") if session else None}
 
 
 def render_presentation(scene_id, next_url="", puzzle_id=None, initial_step=0, session_id=None):
@@ -713,6 +715,9 @@ def test_session_delete(session_id):
     global _active_game_session_id
     if _telemetry_writer is None:
         return jsonify({'error': 'telemetry_unavailable'}), 503
+    session = _telemetry_queries.get_session_stats(session_id) if _telemetry_queries else None
+    if session and session.get('competition_id'):
+        return jsonify({'error': 'No se puede eliminar una partida vinculada a una competición.'}), 409
     with _active_game_lock:
         if _active_game_session_id == session_id:
             return jsonify({'error': 'No se puede eliminar la sesión activa.'}), 409
@@ -872,13 +877,42 @@ def test_session_save():
     if _telemetry_writer is None:
         return jsonify({'error': 'telemetry_unavailable'}), 503
     try:
-        fields = session_form_fields(request.get_json(silent=True) or {})
-        session_id = _telemetry_writer.record_session_start(started_at=None, ended_at=None, **fields)
+        data = request.get_json(silent=True) or {}
+        fields = session_form_fields(data)
+        session_id = _telemetry_writer.record_session_start(started_at=None, ended_at=None,
+                                                             competition_team_count=data.get('competition_team_count'), **fields)
     except ValueError as exc:
         return jsonify({'error': str(exc)}), 400
     except Exception:
         return jsonify({'error': 'No se ha podido guardar la sesión.'}), 500
     return jsonify({'session_id': session_id}), 201
+
+
+@app.route('/test/competition/<int:competition_id>', methods=['GET'])
+def test_competition(competition_id):
+    if _telemetry_queries is None:
+        return jsonify({'error': 'telemetry_unavailable'}), 503
+    competition = _telemetry_queries.get_competition(competition_id)
+    if not competition:
+        return jsonify({'error': 'Competición no encontrada.'}), 404
+    return jsonify(competition)
+
+
+@app.route('/test/competition/<int:competition_id>/next', methods=['POST'])
+def test_competition_next(competition_id):
+    if _telemetry_writer is None or _telemetry_queries is None:
+        return jsonify({'error': 'telemetry_unavailable'}), 503
+    with _active_game_lock:
+        if _active_game_session_id is not None:
+            return jsonify({'error': 'Archiva la partida activa antes de crear otro equipo.'}), 409
+        try:
+            session_id = _telemetry_writer.create_next_competition_session(competition_id)
+        except ValueError as exc:
+            return jsonify({'error': str(exc)}), 409
+        except Exception as exc:
+            app.logger.exception("Failed to create next competition session")
+            return jsonify({'error': 'No se ha podido crear el siguiente equipo.', 'detail': str(exc)}), 500
+    return jsonify({'session_id': session_id}), 200
 
 
 @app.route('/test/sessions/pending', methods=['GET'])

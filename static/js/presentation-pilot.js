@@ -20,6 +20,17 @@
   const $ = id => document.getElementById(id);
   const stage = $('p-stage'), viewport = $('p-viewport');
   const params = new URLSearchParams(location.search);
+  if(config.kind==='closing'&&page?.competitionId){
+    const index=config.steps.indexOf('thanks');
+    config.steps.splice(index,0,'competition');
+    for(const lang of ['ca','es','eng']){
+      const t=config.copy[lang];
+      t.stepLabels.splice(index,0,{ca:'Classificació',es:'Clasificación',eng:'Leaderboard'}[lang]);
+      t.notes.splice(index,0,{ca:'Resultats dels equips que han completat el joc.',es:'Resultados de los equipos que han completado el juego.',eng:'Results from teams that have completed the game.'}[lang]);
+      t.footers.splice(index,0,t.slogan);
+      t.notes[index-1]={ca:'Recompte dels punts registrats. Avança per mostrar la classificació.',es:'Recuento de los puntos registrados. Avanza para mostrar la clasificación.',eng:'Counts the recorded points. Continue to the leaderboard.'}[lang];
+    }
+  }
   const normalizeLanguage = value => window.PyramidLanguage?.normalize(value,'ca') || (value === 'en' ? 'eng' : Object.hasOwn(config.copy, value) ? value : 'ca');
   let language = normalizeLanguage(page?.language||params.get('lang'));
   function selectLanguageSteps(){
@@ -319,6 +330,7 @@
     if(config.steps[step]==='score'&&config.kind==='puzzle')PyramidMemoryScore.mount(section.querySelector('.mscore'));
     if(summaryScreen())PyramidScore.mountSummary(section.querySelector('.e-recap'),sessionId,page?.tutorialId||11,[...(config.journey?.pre||[]),...(config.journey?.trivialId?[config.journey.trivialId]:[]),...(config.journey?.post||[]),config.journey?.finalId||6],language,updateControls);
     if(scoreScreen())PyramidScore.mount(section.querySelector('.f-score'),sessionId,page?.tutorialId||11,language,updateControls,config.puzzleOrder);
+    if(config.kind==='closing'&&config.steps[step]==='competition')PyramidCompetition.mount(section.querySelector('.competition'),page.competitionId,language);
     if(photoScreen()){
       const snapshot=run?.snapshot();
       const name=snapshot?.sessionId===sessionId?snapshot?.teamName:'';

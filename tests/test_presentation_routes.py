@@ -1,6 +1,7 @@
 import json
 import re
 import unittest
+from types import SimpleNamespace
 from config import PUZZLE_ALIASES, PUZZLE_ORDER, PUZZLE_TUTORIAL, PUZZLE_FINAL
 from mqtt.puzzle_factory import PUZZLE_CLASSES
 from presentation_fixture import create_runtime
@@ -50,6 +51,15 @@ class PresentationRoutesTests(unittest.TestCase):
             self.assertEqual(data['tutorialId'], PUZZLE_TUTORIAL)
             self.assertEqual(data['finalId'], PUZZLE_FINAL)
         self.assertEqual(self.page('/final?lang=ca')['language'], 'ca')
+
+    def test_closing_uses_only_the_selected_sessions_competition(self):
+        context = self.app.view_functions['final'].__globals__
+        context['_telemetry_queries'] = SimpleNamespace(
+            get_session_stats=lambda session_id: {'competition_id': 9 if session_id == 37 else None}
+        )
+        self.assertEqual(self.page('/final?session_id=37')['competitionId'], 9)
+        self.assertIsNone(self.page('/final?session_id=38')['competitionId'])
+        self.assertEqual(self.mqtt.starts, [])
 
     def test_actual_puzzles_keep_their_templates_and_receive_shared_theme(self):
         for pid in [PUZZLE_TUTORIAL, *PUZZLE_ORDER, PUZZLE_FINAL]:
