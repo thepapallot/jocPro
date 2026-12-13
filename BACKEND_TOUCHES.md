@@ -14,6 +14,22 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## Competición opcional entre equipos
+
+Tipo: `pendiente de revisar`. Backend y migración autorizados por la usuaria.
+
+- La versión 7 de telemetría añade competiciones y vínculos a sesiones sin
+  modificar los registros existentes. Se admiten entre 2 y 10 equipos.
+- Cada equipo tiene una sesión independiente. El siguiente se crea tras
+  archivar el anterior; repetir la petición recupera la sesión pendiente.
+- La clasificación suma los puntos de los registros excluyendo el Simulacro;
+  admite empates y muestra el resultado del equipo actual al completar el
+  último reto, sin esperar al archivo. Las sesiones incompletas no puntúan.
+- No se modifican los contratos MQTT ni SSE. Las sesiones vinculadas no se
+  pueden eliminar individualmente, para no dejar huecos en la competición.
+- Para revisión de Pep: verificar la migración con copia de la base real, el
+  cierre del último reto con hardware y el archivo/reinicio entre equipos.
+
 ## 2026-12-09 — Retirada de los puzzles 7, 9 y 10 del backend
 
 Tipo: `pendiente de revisar`. Retirada confirmada por la usuaria.

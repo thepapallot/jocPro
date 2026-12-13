@@ -135,6 +135,7 @@ class TelemetryWriter:
         session_type: str = 'real',
         game_master: Optional[str] = None,
         observations: Optional[str] = None,
+        competition_team_count: Optional[int] = None,
     ) -> int:
         """
         Record session start and return session_id.
@@ -154,8 +155,10 @@ class TelemetryWriter:
         Returns:
             session_id (for subsequent event tracking)
         """
-        with self._flush_lock:
-            self.db.execute(
+        if competition_team_count is not None and (type(competition_team_count) is not int or not 2 <= competition_team_count <= 10):
+            raise ValueError("Indica entre 2 y 10 equipos.")
+        with self._flush_lock, self.db.get_connection() as conn:
+            cursor = conn.execute(
                 """
                 INSERT INTO sessions (
                     company,
@@ -184,12 +187,55 @@ class TelemetryWriter:
                     ended_at, session_type, game_master, observations,
                 ),
             )
-            self.db.commit()
-        
-        # Get the inserted session_id
-        cursor = self.db.execute("SELECT last_insert_rowid()")
-        session_id = cursor.fetchone()[0]
+            session_id = cursor.lastrowid
+            if competition_team_count is not None:
+                competition_id = conn.execute(
+                    "INSERT INTO competitions (team_count) VALUES (?)", (competition_team_count,)
+                ).lastrowid
+                conn.execute(
+                    "INSERT INTO competition_sessions VALUES (?, ?, 1)",
+                    (competition_id, session_id),
+                )
         return session_id
+
+    def create_next_competition_session(self, competition_id: int) -> int:
+        """Create or recover the next independent team session atomically."""
+        with self._flush_lock, self.db.get_connection() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            competition = conn.execute(
+                "SELECT team_count FROM competitions WHERE competition_id = ?", (competition_id,)
+            ).fetchone()
+            if not competition:
+                raise ValueError("Competición no encontrada.")
+            previous = conn.execute(
+                """SELECT s.*, cs.team_number,
+                          (SELECT COUNT(*) FROM puzzles p WHERE p.session_id = s.session_id) AS puzzle_count
+                   FROM competition_sessions cs
+                   JOIN sessions s ON s.session_id = cs.session_id
+                   WHERE cs.competition_id = ? ORDER BY cs.team_number DESC LIMIT 1""",
+                (competition_id,),
+            ).fetchone()
+            if not previous:
+                raise ValueError("La competición no tiene una partida inicial.")
+            if not previous["ended_at"]:
+                if not previous["started_at"] and not previous["puzzle_count"]:
+                    return previous["session_id"]
+                raise ValueError("Finaliza y archiva el equipo actual antes de crear el siguiente.")
+            number = previous["team_number"] + 1
+            if number > competition["team_count"]:
+                raise ValueError("Todos los equipos ya tienen una partida.")
+            cursor = conn.execute(
+                """INSERT INTO sessions
+                   (company, name, expected_day, expected_time, place, players_num,
+                    language, notes, session_type, game_master, started_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+                tuple(previous[key] for key in ("company", "name", "expected_day", "expected_time",
+                                                "place", "players_num", "language", "notes",
+                                                "session_type", "game_master")),
+            )
+            conn.execute("INSERT INTO competition_sessions VALUES (?, ?, ?)",
+                         (competition_id, cursor.lastrowid, number))
+            return cursor.lastrowid
     
     def record_puzzle_start(
         self,

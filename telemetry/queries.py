@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from config import PUZZLE_FINAL
+from config import PUZZLE_FINAL, PUZZLE_TUTORIAL
 
 from .database import DatabaseConnection
 
@@ -49,6 +49,8 @@ class TelemetryQueries:
                 notes, session_type, game_master, observations,
                 started_at,
                 ended_at,
+                (SELECT competition_id FROM competition_sessions cs WHERE cs.session_id = sessions.session_id) AS competition_id,
+                (SELECT team_number FROM competition_sessions cs WHERE cs.session_id = sessions.session_id) AS team_number,
                 (SELECT CASE WHEN p.puzzle_num = ? THEN p.ended_at END
                  FROM puzzles p WHERE p.session_id = sessions.session_id
                  ORDER BY p.puzzle_id DESC LIMIT 1) AS game_completed_at,
@@ -64,6 +66,30 @@ class TelemetryQueries:
             return None
         
         return dict(row)
+
+    def get_competition(self, competition_id: int) -> Optional[Dict[str, Any]]:
+        competition = self.db.execute(
+            "SELECT competition_id, team_count FROM competitions WHERE competition_id = ?",
+            (competition_id,),
+        ).fetchone()
+        if not competition:
+            return None
+        teams = self.db.execute(
+            """SELECT s.session_id, s.name, s.team_name, s.started_at, s.ended_at, cs.team_number,
+                      (SELECT CASE WHEN p.puzzle_num = ? THEN p.ended_at END
+                       FROM puzzles p WHERE p.session_id = s.session_id
+                       ORDER BY p.puzzle_id DESC LIMIT 1) AS game_completed_at,
+                      (SELECT SUM(p.total_points) FROM puzzles p
+                       WHERE p.session_id = s.session_id AND p.puzzle_num != ?) AS points
+               FROM competition_sessions cs JOIN sessions s ON s.session_id = cs.session_id
+               WHERE cs.competition_id = ? ORDER BY cs.team_number""",
+            (PUZZLE_FINAL, PUZZLE_TUTORIAL, competition_id),
+        ).fetchall()
+        completed = [dict(team) for team in teams if team["game_completed_at"] and team["points"] is not None]
+        completed.sort(key=lambda team: (-team["points"], team["team_number"]))
+        for index, team in enumerate(completed):
+            team["rank"] = index + 1 if not index or team["points"] != completed[index - 1]["points"] else completed[index - 1]["rank"]
+        return {**dict(competition), "teams": [dict(team) for team in teams], "ranking": completed}
     
     def get_puzzle_stats_by_number(
         self,
@@ -234,6 +260,9 @@ class TelemetryQueries:
         """Operator agenda and history, including clearly identified test sessions."""
         cursor = self.db.execute("""
             SELECT sessions.*,
+                   (SELECT competition_id FROM competition_sessions cs WHERE cs.session_id = sessions.session_id) AS competition_id,
+                   (SELECT team_number FROM competition_sessions cs WHERE cs.session_id = sessions.session_id) AS team_number,
+                   (SELECT c.team_count FROM competition_sessions cs JOIN competitions c ON c.competition_id = cs.competition_id WHERE cs.session_id = sessions.session_id) AS competition_team_count,
                    (SELECT COUNT(*) FROM puzzles p WHERE p.session_id = sessions.session_id) AS puzzle_count
             FROM sessions
             ORDER BY expected_day DESC, expected_time DESC, session_id DESC

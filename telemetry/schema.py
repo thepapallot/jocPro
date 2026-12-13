@@ -39,6 +39,17 @@ CREATE INDEX IF NOT EXISTS idx_sessions_company_day
 CREATE INDEX IF NOT EXISTS idx_sessions_started_at
     ON sessions(started_at);
 
+CREATE TABLE IF NOT EXISTS competitions (
+    competition_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    team_count INTEGER NOT NULL CHECK (team_count BETWEEN 2 AND 10)
+);
+CREATE TABLE IF NOT EXISTS competition_sessions (
+    competition_id INTEGER NOT NULL REFERENCES competitions(competition_id),
+    session_id INTEGER NOT NULL UNIQUE REFERENCES sessions(session_id),
+    team_number INTEGER NOT NULL CHECK (team_number BETWEEN 1 AND 10),
+    PRIMARY KEY (competition_id, team_number)
+);
+
 -- Puzzle runs inside a session
 CREATE TABLE IF NOT EXISTS puzzles (
     puzzle_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -147,7 +158,7 @@ def init_schema(db_path: Path) -> None:
         cursor = conn.cursor()
         _apply_pragmas(cursor)
         current_version = _get_existing_schema_version(cursor)
-        if current_version not in (0, 3, 4, 5, SCHEMA_VERSION):
+        if current_version not in (0, 3, 4, 5, 6, SCHEMA_VERSION):
             raise ValueError(
                 f"Unsupported telemetry schema version {current_version}; "
                 "database preserved. Back up and migrate it explicitly."

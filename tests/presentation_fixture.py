@@ -45,7 +45,8 @@ def create_runtime():
     namespace = dict(globals(), app=app, mqtt_client=mqtt, BASE_DIR=ROOT,
                      active_session_error=lambda: None,
                      SPECIAL_PUZZLE_IDS={PUZZLE_TUTORIAL, PUZZLE_FINAL},
-                     _active_game_lock=threading.Lock(), _active_game_session_id=None, _telemetry_writer=None)
+                     _active_game_lock=threading.Lock(), _active_game_session_id=None,
+                     _telemetry_writer=None, _telemetry_queries=None)
     functions = {'is_playable_puzzle_id', 'get_sequence_index', 'get_display_level',
                  'normalize_subtitle_lang', 'resolve_active_subtitle_lang', 'inject_player_defaults',
                  'presentation_page_data', 'render_presentation', 'welcome', 'play_video_intro',

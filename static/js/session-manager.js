@@ -17,6 +17,13 @@
   }
   function editorState(message){
     typeRange();
+    $('gm-competition-field').hidden=Boolean(selected);
+    $('gm-competition-help').hidden=Boolean(selected);
+    const latest=selected?.competition_id?Math.max(...records.filter(s=>s.competition_id===selected.competition_id).map(s=>s.team_number)):0;
+    const next=selected?.team_number+1;
+    $('gm-competition-next').hidden=!(selected?.competition_id&&selected?.ended_at&&selected.team_number===latest&&next<=selected.competition_team_count);
+    $('gm-competition-next').textContent=`Crear equipo ${next} de la competición`;
+    $('gm-competition-status').textContent=selected?.competition_id?` Competición #${selected.competition_id} · equipo ${selected.team_number} de ${selected.competition_team_count}.`:'';
     $('gm-session-editor-title').textContent=selected?`Partida #${selected.session_id} · ${selected.name||'Sin nombre'}`:'Nueva partida · sin ID todavía';
     $('gm-session-type').disabled=Boolean(selected?.started_at||selected?.puzzle_count);
     $('gm-confirm-session-btn').disabled=Boolean(selected?.ended_at);
@@ -80,6 +87,20 @@
       $('gm-new-test-session-btn').addEventListener('click',()=>callbacks.create('test'));
       $('gm-refresh-sessions').addEventListener('click',()=>callbacks.refresh());
       $('gm-edit-session-btn').addEventListener('click',()=>callbacks.edit());
+      $('gm-competition-next').addEventListener('click',async()=>{
+        if(!selected?.competition_id||callbacks.busy?.())return;
+        const button=$('gm-competition-next');button.disabled=true;
+        try{
+          const response=await fetch(`/test/competition/${selected.competition_id}/next`,{method:'POST'});
+          const result=await response.json();
+          if(!response.ok)throw Error(result.error||'No se ha podido crear el equipo.');
+          await callbacks.refresh();
+          const next=records.find(s=>s.session_id===result.session_id);
+          if(!next)throw Error('Actualiza la lista para encontrar el equipo creado.');
+          dirty=false;selected=next;callbacks.select(next);editorState();render();
+        }catch(error){this.error(error.message);}
+        finally{button.disabled=false;}
+      });
       for(const id of ['gm-session-search','gm-session-filter-type','gm-session-filter-date'])$(id).addEventListener('input',render);
       document.querySelectorAll('[data-session-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.sessionView;document.querySelectorAll('[data-session-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
       $('gm-session-form').addEventListener('submit',e=>{e.preventDefault();if(!selected?.ended_at)callbacks.start();});
@@ -102,6 +123,7 @@
       view='pending';$('gm-session-search').value='';$('gm-session-filter-date').value='';
       document.querySelectorAll('[data-session-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sessionView===view)));
       const form=$('gm-session-form');form.elements.sessionType.value=kind;form.elements.date.value=localDay();
+      $('gm-competition-count').value='';
       form.elements.players.value='10';$('gm-session-options').open=false;
       if(kind==='test'){form.elements.sessionName.value=`Prueba · ${localDay()}`;form.elements.company.value='Pruebas';form.elements.players.value='10';}
       editorState(kind==='test'?'Nueva prueba prellenada. Revisa los datos antes de crearla.':'Completa los datos de la partida nueva.');render();

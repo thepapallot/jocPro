@@ -21,7 +21,7 @@ PRAGMAS = {
 }
 
 # Schema version
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # Event types (enum-like constants)
 EVENT_TYPES = {

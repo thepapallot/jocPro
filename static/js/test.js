@@ -705,6 +705,8 @@
       if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.error || `HTTP ${response.status}`); }
     } else {
       // INSERT new row
+      const competitionCount = document.getElementById("gm-competition-count").value;
+      if (competitionCount) body.competition_team_count = Number(competitionCount);
       const response = await fetch("/test/session/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
