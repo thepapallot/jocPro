@@ -531,7 +531,7 @@
   }
 
 	  function switchTab(tabId) {
-	    const panelId = tabId === "sesiones" ? "sesiones" : "juego";
+	    const panelId = ["sesiones", "agenda"].includes(tabId) ? tabId : "juego";
 
 	    els.gmNavTabs.forEach((tab) => {
 	      const isActive = tab.dataset.gmSection === panelId;
@@ -843,7 +843,7 @@
         const message = session.ended_at
           ? `¿Reabrir la partida #${_loadedDbSessionId} · «${session.name || "Sin nombre"}»? Está finalizada con ${puzzles.length} registros de puzzles. Los nuevos resultados se añadirán a esta misma partida.`
           : `¿Retomar la partida #${_loadedDbSessionId} · «${session.name || "Sin nombre"}»? Ya tiene ${puzzles.length} registros de puzzles. Los nuevos resultados se añadirán a esta misma partida. No se creará una partida nueva.`;
-        if (!window.confirm(message)) return;
+        if (!window.confirm(message)) return false;
       }
     }
 
@@ -854,8 +854,8 @@
     // Saving an active session already refreshes it from the server. Returning
     // to its controls must not reactivate it or reset progress.
     if (activeSession?.dbSessionId === _loadedDbSessionId) {
-      goToSessionControl();
-      return;
+      if (!silent) goToSessionControl();
+      return true;
     }
 
     const response = await fetch("/test/session/confirm", {
@@ -899,9 +899,11 @@
       addSimpleEvent(resume ? `Partida #${session.session_id} retomada` : `Partida #${session.session_id} preparada`);
       setStatus(resume ? `Los resultados se añadirán a la partida #${session.session_id}.` : `Partida #${session.session_id} preparada. Pulsa «Iniciar partida» en el control.`);
     }
-    goToSessionControl();
-    // Sync against backend to keep state authoritative
-    syncConfirmedSession().catch(console.warn);
+    if (!silent) {
+      goToSessionControl();
+      syncConfirmedSession().catch(console.warn);
+    }
+    return true;
   }
 
   function goToSessionControl() {
@@ -934,36 +936,22 @@
     setStatus(`Partida #${id} iniciada. Ya puedes conducir el juego.`);
   }
 
-  async function closeActiveSessionForNewRun() {
-    const id = activeSession?.dbSessionId;
-    if (id == null) return;
-    // A merely prepared run (no gameplay) can be replaced silently; an in-progress
-    // run must be finalized first, exactly as the user expects from "Començar nova sessió".
-    try {
-      const detail = await (await fetch(`/test/session/${id}`, { cache: "no-store" })).json();
-      const recorded = Boolean(detail.session?.started_at || detail.puzzles?.length);
-      if (!recorded) return;
-      const response = await fetch(`/test/session/${id}/close`, { method: "POST" });
-      if (!response.ok) throw new Error("No se ha podido archivar la partida en curso.");
-      await syncConfirmedSession();
-    } catch (error) {
-      throw new Error(`Archiva la partida #${id} antes de empezar otra. ${error.message}`);
-    }
-  }
-
   async function startNewSession() {
-    // One click: create a fresh run from the current form, prepare it and start it.
-    await closeActiveSessionForNewRun();
-    _loadedDbSessionId = null;
-    selectedSessionId = null;
-    await confirmSession({ silent: true });
+    const confirmed = await confirmSession({ silent: true });
+    if (!confirmed) return;
+    if (activeSession?.startedAt) {
+      goToSessionControl();
+      return;
+    }
     await beginConfirmedSession({ silent: true });
-    addSimpleEvent("Nueva sesión iniciada");
   }
 
   async function reopenSelectedSession() {
     if (_loadedDbSessionId === null) throw new Error("Selecciona una partida finalizada para reabrirla.");
-    await confirmSession({ silent: true });
+    if (await confirmSession({ silent: true })) {
+      await syncConfirmedSession();
+      goToSessionControl();
+    }
   }
 
   function renderActiveSession() {
@@ -4586,7 +4574,6 @@
       }
     });
     if (els.saveSessionBtn) els.saveSessionBtn.addEventListener("click", () => runSessionAction(() => saveSession()));
-    document.getElementById("gm-start-new-session-btn")?.addEventListener("click", () => runSessionAction(startNewSession));
     document.getElementById("gm-reopen-session-btn")?.addEventListener("click", () => runSessionAction(reopenSelectedSession));
     document.getElementById("gm-begin-session-btn")?.addEventListener("click", () => runSessionAction(beginConfirmedSession));
     document.getElementById("gm-end-session-btn")?.addEventListener("click", finishGame);
@@ -4634,7 +4621,7 @@
   async function runSessionAction(action) {
     if (sessionActionBusy) return;
     sessionActionBusy = true;
-    const controls = [...document.querySelectorAll('#gm-session-form input, #gm-session-form select, #gm-session-form textarea, #gm-session-form button'), els.duplicateSessionBtn, els.newSessionBtn, document.getElementById('gm-new-test-session-btn'), document.getElementById('gm-start-new-session-btn'), document.getElementById('gm-reopen-session-btn'), document.getElementById('gm-begin-session-btn'), document.getElementById('gm-end-session-btn')].filter(Boolean);
+    const controls = [...document.querySelectorAll('#gm-session-form input, #gm-session-form select, #gm-session-form textarea, #gm-session-form button'), els.duplicateSessionBtn, els.newSessionBtn, document.getElementById('gm-new-test-session-btn'), document.getElementById('gm-begin-session-btn'), document.getElementById('gm-end-session-btn')].filter(Boolean);
     const disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
     try { await action(); }
@@ -4686,7 +4673,8 @@
     busy:()=>sessionActionBusy,
     selectedId:()=>_loadedDbSessionId,
     refresh:refreshDbSessionList,
-    prepare:()=>runSessionAction(confirmSession),
+    start:()=>runSessionAction(startNewSession),
+    edit:()=>switchTab("sesiones"),
     create(kind){
       if(sessionActionBusy)return;
       clearSessionForm();window.PyramidSessions.fresh(kind);

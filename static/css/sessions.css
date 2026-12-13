@@ -1,6 +1,9 @@
 /* Operator session workspace; follows the existing GM controls. */
-[data-gm-panel="sesiones"] [hidden], #gm-test-mode[hidden] { display:none!important; }
-[data-gm-panel="sesiones"] .gm-session-layout { grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr); align-items:start; }
+[data-gm-panel="sesiones"] [hidden], [data-gm-panel="agenda"] [hidden], #gm-test-mode[hidden] { display:none!important; }
+[data-gm-panel="sesiones"] .gm-session-layout { grid-template-columns:minmax(0,1fr); align-items:start; }
+.gm-agenda-layout { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr); gap:20px; align-items:start; }
+.session-editor-options summary { cursor:pointer; font-weight:700; }
+.session-editor-options .gm-actions-compact { margin-top:10px; }
 [data-gm-panel="sesiones"] .gm-session-form { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .session-form-heading { padding-bottom:8px; border-bottom:1px solid var(--gm-line,#cbd7df); }
 .session-form-heading>div { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
@@ -8,9 +11,8 @@
 .session-form-heading p { margin:6px 0 0; font-size:13px; color:#526574; }
 .session-badge { display:inline-block; padding:5px 9px; font:700 12px/1.2 Arial,sans-serif; border:1px solid #b9cbd5; border-radius:4px; background:#edf3f6; color:#25495e; }
 .session-test { background:#fff1d8; color:#77500c; border-color:#dcb478; }
-.session-form-actions { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; border-top:1px solid #cbd7df; padding-top:14px; }
-.session-form-actions #gm-confirm-session-btn { grid-column:1 / -1; }
-.session-form-actions #gm-start-new-session-btn, .session-form-actions #gm-reopen-session-btn { grid-column:1 / -1; min-height:50px; padding:12px 20px; font-size:16px; line-height:1.25; font-weight:700; letter-spacing:0; }
+.session-form-actions { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; border-top:1px solid #cbd7df; padding-top:14px; }
+.session-form-actions #gm-reopen-session-btn { grid-column:1 / -1; min-height:50px; padding:12px 20px; font-size:16px; line-height:1.25; font-weight:700; letter-spacing:0; }
 .session-form-actions #gm-confirm-session-btn, #test-header :is(#gm-begin-session-btn,#gm-start-btn) { min-height:50px; padding:12px 20px; font-size:16px; line-height:1.25; font-weight:700; letter-spacing:0; }
 .session-form-actions #gm-confirm-session-btn:hover:not(:disabled), #test-header #gm-begin-session-btn:hover:not(:disabled) { background:#bdddeb; border-color:#438dab; }
 .session-form-actions #gm-delete-session-btn { margin-left:auto; }
@@ -48,12 +50,13 @@
 .session-results h3 { font-size:21px; margin:0 0 12px; }
 .session-results .session-result-summary { display:flex; flex-wrap:wrap; gap:16px; padding:12px; background:#edf3f6; border-radius:4px; margin-bottom:12px; }
 .session-results table { width:100%; border-collapse:collapse; font-size:14px; }
+.session-results-table { overflow-x:auto; }
 .session-results :is(th,td) { padding:9px; text-align:left; border-bottom:1px solid #dbe4e9; }
 #gm-session-delete-dialog { max-width:520px; border:1px solid #9bb4c3; border-radius:6px; padding:24px; color:#25495e; }
 #gm-session-delete-dialog::backdrop { background:#0a1016a0; }
 [data-gm-panel="sesiones"] :is(input,select,button,textarea):focus-visible { outline:3px solid #209db9; outline-offset:2px; }
 @media(max-width:1100px) { [data-gm-panel="sesiones"] .gm-session-form { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:850px) { [data-gm-panel="sesiones"] .gm-session-layout { grid-template-columns:1fr; } #gm-session-list { max-height:none; } }
+@media(max-width:850px) { .gm-agenda-layout { grid-template-columns:1fr; } #gm-session-list { max-height:none; } }
 @media(max-width:540px) { [data-gm-panel="sesiones"] .gm-session-form, .session-options-fields { grid-template-columns:1fr; } .session-form-actions #gm-delete-session-btn { margin-left:0; } }
 [data-gm-panel="sesiones"] .gm-actions-compact { display:flex; flex-wrap:wrap; justify-content:flex-end; }
 [data-gm-panel="sesiones"] :is(#gm-new-session-btn,#gm-new-test-session-btn) { min-height:48px; padding:12px 18px; font-size:15px; font-weight:700; letter-spacing:0; }

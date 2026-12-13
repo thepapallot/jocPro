@@ -139,6 +139,48 @@ test('start explicitly addresses the active ID and cancellation has no side effe
     }
 });
 
+test('one-click start creates or resumes the selected run without archiving another', async () => {
+    const code = source.slice(source.indexOf('  async function startNewSession()'),
+        source.indexOf('  async function reopenSelectedSession()'));
+    for (const [confirmed, started, expected] of [
+        [false, false, ['confirm']],
+        [true, false, ['confirm', 'start']],
+        [true, true, ['confirm', 'control']],
+    ]) {
+        const calls = [];
+        const context = {
+            activeSession: {startedAt: started ? '2026-12-13' : null},
+            confirmSession: async () => {calls.push('confirm'); return confirmed;},
+            beginConfirmedSession: async () => calls.push('start'),
+            goToSessionControl: () => calls.push('control'),
+        };
+        await vm.runInNewContext(code + '\nstartNewSession();', context);
+        assert.deepEqual(calls, expected);
+    }
+});
+
+test('one-click start preserves a saved ID when activation fails', async () => {
+    const h = harness();
+    h.context.fetch = async (url, options = {}) => {
+        if (url === '/test/session/confirm') return {ok: false, json: async () => ({error: 'Ya hay una partida en curso'})};
+        throw Error(`Unexpected request: ${url}`);
+    };
+    await assert.rejects(h.context.startNewSession(), /partida en curso/);
+    assert.equal(h.context._loadedDbSessionId, 12);
+    assert.deepEqual(h.calls, ['save']);
+});
+
+test('one-click start saves, selects and starts the same session', async () => {
+    const h = harness();
+    await h.context.startNewSession();
+    assert.deepEqual(h.writes, [
+        {url: '/test/session/confirm', body: {session_id: 12, resume: false}},
+        {url: '/test/session/start', body: {session_id: 12}},
+    ]);
+    assert.equal(h.calls.filter(call => call === 'save').length, 1);
+    assert.equal(h.calls.filter(call => call === 'control').length, 1);
+});
+
 test('browser reload cannot silently restore the old active session as an editor draft', () => {
     const code = source.slice(source.indexOf('  function loadActiveSession('),
         source.indexOf('  async function beginConfirmedSession('));
