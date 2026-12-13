@@ -44,6 +44,7 @@
 
         <div id="test-tabs" class="gm-nav" role="tablist" aria-label="Secciones del Game Master">
             <button type="button" class="test-tab is-active" role="tab" aria-selected="true" data-gm-section="sesiones">Sesiones</button>
+            <button type="button" class="test-tab" role="tab" aria-selected="false" data-gm-section="agenda">Agenda e historial</button>
             <button type="button" class="test-tab" role="tab" aria-selected="false" data-gm-section="juego">Control de juego</button>
         </div>
 
@@ -55,11 +56,14 @@
                             <span class="section-tag">Preparar partida</span>
                             <h2>Sesiones</h2>
                         </div>
-                        <div class="action-row gm-actions-compact">
+                        <details class="session-editor-options">
+                            <summary>Más opciones</summary>
+                            <div class="action-row gm-actions-compact">
                             <button type="button" id="gm-new-session-btn">Nueva partida real</button>
                             <button type="button" id="gm-new-test-session-btn">Nueva partida de prueba</button>
                             <button type="button" id="gm-duplicate-session-btn">Copiar datos a una partida nueva</button>
-                        </div>
+                            </div>
+                        </details>
                     </div>
 
                     <div class="gm-session-layout">
@@ -85,26 +89,35 @@
                             </details>
                             <p id="gm-session-form-error" class="full-width session-error" role="alert" hidden></p>
                             <div class="action-row full-width session-form-actions">
-                                <button type="button" id="gm-start-new-session-btn" class="primary-action">Comenzar nueva sesión</button>
-                                <button type="submit" id="gm-confirm-session-btn" class="primary-action">Crear y preparar esta partida →</button>
-                                <button type="button" id="gm-reopen-session-btn" disabled>Reabrir la partida finalizada</button>
-                                <button type="button" id="gm-save-session-btn">Guardar para más tarde</button>
-                                <button type="button" id="gm-close-session-btn" class="danger-action" disabled aria-describedby="gm-close-session-help">Finalizar y archivar partida</button>
-                                <button type="button" id="gm-delete-session-btn">Eliminar sesión</button>
+                                <button type="button" id="gm-save-session-btn">Crear para más adelante</button>
+                                <button type="submit" id="gm-confirm-session-btn" class="primary-action">Crear e iniciar partida →</button>
+                                <button type="button" id="gm-reopen-session-btn" disabled hidden>Reabrir la partida finalizada</button>
+                                <button type="button" id="gm-close-session-btn" class="danger-action" disabled hidden aria-describedby="gm-close-session-help">Finalizar y archivar partida</button>
+                                <button type="button" id="gm-delete-session-btn" hidden>Eliminar sesión</button>
                             </div>
-                            <p id="gm-close-session-help" class="full-width gm-action-note">Finalizar y archivar conserva los resultados y detiene el puzzle si esta es la partida activa. No da por superados los puzzles pendientes ni abre la presentación final.</p>
-                            <p id="gm-session-next-step" class="full-width gm-action-note session-next-step">Preparar no inicia el juego. Después pulsa «Iniciar partida» en el control.</p>
+                            <p id="gm-close-session-help" class="full-width gm-action-note" hidden>Finalizar y archivar conserva los resultados y detiene el puzzle si esta es la partida activa. No da por superados los puzzles pendientes ni abre la presentación final.</p>
+                            <p id="gm-session-next-step" class="full-width gm-action-note session-next-step">Crear e iniciar registra el inicio de la partida; los puzzles se inician desde el control.</p>
                         </form>
-
+                    </div>
+                </div>
+            </section>
+            <section class="test-tab-panel gm-main-panel" role="tabpanel" data-gm-panel="agenda" hidden>
+                <div class="test-panel control-panel">
+                    <div class="gm-section-head"><div><span class="section-tag">Consulta de sesiones</span><h2>Agenda e historial</h2></div></div>
+                    <div class="gm-agenda-layout">
                         <aside class="gm-saved-sessions">
-                            <div class="session-list-heading"><h3>Agenda e historial</h3><button type="button" id="gm-refresh-sessions">Actualizar lista</button></div>
+                            <div class="session-list-heading"><h3>Sesiones</h3><button type="button" id="gm-refresh-sessions">Actualizar lista</button></div>
                             <div class="session-list-tabs" role="group" aria-label="Estado de las sesiones"><button type="button" data-session-view="pending" aria-pressed="true">Pendientes</button><button type="button" data-session-view="history" aria-pressed="false">Historial</button></div>
                             <label class="session-search"><span>Buscar</span><input id="gm-session-search" type="search" placeholder="Nombre, empresa o lugar"></label>
-                            <div class="session-filters"><label><span>Tipo</span><select id="gm-session-filter-type"><option value="real">Partidas reales</option><option value="test">Pruebas</option><option value="all">Todas</option></select></label><label><span>Fecha</span><input id="gm-session-filter-date" type="date"></label></div>
+                            <div class="session-filters"><label><span>Tipo</span><select id="gm-session-filter-type"><option value="all">Todas</option><option value="real">Partidas reales</option><option value="test">Pruebas</option></select></label><label><span>Fecha</span><input id="gm-session-filter-date" type="date"></label></div>
                             <p id="gm-session-list-state" class="gm-action-note" role="status">Cargando sesiones…</p><div id="gm-session-list" class="gm-session-list"></div>
                         </aside>
+                        <div>
+                            <p id="gm-session-detail-prompt">Selecciona una sesión para consultar sus resultados.</p>
+                            <button type="button" id="gm-edit-session-btn" hidden>Editar o gestionar esta sesión →</button>
+                            <section id="gm-session-results" class="session-results" aria-label="Resultado de la sesión" hidden></section>
+                        </div>
                     </div>
-                    <section id="gm-session-results" class="session-results" aria-label="Resultado de la sesión" hidden></section>
                 </div>
             </section>
             <dialog id="gm-session-delete-dialog"><form method="dialog"><h2>Eliminar sesión</h2><p id="gm-session-delete-copy"></p><p>Se borrarán también sus tiempos y registros de juego.</p><div class="action-row"><button value="cancel">Cancelar</button><button value="delete" class="danger-action">Eliminar definitivamente</button></div></form></dialog>
@@ -274,6 +287,7 @@
     </script>
     <script src="{{ url_for('static', filename='js/game-language.js') }}"></script>
     <script src="{{ url_for('static', filename='js/puzzle-names.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/presentation-score.js') }}"></script>
     <script src="{{ url_for('static', filename='js/session-manager.js') }}"></script>
     <script src="{{ url_for('static', filename='js/test.js') }}"></script>
     <script src="{{ url_for('static', filename='js/presentation-gm.js') }}"></script>

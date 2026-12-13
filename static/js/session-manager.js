@@ -29,16 +29,20 @@
   function actionLabels(){
     const current=Boolean(selected?.session_id&&selected.session_id===activeId);
     const recorded=Boolean(selected?.started_at||selected?.puzzle_count);
-    $('gm-confirm-session-btn').textContent=selected?.ended_at?'Partida finalizada':current?`${dirty?'Guardar y volver a':'Volver a'} la partida #${selected.session_id} →`:recorded?`Retomar la partida #${selected.session_id} →`:selected?`Preparar la partida #${selected.session_id} →`:'Crear y preparar esta partida →';
+    $('gm-confirm-session-btn').textContent=selected?.ended_at?'Partida finalizada':current&&recorded?`${dirty?'Guardar y volver a':'Volver a'} la partida #${selected.session_id} →`:recorded?`Retomar la partida #${selected.session_id} →`:selected?`Iniciar la partida #${selected.session_id} →`:'Crear e iniciar partida →';
     $('gm-reopen-session-btn').textContent=selected?.ended_at?`Reabrir la partida #${selected.session_id} y continuar`:'Reabrir la partida finalizada';
-    $('gm-save-session-btn').textContent=selected?'Guardar cambios':'Guardar para más adelante';
+    $('gm-reopen-session-btn').hidden=!selected?.ended_at;
+    $('gm-save-session-btn').textContent=selected?'Guardar cambios':'Crear para más adelante';
     const canClose=Boolean(selected?.session_id&&!selected.ended_at&&(recorded||current));
     $('gm-close-session-btn').textContent=selected?`Finalizar y archivar #${selected.session_id}`:'Finalizar y archivar partida';
     $('gm-close-session-btn').disabled=!canClose||Boolean(callbacks.busy?.());
+    $('gm-close-session-btn').hidden=!canClose;
+    $('gm-close-session-help').hidden=!canClose;
+    $('gm-delete-session-btn').hidden=!selected?.session_id;
     $('gm-close-session-btn').title=canClose?'Finalizar esta partida conservando sus resultados':'Selecciona una partida en curso para finalizarla';
     const other=activeId&&selected?.session_id!==activeId?` La partida activa sigue siendo la #${activeId}.`:'';
     $('gm-session-target').textContent=selected?`Estás editando la partida #${selected.session_id}. Guardar cambios no crea otra partida.${other}`:`Crearás una partida independiente, con un ID nuevo y sin resultados anteriores.${other}`;
-    $('gm-session-next-step').textContent=selected?.ended_at?'Esta partida está archivada. Para volver a jugar, copia sus datos a una partida nueva.':recorded?'Retomar añade los nuevos resultados a esta misma partida; no crea un ID nuevo.':'Preparar no inicia el juego. Después pulsa «Iniciar partida» en el control.';
+    $('gm-session-next-step').textContent=selected?.ended_at?'Esta partida está archivada. Puedes reabrirla para continuar o copiar sus datos a una partida nueva.':recorded?'Retomar añade los nuevos resultados a esta misma partida; no crea un ID nuevo.':'Iniciar registra el comienzo de la partida; los puzzles se inician desde el control.';
   }
   function render(){
     const query=$('gm-session-search').value.trim().toLocaleLowerCase();
@@ -51,7 +55,9 @@
       if(callbacks.busy?.())return;
       const session=records.find(s=>s.session_id===Number(button.dataset.agendaId));
       if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Descartarlos y abrir otra sesión?'))return;
-      dirty=false;selected=session;callbacks.select(session);editorState();render();await detail(session.session_id);
+      dirty=false;selected=session;callbacks.select(session);editorState();render();
+      $('gm-session-detail-prompt').hidden=true;$('gm-edit-session-btn').hidden=false;
+      await detail(session.session_id);
     }));
   }
   async function detail(id){
@@ -62,20 +68,21 @@
       if(!response.ok)throw Error('No se ha podido cargar el resultado.');
       const result=await response.json();
       if(request!==detailRequest)return;
-      const s=result.session,puzzles=result.puzzles||[];
-      if(!s.started_at&&!puzzles.length)return;
-      pane.innerHTML=`<h3>Resultado de ${esc(s.name||'la sesión')}${s.session_type==='test'?' · Prueba':''}</h3><div class="session-result-summary"><span><strong>Estado:</strong> ${status(s)}</span><span><strong>Duración de juego:</strong> ${duration(s.started_at,s.game_completed_at||s.ended_at)}</span><span><strong>Game Master:</strong> ${esc(s.game_master||'Sin indicar')}</span></div>${puzzles.length?`<table><thead><tr><th>Reto</th><th>Ronda</th><th>Duración</th><th>Registro</th></tr></thead><tbody>${puzzles.map(p=>`<tr><td>${esc(window.PyramidPuzzleNames.name(p.puzzle_num,s.language||'es'))}</td><td>${p.round_num??'—'}</td><td>${duration(p.started_at,p.ended_at)}</td><td>${p.ended_at?'Cerrado':'Sin cierre registrado'}</td></tr>`).join('')}</tbody></table>`:'<p>No hay tiempos de retos registrados.</p>'}<p class="gm-action-note">Los tiempos reflejan los registros disponibles. Las ayudas y los errores detallados aún no se registran automáticamente.</p>`;
+      const s=result.session,puzzles=result.puzzles;
+      const total=window.PyramidScore.totalFor(result,id,window.TEST_PUZZLE_TUTORIAL);
+      pane.innerHTML=`<h3>Resultado de ${esc(s.name||'la sesión')}${s.session_type==='test'?' · Prueba':''}</h3><div class="session-result-summary"><span><strong>Estado:</strong> ${status(s)}</span><span><strong>Duración de juego:</strong> ${duration(s.started_at,s.game_completed_at||s.ended_at)}</span><span><strong>Game Master:</strong> ${esc(s.game_master||'Sin indicar')}</span>${puzzles.length?`<span><strong>Total registrado:</strong> ${total} puntos</span>`:''}</div>${puzzles.length?`<div class="session-results-table"><table><thead><tr><th>Reto</th><th>Ronda</th><th>Duración</th><th>Puntos registrados</th><th>Registro</th></tr></thead><tbody>${puzzles.map(p=>`<tr><td>${esc(window.PyramidPuzzleNames.name(p.puzzle_num,s.language||'es'))}</td><td>${esc(p.round_num??'—')}</td><td>${duration(p.started_at,p.ended_at)}</td><td>${p.puzzle_num===window.TEST_PUZZLE_TUTORIAL?'No puntúa':p.total_points===null?'—':p.total_points}</td><td>${p.ended_at?'Cerrado':'Sin cierre registrado'}</td></tr>`).join('')}</tbody></table></div>`:'<p>No hay retos registrados.</p>'}<p class="gm-action-note">El total suma los puntos registrados de todas las rondas, excepto el simulacro. Un registro sin cierre puede conservar el valor inicial de 0 puntos.</p>`;
       pane.hidden=false;
-    }catch(error){if(request!==detailRequest)return;pane.innerHTML='<p>No se ha podido cargar el resultado. Actualiza la lista para volver a intentarlo.</p>';pane.hidden=false;}
+    }catch(error){if(request!==detailRequest)return;console.error('[session-results]',error);pane.innerHTML='<p role="alert">No se ha podido cargar el resultado. Selecciona la sesión para volver a intentarlo.</p>';pane.hidden=false;}
   }
   window.PyramidSessions={
     init(options){
       callbacks=options;
       $('gm-new-test-session-btn').addEventListener('click',()=>callbacks.create('test'));
       $('gm-refresh-sessions').addEventListener('click',()=>callbacks.refresh());
+      $('gm-edit-session-btn').addEventListener('click',()=>callbacks.edit());
       for(const id of ['gm-session-search','gm-session-filter-type','gm-session-filter-date'])$(id).addEventListener('input',render);
       document.querySelectorAll('[data-session-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.sessionView;document.querySelectorAll('[data-session-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
-      $('gm-session-form').addEventListener('submit',e=>{e.preventDefault();if(!selected?.ended_at)callbacks.prepare();});
+      $('gm-session-form').addEventListener('submit',e=>{e.preventDefault();if(!selected?.ended_at)callbacks.start();});
       $('gm-session-form').addEventListener('input',()=>{dirty=true;typeRange();actionLabels();$('gm-session-save-state').textContent='Cambios sin guardar.';});
       this.fresh('real');
     },
@@ -91,13 +98,12 @@
       if(errorVisible)$('gm-session-form-error').hidden=false;
     },
     fresh(kind='real'){
-      dirty=false;selected=null;detailRequest++;$('gm-session-results').hidden=true;
+      dirty=false;selected=null;detailRequest++;$('gm-session-results').hidden=true;$('gm-edit-session-btn').hidden=true;$('gm-session-detail-prompt').hidden=false;
       view='pending';$('gm-session-search').value='';$('gm-session-filter-date').value='';
       document.querySelectorAll('[data-session-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sessionView===view)));
       const form=$('gm-session-form');form.elements.sessionType.value=kind;form.elements.date.value=localDay();
       form.elements.players.value='10';$('gm-session-options').open=false;
-      if(kind==='test'){form.elements.sessionName.value=`Prueba · ${localDay()}`;form.elements.company.value='Pruebas';form.elements.players.value='10';$('gm-session-filter-type').value='test';}
-      else $('gm-session-filter-type').value='real';
+      if(kind==='test'){form.elements.sessionName.value=`Prueba · ${localDay()}`;form.elements.company.value='Pruebas';form.elements.players.value='10';}
       editorState(kind==='test'?'Nueva prueba prellenada. Revisa los datos antes de crearla.':'Completa los datos de la partida nueva.');render();
     },
     validate(){

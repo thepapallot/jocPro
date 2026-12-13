@@ -2280,10 +2280,10 @@ formato. Mantener legibles descriptor, capacidad y llamada a solicitar propuesta
 ### Idioma de la sesión
 
 Acordado e implementado: en `/test` → **Sesiones** se elige catalán, castellano o
-inglés junto con empresa, fecha, hora, lugar, jugadores y notas. **Crear y preparar
-esta partida** crea una partida independiente y abre **Control de juego**;
-**Preparar la partida #ID** selecciona una pendiente existente. El inicio es
-una acción posterior y explícita: **Iniciar partida #ID**. El idioma de la sesión activa se aplica a la
+inglés junto con empresa, fecha, hora, lugar, jugadores y notas. **Crear para
+más adelante** guarda una sesión pendiente; **Crear e iniciar partida** la guarda,
+la selecciona y registra su inicio antes de abrir **Control de juego**. Los puzzles
+se inician por separado desde el control. El idioma de la sesión activa se aplica a la
 pantalla de jugadores y sus rutas; el control de presentación lo muestra como
 dato de la sesión. El panel del GM conserva su propio idioma.
 
@@ -2293,22 +2293,25 @@ el 7 octubre 2026 sobre el castellano confirmado. El inglés completo sigue
 pendiente; las claves aún sin traducción conservan el texto actual. Contrato y guía de incorporación:
 [IDIOMAS_SESION.md](IDIOMAS_SESION.md).
 
-Dos espacios: **Sesiones** para preparación y datos del grupo; **Control de juego**
-para conducción. Resumen discreto de sesión activa, jugadores e idioma.
+Tres espacios: **Sesiones** para los datos del grupo; **Agenda e historial** para
+consultar y seleccionar sesiones; **Control de juego** para conducción. Resumen
+discreto de sesión activa, jugadores e idioma.
 
-Implementado en Sesiones: agenda e historial con búsqueda y filtros, estados
+Implementado en Agenda e historial: búsqueda y filtros, estados
 pendiente/preparada/en curso/finalizada, GM responsable y separación entre notas
 de preparación y observaciones finales. Selección del editor y sesión activa
 son estados distintos. Guardado y errores se explican junto al formulario.
 
-Simplificación del 9 octubre, actualizada el 27 octubre 2026: **Guardar para más adelante** permite
+Simplificación del 9 octubre, actualizada el 13 diciembre 2026: **Crear para más adelante** permite
 guardar una sesión pendiente sin activarla ni salir del formulario. Hora, lugar,
 responsable y notas quedan en **Más datos y notas · Opcional**. La fecha de hoy
 y 10 jugadores aparecen prellenados. Volver al control de la sesión activa no
 vuelve a activarla ni reinicia su progreso. Si falla el guardado o la activación,
 se permanece en Sesiones y se muestra el error. Abrir la ventana de jugadores
-sigue siendo una acción explícita desde el control; preparar una sesión no
-inicia ningún puzzle.
+sigue siendo una acción explícita desde el control; iniciar una sesión no
+inicia ningún puzzle. El detalle muestra duración y puntos registrados de cada
+ronda y suma el total sin el Simulacro, igual que el resultado final. Los registros
+sin cierre se identifican y pueden conservar el cero inicial.
 
 **Nueva partida de prueba** abre un borrador prellenado. Una única modalidad,
 con o sin hardware montado; no modifica las reglas del juego. **MODO PRUEBA**
@@ -2318,8 +2321,9 @@ e historial y se excluyen de estadísticas reales. Eliminar requiere confirmaci�
 la sesión activa se protege. El resumen de resultados usa tiempos registrados,
 sin presentar como éxito un cierre de registro ni inventar errores o ayudas.
 
-**Acordado e implementado el 27 octubre 2026:** separar creación, preparación,
-inicio, reanudación y finalización. Los botones nombran su alcance y muestran
+**Revisión del 13 diciembre 2026:** la creación y el inicio pueden realizarse con
+una sola acción; el guardado para más adelante sigue separado. Se conservan
+reanudación y finalización explícitas. Los botones nombran su alcance y muestran
 el ID cuando trabajan sobre una partida existente. Una partida con juego
 registrado se **retoma**, previa confirmación de que los resultados se añaden
 al mismo ID. La cabecera fija identifica la partida activa y REAL/PRUEBA; el
@@ -2331,9 +2335,8 @@ conserva el castellano; no cambia el idioma ni las señales de los jugadores.
 La celebración y la foto no archivan la partida. El GM conserva el control
 durante el cierre y archiva la sesión al pulsar **Finalizar y archivar #ID**.
 
-- Destacar la acción siguiente según la fase. Acordado e implementado el
-  27 octubre 2026: botones de creación más grandes y en negrita; preparar ocupa
-  una fila completa del formulario. Preparar, iniciar y volver al control tienen
+- Destacar la acción siguiente según la fase: crear e iniciar, reanudar y volver
+  al control tienen
   mayor superficie de clic y texto más grande que las acciones secundarias.
   Conservar los colores funcionales y diferenciar finalizar de iniciar.
 - «Iniciar» junto a un puzzle siempre pide confirmación dentro del panel; no
