@@ -251,7 +251,7 @@
       el.setAttribute('aria-label',`${label} · ${state}`);
     });
     updateProgress(false);
-    const destination=marks.querySelector(`[data-puzzle="${puzzleId}"] .v-challenge-art`);
+    const destination=marks.querySelector(`:scope > .v-challenge[data-puzzle="${puzzleId}"] > .v-challenge-art`);
     const bounds=stage.getBoundingClientRect(),slot=destination?.getBoundingClientRect();
     const dx=slot&&bounds.width?(slot.left+slot.width/2-bounds.left)*1920/bounds.width-960:0;
     const dy=slot&&bounds.height?(slot.top+slot.height/2-bounds.top)*1080/bounds.height-356:0;

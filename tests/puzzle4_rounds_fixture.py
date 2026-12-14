@@ -134,7 +134,7 @@ def control_with_clock(data):
         puzzle.played_sequence = puzzle._get_current_required_order().copy()
         # Advance the real validation/countdown timers deterministically, no workers.
         puzzle._handle_validation(True)
-        clock.advance(13)
+        clock.advance(5)
     elif action == 'expire':
         clock.advance(3 + puzzle.streak1_sample_duration + puzzle.max_time_seconds)
     elif action == 'other-puzzle':

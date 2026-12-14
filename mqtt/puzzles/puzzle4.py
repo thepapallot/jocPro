@@ -340,8 +340,7 @@ class Puzzle4(BasePuzzle):
         self.mqtt_client.start_next_round(self.id, self.streak + 1)
         self._push({"show_completion": True, "streak": self.streak,
                     "total_required": self.total_required})
-        self._schedule_locked(self.VALIDATION_FEEDBACK_SECONDS,
-                              lambda: self._countdown_locked(5))
+        self._countdown_locked(5)
 
     def _clear_validation_locked(self):
         self.current_progress = 0
@@ -359,7 +358,7 @@ class Puzzle4(BasePuzzle):
             return
         self._push({"sample_countdown_seconds": seconds, "streak": -1,
                     "total_required": self.total_required})
-        self._schedule_locked(2, lambda: self._countdown_locked(seconds - 1))
+        self._schedule_locked(1, lambda: self._countdown_locked(seconds - 1))
 
     def _complete_locked(self, sequence):
         self.total_points = calculate_time_points("puzzle4", self._elapsed_locked())

@@ -249,6 +249,27 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.puzzle._next_question_timer.fire()
         self.assertTrue(self.puzzle.golden_announcement)
 
+    def test_topics_do_not_repeat_after_errors_or_between_batches(self):
+        seen = set()
+        for number in range(1, 31):
+            question = self.puzzle.chosen_questions[self.puzzle.current_question_idx]
+            topics = self.puzzle._topics(question)
+            self.assertTrue(seen.isdisjoint(topics), (number, question['q']))
+            seen.update(topics)
+            self.answer(number % 2 == 0)
+            self.advance()
+        self.puzzle.reset()
+        self.assertEqual(set(self.puzzle._topic_history), self.puzzle._topics(self.puzzle.chosen_questions[0]))
+
+    def test_easy_rivers_exclude_both_golden_river_questions(self):
+        rivers = next(row for row in self.puzzle.easy_bank if row['id'] == 4)
+        self.puzzle._topic_history = dict.fromkeys(self.puzzle._topics(rivers), 1)
+        self.puzzle.medium_bank = [row for row in self.puzzle.medium_bank if row['id'] in (21, 34, 36)]
+        with patch('mqtt.puzzles.puzzle3.random.choice', side_effect=lambda rows: rows[0]):
+            self.assertEqual(self.puzzle._pick_question_for_stage('medium')['id'], 36)
+            self.puzzle._topic_history['tabletop'] = 2
+            self.assertEqual(self.puzzle._pick_question_for_stage('medium')['id'], 21)
+
     def test_every_sixth_question_is_medium_even_after_errors(self):
         self.assertEqual(self.puzzle.golden_every, 6)
         for number in range(1, 16):

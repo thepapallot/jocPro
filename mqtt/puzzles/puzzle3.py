@@ -7,6 +7,39 @@ import threading
 import time
 import random
 
+
+QUIZ_TOPICS = {
+    'countries': ([1, 2, 5, 7, 51], [1, 9, 11, 15, 18, 27, 35]),
+    'cities': ([3, 47, 64], [34, 40]),
+    'rivers': ([4], [21, 34]),
+    'islands': ([6, 55], [22]),
+    'seas': ([2, 6, 59], [10, 22]),
+    'animals': ([8, 13, 46, 52, 58], []),
+    'elements': ([9, 62], []),
+    'astronomy': ([10], [17, 28]),
+    'anatomy': ([11, 12], [4, 20]),
+    'monuments': ([16], [30]),
+    'languages': ([17], [11, 18, 35]),
+    'cinema': ([19, 20], [23, 37]),
+    'music': ([21, 48, 61], [19, 24, 33]),
+    'literature': ([22, 24], [7, 12]),
+    'art': ([23, 25], [31]),
+    'sports': ([26, 27, 28, 44, 53, 64], []),
+    'tabletop': ([29, 30], [36]),
+    'devices': ([31, 33], [29]),
+    'internet': ([32, 34], []),
+    'cooking': ([35, 38, 50], []),
+    'fruit': ([36], [26]),
+    'crops': ([39, 56], []),
+    'calendar': ([40, 45], []),
+    'units': ([41, 60], []),
+    'currencies': ([42], [1]),
+    'transport': ([43], [16]),
+    'numbers': ([49, 57], [32]),
+    'mountains': ([], [2, 3, 27]),
+}
+
+
 class Puzzle3(BasePuzzle):
     def __init__(self, mqtt_client):
         super().__init__(puzzle_id=3, mqtt_client=mqtt_client)
@@ -40,6 +73,7 @@ class Puzzle3(BasePuzzle):
         self.total_players = 10
         self.answered_players = {}       # {player: answer_idx}
         self.correct_question_ids = set()  # (source, id) tuples for questions solved correctly
+        self._topic_history = {}
 
     def _active_session_language(self):
         return self.mqtt_client.get_active_session_language()
@@ -112,23 +146,32 @@ class Puzzle3(BasePuzzle):
         """Use the configured golden interval; all other questions are easy."""
         return "medium" if self.display_question_number % self.golden_every == 0 else "easy"
 
-    def _pick_question_for_stage(self, stage, excluded=None):
-        """Pick a question from the active stage, excluding already-used ones."""
+    @staticmethod
+    def _topics(question):
+        source, identifier = question.get('_source'), question.get('id')
+        topics = {name for name, (easy, medium) in QUIZ_TOPICS.items()
+                  if identifier in (easy if source == 'easy' else medium)}
+        return topics or {(source, identifier)}
+
+    def _pick_question_for_stage(self, stage):
+        """Prefer unseen topics across both tiers, then the least recently used."""
         bank_by_stage = {
             "easy": self.easy_bank,
             "medium": self.medium_bank,
             "hard": self.hard_bank,
         }
         bank = bank_by_stage.get(stage, [])
-        excluded_pairs = set(excluded or [])
         candidates = [
             q for q in bank
             if (q.get("_source"), q.get("id")) not in self.correct_question_ids
-            and (q.get("_source"), q.get("id")) not in excluded_pairs
         ]
         if not candidates:
             return None
-        return random.choice(candidates)
+        by_last_seen = {}
+        for question in candidates:
+            last_seen = max(self._topic_history.get(topic, 0) for topic in self._topics(question))
+            by_last_seen.setdefault(last_seen, []).append(question)
+        return random.choice(by_last_seen[min(by_last_seen)])
         
     def _choose_new_set(self):
         """Refill exclusively from easy/medium, never hard or company questions."""
@@ -158,10 +201,11 @@ class Puzzle3(BasePuzzle):
 
         q = self.chosen_questions[self.current_question_idx]
         stage = self._stage_progress()
-        current_pair = (q.get("_source"), q.get("id"))
-        replacement = self._pick_question_for_stage(stage, excluded={current_pair})
+        replacement = self._pick_question_for_stage(stage)
         if replacement is not None:
             q = replacement
+        for topic in self._topics(q):
+            self._topic_history[topic] = self.display_question_number
 
         # Shuffle the final question, including replacements after a wrong answer.
         # Store that same order for MQTT validation and state snapshots.
@@ -350,6 +394,7 @@ class Puzzle3(BasePuzzle):
             self.correct_by_difficulty = {"easy": 0, "medium": 0, "hard": 0}
             self._load_question_banks()
             self.correct_question_ids = set()
+            self._topic_history.clear()
             self._choose_new_set()
             self.deadline = time.monotonic() + self.duration
             self._push_question()
