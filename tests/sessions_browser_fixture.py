@@ -60,6 +60,7 @@ class Quiet(WSGIRequestHandler):
 server=make_server('127.0.0.1',0,app,threaded=True,request_handler=Quiet);threading.Thread(target=server.serve_forever,daemon=True).start()
 try:
  with tempfile.TemporaryDirectory(prefix='session-browser-') as output:
-  subprocess.run(['node',str(REPO/'tests/sessions_browser.cjs'),f'http://127.0.0.1:{server.server_port}'],
+  browser_test='competition_sessions_browser.cjs' if '--competition' in sys.argv else 'sessions_browser.cjs'
+  subprocess.run(['node',str(REPO/'tests'/browser_test),f'http://127.0.0.1:{server.server_port}'],
                  env={**os.environ,'SESSION_BROWSER_OUTPUT':output},check=True,timeout=60)
 finally:server.shutdown();server.server_close();case.tearDown()

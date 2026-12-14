@@ -4,6 +4,17 @@
 .gm-agenda-layout { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr); gap:20px; align-items:start; }
 .session-editor-options summary { cursor:pointer; font-weight:700; }
 .session-editor-options .gm-actions-compact { margin-top:10px; }
+.session-create-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.session-create-actions button, .session-competition button { min-height:48px; padding:10px 16px; font-size:15px; font-weight:700; letter-spacing:0; }
+.session-competition { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:16px; padding:12px 0; border-block:1px solid var(--gm-line,#cbd7df); }
+.session-competition h3 { margin:0; font-size:17px; }
+.session-competition label { display:grid; min-width:0; max-width:100%; gap:4px; }
+.session-competition select { max-width:100%; min-height:38px; }
+.session-competition p { flex:1 1 14rem; margin:0; }
+#gm-competition-feedback:not(:empty) { flex-basis:100%; font-size:14px; font-weight:700; }
+#gm-competition-feedback:empty { display:none; }
+.session-membership { margin:0; font-size:13px; font-weight:700; color:#25495e; }
+.session-results .session-membership { margin-bottom:10px; }
 [data-gm-panel="sesiones"] .gm-session-form { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .session-form-heading { padding-bottom:8px; border-bottom:1px solid var(--gm-line,#cbd7df); }
 .session-form-heading>div { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
