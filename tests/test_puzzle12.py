@@ -216,6 +216,21 @@ class Puzzle12RetryTests(unittest.TestCase):
         self.puzzle.reset()
         self.assertEqual(self.puzzle.get_state()['test_overrides'], [None] * 6)
 
+    def test_retry_releases_all_colors_back_to_physical_terminals(self):
+        self.assertTrue(self.puzzle.set_test_overrides([8, None, 0, None, None, None]))
+        self.puzzle.handle_message(['P12', '1', '101000'])
+        self.assertEqual(self.puzzle.get_state()['totals'], [8, 0, 0, 0, 0, 0])
+
+        self.retry()
+        update = self.client.push_update.call_args.args[0]
+        self.assertTrue(update['startRound'])
+        self.assertEqual(update['test_overrides'], [None] * 6)
+        self.assertEqual(update['totals'], [0] * 6)
+        self.assertEqual(self.puzzle.get_state()['test_overrides'], [None] * 6)
+
+        self.puzzle.handle_message(['P12', '1', '101000'])
+        self.assertEqual(self.puzzle.get_state()['totals'], [1, 0, 1, 0, 0, 0])
+
     def test_sustained_excess_costs_time_once_and_release_rearms(self):
         self.puzzle.current_target = [1, 1, 1, 1, 10, 1]
         self.puzzle.handle_message(['P12', '1', '100000'])

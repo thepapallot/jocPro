@@ -112,6 +112,7 @@ class Puzzle12(BasePuzzle):
         self._clock_timer.start()
 
     def _begin_round(self, preparation=0):
+        self.test_overrides = [None] * 6
         self._starts_at = time.time() + preparation
         self._deadline = self._starts_at + self.counters[self.current_streak - 1]["duration"]
         self._schedule_clock(self._starts_at if preparation else self._deadline)

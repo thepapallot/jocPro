@@ -78,9 +78,12 @@ Tipo: `pendiente de revisar`. Cambio de test autorizado por la usuaria.
 - `app.py` y `mqtt/puzzles/puzzle12.py`: el panel puede fijar el total efectivo
   por color sin reemplazar los estados físicos ni enviar MQTT simulado.
 - Un valor nulo devuelve el control a los terminales; 0 fuerza cero pulsaciones.
-  Se conservan las prioridades entre reintentos y se borran al reiniciar o salir.
+  Actualización del 14 de diciembre, autorizada por la usuaria: `Puzzle12`
+  libera las seis prioridades al iniciar cada ronda, incluidos los reintentos.
+  El panel carga el estado nuevo sin conservar los valores de la ronda anterior.
 - Para revisión de Pep: probar entradas físicas mientras un color está forzado
-  y comprobar que se usa el último estado físico al devolver el control.
+  y comprobar que las primeras lecturas de los terminales cuentan al reintentar.
+  No cambian los mensajes MQTT ni la puntuación.
 
 ## 2026-12-09 — Conexión Simultánea: validación inmediata
 
