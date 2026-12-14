@@ -3208,6 +3208,15 @@
       return;
     }
     container.innerHTML = renderPuzzle12StateBlock(data);
+    const form = els.simContent.querySelector("[data-sim-p12-form]");
+    if (!form || String(data?.puzzle_id) !== "12" || !Number.isFinite(data.starts_at)) return;
+    const roundStart = String(data.starts_at);
+    if (form.dataset.roundStart && form.dataset.roundStart !== roundStart) {
+      form.querySelectorAll("[data-sim-p12-count]").forEach((input, index) => {
+        input.value = data.test_overrides?.[index] ?? "";
+      });
+    }
+    form.dataset.roundStart = roundStart;
   }
 
   async function refreshPuzzle12SimulatorState() {
