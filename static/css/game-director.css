@@ -91,6 +91,8 @@
 #director-hints li { padding:5px 0; }
 .director-feedback { padding:10px 14px; border-left:3px solid #489579; background:#e6f4ef; color:#275947; font-size:13px; line-height:1.5; }
 .director-feedback.is-error { border-color:#c86d4b; background:#fff0eb; color:#903817; }
+#director-window-recovery { margin-bottom:16px; }
+#director-window-link { margin-inline-start:.6em; color:inherit; font-weight:700; }
 @media(max-width:1150px) {
   .director-layout { grid-template-columns:310px minmax(0,1fr); gap:12px; }
   .director-route-row { grid-template-columns:minmax(0,1fr) 70px 54px; gap:4px; }

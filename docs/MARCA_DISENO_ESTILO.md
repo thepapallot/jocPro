@@ -1,6 +1,6 @@
 # Guía de marca diseño y estilo de La Piràmide
 
-Referencia editorial vigente del proyecto. Última actualización: **4 diciembre
+Referencia editorial vigente del proyecto. Última actualización: **14 diciembre
 2026**. Recoge las decisiones del equipo, la información publicada y la revisión
 de recursos gráficos. Leer antes de editar, como establece [AGENTS.md](../AGENTS.md).
 
@@ -1130,12 +1130,12 @@ con hélice, ADN en degradado y GAMES magenta, sin modificar su diseño.
 Archivo activo: `static/images/shared/branding/adn-games.svg`.
 El PNG anterior se retira a la reserva; el SVG conserva su aspecto y proporciones.
 
-**Implementado en castellano y catalán:** Carga Final abre una única secuencia de cierre.
+**Cierre cinematográfico, implementado inicialmente en castellano y catalán:** Carga Final abría una única secuencia de cierre.
 Los primeros diez segundos muestran el progreso anterior, encienden los bloques
 recién conseguidos y culminan en una descarga de luz, partículas e impacto sonoro.
 En el recorrido completo, se ve el paso de siete a ocho retos y la Pirámide al
-100 %. Si faltan retos, se conserva el progreso real. No se reproduce antes la
-celebración común ni se vuelven a sumar logros al repetir el cierre.
+100 %. Si faltan retos, se conserva el progreso real. Repetir el cierre
+conserva los logros registrados.
 
 **Refuerzo acordado e implementado el 8 octubre 2026:** al encenderse el último
 bloque, una onda recorre la Pirámide desde la base hasta la cúspide. Toda la
@@ -1905,7 +1905,22 @@ En una sola celebración, la imagen del reto pasa a su lugar en el recorrido,
 se ilumina el tramo ganado y se muestran los puntos registrados. Con movimiento
 reducido se conserva el orden de lectura sin desplazamiento. Los retos omitidos
 no se anuncian como superados. El Simulacro conserva «Equip a punt!», «¡Equipo
-a punto!» o «Team ready!». Carga Final mantiene su desenlace propio.
+a punto!» o «Team ready!».
+
+**Celebración de Carga Final, solicitada e implementada el 14 de diciembre de
+2026:** la pirámide gira sobre su eje vertical y se ilumina por completo como
+celebración de la puesta en marcha. El giro parte del modelo original del token
+y conserva sus franjas azul y lila. En el juego se reproduce un WebP animado
+con la iluminación incorporada a los fotogramas. El GIF queda disponible como
+archivo independiente. Por petición del usuario, ambos se repiten en bucle;
+el giro continúa al terminar el audio, hasta que el GM avanza al cierre.
+El titular «Piràmide superada!» y sus
+equivalentes en castellano e inglés acompañan la figura central. Debajo se
+revelan los puntos confirmados. La composición prescinde de tarjetas, iconos
+de reto y moneda. Con movimiento reducido se muestra la figura fija e iluminada.
+La luz de esta celebración expresa la culminación de Carga Final. El cierre
+cinematográfico, que el GM abre con «Mostrar cierre y foto», sigue mostrando
+el progreso registrado.
 
 La música del juego continúa desde el mismo punto, gana presencia en el clímax
 y vuelve suavemente a su nivel habitual. Código Sonoro recupera el fondo al
@@ -1995,8 +2010,8 @@ cifra ni la moneda.
 No se sustituye un resultado ausente por los puntos
 en juego ni por un cero supuesto. La práctica y las previsualizaciones sin
 resultado no muestran un premio numérico. Repetir o cambiar de idioma conserva
-el resultado sin escribir puntuaciones. Carga Final mantiene su desenlace;
-el recuento final muestra además los puntos de su último registro en la sesión.
+el resultado sin escribir puntuaciones. El recuento final muestra también los
+puntos del último registro de Carga Final en la sesión.
 Los finales por tiempo agotado (Serpiente y Código Sonoro) o por intentos
 agotados (Memoria y Pulso de Tiempo) muestran la misma pantalla roja a
 pantalla completa, con una cruz y el título correspondiente, «0 puntos» y
@@ -2014,12 +2029,9 @@ a un despliegue.
 Solo la resolución confirmada suma progreso; repetir la celebración no vuelve
 a sumar. El simulacro se celebra sin añadir bloques puntuables y las pruebas
 fuera del recorrido conservan el progreso existente. El GM abre la siguiente
-presentación al acabar la celebración, cuando el equipo esté preparado. En
-castellano y catalán, Carga Final utiliza directamente su carga cinematográfica y el
-desenlace «Este momento es vuestro» / «Aquest moment és vostre», seguido del
-recuento de puntos y la foto.
-En inglés pasa al recuento y después a la composición de foto, sin otra pantalla de victoria,
-hasta traducir el desenlace nuevo.
+presentación al acabar la celebración, cuando el equipo esté preparado.
+Tras la celebración de Carga Final, el GM abre la carga cinematográfica y el
+montaje, seguidos del recuento de puntos y la foto.
 Los avisos de fases intermedias mantienen su función y sus sonidos propios.
 
 Incluye los tres idiomas y movimiento reducido. Integrado en el código;

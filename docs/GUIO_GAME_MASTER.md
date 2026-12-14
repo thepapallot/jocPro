@@ -145,7 +145,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Els llums s’aniran apagant de mica en mica. Afanyeu-vos a mantenir-los encesos!»
 
-**Punts:** 100 disponibles; −10 cada cop que s’apaguen els llums i s’ha de reiniciar la càrrega. **GM:** l’objectiu és aguantar un minut. Quan ho aconsegueixen, comença el tancament propi de Càrrega Final, sense passar abans per la celebració comuna.
+**Punts:** 100 disponibles; −10 cada cop que s’apaguen els llums i s’ha de reiniciar la càrrega. **GM:** l’objectiu és aguantar un minut. Quan ho aconsegueixen, la piràmide gira, s’il·lumina i es mostren els punts guanyats. Quan acabi, prem «Mostrar cierre y foto» per obrir el tancament.
 
 ## 6. Tancament, resultat i foto
 

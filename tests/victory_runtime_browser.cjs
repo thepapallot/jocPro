@@ -9,8 +9,8 @@ let ws,id=0,session;const pending=new Map(),errors=[],requests=[],reports=[];
 async function cmd(method,params={},sid=session){const n=++id;return new Promise((resolve,reject)=>{pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params,...sid?{sessionId:sid}:{}}));});}
 async function evaluate(expression){const r=await cmd('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 const inner=expression=>evaluate(`(()=>{const w=document.getElementById('game-shell-frame').contentWindow;return (${expression});})()`);
-async function until(expression){for(let i=0;i<100;i++){try{if(await evaluate(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
-const gm=action=>evaluate(`auditControl.postMessage({type:'pyramid-presentation-command',action:${JSON.stringify(action)}})`);
+async function until(expression,attempts=100){for(let i=0;i<attempts;i++){try{if(await evaluate(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
+const gm=(action,value)=>evaluate(`auditControl.postMessage(${JSON.stringify({type:'pyramid-presentation-command',action,value})})`);
 async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(out+'/'+name+'.png',Buffer.from(shot.data,'base64'));}
 (async()=>{try{
  for(let i=0;i<100&&!fs.existsSync(profile+'/DevToolsActivePort');i++)await delay(50);
@@ -35,25 +35,8 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
   await until(`document.getElementById('game-shell-frame').contentWindow.PYRAMID_GAME?.puzzleId===${puzzle}&&!!document.getElementById('game-shell-frame').contentWindow.auditStreams?.length&&auditStates.at(-1)?.phase==='game'&&auditStates.at(-1)?.puzzleId===${puzzle}`);
   await delay(550);
   if(puzzle===4)assert.equal(await evaluate('auditAudios.find(a=>a.src.includes("musica_piramide")).volume'),0);
-  const score=[2,1,8,3,5,12,4,6].includes(puzzle)?(puzzle===8?0:puzzle===3?120:97):null;
+  const score=[2,1,8,3,5,12,4,6].includes(puzzle)?(puzzle===8?0:puzzle===3?120:puzzle===6?90:97):null;
   await inner(`w.auditPush({puzzle_id:${puzzle},puzzle_solved:true,total_points:${score}})`);
-  if(puzzle===6){
-   earned.push(6);
-   await until('document.getElementById("game-shell-frame").contentWindow.location.pathname==="/final"&&auditStates.at(-1)?.kind==="closing"&&auditStates.at(-1)?.step===0');
-   assert.equal(await inner('w.location.search.includes("charge=1")'),true);
-   assert.equal(await inner('!!w.document.querySelector(".v-stage")'),false,'no generic win before final charge');
-   assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds.filter(id=>[2,1,8,3,5,12,4,6].includes(id))'),earned);
-   assert.ok(Number(await inner('w.document.querySelector(".f-pyramid").dataset.progress'))<100);
-   await delay(6400);
-   assert.equal(Number(await inner('w.document.querySelector(".f-pyramid").dataset.progress')),100);
-   assert.equal(await inner('w.document.querySelector(".f-subtitle").textContent'),'');
-   await screenshot('final-charge-complete');
-   await gm('next');await until('auditStates.at(-1)?.step===1');
-   await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
-   assert.equal(await inner('w.document.querySelector(".f-score-value").textContent'),'749');
-   await gm('next');await until('auditStates.at(-1)?.step===2');await delay(850);await screenshot('final-photo');
-   console.log('Verified final charge and earned 100%');continue;
-  }
   await until('auditStates.at(-1)?.screen==="victory"');
   assert.equal(await inner('w.PyramidLevelVictory.active'),true,'active '+puzzle);
   assert.equal(await inner('w.document.querySelector(".v-stage").classList.contains("v-reduced")'),puzzle===8);
@@ -66,6 +49,31 @@ async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{f
   assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds.filter(id=>[2,1,8,3,5,12,4,6].includes(id))'),earned);
   await until('window.PyramidVictoryEffect?.currentTime>0&&!window.PyramidVictoryEffect.paused');
   assert.equal(await inner('w.parent.PyramidVictoryEffect.muted'),false);
+  if(puzzle===6){
+   for(const [width,height]of [[1920,1080],[1280,720]]){
+    await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    await inner('w.parent.PyramidVictoryEffect.currentTime=6.4/8.4*w.parent.PyramidVictoryEffect.duration');
+    await until('document.getElementById("game-shell-frame").contentDocument.querySelector(".v-final-spin")?.naturalWidth>0');
+    assert.ok(await inner('w.document.querySelector(".v-final-spin").currentSrc.endsWith("-animacio.webp")'));
+    assert.equal(await inner('w.getComputedStyle(w.document.querySelector(".v-final .v-hero")).filter'),'none');
+    await until('document.getElementById("game-shell-frame").contentDocument.querySelector(".v-earned-points")?.getAttribute("aria-hidden")==="false"');
+    assert.equal(await inner('w.document.querySelector(".v-title").textContent'),'¡Pirámide superada!');
+    assert.equal(await inner('w.document.querySelector(".v-reward-value").textContent'),'90');
+    assert.equal(await inner('w.document.querySelectorAll(".v-emblem,.v-reward-coin,.v-challenge").length'),0);
+    await screenshot('reward-6-'+width);
+   }
+   await until('document.getElementById("game-shell-frame").contentDocument.querySelector(".v-stage")?.dataset.phase==="hold"');
+   assert.equal(await inner('w.document.querySelector(".v-final-spin").hidden'),false);
+   assert.ok(await inner('w.document.querySelector(".v-final-spin").hasAttribute("src")'));
+   await gm('next');
+   await until('document.getElementById("game-shell-frame").contentWindow.location.pathname==="/final"&&auditStates.at(-1)?.kind==="closing"&&auditStates.at(-1)?.step===0');
+   assert.equal(await inner('w.location.search.includes("charge=1")'),true);
+   await gm('step',1);
+   await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"',600);
+   assert.equal(await inner('w.document.querySelector(".f-score-value").textContent'),'749');
+   await gm('next');await until('auditStates.at(-1)?.step===2');await delay(850);await screenshot('final-photo');
+   continue;
+  }
   await inner(`(w.parent.PyramidVictoryEffect.pause(),w.parent.PyramidVictoryEffect.currentTime=${score===null?4.6:1.5}/8.4*w.parent.PyramidVictoryEffect.duration)`);await delay(60);
   for(const [width,height]of [[1920,1080],[1280,720]]){
    await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await until(`Math.abs(document.getElementById('game-shell-frame').contentWindow.document.querySelector('.v-stage').getBoundingClientRect().width-${width})<1`);

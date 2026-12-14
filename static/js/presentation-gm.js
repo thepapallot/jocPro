@@ -3,7 +3,7 @@
   const panel = document.getElementById('presentation-gm');
   if (!panel) return;
   const $ = id => document.getElementById('presentation-' + id);
-  let player = null, state = null, lastSeen = 0;
+  let player = null, state = null, lastSeen = 0, openError = '';
   const production=panel.dataset.playerUrl==='/';
   const channel=production?new BroadcastChannel('pyramid-player-control-v1'):null;
   const activeSessionId=()=>window.PyramidTest?.session()?.dbSessionId??null;
@@ -44,10 +44,15 @@
     if(channel){channel.postMessage({type:'pyramid-presentation-command',action,value,sessionId:activeSessionId()});return;}
     if (player && !player.closed) player.postMessage({type:'pyramid-presentation-command', action, value}, location.origin);
   }
-  function connected() { return (channel || (player && !player.closed)) && !!state && (!production||(activeSessionId()!==null&&state.sessionId===activeSessionId())) && Date.now()-lastSeen < 4000; }
+  function connected() {
+    const id=activeSessionId();
+    return (channel || (player && !player.closed)) && !!state &&
+      (!production||(state.sessionId===id&&(id!==null||state.kind==='welcome'))) &&
+      Date.now()-lastSeen < 4000;
+  }
   function render() {
     const online = connected();
-    $('status').textContent = online ? (state.automatic?(state.autoPaused?'Secuencia en pausa':state.manualAdvance?'Animación · avance manual':'Secuencia automática'):state.phase==='countdown'?'Cuenta atrás en curso':state.phase==='game'?`${state.name} · juego abierto`:`${state.step+1} / ${state.labels.length} · ${state.labels[state.step]}`) : 'Pantalla sin conectar';
+    $('status').textContent = online ? (state.automatic?(state.autoPaused?'Secuencia en pausa':state.manualAdvance?'Animación · avance manual':'Secuencia automática'):state.phase==='countdown'?'Cuenta atrás en curso':state.phase==='game'?`${state.name} · juego abierto`:`${state.step+1} / ${state.labels.length} · ${state.labels[state.step]}`) : openError || 'Pantalla sin conectar';
     $('language').disabled=production||!online||state.phase!=='slides';
     $('mode').disabled=!online||state.phase!=='slides'||state.realPage;
     $('mode').parentElement.hidden=production;
@@ -82,33 +87,43 @@
     });
     renderGuide();
   }
-  function openPlayer(path) {
-    if(production)send('session');
-    if (player && !player.closed) { if(path && path!=='/')send('navigate',path);else player.focus();send('sync');return true; }
+  function playerUrl(path) {
     const url=new URL(panel.dataset.playerUrl,location.href);
     if(!production || state)url.searchParams.set('lang',$('language').value||'ca');
     if(!production)url.searchParams.set('flow','game');
     if(!production&&Array.isArray(window.TEST_ACTIVE_PUZZLE_ORDER)&&window.TEST_ACTIVE_PUZZLE_ORDER.length)url.searchParams.set('order',window.TEST_ACTIVE_PUZZLE_ORDER.join(','));
     if(production)url.searchParams.set('shell_target',sessionPath(path||'/'));
+    return url.href;
+  }
+  function openPlayer(path) {
+    openError='';
+    if(production)send('session');
+    if (player && !player.closed) { if(path && path!=='/')send('navigate',path);else player.focus();send('sync');return true; }
     // Request the full browser interface, rather than a restricted popup.
     // A new name avoids recovering a popup opened by older versions of Test.
     const width=Math.max(640,Math.min(1440,screen.availWidth-80));
     const height=Math.max(480,Math.min(900,screen.availHeight-100));
     const features=`popup=no,width=${width},height=${height},resizable=yes,scrollbars=yes,toolbar=yes,location=yes,menubar=yes,status=yes,personalbar=yes`;
     player=window.open('',production?'pyramid-game-player-normal-window':'pyramid-presentation-player-normal-window',features);
-    state=null;lastSeen=0;render();
-    if (!player) {$('status').textContent='El navegador ha bloqueado la ventana. Permite las ventanas emergentes y vuelve a abrirla.';return false;}
+    state=null;lastSeen=0;
+    if (!player) {
+      openError='El navegador ha bloqueado la ventana de jugadores.';
+      render();
+      return false;
+    }
     // Recover the named window after refreshing Test without restarting its game.
-    if(player.location.href==='about:blank')player.location.replace(url.href);
+    if(player.location.href==='about:blank')player.location.replace(playerUrl(path));
     else if(path&&path!=='/')send('navigate',path);
+    render();
     send('sync');
     return true;
   }
-  window.PyramidGM={open:openPlayer,command:send,snapshot:()=>({connected:connected(),state:state?structuredClone(state):null})};
-  $('open').addEventListener('click',()=>Promise.resolve(openPlayer()).catch(error=>{$('status').textContent=error.message;}));
+  window.PyramidGM={open:openPlayer,playerUrl,get openError(){return openError;},command:send,snapshot:()=>({connected:connected(),state:state?structuredClone(state):null})};
+  $('open').addEventListener('click',async()=>{try{openPlayer();}catch(error){$('status').textContent=error.message;}});
   function receiveState(data){
     if(production&&data.sessionId!==activeSessionId())return;
     const changed=!connected()||JSON.stringify(state)!==JSON.stringify(data);
+    openError='';
     state=data;lastSeen=Date.now();if(changed)render();
   }
   if(channel)channel.onmessage=e=>{if(e.data?.type==='pyramid-presentation-state')receiveState(e.data);};

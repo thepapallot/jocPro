@@ -197,9 +197,7 @@ body::after {
     overflow: hidden;
     container-type: size;
     isolation: isolate;
-    transition:
-        box-shadow 280ms ease,
-        filter 280ms ease;
+    transition: box-shadow 280ms ease;
 }
 
 #p6-arena::before {
@@ -221,7 +219,7 @@ body::after {
         linear-gradient(180deg, rgba(255, 147, 66, 0.16) 0%, rgba(255, 84, 42, 0.2) 100%);
     z-index: 0;
     opacity: 0;
-    transition: opacity 260ms ease, filter 260ms ease;
+    transition: opacity 260ms ease;
     pointer-events: none;
 }
 
@@ -322,19 +320,17 @@ body::after {
 #token-orbit {
     position: absolute;
     inset: 0;
-    animation: p6OrbitClockwise var(--p6-orbit-duration) linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    backface-visibility: hidden;
 }
 
 .token-card {
+    --orbit-angle: 0deg;
     position: absolute;
     left: 50%;
     top: 50%;
     width: var(--p6-token-size);
     aspect-ratio: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) rotate(var(--orbit-angle)) translateY(calc(-1 * var(--ring-radius))) rotate(calc(-1 * var(--orbit-angle)));
+    animation: p6TokenOrbit var(--p6-orbit-duration) linear infinite;
     border-radius: 999px;
     border: 5px solid var(--token-color);
     background: linear-gradient(
@@ -351,10 +347,6 @@ body::after {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    pointer-events: auto;
-    will-change: transform;
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
 }
 
 .token-face {
@@ -363,51 +355,17 @@ body::after {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    animation: p6OrbitCounter var(--p6-orbit-duration) linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    backface-visibility: hidden;
 }
 
-.token-card:nth-child(1) {
-    transform: translate(-50%, -50%) rotate(0deg) translateY(calc(-1 * var(--ring-radius))) rotate(0deg);
-}
-
-.token-card:nth-child(2) {
-    transform: translate(-50%, -50%) rotate(36deg) translateY(calc(-1 * var(--ring-radius))) rotate(-36deg);
-}
-
-.token-card:nth-child(3) {
-    transform: translate(-50%, -50%) rotate(72deg) translateY(calc(-1 * var(--ring-radius))) rotate(-72deg);
-}
-
-.token-card:nth-child(4) {
-    transform: translate(-50%, -50%) rotate(108deg) translateY(calc(-1 * var(--ring-radius))) rotate(-108deg);
-}
-
-.token-card:nth-child(5) {
-    transform: translate(-50%, -50%) rotate(144deg) translateY(calc(-1 * var(--ring-radius))) rotate(-144deg);
-}
-
-.token-card:nth-child(6) {
-    transform: translate(-50%, -50%) rotate(180deg) translateY(calc(-1 * var(--ring-radius))) rotate(-180deg);
-}
-
-.token-card:nth-child(7) {
-    transform: translate(-50%, -50%) rotate(216deg) translateY(calc(-1 * var(--ring-radius))) rotate(-216deg);
-}
-
-.token-card:nth-child(8) {
-    transform: translate(-50%, -50%) rotate(252deg) translateY(calc(-1 * var(--ring-radius))) rotate(-252deg);
-}
-
-.token-card:nth-child(9) {
-    transform: translate(-50%, -50%) rotate(288deg) translateY(calc(-1 * var(--ring-radius))) rotate(-288deg);
-}
-
-.token-card:nth-child(10) {
-    transform: translate(-50%, -50%) rotate(324deg) translateY(calc(-1 * var(--ring-radius))) rotate(-324deg);
-}
+.token-card:nth-child(2) { --orbit-angle: 36deg; }
+.token-card:nth-child(3) { --orbit-angle: 72deg; }
+.token-card:nth-child(4) { --orbit-angle: 108deg; }
+.token-card:nth-child(5) { --orbit-angle: 144deg; }
+.token-card:nth-child(6) { --orbit-angle: 180deg; }
+.token-card:nth-child(7) { --orbit-angle: 216deg; }
+.token-card:nth-child(8) { --orbit-angle: 252deg; }
+.token-card:nth-child(9) { --orbit-angle: 288deg; }
+.token-card:nth-child(10) { --orbit-angle: 324deg; }
 
 .token-id {
     color: #f8fdff;
@@ -449,11 +407,6 @@ body::after {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter:
-        brightness(0.96)
-        saturate(1.28)
-        drop-shadow(0 0 8px rgba(255, 255, 255, 0.35))
-        drop-shadow(0 0 22px color-mix(in srgb, var(--token-color) 86%, transparent));
     opacity: 0.98;
 }
 
@@ -537,7 +490,6 @@ body::after {
         0 0 44px rgba(255, 186, 102, 0.18),
         inset 0 0 72px rgba(255, 170, 72, 0.18),
         inset 0 0 128px rgba(255, 120, 58, 0.12);
-    filter: saturate(1.08);
 }
 
 #puzzle6-shell.time-warning #p6-arena::after {
@@ -549,12 +501,10 @@ body::after {
         0 0 54px rgba(255, 152, 64, 0.24),
         inset 0 0 84px rgba(255, 116, 54, 0.26),
         inset 0 0 150px rgba(255, 76, 40, 0.18);
-    filter: saturate(1.16) contrast(1.03);
 }
 
 #puzzle6-shell.time-low #p6-arena::after {
     opacity: 0.72;
-    filter: saturate(1.08);
 }
 
 #puzzle6-shell.time-critical #p6-arena {
@@ -562,25 +512,13 @@ body::after {
         0 0 64px rgba(255, 82, 64, 0.34),
         inset 0 0 110px rgba(255, 62, 62, 0.4),
         inset 0 0 180px rgba(255, 38, 38, 0.32);
-    filter: saturate(1.3) contrast(1.06);
 }
 
 #puzzle6-shell.time-critical #p6-arena::after {
     opacity: 0.95;
-    filter: saturate(1.22) hue-rotate(-12deg);
-    animation: p6CriticalHeat 620ms ease-in-out infinite;
-}
-
-#puzzle6-shell.time-warning #token-grid {
-    animation: p6GridHum 3.1s ease-in-out infinite;
-}
-
-#puzzle6-shell.time-low #token-grid {
-    animation: p6GridHum 2s ease-in-out infinite;
-}
-
-#puzzle6-shell.time-critical #token-grid {
-    animation: p6GridHum 1.15s ease-in-out infinite;
+    background:
+        radial-gradient(circle at 50% 52%, rgba(255, 104, 85, 0.24), transparent 58%),
+        linear-gradient(180deg, rgba(255, 104, 65, 0.16), rgba(255, 57, 48, 0.2));
 }
 
 #puzzle6-shell.time-low .token-card {
@@ -605,22 +543,10 @@ body::after {
     animation: p6StageHit 320ms ease-out;
 }
 
-#puzzle6-shell.tick-pulse #token-grid {
-    animation: p6TickGrid 320ms ease-out;
-}
-
 #puzzle6-shell.tick-pulse-critical #countdown-core {
     box-shadow:
         inset 0 0 80px rgba(255, 121, 87, 0.22),
         0 0 54px rgba(255, 79, 109, 0.22);
-}
-
-#puzzle6-shell.tick-pulse-warning #p6-arena::after {
-    filter: brightness(1.04) saturate(1.06);
-}
-
-#puzzle6-shell.tick-pulse-low #p6-arena::after {
-    filter: brightness(1.08) saturate(1.12);
 }
 
 #puzzle6-shell.is-error-burst .fx-flash {
@@ -674,42 +600,28 @@ body::after {
     }
 }
 
-@keyframes p6CriticalHeat {
-    0%, 100% {
-        opacity: 0.82;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.02);
-    }
-}
-
-@keyframes p6GridHum {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-2px);
-    }
-}
-
-@keyframes p6OrbitClockwise {
-    from {
-        transform: rotate(0deg);
-    }
+/* Keep movement and counter-rotation in one transform so the card and its
+   number stay together even when the browser updates pointer hit testing. */
+@keyframes p6TokenOrbit {
     to {
-        transform: rotate(360deg);
+        transform: translate(-50%, -50%)
+            rotate(calc(var(--orbit-angle) + 360deg))
+            translateY(calc(-1 * var(--ring-radius)))
+            rotate(calc(-360deg - var(--orbit-angle)));
     }
 }
 
-@keyframes p6OrbitCounter {
-    from {
-        transform: rotate(0deg);
+@media (prefers-reduced-motion: reduce) {
+    #token-grid .token-card,
+    #puzzle6-shell #countdown,
+    #puzzle6-shell #countdown-core {
+        animation: none !important;
     }
-    to {
-        transform: rotate(-360deg);
-    }
+}
+
+#game-stage:has(#p6-retry-screen:not([hidden])) #token-grid .token-card,
+.level-success-visible #token-grid .token-card {
+    animation-play-state: paused;
 }
 
 @keyframes p6TickHit {
@@ -725,33 +637,8 @@ body::after {
 }
 
 @keyframes p6StageHit {
-    0% {
-        transform: translate(-50%, -50%) scale(1);
-        filter: brightness(1);
-    }
-    35% {
-        transform: translate(-50%, -50%) scale(1.03);
-        filter: brightness(1.12);
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        filter: brightness(1);
-    }
-}
-
-@keyframes p6TickGrid {
-    0% {
-        transform: translateY(0);
-        filter: brightness(1);
-    }
-    35% {
-        transform: translateY(-3px);
-        filter: brightness(1.08);
-    }
-    100% {
-        transform: translateY(0);
-        filter: brightness(1);
-    }
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    35% { transform: translate(-50%, -50%) scale(1.03); }
 }
 
 @keyframes p6ErrorFlash {

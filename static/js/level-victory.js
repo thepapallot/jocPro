@@ -37,7 +37,7 @@
   }
   async function play(){
     stop();const token=serial;ready=false;elapsed=0;issue='';blocked=false;
-    if(!PyramidVictory.prepared){
+    if(!final()&&!PyramidVictory.prepared){
       report();await PyramidVictory.prepare();
       if(token!==serial)return;
     }
@@ -66,7 +66,6 @@
       view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));
       if(!effect.ended){frame=requestAnimationFrame(tick);return;}
       elapsed=end;view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));ready=true;report();
-      if(final())advance();
     };tick();
   }
   function complete(id,result){
@@ -79,9 +78,6 @@
     if(!accepted){progress.previous=progress.completed;progress.previousIds=after;}
     earnedPoints=!practice()&&result?.puzzle_id===id&&Number.isSafeInteger(result.total_points)&&result.total_points>=0?result.total_points:null;
     active=true;
-    // The field-test finale owns the fill, effects and message as one film.
-    // The earned snapshot is already saved; never play the generic win first.
-    if(final()){ready=true;advance();return;}
     document.body.classList.add('level-success-visible');
     document.querySelectorAll('[id$="-solved-banner"]').forEach(el=>el.classList.add('hidden'));
     const holder=document.createElement('div');holder.innerHTML=PyramidVictory.markup();stage=holder.firstElementChild;
@@ -95,7 +91,7 @@
     if(action==='restart')play();
     if(action==='language'){
       game.language=window.PyramidLanguage?.set(value)||value;
-      view=PyramidVictory.create(stage,{...progress,earnedPoints,puzzleId:game.puzzleId,language:lang(),practice:practice(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});view.render(elapsed);report();
+      view=PyramidVictory.create(stage,{...progress,earnedPoints,puzzleId:game.puzzleId,language:lang(),practice:practice(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed});view.render(elapsed);report();
     }
   });
   const unlock=()=>{if(active&&blocked&&!leaving)play();};

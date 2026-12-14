@@ -11,6 +11,12 @@
   const board=document.getElementById('test-sim-content'),home=document.createComment('Shared puzzle board');
   const teamForm=$('team-form'),teamInput=$('team-name'),teamSave=$('team-save'),teamStatus=$('team-status');
   board.before(home);
+  const windowRecovery=document.createElement('div');
+  windowRecovery.id='director-window-recovery';
+  windowRecovery.className='director-feedback is-error';
+  windowRecovery.hidden=true;
+  windowRecovery.innerHTML='<span role="status"></span> <a id="director-window-link" target="pyramid-game-player-normal-window">Abrir en una pestaña aparte ↗</a>';
+  panel.querySelector('.director-head').after(windowRecovery);
   let busy=false,signature='',gameSignature='',guideSignature='',activeId=null;
   let teamSessionId=null,teamName='',teamSaving=false,waitingForTeamName=false;
   const visible=()=>!panel.hidden;
@@ -60,6 +66,7 @@
     $('connection').textContent=connected?'● Pantalla conectada':'○ Pantalla sin conectar';
     $('connection').classList.toggle('is-online',connected);
     $('open').textContent=connected?'Mostrar ventana de jugadores ↗':'Abrir ventana de jugadores ↗';
+    if(connected)windowRecovery.hidden=true;
     $('title').textContent=connected?s.name:'Abre la pantalla de jugadores';
     $('screen').textContent=!connected?'La bienvenida esperará tu señal.':playing?'Juego en curso':s.phase==='countdown'?'Cuenta atrás · a punto de empezar':`${s.incremental?'Explicación · ':''}${s.step+1} / ${s.labels.length} · ${s.labels[s.step]}${s.automatic?(s.autoPaused?' · En pausa':s.manualAdvance?' · Animación · avance manual':' · Avance automático'):''}`;
     $('note').textContent=connected?(matched&&game.instruction?game.instruction:s.note):'Abrir recupera la misma ventana de jugadores. Si está cerrada, abre la bienvenida.';
@@ -153,7 +160,18 @@
       render();
     }
   });
-  $('open').addEventListener('click',async()=>{try{await player.open();render();}catch(error){feedback(error.message,true);}});
+  function showWindowRecovery(message,path){
+    windowRecovery.querySelector('[role=status]').textContent=message;
+    $('window-link').href=player.playerUrl(path);
+    windowRecovery.hidden=false;
+  }
+  $('open').addEventListener('click',()=>{
+    windowRecovery.hidden=true;
+    try{
+      if(!player.open())showWindowRecovery(player.openError);
+      render();
+    }catch{showWindowRecovery('No se ha podido abrir la ventana de jugadores.');}
+  });
   $('refresh').addEventListener('click',async()=>{await api.refresh();player.command('sync');render();feedback(api.snapshot().state?'Estado actualizado.':'No se ha podido consultar el juego.',!api.snapshot().state);});
   $('navigation').addEventListener('click',event=>{
     const b=event.target.closest('[data-director-command]');if(!b||b.disabled)return;
@@ -181,9 +199,14 @@
         throw new Error('Prepara e inicia una partida desde la cabecera antes de abrir el juego.');
       if((path.startsWith('/puzzle/')||active)&&!await confirmRoute(path,name,active))return;
       if(path==='/videoIntro'&&s?.earnedPuzzleIds?.length&&!confirm('Repetir la apertura reinicia la pirámide visual, pero no crea una partida nueva ni borra sus resultados. ¿Repetir dentro de esta misma partida?'))return;
+      windowRecovery.hidden=true;
       feedback('Abriendo '+name+' en la ventana de jugadores…');
       const opened=await player.open(path);
-      if(opened===false)throw new Error('No se ha podido abrir la ventana de jugadores.');
+      if(opened===false){
+        $('feedback').hidden=true;
+        showWindowRecovery(player.openError,path);
+        return;
+      }
       feedback('Mostrando '+name+' en la ventana de jugadores.');
     }catch(error){feedback(error.message||'No se ha podido abrir la pantalla.',true);}
     finally{busy=false;render();}
