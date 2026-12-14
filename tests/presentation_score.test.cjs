@@ -1,10 +1,11 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 function setup(response,reduced=false){
  const callbacks=new Map(),errors=[];let serial=0;
- const value={textContent:'—',style:{}},status={textContent:''},list={innerHTML:''},breakdown={hidden:true};
- const nodes={'.f-score-value':value,'.f-score-status':status,'.f-score-list':list,'.f-score-breakdown':breakdown};
- const root={dataset:{},style:{},classList:{toggle(){}},querySelector:s=>nodes[s]};
- const context={window:{},AbortController,Intl,console:{error:(...args)=>errors.push(args)},matchMedia:()=>({matches:reduced}),
+ const value={textContent:'—',style:{}},status={textContent:'',style:{}},list={innerHTML:''},breakdown={hidden:true};
+ const node=()=>({dataset:{},style:{setProperty(){}},children:[],append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){}});
+ const nodes={'.f-score-value':value,'.f-score-status':status,'.f-score-route':node(),'.f-circuit path':node(),h2:node()};
+ const root={...node(),classList:{toggle(){}},querySelector:s=>nodes[s]};
+ const context={document:{createElement:node},window:{PyramidClosing:{resultArt:()=>''}},AbortController,Intl,console:{error:(...args)=>errors.push(args)},matchMedia:()=>({matches:reduced}),
    fetch:async()=>response,requestAnimationFrame:fn=>{callbacks.set(++serial,fn);return serial;},cancelAnimationFrame:id=>callbacks.delete(id)};
  for(const file of ['puzzle-names.js','presentation-score.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js',file),'utf8'),context);
  return {api:context.window.PyramidScore,root,value,status,list,breakdown,errors,context,tick(ms){const work=[...callbacks.values()];callbacks.clear();work.forEach(fn=>fn(ms));}};
@@ -53,23 +54,27 @@ test('sums only recorded points in the addressed session, excluding practice and
  assert.throws(()=>api.resultsFor(mixed,7,11),/otra partida/);
  for(const value of [-1,undefined,'80',NaN,1.5])assert.throws(()=>api.resultsFor(result([[2,value]]),7,11),/no válida/);
 });
-test('count climbs monotonically, slows down and lands on the exact total after 4200 ms',()=>{
+test('spotlights overlap and the combined total only counts after the discharge',()=>{
  const {api}=setup();let previous=0;
- for(let ms=0;ms<=4200;ms+=20){const value=api.valueAt(749,ms);assert.ok(value>=previous&&value<=749);previous=value;}
- assert.equal(api.valueAt(749,0),0);assert.equal(api.valueAt(749,4200),749);
- assert.ok(api.valueAt(749,1000)>749/2);
- assert.equal(api.valueAt(0,2000),0);
+ const plan=api.revealPlan(api.resultsFor(result([[8,80],[5,0],[4,20],[6,50]]),7,11,[8,5,1,3,2,12,4,6]).rows);
+ assert.deepEqual(Array.from(plan,row=>row.start-plan[0].start),[0,2200,4400,6600,8800,11000,13200,15400]);
+ assert.ok(plan.every(row=>row.exit-row.charged===942));
+ assert.equal(api.countMs-plan[0].start,24000);
+ assert.ok(plan[0].end>plan[1].start&&plan[7].end<plan[0].launch);
+ for(let ms=0;ms<=20000;ms+=20){const value=api.valueAt(plan,ms);assert.ok(value>=previous&&value<=150);previous=value;}
+ assert.equal(api.valueAt(plan,17800),0);assert.equal(api.valueAt(plan,20000),150);
 });
 test('mount loads real results, pauses its clock, lands exactly and replays without writes',async()=>{
  const h=setup(ok(result([[2,80],[3,140]])));
  await h.api.mount(h.root,7,11,'ca',()=>{});
  h.tick(0);assert.equal(h.value.textContent,'0');
- h.tick(1000);assert.ok(Number(h.value.textContent)>0);
- h.api.pause(true);const frozen=h.value.textContent;h.tick(4000);assert.equal(h.value.textContent,frozen);
- h.api.pause(false);h.tick(5000);h.tick(8200);
+ const first=h.root.querySelector('.f-score-route').children[0];
+ h.tick(700);assert.ok(Number(first.children[2].textContent)>0);assert.equal(h.value.textContent,'0');
+ h.api.pause(true);const frozen=first.style.transform;h.tick(4000);assert.equal(first.style.transform,frozen);
+ h.api.pause(false);h.tick(5000);h.tick(17500);
  assert.equal(h.value.textContent,'220');assert.equal(h.root.dataset.state,'complete');
  await h.api.mount(h.root,7,11,'es',()=>{});h.tick(9000);assert.equal(h.value.textContent,'0');
- h.tick(13200);assert.equal(h.value.textContent,'220');
+ h.tick(24000);assert.equal(h.value.textContent,'220');
 });
 test('reduced motion presents the exact stable result immediately, including zero',async()=>{
  for(const points of [0,749]){

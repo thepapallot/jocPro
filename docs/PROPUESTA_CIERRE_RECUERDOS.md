@@ -87,7 +87,7 @@ Los recuerdos y su guion siguen el orden configurado, omitiendo pruebas ausentes
 La Carga Final está representada al inicio. El Simulacro no aparece como reto
 puntuable. La animación no certifica que se hayan superado todos los ensayos ni
 inventa resultados, puntos o tiempos. El token conserva el progreso real,
-incluido el parcial. Resumen, total y foto mantienen el avance manual del GM.
+incluido el parcial. El recuento es automático y la foto espera al GM.
 
 La música existente tiene una curva de volumen ligada al mismo reloj: tensión
 durante la carga, apertura con el encendido, crecimiento durante la reunión y
@@ -97,15 +97,11 @@ la comprobación habitual con el equipo de sonido de la sala.
 
 ## Resultados y revelación del total
 
-Revisión solicitada el 2 de diciembre: al terminar la voz aparece una galería
-con la imagen, el nombre y los puntos de cada ensayo. El recorrido actual ocupa
-cuatro columnas y dos filas. Letras, reloj, sumas, QUIZ, señales de serpiente,
-botonera, fragmentos sonoros y token reutilizan los objetos activos del cierre.
-Las frases de colaboración se retiran para dar protagonismo a las imágenes.
-
-La galería no muestra el total. Permanece estable hasta que el GM avanza a
-«Puntuación final»: entonces aparecen la moneda y el total en gran formato,
-con el recuento de 4,2 segundos. El siguiente avance abre la foto. Los resultados
+Al terminar la voz cada ensayo carga sus puntos en primer plano y se encoge
+para dar paso al siguiente. Los iconos giran, se conectan y envían los puntos
+al centro antes de la última descarga. La
+moneda, el total y el nombre del equipo ocupan el centro hasta que el GM avanza
+a la foto o a la clasificación, si hay competición. Los resultados
 proceden de la sesión, mantienen el orden configurado, suman registros repetidos
 y distinguen el cero de la ausencia de registro. No se conceden nuevos puntos.
 

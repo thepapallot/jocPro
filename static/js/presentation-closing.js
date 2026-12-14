@@ -128,7 +128,7 @@
   }
   function sound(c,step,isPaused,reset=false,lang='es'){
     language=normalize(lang);activeConfig=c;
-    paused=isPaused;const photo=['summary','score','thanks'].includes(c.steps[step]);
+    paused=isPaused;const photo=['score','competition','thanks'].includes(c.steps[step]);
     if(!effect){effect=new Audio('/static/audios/effects/final-charge.wav');effect.preload='auto';effect.volume=1;}
     if(reset){effect.pause();effect.currentTime=0;lastMs=0;effectStarted=false;effectFailed=false;audioIssue='';}
     if(paused||photo)effect.pause();
@@ -139,6 +139,11 @@
       if(error.name!=='AbortError')musicIssue='La música de victoria no ha podido sonar. Activa el sonido en la ventana de jugadores o repite el cierre.';
     });
     if(!paused&&!photo)syncEffect(lastMs);
+  }
+  function scoreMix(ms){
+    if(!score||paused)return;
+    const ramp=(start,duration)=>Math.min(1,Math.max(0,(ms-start)/duration));
+    score.volume=.22+.08*ramp(13600,2500)-.30*ramp(16900,550)+.32*ramp(17800,220)-.10*ramp(19300,700);
   }
   function syncEffect(ms){
     lastMs=ms;if(!effect||paused)return;
@@ -290,7 +295,7 @@
     if(!paused){music().setVolume(isPhoto?.22:musicLevel(ms,{puzzleOrder:story.order},lang));syncEffect(isPhoto?story.durationMs:ms);}
   }
   window.PyramidClosing={active:c=>c.kind==='closing',chargeMs,durationMs:durationFor('es'),durationFor,recording:recordingFor,
-    narration:narrationFor('es'),narrationFor,storyFor,subtitleAt,musicLevel,markup,update,sound,resultArt,photoMarkup,
+    narration:narrationFor('es'),narrationFor,storyFor,subtitleAt,musicLevel,markup,update,sound,scoreMix,resultArt,photoMarkup,
     get issue(){return [musicIssue,audioIssue].filter(Boolean).join(' ');},
     stop(){score?.pause();effect?.pause();background?.resume().catch(()=>{});background=null;}
   };

@@ -7,7 +7,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));let ws,id=0;const pending=new M
 function cmd(method,params={}){return new Promise((resolve,reject)=>{pending.set(++id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});}
 async function ev(expression){const r=await cmd('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result?.value;}
 const inside=expression=>ev(`(()=>{const w=document.getElementById('game-shell-frame').contentWindow;return (${expression});})()`);
-async function until(expression){for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
+async function until(expression){for(let i=0;i<600;i++){try{if(await ev(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
 async function gm(action,value){await inside(`w.postMessage({type:'pyramid-presentation-command',sessionId:1,action:${JSON.stringify(action)},value:${JSON.stringify(value)}},location.origin)`);await delay(70);}
 async function shot(name){const r=await cmd('Page.captureScreenshot',{format:'png'});fs.writeFileSync(out+'/'+name+'.png',Buffer.from(r.data,'base64'));}
 const config='w.PyramidFlow.find(c=>c.kind==="closing")';
@@ -23,8 +23,10 @@ async function load(lang='es',order){
 async function audit(label){
   await inside('Promise.all([...w.document.images].map(i=>i.decode()))');await delay(1000);
   const result=await inside(`(()=>{const d=w.document,root=d.querySelector('.p-screen:not(.j-leaving) .e-recap,.p-screen:not(.j-leaving) .f-score,.p-screen:not(.j-leaving) .f-photo'),b=root.getBoundingClientRect();
-    const bad=[...root.querySelectorAll('h1,h2,.e-recap-points,.e-recap-art,.f-score-tally,.f-score-value,.f-score-status,.f-photo-total,.f-photo-art')].flatMap(e=>{
-      const a=e.getBoundingClientRect(),card=e.closest('.e-recap-row')?.getBoundingClientRect()||b;
+    const bad=[...root.querySelectorAll('h1,h2,.f-contribution>span,.f-contribution strong,.f-score-tally,.f-score-value,.f-score-status,.f-photo-total,.f-photo-art')].flatMap(e=>{
+      if(!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return [];
+      const range=d.createRange();range.selectNodeContents(e);
+      const a=e.closest('.f-contribution')?range.getBoundingClientRect():e.getBoundingClientRect(),card=b;
       return a.left<card.left-1||a.top<card.top-1||a.right>card.right+1||a.bottom>card.bottom+1||e.scrollWidth>e.clientWidth+2?[e.className||e.tagName]:[];
     });
     return {bad,missing:[...d.images].filter(i=>!i.naturalWidth).map(i=>i.src),screen:root.className};})()`);
@@ -43,15 +45,15 @@ async function audit(label){
     for(const lang of ['es','ca','eng'])for(const [width,height] of [[1920,1080],[1280,720]]){
       await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await load(lang);
       const before=await ev('PyramidRun.snapshot()');
-      await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".e-recap")?.dataset.state==="complete"');
-      assert.deepEqual(await inside('[...w.document.querySelectorAll(".e-recap-row")].map(e=>Number(e.dataset.puzzle))'),[8,5,1,3,2,12,4,6]);
-      assert.equal(await inside('[...w.document.querySelectorAll(".e-recap-points>span")].reduce((n,e)=>n+Number(e.textContent),0)'),749);
-      assert.equal(await inside('!!w.document.querySelector(".e-recap-foot,.e-recap .f-score-value")'),false);
-      assert.equal(await inside('w.document.querySelector(".e-recap").textContent.includes("749")'),false);
-      assert.deepEqual(await inside(`${config}.autoAdvanceMs.slice(1)`),[0,0,0]);
-      await audit(`summary-${lang}-${width}-${motion}`);
-      assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'summary');
-      await gm('next');await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
+      await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelectorAll(".f-contribution").length===8');
+      assert.deepEqual(await inside('[...w.document.querySelectorAll(".f-contribution")].map(e=>Number(e.dataset.puzzle))'),[8,5,1,3,2,12,4,6]);
+      assert.deepEqual(await inside(`${config}.autoAdvanceMs.slice(1)`),[0,0]);
+      if(motion==='no-preference'){
+        await audit(`reveal-${lang}-${width}`);
+        assert.equal(await inside('w.document.querySelector(".f-score").textContent.includes("749")'),false);
+      }
+      await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
+      assert.equal(await inside('[...w.document.querySelectorAll(".f-contribution>span")].reduce((n,e)=>n+Number(e.textContent),0)'),749);
       assert.equal(await inside('w.document.querySelector(".f-score-value").textContent'),'749');
       assert.equal(await inside('!!w.document.querySelector(".f-score-list")'),false);
       await audit(`total-${lang}-${width}-${motion}`);
@@ -66,14 +68,14 @@ async function audit(label){
   for(const [width,height] of [[1920,1080],[1280,720]]){
     await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await load('eng');
     await inside(`(()=>{const original=w.fetch;w.fetch=(url,options)=>String(url).includes('/test/session/')?Promise.resolve({ok:true,json:async()=>({session:{session_id:1},puzzles:[{session_id:1,puzzle_num:8,total_points:0},{session_id:1,puzzle_num:6,total_points:40},{session_id:1,puzzle_num:6,total_points:60},...[7,9,10].map(puzzle_num=>({session_id:1,puzzle_num,total_points:null}))]})}):original(url,options);})()`);
-    await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".e-recap")?.dataset.state==="complete"');
-    assert.equal(await inside('w.document.querySelector(".e-recap-row[data-puzzle=\\"8\\"] .e-recap-points>span").textContent'),'0');
-    assert.equal(await inside('w.document.querySelector(".e-recap-row[data-puzzle=\\"6\\"] .e-recap-points>span").textContent'),'100');
-    assert.equal(await inside('w.document.querySelectorAll(".e-recap-row").length'),11);
+    await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
+    assert.equal(await inside('w.document.querySelector(".f-contribution[data-puzzle=\\"8\\"]>span").textContent'),'0');
+    assert.equal(await inside('w.document.querySelector(".f-contribution[data-puzzle=\\"6\\"]>span").textContent'),'+100');
+    assert.equal(await inside('w.document.querySelectorAll(".f-contribution").length'),11);
     await audit(`extended-${width}`);
   }
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
-  fs.writeFileSync(out+'/verification.json',JSON.stringify({checks,errors,failed,gmRevealsTotal:true,hardware:false},null,2));
+  fs.writeFileSync(out+'/verification.json',JSON.stringify({checks,errors,failed,gmRevealsTotal:false,hardware:false},null,2));
   if(fs.existsSync(out+'/failure.json'))fs.unlinkSync(out+'/failure.json');
   console.log(JSON.stringify({checked:checks.length,errors,failed,out}));
 }catch(error){console.error(error);fs.writeFileSync(out+'/failure.json',JSON.stringify({error:String(error),checks,errors,failed},null,2));process.exitCode=1;}finally{ws?.close();chrome.kill();}})();

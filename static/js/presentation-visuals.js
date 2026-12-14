@@ -40,7 +40,6 @@
       if(!c.kind)return null;
       if(c.kind==='puzzle'&&['title','equipment-title'].includes(screen))return PyramidBriefing.title(c,t,lang,screen==='equipment-title');
       if(c.kind==='opening')return window.PyramidOpening.markup(c,screen,lang);
-      if(c.kind==='closing'&&screen==='summary')return PyramidScore.summaryMarkup(lang);
       if(c.kind==='closing'&&screen==='score')return PyramidScore.markup(lang);
       if(c.kind==='closing'&&screen==='competition')return PyramidCompetition.markup(lang);
       if(c.kind==='closing'&&screen==='thanks')return PyramidClosing.photoMarkup(c,lang);
