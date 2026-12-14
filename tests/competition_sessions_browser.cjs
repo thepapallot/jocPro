@@ -137,6 +137,26 @@ async function main() {
     assert.match(await text('gm-competition-next'), /Abrir partida del equipo 3 de 3/);
     await click('#gm-competition-next');
     assert.match(await text('gm-session-editor-title'), new RegExp(`#${third.session_id} ·`));
+    await api('/test/session/confirm', { session_id: third.session_id });
+    await navigate();
+    await until(async () => (await text('director-previous-status')).includes('Todavía no hay'));
+    const scores = await api(`/test/competition/${competition}`);
+    await exec(`const scores = arguments[0];
+      scores.ranking = [3, 2, 1].map(number => ({...scores.teams.find(team => team.team_number === number),
+        team_name: 'Grupo ' + number, points: (number - 1) * 400}));
+      const original = window.fetch;
+      window.fetch = (url, options) => url === '/test/competition/' + scores.competition_id
+        ? Promise.resolve(Response.json(scores)) : original(url, options);
+      document.getElementById('director-previous-retry').click();`, scores);
+    await until(async () => (await text('director-previous-list')).includes('400 pts'));
+    assert.deepEqual(await exec(`return [...document.querySelectorAll('#director-previous-list li')]
+      .map(row => [...row.children].map(cell => cell.textContent))`),
+      [['Equipo 2 · Grupo 2', '400 pts'], ['Equipo 1 · Grupo 1', '0 pts']]);
+    await api(`/test/session/${third.session_id}/close`, {});
+    await api('/test/session/confirm', { session_id: independent.session_id });
+    await navigate();
+    await until(async () => (await text('gm-active-session-line')).includes('Grupo independiente'));
+    assert.equal(await exec(`return document.getElementById('director-previous-teams').hidden`), true);
     console.log('Firefox: creation, offline refresh, history, reload and stale competition recovery verified.');
   } finally {
     if (session) await command(session, 'DELETE').catch(() => {});

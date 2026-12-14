@@ -14,11 +14,25 @@
   let busy=false,signature='',gameSignature='',guideSignature='',activeId=null;
   let teamSessionId=null,teamName='',teamSaving=false,waitingForTeamName=false;
   const visible=()=>!panel.hidden;
+  let completedSession=null,completed=new Set();
+  function rememberCompleted(sessionId,state){
+    const key=`gm-completed:${sessionId}`;
+    if(sessionId!==completedSession){
+      completedSession=sessionId;
+      completed=new Set(sessionId?JSON.parse(sessionStorage.getItem(key)||'[]'):[]);
+    }
+    if(!sessionId||state?.sessionId!==sessionId||!Array.isArray(state.earnedPuzzleIds))return;
+    const before=completed.size;
+    for(const id of state.earnedPuzzleIds)if(order.includes(id))completed.add(id);
+    if(completed.size!==before)sessionStorage.setItem(key,JSON.stringify([...completed]));
+  }
   const feedback=(message,error=false)=>{$('feedback').hidden=false;$('feedback').textContent=message;$('feedback').classList.toggle('is-error',error);};
   function routeButton(label,path,name=label){return `<button type="button" data-director-route="${escape(path)}" aria-label="${escape(label+' · '+name)}" class="${path.startsWith('/puzzle/')?'director-route-play':''}">${label}</button>`;}
   $('route-list').innerHTML=`<div class="director-route-row" data-scene-kind="welcome"><strong>Espera</strong>${routeButton('Mostrar','/?embed=1')}</div><div class="director-route-row" data-scene-kind="opening"><strong>Apertura</strong>${routeButton('Presentar','/videoIntro')}</div>`+
     order.map((id,i)=>(i===1?`<div class="director-route-row" data-scene-kind="scoring"><strong>Cómo funciona la puntuación</strong>${routeButton('Presentar','/videoTutorial?section=scoring','Cómo funciona la puntuación')}</div>`:'')+`<div class="director-route-row" data-route-puzzle="${id}"><strong><small>${i===0?'P':i===order.length-1?'▲':i}</small>${escape(names[id]||'Puzzle '+id)}<span class="director-earned" aria-label="Completado" hidden>✓</span></strong><div>${routeButton('Presentar','/presentacio/'+id,names[id])}${routeButton('Iniciar','/puzzle/'+id,names[id])}</div></div>`).join('')+
-    `<div class="director-route-row" data-scene-kind="closing"><strong>Cierre y foto</strong>${routeButton('Celebración','/final')}${routeButton('Foto','/final-loop')}</div>`;
+    `<div class="director-route-row" data-scene-kind="closing" data-closing-step="cover"><strong>Celebración</strong>${routeButton('Mostrar','/final','Celebración')}</div>`+
+    `<div class="director-route-row" data-scene-kind="closing" data-closing-step="score"><strong>Puntos por nivel y total</strong>${routeButton('Mostrar','/final?section=score','Puntos por nivel y total')}</div>`+
+    `<div class="director-route-row" data-scene-kind="closing" data-closing-step="thanks"><strong>Foto de equipo</strong>${routeButton('Mostrar','/final-loop','Foto de equipo')}</div>`;
   function canIntervene(){const {connected,state}=player.snapshot(),game=api.snapshot();return connected&&state?.phase==='game'&&Number(state.puzzleId)===Number(game.state?.puzzle_id)&&!game.state?.puzzle_solved&&!game.state?.solved&&!game.state?.puzzle_exhausted;}
   function button(label,action,primary=false){return `<button type="button" data-director-command="${action}" class="${primary?'primary-action':''}">${escape(label)}</button>`;}
   function render(){
@@ -26,6 +40,7 @@
     const {connected,state:s}=player.snapshot(),game=api.snapshot(),playing=connected&&s?.phase==='game';
     const blocked=busy||game.busy||teamSaving;
     const session=api.session();
+    rememberCompleted(session?.dbSessionId??null,s);
     teamForm.hidden=!(session?.startedAt&&connected&&s.kind==='opening'&&['team-name','team-name-shown'].includes(s.screen));
     if(teamSessionId!==(session?.dbSessionId??null)){
       teamSessionId=session?.dbSessionId??null;
@@ -73,8 +88,9 @@
     $('route-list').querySelectorAll('.director-route-row').forEach(row=>{
       const id=Number(row.dataset.routePuzzle);
       const award=s?.kind==='success'?Number(s.scenes?.[s.sceneIndex]?.id.replace('success-','')):null;
-      row.classList.toggle('is-current',connected&&(id?Number(s.puzzleId)===id||award===id:row.dataset.sceneKind===s.kind));
-      const earned=row.querySelector('.director-earned');if(earned)earned.hidden=!s?.earnedPuzzleIds?.includes(id);
+      const matchesStep=!row.dataset.closingStep||row.dataset.closingStep===s?.screen;
+      row.classList.toggle('is-current',connected&&matchesStep&&(id?Number(s.puzzleId)===id||award===id:row.dataset.sceneKind===s.kind));
+      const earned=row.querySelector('.director-earned');if(earned)earned.hidden=!completed.has(id);
     });
     $('game').hidden=!playing;
     $('progress').textContent=matched?game.progress.progress:'';

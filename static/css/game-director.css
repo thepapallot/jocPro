@@ -22,6 +22,13 @@
 .director-route-row.is-current { background:#e5f4fa; border-left-color:#147a9e; }
 .director-earned { margin-left:auto; color:#128169; }
 .director-workspace { display:grid; gap:12px; min-width:0; }
+#director-previous-title { margin:0; font-size:15px; line-height:1.4; }
+#director-previous-status { margin:6px 0; color:var(--gm-muted); font-size:14px; }
+#director-previous-status:empty,#director-previous-list:empty { display:none; }
+#director-previous-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:4px 20px; padding:0; margin:8px 0 0; list-style:none; }
+#director-previous-list li { display:flex; align-items:baseline; justify-content:space-between; gap:10px; border-top:1px solid var(--gm-line); padding:5px 0; font-size:14px; }
+#director-previous-list span { overflow-wrap:anywhere; min-width:0; }
+#director-previous-list strong { color:#79ccfb; font-size:17px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .director-music-options h3 { margin:0 0 12px; font-size:17px; }
 .director-music-toggle { display:flex; align-items:center; gap:10px; font-weight:700; cursor:pointer; }
 .director-music-toggle input { width:20px; height:20px; flex:0 0 20px; accent-color:#147a9e; }

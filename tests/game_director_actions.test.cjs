@@ -15,6 +15,19 @@ function resolver(name,context){
   return context[name];
 }
 const plain=value=>JSON.parse(JSON.stringify(value));
+test('GM keeps confirmed ticks when revisiting a level and separates sessions',()=>{
+  const director=fs.readFileSync(path.join(__dirname,'../static/js/game-director.js'),'utf8');
+  const saved=new Map();
+  const context={order:[8,5,1],sessionStorage:{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)}};
+  const load=()=>vm.runInNewContext(director.slice(director.indexOf('let completedSession'),director.indexOf('const feedback='))+
+    '(id,state)=>{rememberCompleted(id,state);return [...completed]}',{...context});
+  const ticks=load();
+  assert.deepEqual(plain(ticks(7,{sessionId:7,earnedPuzzleIds:[8,5]})),[8,5]);
+  assert.deepEqual(plain(ticks(7,{sessionId:7,puzzleId:8,earnedPuzzleIds:[8]})),[8,5]);
+  assert.deepEqual(plain(ticks(7,null)),[8,5]);
+  assert.deepEqual(plain(ticks(9,{sessionId:7,earnedPuzzleIds:[8,5]})),[]);
+  assert.deepEqual(plain(load()(7,null)),[8,5]);
+});
 test('Trivial resolves the ten distinct yes/no answers, correcting filled slots first',async()=>{
   const context={simState:{},fetch:async()=>({ok:true,json:async()=>({question_id:42,correct_answer:['Y','N',true,false,'Y','N','Y','N','Y','N']})}),fetchCurrentStateForPuzzle:async()=>({question:{id:42},answered_players:[0,3]})};
   const solve=resolver('getPuzzle3QuestionPayloads',context);

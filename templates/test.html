@@ -254,6 +254,12 @@
                 <div class="director-layout">
                     <nav class="director-route" aria-label="Recorrido completo"><h3>Recorrido</h3><p>Presentar explica el reto. Iniciar abre el juego directamente.</p><div id="director-route-list"></div></nav>
                     <div class="director-workspace">
+                        <section id="director-previous-teams" class="director-card" aria-labelledby="director-previous-title" hidden>
+                            <h3 id="director-previous-title">Equipos anteriores</h3>
+                            <p id="director-previous-status" role="status"></p>
+                            <ol id="director-previous-list"></ol>
+                            <button type="button" id="director-previous-retry" hidden>Reintentar</button>
+                        </section>
                         <section id="director-music-options" class="director-card director-music-options" aria-labelledby="music-round-title" hidden>
                             <h3 id="music-round-title">Código Sonoro · música</h3>
                             <label class="director-music-toggle"><input id="music-second-round" type="checkbox" disabled aria-describedby="music-round-help music-round-status"> Activar segunda ronda</label>

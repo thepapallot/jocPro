@@ -41,7 +41,11 @@
   selectLanguageSteps();
   let mode = page ? 'live' : params.get('mode') === 'live' && location.protocol !== 'file:' ? 'live' : 'preview';
   // Cinematic earned victories continue into the film; /final-loop remains the photo.
-  let step = page?.sceneId==='closing'&&params.get('celebrated')==='1'&&!window.PyramidClosing?.active(config,language)?1:(page?.sceneId==='closing'&&page.initialStep===2?config.steps.indexOf('thanks'):(page?.initialStep||0)), revealed = false, phase = 'slides', countdownStart = 0, countdownTimer = null, lastCount = null;
+  let step = page?.initialStep||0, revealed = false, phase = 'slides', countdownStart = 0, countdownTimer = null, lastCount = null;
+  if(page?.sceneId==='closing'){
+    if(page.initialStep===2)step=config.steps.indexOf('thanks');
+    else if(params.get('section')==='score'||(params.get('celebrated')==='1'&&!window.PyramidClosing?.active(config,language)))step=config.steps.indexOf('score');
+  }
   let subtitleTimer=null,openingTimer=null,autoPaused=false,autoDeadline=0,autoRemaining=null,leaving=false;
   let narration=null,recording=null,narrationBlocked=false,narrationIssue='',playRequest=0;
   let openingHeld=false;
