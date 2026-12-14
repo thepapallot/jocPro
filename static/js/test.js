@@ -876,6 +876,8 @@
     activeSession = {
       id: `session_${session.session_id}`,
       dbSessionId: session.session_id,
+      competitionId: session.competition_id,
+      teamNumber: session.team_number,
       sessionName: session.name || "",
       teamName: session.team_name || "",
       company: session.company || "",
@@ -956,8 +958,57 @@
     }
   }
 
+  let previousTeamsKey = null;
+  let previousTeamsRequest = null;
+
+  async function renderPreviousTeams(session, refresh = false) {
+    const panel = document.getElementById('director-previous-teams');
+    const {dbSessionId, competitionId, teamNumber} = session || {};
+    const eligible = Number.isInteger(competitionId) && competitionId > 0 && Number.isInteger(teamNumber) && teamNumber > 1;
+    const key = eligible ? `${competitionId}:${dbSessionId}:${teamNumber}` : null;
+    if (!panel || (!refresh && previousTeamsKey === key)) return;
+    previousTeamsKey = key;
+    previousTeamsRequest?.abort();
+    const list = document.getElementById('director-previous-list');
+    const status = document.getElementById('director-previous-status');
+    const retry = document.getElementById('director-previous-retry');
+    list.replaceChildren();
+    retry.hidden = true;
+    panel.hidden = !eligible;
+    if (!eligible) return;
+
+    document.getElementById('director-previous-title').textContent = `Equipos anteriores · Competición #${competitionId} · Juega el equipo ${teamNumber}`;
+    status.textContent = 'Consultando puntuaciones…';
+    retry.onclick = () => renderPreviousTeams(activeSession, true);
+    const request = new AbortController();
+    previousTeamsRequest = request;
+    try {
+      const response = await fetch(`/test/competition/${competitionId}`, {cache: 'no-store', signal: request.signal});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (request.signal.aborted) return;
+      if (data.competition_id !== competitionId || !data.teams.some(team => team.session_id === dbSessionId && team.team_number === teamNumber)) throw new Error();
+      const previous = data.ranking.filter(team => team.team_number < teamNumber && team.session_id !== dbSessionId && Number.isSafeInteger(team.points));
+      status.textContent = previous.length ? '' : 'Todavía no hay equipos anteriores con puntuación final.';
+      for (const team of previous) {
+        const row = document.createElement('li');
+        const name = document.createElement('span');
+        const points = document.createElement('strong');
+        name.textContent = `Equipo ${team.team_number}${team.team_name ? ' · ' + team.team_name : ''}`;
+        points.textContent = `${team.points.toLocaleString('es-ES')} pts`;
+        row.append(name, points);
+        list.append(row);
+      }
+    } catch (error) {
+      if (request.signal.aborted) return;
+      status.textContent = 'No se han podido consultar las puntuaciones.';
+      retry.hidden = false;
+    }
+  }
+
   function renderActiveSession() {
     const s = activeSession;
+    renderPreviousTeams(s);
     window.PyramidSessions?.active(s);
     const sessionStarted = Boolean(s?.startedAt || puzzleRuntime.startedAt);
     const languageSignature = JSON.stringify([s?.dbSessionId, s?.gameLanguage]);
@@ -1081,6 +1132,8 @@
     activeSession = {
       id: `session_${newDbId}`,
       dbSessionId: newDbId,
+      competitionId: session.competition_id,
+      teamNumber: session.team_number,
       sessionName: session.name || "",
       teamName: session.team_name || "",
       company: session.company || "",

@@ -227,6 +227,24 @@ body.test-lab-body {
 .test-lab-body .gm-help-grid h3 { color:#79ccfb; }
 .test-lab-body :is(.field-label,.gm-action-note) { color:#b8cbd5; }
 .test-lab-body #test-sim-content .sim-note:not(.sim-note-success) { color:#fff; }
+.test-lab-body #test-sim-content:has(.sim-p4-controls) :is(.sim-p4-solutions,.sim-selected-readout,.sim-p4-control) {
+  background:var(--gm-panel);color:var(--gm-ink);border-color:var(--gm-line);
+}
+.test-lab-body #test-sim-content .sim-p4-controls {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+}
+.test-lab-body #test-sim-content .sim-p4-control:is(:hover,.is-selected) {
+  background:var(--gm-panel-soft);border-color:#79ccfb;
+}
+.test-lab-body #test-sim-content .sim-p4-copy {
+  min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+.test-lab-body #test-sim-content .sim-p4-copy strong,
+.test-lab-body #test-sim-content:has(.sim-p4-controls) .sim-selected-readout strong { color:var(--gm-ink); }
+.test-lab-body #test-sim-content .sim-p4-copy span { color:var(--gm-muted); }
+.test-lab-body #test-sim-content [data-sim-p4-song].is-selected {
+  background:#79ccfb;color:#0b2432;border-color:#79ccfb;
+}
 .test-lab-body #test-sim-content input::placeholder { color:var(--gm-muted); opacity:1; }
 .test-lab-body #test-sim-content .state-card h3 { color:#12384b; }
 /* Status pills keep the light backing on which their existing green/red ink
