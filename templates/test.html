@@ -59,16 +59,27 @@
                         <details class="session-editor-options">
                             <summary>Más opciones</summary>
                             <div class="action-row gm-actions-compact">
-                            <button type="button" id="gm-new-session-btn">Nueva partida real</button>
                             <button type="button" id="gm-new-test-session-btn">Nueva partida de prueba</button>
                             <button type="button" id="gm-duplicate-session-btn">Copiar datos a una partida nueva</button>
                             </div>
                         </details>
                     </div>
 
+                    <div class="session-create-actions" role="group" aria-label="Crear sesión">
+                        <button type="button" id="gm-new-session-btn">Nueva partida independiente</button>
+                        <button type="button" id="gm-new-competition-btn">Nueva competición</button>
+                    </div>
+                    <section class="session-competition" aria-labelledby="gm-competition-title">
+                        <h3 id="gm-competition-title">Continuar competición</h3>
+                        <label id="gm-competition-picker" hidden><span class="field-label">Competición</span><select id="gm-competition-select"></select></label>
+                        <p id="gm-competition-progress" class="gm-action-note">Consultando competiciones…</p>
+                        <button id="gm-competition-next" class="primary-action" type="button" hidden></button>
+                        <button id="gm-competition-retry" type="button" hidden>Actualizar competiciones</button>
+                        <p id="gm-competition-feedback" role="status" aria-live="polite"></p>
+                    </section>
                     <div class="gm-session-layout">
                         <form id="gm-session-form" class="gm-session-form">
-                            <div class="full-width session-form-heading"><div><strong id="gm-session-editor-title">Nueva sesión</strong><span id="gm-session-editor-state" class="session-badge">Borrador</span></div><p id="gm-session-save-state" role="status" aria-live="polite">Completa los datos para preparar la partida.</p></div>
+                            <div class="full-width session-form-heading"><div><strong id="gm-session-editor-title" tabindex="-1">Nueva sesión</strong><span id="gm-session-editor-state" class="session-badge">Borrador</span></div><p id="gm-session-save-state" role="status" aria-live="polite">Completa los datos para preparar la partida.</p></div>
                             <p id="gm-session-target" class="full-width session-target" role="status" aria-live="polite">Crearás una partida independiente, con un ID nuevo y sin resultados anteriores.</p>
                             <label><span class="field-label">Tipo de sesión</span><select id="gm-session-type" name="sessionType"><option value="real">Partida real</option><option value="test">Prueba</option></select></label>
                             <label><span class="field-label">Nombre de la sesión</span><input id="gm-session-name" name="sessionName" type="text" required maxlength="160"></label>
@@ -77,9 +88,9 @@
                             <label><span class="field-label">Jugadores de este equipo</span><input id="gm-session-players" name="players" type="number" min="10" max="20" step="1" required></label>
                             <label><span class="field-label">Idioma del juego</span><select id="gm-session-language" name="gameLanguage" aria-describedby="gm-language-help"><option value="es">Castellano</option><option value="ca">Català</option><option value="eng">English</option></select></label>
                             <p id="gm-language-help" class="full-width gm-action-note">El idioma se aplica a toda la pantalla de jugadores. Castellano y catalán revisados; inglés pendiente de la traducción completa.</p>
-                            <label id="gm-competition-field"><span class="field-label">Equipos en competición</span><select id="gm-competition-count"><option value="">Sin competición</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
-                            <p id="gm-competition-help" class="gm-action-note">Cada equipo tendrá una partida independiente. Su nombre se elige durante la apertura.</p>
-                            <div class="full-width"><button id="gm-competition-next" type="button" hidden>Crear siguiente equipo de la competición</button><span id="gm-competition-status" role="status"></span></div>
+                            <label id="gm-competition-field" hidden><span class="field-label">Número de equipos</span><select id="gm-competition-count" aria-describedby="gm-competition-help"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+                            <p id="gm-competition-help" class="gm-action-note" hidden>Cada equipo tendrá su propia partida. Ahora solo se crea la del equipo 1.</p>
+                            <p id="gm-competition-status" class="full-width session-membership"></p>
                             <details id="gm-session-options" class="full-width session-options">
                                 <summary>Más datos y notas <span>Opcional</span></summary>
                                 <div class="session-options-fields">

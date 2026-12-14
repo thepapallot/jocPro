@@ -706,7 +706,7 @@
     } else {
       // INSERT new row
       const competitionCount = document.getElementById("gm-competition-count").value;
-      if (competitionCount) body.competition_team_count = Number(competitionCount);
+      if (!document.getElementById("gm-competition-field").hidden) body.competition_team_count = Number(competitionCount);
       const response = await fetch("/test/session/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -4623,7 +4623,7 @@
   async function runSessionAction(action) {
     if (sessionActionBusy) return;
     sessionActionBusy = true;
-    const controls = [...document.querySelectorAll('#gm-session-form input, #gm-session-form select, #gm-session-form textarea, #gm-session-form button'), els.duplicateSessionBtn, els.newSessionBtn, document.getElementById('gm-new-test-session-btn'), document.getElementById('gm-begin-session-btn'), document.getElementById('gm-end-session-btn')].filter(Boolean);
+    const controls = [...document.querySelectorAll('#gm-session-form input, #gm-session-form select, #gm-session-form textarea, #gm-session-form button'), els.duplicateSessionBtn, els.newSessionBtn, document.getElementById('gm-new-competition-btn'), document.getElementById('gm-new-test-session-btn'), document.getElementById('gm-begin-session-btn'), document.getElementById('gm-end-session-btn')].filter(Boolean);
     const disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
     try { await action(); }
@@ -4675,6 +4675,7 @@
     busy:()=>sessionActionBusy,
     selectedId:()=>_loadedDbSessionId,
     refresh:refreshDbSessionList,
+    run:runSessionAction,
     start:()=>runSessionAction(startNewSession),
     edit:()=>switchTab("sesiones"),
     create(kind){
