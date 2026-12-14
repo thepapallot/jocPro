@@ -1903,32 +1903,26 @@ Integrado y comprobado en simulación a 1920 × 1080 y 1280 × 720, con los tres
 idiomas; pendiente validación de sonido y proyección en sala.
 
 
-**Decisión del 9 octubre 2026, implementada:** cada prueba muestra una frase
-propia al culminar, en el idioma de la sesión. Se reserva «Ho heu aconseguit!»
-para el logro final. Los mensajes celebran la aportación del equipo y la
-mecánica superada; no anuncian la siguiente prueba ni cambian sus reglas.
+**Revisión del 14 de diciembre de 2026, integrada en el frontend:** celebramos
+que el equipo ha superado el reto, sin calificar su rendimiento. Las frases
+valorativas se sustituyen por «REPTE SUPERAT», «RETO SUPERADO» o «CHALLENGE
+COMPLETE» junto al nombre y al icono del reto. El mensaje debe entenderse a
+distancia y sin sonido, antes de que se ilumine la pirámide.
 
-| Prueba | Catalán | Castellano | Inglés |
-| --- | --- | --- | --- |
-| Simulacro | Equip a punt! | ¡Equipo a punto! | Team ready! |
-| Serpiente | Camí trobat! | ¡Camino encontrado! | Path found! |
-| Cálculo | Tot quadra! | ¡Todo cuadra! | It all adds up! |
-| Memoria | Memòria d’equip! | ¡Memoria de equipo! | Great team memory! |
-| QUIZ | Sabeu més junts! | ¡Sabéis más juntos! | You know more together! |
-| Pulso de Tiempo | Heu clavat el temps! | ¡Tiempo clavado! | Right on time! |
-| Conexión Simultánea | Coordinació perfecta! | ¡Coordinación perfecta! | In perfect sync! |
-| Código Sonoro | Codi desxifrat! | ¡Código descifrado! | Code cracked! |
-| Segmentos avanzados | Peces encaixades! | ¡Piezas encajadas! | The pieces fit! |
-| Arquitectos del Orden | Tot al seu lloc! | ¡Todo en su sitio! | Everything in place! |
-| Patrón Maestro | Patró complet! | ¡Patrón completo! | Pattern complete! |
+En una sola celebración, la imagen del reto pasa a su lugar en el recorrido,
+se ilumina el tramo ganado y se muestran los puntos registrados. Con movimiento
+reducido se conserva el orden de lectura sin desplazamiento. Los retos omitidos
+no se anuncian como superados. El Simulacro conserva «Equip a punt!», «¡Equipo
+a punto!» o «Team ready!». Carga Final mantiene su desenlace propio.
 
 La música del juego continúa desde el mismo punto, gana presencia en el clímax
 y vuelve suavemente a su nivel habitual. Código Sonoro recupera el fondo al
-terminar la prueba. El 4 diciembre se incorpora el WAV de victoria industrial
-aportado por el equipo (5,65 segundos) como efecto común, en la ruta habitual
-`static/audios/effects/victory-celebration.wav`. La secuencia de iluminación y
-puntos se ajusta a la duración del efecto. El WAV se distribuye con el paquete
-de audio por USB; no se versiona en Git.
+terminar la prueba. El Simulacro conserva el WAV industrial del equipo en
+`static/audios/effects/victory-celebration.wav`. La celebración de los retos
+superados usa la mezcla A `static/audios/efectes/prova-A-victoria.wav`, con una
+entrada breve para el icono seguida del efecto de victoria anterior. La animación
+sigue el WAV.
+Ambos efectos se distribuyen por USB en sus subcarpetas; no se versionan en Git.
 
 Decisión del 9 octubre 2026, implementada: no mostrar botones de reintento ni
 avisos técnicos de audio ante los jugadores. La animación sigue el sonido real:

@@ -3,18 +3,15 @@
   const CUES = Object.freeze({bricks:[1.05,1.49,1.93,2.37,2.81,3.25],climax:3.80,titleFade:5.0,reward:5.55,end:8.4});
   const coin='/static/images/shared/gameplay/points-medallion';
   const COPY = {
-    ca:{title:'HO HEU ACONSEGUIT!',completed:'NIVELL SUPERAT!',earned:'Heu guanyat',points:'punts'},
-    es:{title:'¡LO HABÉIS CONSEGUIDO!',completed:'¡NIVEL SUPERADO!',earned:'Habéis ganado',points:'puntos'},
-    en:{title:'YOU DID IT TOGETHER!',completed:'LEVEL COMPLETED!',earned:'You earned',points:'points'}
-  };
-  const TITLES = {
-    ca:{11:'EQUIP A PUNT!',2:'CAMÍ TROBAT!',1:'TOT QUADRA!',8:'MEMÒRIA D’EQUIP!',3:'SABEU MÉS JUNTS!',5:'HEU CLAVAT EL TEMPS!',12:'COORDINACIÓ PERFECTA!',4:'CODI DESXIFRAT!',6:'HO HEU ACONSEGUIT!',7:'PECES ENCAIXADES!',9:'TOT AL SEU LLOC!',10:'PATRÓ COMPLET!'},
-    es:{11:'¡EQUIPO A PUNTO!',2:'¡CAMINO ENCONTRADO!',1:'¡TODO CUADRA!',8:'¡MEMORIA DE EQUIPO!',3:'¡SABÉIS MÁS JUNTOS!',5:'¡TIEMPO CLAVADO!',12:'¡COORDINACIÓN PERFECTA!',4:'¡CÓDIGO DESCIFRADO!',6:'¡LO HABÉIS CONSEGUIDO!',7:'¡PIEZAS ENCAJADAS!',9:'¡TODO EN SU SITIO!',10:'¡PATRÓN COMPLETO!'},
-    en:{11:'TEAM READY!',2:'PATH FOUND!',1:'IT ALL ADDS UP!',8:'GREAT TEAM MEMORY!',3:'YOU KNOW MORE TOGETHER!',5:'RIGHT ON TIME!',12:'IN PERFECT SYNC!',4:'CODE CRACKED!',6:'YOU DID IT TOGETHER!',7:'THE PIECES FIT!',9:'EVERYTHING IN PLACE!',10:'PATTERN COMPLETE!'}
+    ca:{title:'HO HEU ACONSEGUIT!',completed:'REPTE SUPERAT',earned:'Heu guanyat',points:'punts'},
+    es:{title:'¡LO HABÉIS CONSEGUIDO!',completed:'RETO SUPERADO',earned:'Habéis ganado',points:'puntos'},
+    en:{title:'YOU DID IT TOGETHER!',completed:'CHALLENGE COMPLETE',earned:'You earned',points:'points'}
   };
   function titleFor(puzzleId,language='ca'){
     const key=language==='eng'?'en':language;
-    return (TITLES[key]||TITLES.ca)[puzzleId]||(COPY[key]||COPY.ca).title;
+    const copy=COPY[key]||COPY.ca;
+    if(puzzleId===11)return ({ca:'EQUIP A PUNT!',es:'¡EQUIPO A PUNTO!',en:'TEAM READY!'})[key];
+    return puzzleId===6?copy.title:copy.completed;
   }
   const clamp = n => Math.max(0,Math.min(1,n));
   const smooth = n => {n=clamp(n);return n*n*(3-2*n);};
@@ -219,6 +216,16 @@
     stage.append(frame);
     const contacts=[...frame.querySelectorAll('.v-contact')],pulses=[...frame.querySelectorAll('.v-frame-pulse')];
     const title=stage.querySelector('.v-title');title.textContent='';
+    stage.querySelector('.v-achievement')?.remove();
+    const celebrate=!practice&&puzzleId!==6&&done.has(puzzleId)&&route.includes(puzzleId);
+    stage.classList.toggle('v-celebrate',celebrate);
+    const achievement=document.createElement('div');
+    if(celebrate){
+      achievement.className='v-achievement';
+      achievement.innerHTML=`<div class="v-emblem" aria-hidden="true">${challengeIcon(puzzleId)}</div><div class="v-achievement-name"></div>`;
+      achievement.lastElementChild.textContent=window.PyramidPuzzleNames?.name(puzzleId,language)||window.PYRAMID_GAME?.name||'';
+      title.after(achievement);
+    }
     const progress=stage.querySelector('.v-progress');
     const marks=progress.querySelector('.v-progress-marks');
     marks.removeAttribute('aria-hidden');marks.setAttribute('role','list');
@@ -244,6 +251,10 @@
       el.setAttribute('aria-label',`${label} · ${state}`);
     });
     updateProgress(false);
+    const destination=marks.querySelector(`[data-puzzle="${puzzleId}"] .v-challenge-art`);
+    const bounds=stage.getBoundingClientRect(),slot=destination?.getBoundingClientRect();
+    const dx=slot&&bounds.width?(slot.left+slot.width/2-bounds.left)*1920/bounds.width-960:0;
+    const dy=slot&&bounds.height?(slot.top+slot.height/2-bounds.top)*1080/bounds.height-356:0;
     const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
     ctx.clearRect(0,0,1920,1080); // Replaying mid-spark reuses this canvas.
     const atmosphere=stage.querySelector('.v-atmosphere'),floor=stage.querySelector('.v-floor');
@@ -277,14 +288,31 @@
       if(t===lastTime)return;
       lastTime=t;
       stage.dataset.time=t.toFixed(3);
-      stage.dataset.phase=t>=8?'hold':t>=CUES.climax?'victory':'build';
+      const clock=t;
+      const reveal=celebrate?(reduced?Number(t>=2.95):smooth((t-2.55)/.75)):1;
+      if(celebrate){
+        const travel=reduced?0:smooth((t-2.55)/1.35);
+        const scale=reduced?1:(.68+.32*smooth(t/.42)+.065*Math.sin(Math.PI*smooth(t/.68)))*(1-.77*travel);
+        const arc=Math.sin(Math.PI*travel);
+        achievement.firstElementChild.style.transform=`translate(${dx*travel+Math.sign(dx)*arc*84}px,${dy*travel-arc*82}px) rotate(${Math.sign(dx)*arc*8}deg) scale(${scale})`;
+        achievement.style.setProperty('--glint',reduced?0:smooth((t-.52)/1.13));
+        achievement.style.setProperty('--strike',reduced?0:smooth((t-.34)/.82));
+        achievement.firstElementChild.style.opacity=reduced?1-reveal:1-smooth((t-3.9)/.18);
+        achievement.lastElementChild.style.opacity=1-reveal;
+        achievement.setAttribute('aria-hidden',String(reveal===1));
+        achievement.style.setProperty('--surge',reduced?0:smooth((t-1.6)/.94));
+        achievement.style.setProperty('--connection',reduced?0:1-smooth((t-2.55)/.3));
+        progress.style.opacity=reveal;
+        t=Math.max(0,(clock-2.55)*CUES.climax/2.65);
+      }
       const settled=t>=CUES.climax;
-      const showTitle=t>=CUES.climax&&t<(hasScore?CUES.reward:7.7);
-      const text=showTitle?(hasScore?copy.completed:titleFor(practice?11:puzzleId,language)):'';
+      stage.dataset.phase=clock>=8?'hold':settled?'victory':reveal<1?'achievement':'build';
+      const showTitle=celebrate?reveal<1:(practice||puzzleId===6)&&t>=CUES.climax&&t<7.7;
+      const text=showTitle?titleFor(practice?11:puzzleId,language):'';
       if(text!==lastTitle){title.textContent=text;lastTitle=text;}
       title.setAttribute('aria-hidden',String(!showTitle));
       const fade=hasScore?smooth((t-CUES.titleFade)/(CUES.reward-CUES.titleFade)):smooth((t-7.05)/.65);
-      title.style.opacity=reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade);
+      title.style.opacity=celebrate?1-reveal:reduced?(showTitle?1:0):smooth((t-CUES.climax)/.3)*(1-fade);
       const flow=!reduced&&awarded.length>0;
       const powerTime=Math.min(t,4.2);
       if(powerTime!==lastPowerTime){
@@ -301,7 +329,7 @@
         });
       }
       if(hasScore&&earned){
-        const age=t-CUES.reward;
+        const age=clock-CUES.reward;
         const visible=age>=0;
         if(visible!==rewardVisible){earned.setAttribute('aria-hidden',String(!visible));rewardVisible=visible;}
         const entry=smooth(age/.36);
@@ -312,14 +340,14 @@
         rewardValue.style.opacity=reduced?1:rise;
       }
       const light=reduced?.6:.28+.4*smooth(t/.8)+.25*Math.exp(-Math.max(0,t-CUES.climax)*2)*(settled?1:0);
-      atmosphere.style.opacity=light;floor.style.opacity=light;
-      hero.style.opacity=reduced?1:smooth(t/.35);
+      atmosphere.style.opacity=Math.max(light,.85*(1-reveal));floor.style.opacity=light*reveal;
+      hero.style.opacity=celebrate?reveal:reduced?1:smooth(t/.35);
 
-      const shift=hasScore?(reduced?Number(t>=CUES.reward):smooth((t-CUES.reward)/.65)):0;
+      const shift=hasScore?(reduced?Number(clock>=CUES.reward):smooth((clock-CUES.reward)/.65)):0;
       const displacement=`translateX(calc(${shift} * ${travel}))`;
       floor.style.transform=displacement;
       hero.style.transform=`${displacement} scale(${1-shift*.17})`;
-      title.style.transform=reduced?'none':`translateY(${(1-smooth((t-CUES.climax)/.4))*25}px)`;
+      title.style.transform=reduced||celebrate?'none':`translateY(${(1-smooth((t-CUES.climax)/.4))*25}px)`;
       wave.style.opacity=0;impact.style.opacity=0;
       const moduleTime=Math.min(t,5.35);
       if(moduleTime!==lastModuleTime){
@@ -344,7 +372,8 @@
         });
       }
       svg.dataset.progress=settled||reduced?after:before;
-      if(lastSettled!==(settled||reduced)){lastSettled=settled||reduced;updateProgress(lastSettled);}
+      const docked=reduced||(celebrate?clock>=3.9:settled);
+      if(lastSettled!==docked){lastSettled=docked;updateProgress(docked);}
       particles(t);
     }
     render(0);

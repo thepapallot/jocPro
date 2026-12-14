@@ -45,18 +45,20 @@
       if(current!==run)return;
       $('last-target').classList.add('correct');$('last-target').innerHTML='<span class="tick">✓</span>';
       victory.hidden=false;board.hidden=true;
-      view=PyramidVictory.create(victory,{previous:1,completed:2,total:8,puzzleId:1,language:$('preview-language').value,reduced:$('preview-reduced').checked});
+      view=PyramidVictory.create(victory,{previousIds:[8],completedIds:[8,1],puzzleId:1,language:$('preview-language').value,reduced:$('preview-reduced').checked});
       celebrationStart=performance.now();
       if(withSound){try{await score.play();}catch{showControls();$('preview-error').textContent='El so s’ha bloquejat. Prem «Viure la victòria» per reintentar.';$('preview-error').hidden=false;return;}}
       if(current!==run)return;
       function tick(){
         if(current!==run)return;
         // The WAV is the clock, so buffering cannot separate sound and block impacts.
-        const t=withSound?score.currentTime:(performance.now()-celebrationStart)/1000;
+        const duration=withSound?score.duration:7.56;
+        const elapsed=withSound?score.currentTime:(performance.now()-celebrationStart)/1000;
+        const t=elapsed/duration*PyramidVictory.CUES.end;
         view.render(t);
         if(withSound)ambience.volume=musicLevel(t);
-        if(t<8.39&&!(withSound&&score.ended)){frame=requestAnimationFrame(tick);}
-        else{view.render(8.4);playing=false;ambience.volume=BASE_VOLUME;$('preview-repeat').hidden=false;$('preview-repeat').focus();}
+        if(t<PyramidVictory.CUES.end&&!(withSound&&score.ended)){frame=requestAnimationFrame(tick);}
+        else{view.render(PyramidVictory.CUES.end);playing=false;ambience.volume=BASE_VOLUME;$('preview-repeat').hidden=false;$('preview-repeat').focus();}
       }
       tick();
     },1000);
