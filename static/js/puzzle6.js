@@ -19,6 +19,7 @@
     let countdownTimer = null;
     let resetTimer = null;
     let lastRenderedSecond = null;
+    let urgency = null;
 
     // Sound helper and URLs
     function playSound(url, options = {}) {
@@ -70,18 +71,13 @@
     }
 
     function setUrgency(remainingSeconds = null) {
-        if (!shellEl) return;
-        shellEl.classList.remove('time-warning', 'time-low', 'time-critical');
-        if (remainingSeconds == null || remainingSeconds > 30) return;
-        if (remainingSeconds <= 10) {
-            shellEl.classList.add('time-critical');
-            return;
-        }
-        if (remainingSeconds <= 18) {
-            shellEl.classList.add('time-low');
-            return;
-        }
-        shellEl.classList.add('time-warning');
+        const next = remainingSeconds == null || remainingSeconds > 30 ? null
+            : remainingSeconds <= 10 ? 'time-critical'
+            : remainingSeconds <= 18 ? 'time-low' : 'time-warning';
+        if (next === urgency) return;
+        if (urgency) shellEl.classList.remove(urgency);
+        if (next) shellEl.classList.add(next);
+        urgency = next;
     }
 
     function triggerBurst(type) {
@@ -97,15 +93,11 @@
 
     function triggerTickPulse(remainingSeconds) {
         if (!shellEl) return;
-        shellEl.classList.remove('tick-pulse', 'tick-pulse-warning', 'tick-pulse-low', 'tick-pulse-critical');
+        shellEl.classList.remove('tick-pulse', 'tick-pulse-critical');
         void shellEl.offsetWidth;
         shellEl.classList.add('tick-pulse');
         if (remainingSeconds <= 10) {
             shellEl.classList.add('tick-pulse-critical');
-        } else if (remainingSeconds <= 18) {
-            shellEl.classList.add('tick-pulse-low');
-        } else if (remainingSeconds <= 30) {
-            shellEl.classList.add('tick-pulse-warning');
         }
     }
 
@@ -151,7 +143,6 @@
         countdownEl.classList.remove('expired');
         setStatusBadge('active', 'Activa');
         setTrackerState('active');
-        setUrgency(remainingSeconds);
         endTime = Date.now() + Math.max(0, remainingSeconds) * 1000;
         updateCountdown(); // immediate
         countdownTimer = setInterval(updateCountdown, 120);
@@ -160,16 +151,13 @@
     function updateCountdown() {
         if (!active || solved || endTime == null) return;
         const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        if (remaining === lastRenderedSecond) return;
+        lastRenderedSecond = remaining;
         countdownEl.textContent = format(remaining);
         setUrgency(remaining);
+        triggerTickPulse(remaining);
+        playCountdownBeep(remaining);
 
-        const secondChanged = remaining !== lastRenderedSecond;
-        if (secondChanged) {
-            triggerTickPulse(remaining);
-            playCountdownBeep(remaining);
-            lastRenderedSecond = remaining;
-        }
-        
         // Add expired class when time runs out
         if (remaining <= 0) {
             clearInterval(countdownTimer);
@@ -198,9 +186,10 @@
         const end = Date.now() + waitSeconds * 1000;
         function tick() {
             const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-            retryCountdown.textContent = left > 0
+            const text = left > 0
                 ? tr('energyRetryIn', `Nuevo intento en ${left}`, { count: left })
                 : tr('energyRestart', 'Reiniciando…');
+            if (retryCountdown.textContent !== text) retryCountdown.textContent = text;
             window.PyramidCountdownAudio?.tick('p6-reset', left);
             if (left <= 0) {
                 clearInterval(resetTimer);
@@ -228,7 +217,7 @@
         setTrackerState('solved');
         setUrgency(null);
         triggerBurst('solved');
-        shellEl?.classList.remove('tick-pulse', 'tick-pulse-low', 'tick-pulse-critical');
+        shellEl.classList.remove('tick-pulse', 'tick-pulse-critical');
         // Ensure the puzzle shell stays visible during the banner
         shellEl.style.visibility = '';
         shellEl.style.opacity = '';
@@ -236,7 +225,8 @@
 
     function updatePoints(d) {
         if (pointsValueEl && Number.isFinite(d.available_points)) {
-            pointsValueEl.textContent = String(d.available_points);
+            const points = String(d.available_points);
+            if (pointsValueEl.textContent !== points) pointsValueEl.textContent = points;
         }
     }
 
@@ -268,14 +258,13 @@
         setStatusBadge('active', tr('waiting', "En espera"));
         setTrackerState('waiting');
         setUrgency(null);
-        shellEl?.classList.remove('tick-pulse', 'tick-pulse-warning', 'tick-pulse-low', 'tick-pulse-critical');
+        shellEl?.classList.remove('tick-pulse', 'tick-pulse-critical');
     }
 
     function handleUpdate(d) {
         if (window.PyramidLevelVictory?.active) return;
         if (d.puzzle_id !== 6) return;
 
-        console.log('[P6] handleUpdate received:', d);
         updatePoints(d);
 
         if (d.countdown_start) {

@@ -104,3 +104,37 @@ body.pyramid-game.level-success-visible{contain:paint}
 .v-reward-label{grid-area:label;margin:0 0 12px 222px}
 .v-reward-unit{grid-area:unit;color:#a8bbc5}
 .v-reward-value{grid-area:value;font:900 var(--v-value-size,194px)/1 ArchitectureDisplay,ArchitectureText,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe1a0;text-shadow:0 0 30px #edb97066;transform-origin:left center}
+
+.v-stage.v-final{
+    --v-final-light:0;
+    background:radial-gradient(ellipse at 50% 54%,#142038,#0a1016 62%);
+}
+.v-final :is(.v-progress,.v-particles,.v-wave,.v-impact){display:none}
+.v-stage.v-final .v-atmosphere{
+    background:radial-gradient(ellipse at 41% 52%,#307cc96b,transparent 36%),
+               radial-gradient(ellipse at 59% 52%,#845dd45c,transparent 36%);
+    opacity:var(--v-final-light);
+}
+.v-stage.v-final .v-floor{
+    left:450px;top:746px;filter:none;
+    background:radial-gradient(ellipse,#a6d9fc91,#7a66d05e 33%,transparent 68%);
+    opacity:var(--v-final-light);
+}
+.v-stage.v-final .v-hero{
+    left:540px;top:224px;width:840px;height:624px;
+    will-change:auto;
+}
+.v-final .v-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.v-final .v-final-poster{opacity:calc(.42 + .58 * var(--v-final-light))}
+.v-final .v-hero [hidden]{display:none}
+.v-final .v-hero:has(.v-final-spin:not([hidden])) .v-final-poster{visibility:hidden}
+.v-stage.v-final h2.v-title{
+    top:92px;left:120px;right:120px;font-size:110px;letter-spacing:0;
+    text-shadow:0 4px 24px #0a1016,0 0 38px #99bafa55;
+}
+.v-final .v-earned-points:not([hidden]){
+    top:856px;left:132px;right:132px;width:auto;translate:none;
+    display:flex;align-items:baseline;justify-content:center;gap:22px;
+    font:700 40px/1.2 ArchitectureText,Arial,sans-serif;
+}
+.v-final .v-reward-value{--v-value-size:90px}

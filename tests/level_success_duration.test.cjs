@@ -4,10 +4,10 @@ function runtime(puzzleId=1,completedIds=[2],language='es',preparation=null){
  const handlers={},frames=new Map(),navigation=[],messages=[],draws=[],renders=[],volume=[];let raf=0,now=0,records=0;
  const stage={classList:{add(){},remove(){}},querySelector:()=>null,append(){throw Error('Player controls must not be added');}};
  const parent={addEventListener(){},removeEventListener(){},location:{origin:'http://test'},postMessage:m=>messages.push(m),BGM:{setVolume:v=>volume.push(v),play:()=>Promise.resolve()},PyramidRun:{snapshot:()=>({completedIds:[...completedIds]}),complete:id=>{records++;if(!completedIds.includes(id))completedIds.push(id);return true;}}};
- const audio={preload:'',volume:0,currentTime:0,ended:false,error:null,play:()=>Promise.resolve(),pause(){}};
+ const audio={preload:'',volume:0,duration:8.4,currentTime:0,ended:false,error:null,play:()=>Promise.resolve(),pause(){}};
  const game={puzzleId,order:[2,1,8,3,5,12,4],finalId:6,tutorialId:11,language,name:'Example'};
  const window={PYRAMID_GAME:game,parent,PyramidLanguage:{normalize:v=>v},addEventListener:(name,fn)=>handlers[name]=fn,removeEventListener(){}};
- const context={window,document:{currentScript:{src:'http://test/static/js/level-victory.js'},body:{classList:{add(){}}},querySelectorAll:()=>[],createElement:()=>({firstElementChild:stage,addEventListener(){}}),getElementById:()=>({append(){}})},Audio:class{constructor(){return audio;}},location:{origin:'http://test',assign:url=>navigation.push(url)},URL,performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),addEventListener:(name,fn)=>handlers[name]=fn,matchMedia:()=>({matches:false}),PyramidVictory:{prepared:!preparation,prepare:()=>preparation,markup:()=>'',create:(_,p)=>{draws.push(p);return{render:t=>renders.push(t)}},musicLevel:t=>t<7.5?.3:.22}};
+ const context={window,document:{currentScript:{src:'http://test/static/js/level-victory.js'},body:{classList:{add(){}}},querySelectorAll:()=>[],createElement:()=>({firstElementChild:stage,addEventListener(){}}),getElementById:()=>({append(){}})},Audio:class{constructor(){return audio;}},location:{origin:'http://test',assign:url=>navigation.push(url)},URL,performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),addEventListener:(name,fn)=>handlers[name]=fn,matchMedia:()=>({matches:false}),PyramidVictory:{CUES:{end:8.4},prepared:!preparation,prepare:()=>preparation,markup:()=>'',create:(_,p)=>{draws.push(p);return{render:t=>renders.push(t)}},musicLevel:t=>t<7.5?.3:.22}};
  vm.runInNewContext(source,context);
  return {complete:result=>window.PyramidLevelVictory.complete(puzzleId,result),tick(t,wallTime=t){now=wallTime*1000;audio.currentTime=t;audio.ended=t>=8.4;for(const [id,fn]of [...frames]){frames.delete(id);fn();}},command(action){handlers.message({origin:'http://test',source:parent,data:{type:'pyramid-presentation-command',action}})},records:()=>records,draws,renders,navigation,messages,volume,audio,gesture:()=>handlers.click(),leave:()=>handlers.pagehide()};
 }
@@ -24,11 +24,19 @@ test('duplicate completion and replay never award a second challenge',async()=>{
 test('practice and off-route puzzles preserve the scored pyramid',()=>{
  for(const id of [11,7,9,10]){const h=runtime(id);h.complete();assert.equal(h.draws[0].previous,1);assert.equal(h.draws[0].completed,1);assert.equal(h.draws[0].practice,id===11);}
 });
-test('All languages record the final win once and let the finale own its fill and sound',()=>{
+test('Final Charge celebrates its confirmed points and waits for the GM to open the finale',async()=>{
  for(const language of ['ca','es','eng']){
- const h=runtime(6,[2,1,8,3,5,12,4],language);h.complete();h.complete();
- assert.equal(h.records(),1);assert.equal(h.draws.length,0);
- assert.deepEqual(h.navigation,['http://test/final?charge=1&lang='+language]);
+  const h=runtime(6,[2,1,8,3,5,12,4],language);
+  h.complete({puzzle_id:6,total_points:90});h.complete({puzzle_id:6,total_points:100});
+  await new Promise(setImmediate);h.command('next');
+  assert.equal(h.records(),1);
+  assert.equal(h.draws.length,1);assert.equal(h.draws[0].earnedPoints,90);
+  assert.equal(h.draws[0].previous,7);assert.equal(h.draws[0].completed,8);
+  h.tick(8.4);
+  assert.deepEqual(h.navigation,[]);
+  assert.equal(h.messages.at(-1).canNext,true);
+  h.command('next');
+  assert.deepEqual(h.navigation,['http://test/final?charge=1&lang='+language]);
  }
 });
 test('slow loading never consumes or silences the animation',async()=>{

@@ -48,6 +48,45 @@ async function shot(name){const r=await cmd('Page.captureScreenshot',{format:'pn
    if(name===names[1]||name===names[3])await shot(`name-${name===names[1]?'normal':'long'}-${width}x${height}`);
   }
  }
+ // Repeated reports from a running puzzle must leave fitted team text alone.
+ const longName='W'.repeat(160);
+ await ev(`(()=>{const channel=new BroadcastChannel('pyramid-player-control-v1');channel.postMessage({type:'pyramid-presentation-command',action:'team-name-saved',sessionId:1,value:${JSON.stringify(longName)}});channel.close()})()`);
+ await until(`document.querySelector('.player-team-name').textContent===${JSON.stringify(longName)}`);
+ await ev('document.fonts.ready');
+ await ev(`(()=>{
+   const heading=document.getElementById('game-shell-team');
+   window.headingChanges=[];
+   const observer=new MutationObserver(records=>headingChanges.push(...records.map(record=>record.attributeName)));
+   observer.observe(heading,{attributes:true});
+ })()`);
+ await inside(`w.postMessage({type:'pyramid-presentation-command',action:'sync'},location.origin)`);
+ await delay(100);
+ assert.deepEqual(await ev('headingChanges'),[]);
+
+ for(const [width,height] of [[1920,1080],[1280,720]]){
+  await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await load('/puzzle/6','ca');
+  assert.equal(await inside('w.getComputedStyle(w.document.querySelector(".token-card")).animationName'),'none');
+  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await inside('w.puzzle6Debug.start(9)');
+  const cards=()=>inside(`[...w.document.querySelectorAll('.token-card')].map(card=>{
+    const r=card.getBoundingClientRect(),style=w.getComputedStyle(card),matrix=new w.DOMMatrixReadOnly(style.transform);
+    return {x:r.x+r.width/2,y:r.y+r.height/2,angle:Math.atan2(matrix.b,matrix.a),
+      number:w.getComputedStyle(card.querySelector('.token-face')).transform,pointer:style.pointerEvents};
+  })`);
+  const before=await cards();
+  for(const {x,y} of before)await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
+  await delay(350);
+  const after=await cards();
+  assert.equal(after.length,10);
+  for(const [i,card] of after.entries()){
+   assert.ok(Math.hypot(card.x-before[i].x,card.y-before[i].y)>5,'orbit continues with the pointer over the board');
+   assert.ok(Math.abs(card.angle)<.001,'card and token number stay upright');
+   assert.equal(card.number,'none');
+   assert.equal(card.pointer,'none');
+  }
+  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ }
  assert.deepEqual(errors,[]);assert.deepEqual(requests.filter(s=>!s.endsWith('/favicon.ico')),[]);
  fs.writeFileSync(out+'/shell-report.json',JSON.stringify(reports,null,2));
  console.log('Shell layout: '+reports.length+' name/viewport checks passed');

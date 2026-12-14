@@ -3976,14 +3976,20 @@
   }
 
   async function openPlayerScreen() {
-    try{await window.PyramidGM.open();}catch(error){setStatus(error.message);return;}
+    try{
+      if(!await window.PyramidGM.open()){
+        setPreflightStatus("player", "warn");
+        setStatus(window.PyramidGM.openError);
+        return false;
+      }
+    }catch(error){setStatus(error.message);return false;}
     setPreflightStatus("player", "ok");
     addSimpleEvent("Pantalla jugador abierta");
+    return true;
   }
 
-  function testScreen() {
-    openPlayerScreen();
-    setStatus("Pantalla abierta para comprobar");
+  async function testScreen() {
+    if(await openPlayerScreen())setStatus("Pantalla abierta para comprobar");
   }
 
   async function testMqtt() {

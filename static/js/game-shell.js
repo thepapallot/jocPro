@@ -43,12 +43,12 @@
   document.fonts.addEventListener('loadingdone',fitTeamName);
   function renderTeamName(){
     const label=run.teamName?(teamLabels[language]||teamLabels.es):'';
-    if(teamLabel.textContent!==label)teamLabel.textContent=label;
-    if(teamName.textContent!==run.teamName){
-      teamName.textContent=run.teamName;
-    }
-    teamHeading.hidden=!run.teamName||lastState?.screen==='team-name-shown'||(lastState?.kind==='closing'&&lastState.screen==='thanks');
-    fitTeamName();
+    const hidden=!run.teamName||lastState?.screen==='team-name-shown'||(lastState?.kind==='closing'&&lastState.screen==='thanks');
+    let changed=false;
+    if(teamLabel.textContent!==label){teamLabel.textContent=label;changed=true;}
+    if(teamName.textContent!==run.teamName){teamName.textContent=run.teamName;changed=true;}
+    if(teamHeading.hidden!==hidden){teamHeading.hidden=hidden;changed=true;}
+    if(changed)fitTeamName();
   }
   async function synchronizeSession(){
     const response=await fetch('/test/session/active',{cache:'no-store'});

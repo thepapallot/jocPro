@@ -2,19 +2,64 @@
 (() => {
   const CUES = Object.freeze({bricks:[1.05,1.49,1.93,2.37,2.81,3.25],climax:3.80,titleFade:5.0,reward:5.55,end:8.4});
   const coin='/static/images/shared/gameplay/points-medallion';
+  const finalPyramid='/static/images/shared/piramide/piramide-superada';
+  const finalSpin=finalPyramid+'-animacio.webp';
   const COPY = {
-    ca:{title:'HO HEU ACONSEGUIT!',completed:'REPTE SUPERAT',earned:'Heu guanyat',points:'punts'},
-    es:{title:'¡LO HABÉIS CONSEGUIDO!',completed:'RETO SUPERADO',earned:'Habéis ganado',points:'puntos'},
-    en:{title:'YOU DID IT TOGETHER!',completed:'CHALLENGE COMPLETE',earned:'You earned',points:'points'}
+    ca:{completed:'REPTE SUPERAT',earned:'Heu guanyat',points:'punts'},
+    es:{completed:'RETO SUPERADO',earned:'Habéis ganado',points:'puntos'},
+    en:{completed:'CHALLENGE COMPLETE',earned:'You earned',points:'points'}
   };
   function titleFor(puzzleId,language='ca'){
     const key=language==='eng'?'en':language;
     const copy=COPY[key]||COPY.ca;
     if(puzzleId===11)return ({ca:'EQUIP A PUNT!',es:'¡EQUIPO A PUNTO!',en:'TEAM READY!'})[key];
-    return puzzleId===6?copy.title:copy.completed;
+    if(puzzleId===6)return ({ca:'Piràmide superada!',es:'¡Pirámide superada!',en:'Pyramid complete!'})[key];
+    return copy.completed;
   }
   const clamp = n => Math.max(0,Math.min(1,n));
   const smooth = n => {n=clamp(n);return n*n*(3-2*n);};
+  function createFinal(stage,language,reduced,earnedPoints,elapsed){
+    const copy=COPY[language==='eng'?'en':language]||COPY.ca;
+    const hero=stage.querySelector('.v-hero'),title=stage.querySelector('.v-title');
+    const result=stage.querySelector('.v-earned-points');
+    const hasScore=Number.isSafeInteger(earnedPoints)&&earnedPoints>=0;
+    const value=hasScore?new Intl.NumberFormat(language==='eng'?'en-GB':language).format(earnedPoints):'';
+    const headline=titleFor(6,language);
+    stage.classList.add('v-final');
+    stage.classList.toggle('v-reduced',reduced);
+    stage.setAttribute('aria-label',headline);
+    title.textContent=headline;
+    if(!hero.firstElementChild){
+      hero.innerHTML=`<img class="v-final-poster" src="${finalPyramid}.webp" width="672" height="540" alt=""><img class="v-final-spin" width="672" height="540" alt="" hidden>`;
+    }
+    const spin=hero.querySelector('.v-final-spin');
+    result.hidden=!hasScore;
+    result.innerHTML=hasScore?`<span>${copy.earned}</span> <strong class="v-reward-value">${value}</strong> <span>${copy.points}</span>`:'';
+    let lastTime;
+    function render(time){
+      if(time===lastTime)return;
+      lastTime=time;
+      const charge=reduced?1:smooth(time/2.5);
+      stage.dataset.time=time.toFixed(3);
+      stage.dataset.phase=time>=CUES.end?'hold':time>=2.4?'victory':'build';
+      stage.style.setProperty('--v-final-light',charge);
+      const titleVisible=reduced||time>=2.4;
+      title.style.opacity=reduced?1:smooth((time-2.4)/.55);
+      title.setAttribute('aria-hidden',String(!titleVisible));
+      const showResult=hasScore&&time>=CUES.reward;
+      result.style.opacity=reduced?Number(showResult):smooth((time-CUES.reward)/.35);
+      result.setAttribute('aria-hidden',String(!showResult));
+      if(reduced||time===0){
+        spin.hidden=true;
+        if(spin.hasAttribute('src'))spin.removeAttribute('src');
+      }else if(!spin.hasAttribute('src')){
+        spin.onload=()=>{if(spin.hasAttribute('src'))spin.hidden=false;};
+        spin.src=finalSpin;
+      }
+    }
+    render(elapsed);
+    return {render,cues:CUES};
+  }
   const asset=name=>'/static/images/'+name;
   function challengeIcon(id){
     const images={8:'redesign-v2/memory-3d/alpha-red.png',2:'redesign-v2/snakes/symbol_4.svg',
@@ -87,7 +132,8 @@
       .finally(()=>{cache.settled=true;}); // Keep the original SVG rendering if caching is unavailable.
     return cache.ready;
   }
-  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds}={}) {
+  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds,elapsed=0}={}) {
+    if(puzzleId===6)return createFinal(stage,language,reduced,earnedPoints,elapsed);
     const copy=COPY[language==='eng'?'en':language]||COPY.ca;
     total=Math.max(1,Number(total)||1);completed=Math.max(0,Math.min(total,Number(completed)||0));previous=Math.max(0,Math.min(completed,Number(previous)||0));
     const route=[...new Set(order||window.PYRAMID_GAME?.order?.concat(window.PYRAMID_GAME.finalId)||window.PYRAMID_PAGE?.order?.concat(window.PYRAMID_PAGE.finalId)||[8,5,1,3,2,12,4,6])].filter(id=>Number.isInteger(id)&&id!==11);
@@ -217,7 +263,7 @@
     const contacts=[...frame.querySelectorAll('.v-contact')],pulses=[...frame.querySelectorAll('.v-frame-pulse')];
     const title=stage.querySelector('.v-title');title.textContent='';
     stage.querySelector('.v-achievement')?.remove();
-    const celebrate=!practice&&puzzleId!==6&&done.has(puzzleId)&&route.includes(puzzleId);
+    const celebrate=!practice&&done.has(puzzleId)&&route.includes(puzzleId);
     stage.classList.toggle('v-celebrate',celebrate);
     const achievement=document.createElement('div');
     if(celebrate){
@@ -307,7 +353,7 @@
       }
       const settled=t>=CUES.climax;
       stage.dataset.phase=clock>=8?'hold':settled?'victory':reveal<1?'achievement':'build';
-      const showTitle=celebrate?reveal<1:(practice||puzzleId===6)&&t>=CUES.climax&&t<7.7;
+      const showTitle=celebrate?reveal<1:practice&&t>=CUES.climax&&t<7.7;
       const text=showTitle?titleFor(practice?11:puzzleId,language):'';
       if(text!==lastTitle){title.textContent=text;lastTitle=text;}
       title.setAttribute('aria-hidden',String(!showTitle));
@@ -380,5 +426,11 @@
     return {render,cues:CUES,oldCount,newCount,awarded:awarded.length};
   }
   window.PyramidVictory={create,markup,musicLevel,CUES,titleFor,prepare,get prepared(){return !!surfaceOwner.PyramidVictorySurfaces?.settled;}};
-  prepare();
+  if(window.PYRAMID_GAME?.puzzleId===6){
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const preload=document.createElement('link');
+      preload.rel='preload';preload.as='image';preload.href=finalSpin;
+      document.head.append(preload);
+    }
+  }else prepare();
 })();
