@@ -1203,29 +1203,28 @@ Sin MQTT ni hardware; pendiente escucharla con los altavoces de la sala.
 
 ### Puntuación colectiva después del desenlace
 
-**Revisión del 2 diciembre, solicitada e implementada:** antes del recuento se
-muestra una galería visual de los ensayos, en el orden del recorrido. Cada pieza
-reúne la imagen representativa, el nombre y sus puntos registrados: letras
+**Revisión del 14 de diciembre, implementada:** el desenlace y el recuento forman
+una secuencia continua. Al terminar el montaje, cada ensayo ocupa el centro de
+la pantalla por turno. El aro de cobre se carga de luz mientras sube la cifra.
+Cada entrada reúne el nombre, los puntos registrados y su imagen: letras
 griegas, reloj, sumas, QUIZ, señales de serpiente, botonera, fragmentos sonoros y
 token para la Carga Final. Se reutilizan los recursos del montaje, con sus colores
 funcionales intactos. Las imágenes son recuerdos del ensayo, no pistas activas
 ni resultados inventados. Sustituye el resumen con frases de colaboración.
 
-El total **no aparece en esta galería**. Solo se revela en la pantalla posterior,
-cuando el GM avanza a «Puntuación final». Esa pantalla dedica el espacio a la
-moneda y a la cifra común, sin repetir el desglose. La foto requiere otro avance
-manual. Un resultado ausente se distingue de cero; los registros repetidos de
+Cada icono se encoge para dar paso al siguiente. Tras la Carga Final, todos
+los iconos entran en órbita, se conectan con descargas eléctricas y envían
+sus puntos al centro. La música se apaga brevemente mientras la energía se
+comprime. El estallido revela la moneda y el recuento conjunto. Un resultado ausente
+se distingue de cero; los registros repetidos de
 una misma prueba se suman, en coherencia con el total de sesión. El Simulacro
-queda excluido. Esta decisión histórica no incluía clasificación ni medición
-de habilidades; el modo competición opcional figura en la decisión vigente.
+queda excluido. La foto y la clasificación opcional esperan la orden del GM.
 
-**Acordado e implementado el 28 octubre 2026:** después del montaje final y
-antes de la foto se presenta la puntuación del equipo. Una cifra grande sube
-rápidamente desde cero y desacelera hasta el total en 4,2 segundos. Al llegar,
+Al llegar al total,
 un golpe suave de escala, una onda de luz y partículas cian, magenta y menta
 celebran el resultado, sin destellos rápidos. El número queda estable en menta,
-con «PUNTUACIÓN FINAL» y «Lo habéis conseguido juntos», y sus equivalentes en
-catalán e inglés. La música de victoria continúa en catalán y castellano.
+con «PUNTUACIÓN FINAL» y el nombre del equipo. Si no hay nombre se usa
+«Lo habéis conseguido juntos», con sus equivalentes en catalán e inglés.
 Por petición expresa del usuario, la cifra va acompañada de la misma moneda
 «P» de los puntos en juego, `points-medallion.svg`, grande, estática y sin
 recolorear. Vincula los puntos ganados durante el recorrido con el total final.
@@ -1246,13 +1245,6 @@ recuento ni partículas. La distribución se comprueba mediante simulación
 aislada a 1920 × 1080 y 1280 × 720; la lectura y el efecto en sala requieren
 validación con el grupo.
 
-La galería usa cuatro columnas y dos filas para el recorrido actual, con una
-composición más compacta si hay más resultados. El total posterior ocupa el
-centro de la pantalla. Esta revisión sustituye el diseño del 30 noviembre que
-mostraba el desglose junto al total y destacaba las pruebas con más puntos.
-Verificado en simulación aislada a 1920 × 1080 y 1280 × 720 en los tres
-idiomas, con movimiento normal y reducido. Sin imágenes ausentes ni desbordes
-detectados. Evidencias: `output/resultados-visuales/`. Pendiente validación en sala.
 
 ### Edición de las explicaciones de puzzles
 

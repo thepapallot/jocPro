@@ -114,12 +114,31 @@
 }
 .f-photo-pyramid { width:100%;height:auto;filter:drop-shadow(0 26px 26px #0a0925) drop-shadow(0 0 40px #73f3ff60); }
 .f-score{
-  position:absolute;inset:0;isolation:isolate;overflow:hidden;padding:66px 88px;
-  background:radial-gradient(ellipse at 14% 72%,#79ccfb13,transparent 53%),
-    radial-gradient(ellipse at 94% 12%,#bc9cef15,transparent 49%),#101012;color:#f3eee4;
+  position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#f3eee4;
+  background:radial-gradient(ellipse at center,#224358,transparent 69%),repeating-linear-gradient(120deg,#ffffff04 0 2px,transparent 2px 12px),#090e13;
 }
-.f-score h1{font:700 86px/1.16 var(--p-display);margin:0 0 36px;text-align:center}
-.f-score-layout{display:flex;justify-content:center}
+.f-score h1{position:absolute;clip-path:inset(100%)}
+.f-score::before,.f-score::after{content:'';position:absolute;inset:50% auto auto 50%;width:1680px;height:1680px;margin:-840px;border-radius:50%;background:repeating-conic-gradient(#7ddcff44 0 .17deg,transparent .22deg 5deg);mask-image:radial-gradient(transparent 29%,#000 52%,transparent 70%);animation:score-spin 34s linear infinite}
+.f-score::after{width:1240px;height:1240px;margin:-620px;background:repeating-conic-gradient(#edb97080 0 .4deg,transparent .5deg 3deg);mask-image:radial-gradient(transparent 66%,black 66.1% 67%,transparent 67.1%);animation-direction:reverse}
+.f-score.is-paused::before,.f-score.is-paused::after,.f-score.is-paused .e-recap-art::after{animation-play-state:paused}
+@keyframes score-spin{to{transform:rotate(360deg)}}
+.f-score-layout{position:absolute;inset:0;display:grid;place-items:center}
+.f-score-route,.f-circuit{position:absolute;inset:0;width:100%;height:100%;isolation:isolate}
+.f-circuit path{fill:none;stroke:#d4faff;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 6px #49c9ff) drop-shadow(0 0 16px #319bff)}
+.f-contribution{position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px;opacity:0;text-align:center}
+.f-contribution strong,.f-contribution>span{position:absolute;left:50%;width:1350px;margin-left:-675px;white-space:nowrap;text-shadow:0 4px 16px #061018}
+.f-contribution strong{bottom:calc(100% + 34px);font:700 80px/1.2 var(--p-display)}
+.f-reactor{position:absolute;width:390px;height:390px;opacity:var(--light,0);transform:scale(var(--core,0));background:radial-gradient(closest-side,#fff 0 8%,#9ff6ff 14%,#52c6ff55 52%,transparent),repeating-conic-gradient(#adf8ff 0deg,transparent 2deg 15deg);mask-image:radial-gradient(black 20%,transparent 70%)}
+.f-contribution>span{top:calc(50% + 320px);margin-top:-.5em;font:700 152px/1 var(--a-data,ArchitectureText);color:#90efe5;font-variant-numeric:tabular-nums;text-shadow:0 0 32px #41ffde55}
+.f-contribution .e-recap-art{position:relative;isolation:isolate;box-sizing:border-box;height:100%;margin:0;overflow:visible;border:10px ridge #d99862;border-radius:50%;background:radial-gradient(circle,#31495a,#101b23 65%,#04090e);box-shadow:0 0 0 8px #121619,0 0 0 11px #bc7950,0 0 64px #48ceff66,inset 0 0 40px #000}
+.f-contribution .e-recap-art::before,.f-contribution .e-recap-art::after{content:'';position:absolute;inset:-24px;border-radius:50%;background:conic-gradient(#88edff calc(360deg * var(--charge)),#455764 0);mask-image:radial-gradient(transparent 67.5%,black 68%)}
+.f-contribution .e-recap-art::after{inset:-37px;background:repeating-conic-gradient(#d9f7ff 0 7deg,transparent 7deg 60deg);mask-image:radial-gradient(transparent 69%,black 69.3%);animation:score-spin 3s linear infinite}
+.f-contribution .e-recap-art>img,.f-contribution .e-recap-art>svg{width:79%;height:79%;max-height:none;object-fit:contain}
+.f-contribution .e-recap-art .r-memory-sum{font-size:96px;letter-spacing:0}
+.f-contribution .e-recap-art .r-waves{width:80%}
+.f-contribution .e-recap-art .r-snake{width:86%}
+.f-contribution .e-recap-art .r-fragment{height:160px}
+.f-score[data-state=complete] .f-score-route,.f-score[data-state=complete] .f-circuit{visibility:hidden}
 .f-score-copy{
   position:relative;width:1500px;min-height:720px;isolation:isolate;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -128,9 +147,14 @@
 .f-score h2{font:700 43px/1.16 var(--p-display);margin:0}
 .f-score-copy h2,.f-score-tally,.f-score-unit,.f-score-status{position:relative}
 .f-score-tally{display:flex;align-items:center;justify-content:center;gap:40px;margin-top:25px;max-width:100%}
-.f-score-coin{width:180px;height:180px;flex-shrink:0;object-fit:contain}
-.f-score-value{font:900 300px/1.12 ArchitectureText,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.05em;margin:0}
-.f-score-unit{font:700 28px/1 var(--p-display);letter-spacing:.16em;text-transform:uppercase;margin:8px 0 0;color:#bcbac3}
+.f-score-coin{width:260px;height:260px;flex-shrink:0;object-fit:contain}
+.f-score-copy{transform:scale(var(--zoom,1));opacity:var(--burst,1);overflow:visible}
+.f-score[data-state=counting] .f-score-copy{opacity:var(--burst,0)}
+.f-score-copy::before{content:'';position:absolute;inset:-250px;background:radial-gradient(ellipse,#e7ffff,#67cfff88 30%,transparent 67%);opacity:calc(1 - var(--burst,1))}
+.f-score-copy h2{font-size:76px;text-transform:uppercase}
+.f-score-value{font:900 300px/1.12 ArchitectureText,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;margin:0}
+.f-score-unit{display:none}
+.f-score-status{max-width:100%;overflow-wrap:anywhere}
 .f-score-status{min-height:54px;font:36px/1.35 ArchitectureText,Arial,sans-serif;margin:26px 0 0}
 .f-score-aura{position:absolute;inset:0;background:radial-gradient(ellipse at center,#79ccfb22,transparent 62%)}
 .f-score-ring{position:absolute;left:50%;top:50%;width:470px;height:470px;margin:-235px;border:3px solid #71e7db;border-radius:50%;opacity:0}
@@ -145,7 +169,7 @@
 @keyframes score-land{0%{transform:scale(1);text-shadow:none}35%{transform:scale(1.09);text-shadow:0 0 60px #71e7db88}100%{transform:scale(1);text-shadow:0 0 35px #71e7db30}}
 @keyframes score-wave{0%{transform:scale(.3);opacity:0}20%{opacity:.55}100%{transform:scale(1.8);opacity:0}}
 @keyframes score-particle{0%{opacity:0;transform:rotate(var(--angle)) translateY(-180px)}15%{opacity:.9}100%{opacity:0;transform:rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(90deg)}}
-@media(prefers-reduced-motion:reduce){.f-score *{animation:none!important}.f-score-ring,.f-score-particles{display:none}}
+@media(prefers-reduced-motion:reduce){.f-score *,.f-score::before,.f-score::after,.f-score .e-recap-art::after{animation:none!important}.f-score-ring,.f-score-particles{display:none}}
 @media(prefers-reduced-motion:reduce){.f-cinema *{animation:none!important;transition:none!important}.f-mote,.f-pulse,.f-charge-flash{display:none}.f-monument{will-change:auto}}
 
 /* Continuous finale: a clipped visual stage above an independent subtitle band. */

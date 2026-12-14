@@ -150,7 +150,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 ## 6. Tancament, resultat i foto
 
 1. **Tancament audiovisual.** Deixa que acabi la càrrega cinematogràfica i el muntatge. No cal parlar-hi a sobre.
-2. **Resultat.** Quan el grup estigui preparat, avança al recompte. «Ara veureu el resultat que heu aconseguit entre tots.» El resultat és conjunt: no és una classificació individual.
+2. **Resultat.** El recompte comença sol quan acaba el muntatge. Deixa que es revelin els punts de cada prova i espera la descàrrega final. Pots pausar-lo o repetir «Puntuación final» sense sumar punts. En competició, avança a la classificació després del total.
 3. **Foto.** Avança a la composició final quan vulguis fer la foto. «Veniu tots aquí per a la foto de l’equip.»
 4. **Arxiu.** En acabar la foto, prem **«Finalizar y archivar»** al control del GM. El rellotge s’atura en superar Càrrega Final, però la sessió es manté vinculada fins que l’arxives.
 

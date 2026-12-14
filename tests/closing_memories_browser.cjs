@@ -7,7 +7,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));let ws,id=0;const pending=new M
 function cmd(method,params={}){return new Promise((resolve,reject)=>{pending.set(++id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});}
 async function ev(expression){const r=await cmd('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result?.value;}
 const inside=expression=>ev(`(()=>{const w=document.getElementById('game-shell-frame').contentWindow;return (${expression});})()`);
-async function until(expression){for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
+async function until(expression){for(let i=0;i<600;i++){try{if(await ev(expression))return;}catch{}await delay(50);}throw Error('Timeout: '+expression);}
 async function gm(action,value){await inside(`w.postMessage({type:'pyramid-presentation-command',sessionId:1,action:${JSON.stringify(action)},value:${JSON.stringify(value)}},location.origin)`);await delay(70);}
 async function shot(name){const r=await cmd('Page.captureScreenshot',{format:'png'});fs.writeFileSync(out+'/'+name+'.png',Buffer.from(r.data,'base64'));}
 const config='w.PyramidFlow.find(c=>c.kind==="closing")';
@@ -61,12 +61,10 @@ async function audit(label){
       await inside(`w.PyramidClosing.update(${memory.startMs+memory.ms*.7})`);const later=await inside('w.document.querySelector(".r-alpha").style.transform');
       assert.equal(first===later,motion==='reduce');await inside(`w.PyramidClosing.update(${memory.startMs+250})`);
       assert.equal(await inside('w.document.querySelector(".r-alpha").style.transform'),first,'seeking restores the same geometry');
-      await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".e-recap")?.dataset.state==="complete"');
-      assert.equal(await inside('!!w.document.querySelector(".e-recap-foot")'),false);
-      assert.deepEqual(await inside('[...w.document.querySelectorAll(".e-recap-row")].map(e=>Number(e.dataset.puzzle))'),[8,5,1,3,2,12,4,6]);
-      await gm('step',2);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
+      await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="complete"');
+      assert.deepEqual(await inside('[...w.document.querySelectorAll(".f-contribution")].map(e=>Number(e.dataset.puzzle))'),[8,5,1,3,2,12,4,6]);
       assert.equal(await inside('w.document.querySelector(".f-score-value").textContent'),'749');
-      await gm('step',3);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-photo")?.dataset.state==="complete"');
+      await gm('step',2);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-photo")?.dataset.state==="complete"');
       assert.equal(await inside('w.document.querySelector(".f-photo-total").textContent'),'749');
       assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'thanks');
       assert.equal(await inside('w.document.querySelector(".f-photo-header img").naturalWidth>0'),true);
@@ -97,7 +95,6 @@ async function audit(label){
   await gm('pause');await delay(220);await gm('pause');assert.notEqual(await inside('w.document.querySelector(".e-recall").outerHTML'),frozen);
   await gm('restart');await gm('pause');assert.ok(Number(await inside('w.document.querySelector(".p-screen:not(.j-leaving) .e-recall").dataset.elapsed'))<500);
   const before=await ev('PyramidRun.snapshot()');await gm('restart');
-  // The actual MP3, not a wall-clock timeout, must carry the film to the summary.
   const voice='w.auditAudios.find(a=>a.src.endsWith("/final-es.mp3"))';
   await until('document.getElementById("game-shell-frame").contentWindow.auditAudios.find(a=>a.src.endsWith("/final-es.mp3"))?.readyState>=2');
   assert.ok(Math.abs(await inside(`${voice}.duration`)-30.354)<.03);
@@ -111,7 +108,7 @@ async function audit(label){
   assert.equal(await inside('w.document.querySelector(".o-subtitle").textContent'),'Un único equipo.');
   assert.equal(await inside('w.document.querySelector(".e-recall").dataset.shot'),'together');
   await inside(`${voice}.currentTime=0,${voice}.playbackRate=8`);await gm('pause');
-  await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".e-recap")?.dataset.state==="complete"');
+  await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="counting"');
   assert.ok(await inside(`${voice}.ended`));
   await gm('restart');await gm('pause');assert.equal(await inside(`${voice}.currentTime`),0);
   // Missing audio pauses safely; the same controls let the GM retry.
@@ -119,8 +116,8 @@ async function audit(label){
   assert.equal(await inside('!!w.document.querySelector(".o-audio-retry")'),true);
   await inside('w.document.querySelector("#p-viewport").click()');
   assert.equal(await inside('w.document.getElementById("p-stage").dataset.autoPaused'),'false');
-  await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".e-recap")?.dataset.state==="complete"');
-  assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'summary');
+  await gm('step',1);await until('document.getElementById("game-shell-frame").contentWindow.document.querySelector(".f-score")?.dataset.state==="counting"');
+  assert.equal(await inside('w.document.getElementById("p-stage").dataset.step'),'score');
   assert.deepEqual(await ev('PyramidRun.snapshot()'),before);assert.deepEqual(await inside('w.auditRequests'),[]);
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
   fs.writeFileSync(out+'/verification.json',JSON.stringify({checks,errors,failed,automaticTransition:true,realVoicePlayback:true,hardware:false},null,2));

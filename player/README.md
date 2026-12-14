@@ -47,11 +47,11 @@ Rutes: `/videoIntro`, `/videoTutorial`, `/presentacio/ID`, `/puzzle/ID`, `/video
 
 ### Resum de la partida
 
-Després del muntatge de tancament, el pas **Resum de la partida** compta des de zero
-fins al total registrat en 4,2 segons i culmina amb una ona de llum i partícules.
-El desglossament mostra els punts de cada prova i destaca la puntuació més
-alta. En cas d’empat, es destaquen totes les proves empatades amb punts.
-El resum queda visible fins que el GM prem **Siguiente** per obrir la foto.
+En acabar el muntatge, **Puntuació final** mostra cada prova en primer pla.
+Les icones es reuneixen i envien els punts al centre. El recorregut de vuit
+proves dura 24 segons. Després de la descàrrega, el total
+i el nom de l’equip queden al centre fins que el GM prem **Siguiente** per
+obrir la foto o, en competició, la classificació prèvia a la foto.
 El recompte es pot pausar i repetir seleccionant de nou el pas; no escriu punts.
 Amb moviment reduït es mostra directament el resultat estable.
 
