@@ -14,6 +14,28 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-14 — Trivial: variedad de temas
+
+Tipo: `pendiente de revisar`. Cambio de backend acordado con la usuaria.
+
+- [Puzzle 3](mqtt/puzzles/puzzle3.py) recuerda los temas que han salido, incluso
+  tras un fallo. Comparte el historial entre fáciles y doradas hasta el reinicio.
+  Cuando no quedan temas nuevos de la dificultad requerida, recupera el menos
+  reciente para mantener la partida y la frecuencia de las doradas.
+- Pep: revisar `QUIZ_TOPICS` al cambiar preguntas. Cada par contiene primero
+  los identificadores fáciles y después los medianos, comunes a los tres idiomas.
+  No cambian los puntos, el reloj ni los mensajes de los terminales.
+
+## 2026-12-14 — Música: pausa entre rondas
+
+Tipo: `pendiente de revisar`. Cambio de backend acordado con la usuaria.
+
+- En [Puzzle 4](mqtt/puzzles/puzzle4.py), cada paso de la cuenta atrás dura un
+  segundo en vez de dos. El aviso y la cuenta atrás empiezan juntos al acertar.
+  No cambia el tiempo jugable ni la puntuación.
+- Pep: comprobar con los terminales que la segunda muestra empieza a los cinco
+  segundos de terminar la reproducción correcta.
+
 ## 2026-12-14 — Pulso de Tiempo: cuenta atrás sin hora del sistema
 
 Tipo: `pendiente de revisar`. Cambio de backend acordado con la usuaria.
