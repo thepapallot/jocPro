@@ -35,7 +35,8 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.enterContext(patch('mqtt.puzzles.puzzle5.threading.Timer', FakeTimer))
         self.thread = self.enterContext(patch('mqtt.puzzles.puzzle5.threading.Thread'))
         self.sleep = self.enterContext(patch('mqtt.puzzles.puzzle5.time.sleep'))
-        self.clock = self.enterContext(patch('mqtt.puzzles.puzzle5.time.time', return_value=1000))
+        self.wall_clock = self.enterContext(patch('mqtt.puzzles.puzzle5.time.time', return_value=1000))
+        self.monotonic_clock = self.enterContext(patch('mqtt.puzzles.puzzle5.time.monotonic', return_value=100))
         self.client = SimpleNamespace(
             push_update=Mock(), send_message=Mock(), start_next_round=Mock(),
         )
@@ -96,8 +97,12 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.assertEqual(state['countdown_deadline'], 1005)
         self.assertEqual(state['waiting_seconds'], 5)
         self.assertIn('countdown_message', state)
-        self.clock.return_value = 1003.2
+        self.monotonic_clock.return_value = 103.2
+        self.wall_clock.return_value = 86400
         self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 2)
+        self.monotonic_clock.return_value = 104.2
+        self.wall_clock.return_value = 0
+        self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 1)
         self.submit(0, 0)
         self.client.send_message.assert_not_called()
         self.start()
@@ -108,6 +113,22 @@ class Puzzle5ScoringTest(unittest.TestCase):
                         'puzzle_exhausted', 'auto_advance', 'limit', 'objective'):
                 self.assertIn(key, data)
             json.dumps(data, allow_nan=False)
+
+    def test_retry_snapshot_uses_elapsed_time_after_wall_clock_change(self):
+        self.start()
+        self.result(30)
+        self.fire(5)
+        self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 9)
+        self.wall_clock.return_value = 86400
+        self.monotonic_clock.return_value = 106.5
+        self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 3)
+        self.wall_clock.return_value = 0
+        self.monotonic_clock.return_value = 110
+        self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 0)
+        self.assertFalse(self.puzzle.get_state()['active_round'])
+        self.fire(9)
+        self.assertIsNone(self.puzzle.get_state()['waiting_seconds'])
+        self.assertTrue(self.puzzle.get_state()['active_round'])
 
     def test_all_ten_attempts_points_margins_and_retry_only_increments_on_start(self):
         self.start()
