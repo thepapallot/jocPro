@@ -9,7 +9,7 @@ function chrono(nextId = 12, snapshot = {}) {
     const sounds = [], victories = [], navigations = [], countdowns = [];
     const requests = [];
     let rejectSnapshot = false;
-    let stream, timerId = 0, now = Date.now();
+    let stream, timerId = 0, elapsed = 0, wallClock = Date.now();
     const element = id => {
         if (!elements.has(id)) elements.set(id, {
             textContent: '', hidden: true, style: {}, dataset: {},
@@ -27,11 +27,13 @@ function chrono(nextId = 12, snapshot = {}) {
         location: {assign: url => navigations.push(url)}, addEventListener() {},
         PyramidCountdownAudio: {reset() {}, tick: (_, value) => countdowns.push(value)},
         PyramidLevelVictory: {active: false, complete(id) {victories.push(id); this.active = true;}}};
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../static/js/puzzle5.js'), 'utf8'), {
+    const context = vm.createContext({
         window, document: {getElementById: element,
+            querySelector: selector => selector === '.level-exhaustion' ? element('p5-exhausted-screen') : null,
             querySelectorAll: selector => selector === '.player-box' ? boxes : [],
             addEventListener: (name, handler) => {listeners[name] = handler;}},
-        console: {log() {}, warn() {}, error() {}}, Date: {now: () => now},
+        console: {log() {}, warn() {}, error() {}}, Date: {now: () => wallClock},
+        performance: {now: () => elapsed},
         Audio: class {constructor(url) {this.url = url;} play() {sounds.push(this.url); return Promise.resolve();}},
         EventSource: class {constructor() {stream = this;}},
         fetch: url => {
@@ -42,14 +44,26 @@ function chrono(nextId = 12, snapshot = {}) {
             }
             return Promise.resolve({json: () => Promise.resolve(snapshot)});
         },
-        setTimeout: (fn, delay) => {timers.set(++timerId, {fn, delay}); return timerId;},
+        setTimeout: (fn, delay) => {timers.set(++timerId, {fn, due: elapsed + delay}); return timerId;},
         setInterval: (fn, delay) => {timers.set(++timerId, {fn, delay}); return timerId;},
         clearTimeout: id => timers.delete(id), clearInterval: id => timers.delete(id)
     });
+    for (const script of ['level-exhaustion.js', 'puzzle5.js']) {
+        vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js', script), 'utf8'), context);
+    }
     listeners.DOMContentLoaded();
     return {window, boxes, element, timers, sounds, victories, navigations, countdowns,
         requests, failNextSnapshot: () => {rejectSnapshot = true;},
-        advance(ms) {now += ms; for (const {fn} of [...timers.values()]) fn();},
+        advance(ms) {
+            elapsed += ms;
+            wallClock += ms;
+            for (const [id, {fn, due}] of [...timers]) {
+                if (due > elapsed) continue;
+                if (due !== undefined) timers.delete(id);
+                fn();
+            }
+        },
+        changeClock(ms) {wallClock += ms;},
         open: () => stream.onopen(),
         push: data => window.puzzle5Debug.push(data),
         sse: data => stream.onmessage({data: JSON.stringify({puzzle_id: 5, ...data})})};
@@ -101,13 +115,32 @@ test('initial five-second preparation and nine-second retry remain distinct', ()
     const game = chrono();
     game.window.puzzle5Debug.countdown();
     assert.equal(game.element('p5-countdown-value').textContent, '5 s');
-    assert.equal(game.element('p5-preparation-limit').textContent, '10 S');
+    assert.equal(game.element('p5-preparation-limit').textContent, '14 S');
     game.window.puzzle5Debug.countdown(9, null, 2);
     assert.equal(game.element('p5-countdown-value').textContent, '9 s');
-    assert.equal(game.element('p5-preparation-limit').textContent, '14 S');
+    assert.equal(game.element('p5-preparation-limit').textContent, '17 S');
     assert.equal(game.element('p5-points-value').textContent, '90');
-    game.push({waiting: true, round: 1, countdown_deadline: (Date.now() + 3200) / 1000});
-    assert.equal(game.element('p5-countdown-value').textContent, '4 s');
+});
+
+test('preparation uses elapsed time and a reconnect snapshot uses the remaining seconds', async () => {
+    const snapshot = {puzzle_id: 5, waiting: true, round: 0, waiting_seconds: 2, countdown_deadline: 1005};
+    const game = chrono(12, snapshot);
+    const countdown = game.element('p5-countdown-value');
+    const board = game.element('players-section');
+    game.sse({...snapshot, waiting_seconds: 5, countdown_message: 'Preparación'});
+    assert.equal(countdown.textContent, '5 s');
+    game.changeClock(24 * 60 * 60 * 1000);
+    game.advance(1000);
+    assert.equal(countdown.textContent, '4 s');
+    game.open();
+    await new Promise(setImmediate);
+    assert.equal(countdown.textContent, '2 s');
+    game.changeClock(-48 * 60 * 60 * 1000);
+    game.advance(2000);
+    assert.equal(countdown.textContent, '…');
+    assert.equal(board.style.display, 'none');
+    game.sse({round: 1, round_start: true, active_round: true});
+    assert.equal(board.style.display, 'grid');
 });
 
 test('tenth failure retains results until exhaustion, then waits for authorized navigation exactly once', () => {
@@ -129,6 +162,7 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
     assert.deepEqual(game.victories, []);
     game.push({...exhausted, auto_advance: true});
     game.sse({...exhausted, auto_advance: true});
+    game.advance(3000);
     assert.deepEqual(game.navigations, ['/presentacio/12?lang=ca']);
     assert.deepEqual(game.victories, []);
     assert.equal(game.sounds.length, 1, 'exhaustion has no victory/failure sound');
@@ -137,6 +171,7 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
 test('exhaustion recovery supports final fallback and invalid next ids do not navigate', () => {
     const game = chrono(null);
     game.push({puzzle_exhausted: true, auto_advance: true, attempt: 10, available_points: 0});
+    game.advance(3000);
     assert.deepEqual(game.navigations, ['/presentacio/6?lang=ca']);
     const invalid = chrono('12');
     invalid.push({puzzle_exhausted: true, auto_advance: true});
@@ -162,7 +197,7 @@ test('snapshot restores result colors and margins without repeating feedback aud
 test('successful result is not victory; puzzle_solved starts shared celebration once', () => {
     const game = chrono();
     game.window.puzzle5Debug.success(10, 40);
-    assert.equal(game.element('error-text').textContent, '40.0 / 46');
+    assert.equal(game.element('error-text').textContent, '40.0 / 41');
     assert.equal(game.element('p5-points-value').textContent, '10');
     assert.deepEqual(game.victories, []);
     game.push({round_result: {success: true, total: 40, limit: 46}, puzzle_solved: true});
@@ -203,5 +238,6 @@ test('a failed snapshot request does not prevent recovery on the next connection
     assert.deepEqual(game.navigations, []);
     game.open();
     await new Promise(resolve => setImmediate(resolve));
+    game.advance(3000);
     assert.deepEqual(game.navigations, ['/presentacio/12?lang=ca']);
 });

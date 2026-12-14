@@ -14,6 +14,22 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-14 — Pulso de Tiempo: cuenta atrás sin hora del sistema
+
+Tipo: `pendiente de revisar`. Cambio de backend acordado con la usuaria.
+
+- [Puzzle 5](mqtt/puzzles/puzzle5.py) calcula `waiting_seconds` con el reloj
+  monotónico en la preparación inicial, los reintentos y las consultas de estado
+  tras una reconexión. Un ajuste de hora en la Raspberry no cambia los segundos
+  restantes.
+- `countdown_deadline` conserva su formato por compatibilidad, pero no controla
+  la cuenta atrás del juego. No cambian el temporizador de inicio, los temas MQTT,
+  las señales de los terminales ni la puntuación.
+- Para revisión de Pep: recargar la pantalla de jugadores durante la preparación
+  o un reintento con la Raspberry sin Internet y comprobar que el tiempo restante
+  y la señal de los terminales coinciden con la fase real. Los saltos del reloj se
+  cubren en pruebas automatizadas; falta la comprobación en sala.
+
 ## Competición opcional entre equipos
 
 Tipo: `pendiente de revisar`. Backend y migración autorizados por la usuaria.

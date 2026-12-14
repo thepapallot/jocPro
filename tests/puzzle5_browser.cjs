@@ -147,7 +147,7 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
                 [marginLabel, marginLabel]);
             const earned = await evaluate('PyramidRun.snapshot().completedIds');
             await push({round: 0, waiting: true, active_round: false, waiting_seconds: 5,
-                countdown_deadline: (Date.now() + 5000) / 1000});
+                countdown_deadline: 1005});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '5 s');
             assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '14 S');
             assert.equal(await inner("w.getComputedStyle(w.document.getElementById('players-section')).display"), 'none');
@@ -175,9 +175,9 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             assert.equal(await inner("w.document.getElementById('p5-points-value').textContent"), '100');
             await inspect(lang, width, height, 'retry', countdown);
             await until("document.getElementById('game-shell-frame').contentWindow.document.getElementById('p5-countdown-value').textContent==='8 s'");
-            // Deadline recovery takes priority over a stale waiting_seconds value.
+            // Reconnection restores the remaining seconds without relying on aligned clocks.
             await push({attempt: 2, available_points: 90, limit: 20, waiting: true, active_round: false,
-                waiting_seconds: 9, countdown_deadline: (Date.now() + 3200) / 1000});
+                waiting_seconds: 4, countdown_deadline: 1005});
             assert.equal(await inner("w.document.getElementById('p5-countdown-value').textContent"), '4 s');
             assert.equal(await inner("w.document.getElementById('p5-preparation-limit').textContent"), '20 S');
             // Expiring preparation never fabricates the terminal's start signal.

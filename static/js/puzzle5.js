@@ -28,7 +28,6 @@
     let roundLimits = 14;
     let lastRoundResult = null;  // Track if we just showed a result
     let snapshotPending = false;
-    let activeCountdownDeadlineMs = null;
 
     // Sound helpers and URLs
     function playSound(url) {
@@ -72,22 +71,18 @@
             clearInterval(countdownInterval);
             countdownInterval = null;
         }
-        activeCountdownDeadlineMs = null;
         lastAttemptWarning.hidden = true;
     }
 
-    function showCountdownMessage(waitingSeconds, deadline, lastRetry) {
+    function showCountdownMessage(waitingSeconds, lastRetry) {
         playersSection.style.display = 'none';
         errorSection.style.display = 'none';
         setDisplayMode('countdown');
         clearCountdown(true);
         setObjectiveValue(roundObjectives || '—', 'segundos');
-        const deadlineMs = Number(deadline) * 1000;
-        const duration = Math.max(0, Number(waitingSeconds) || 0);
-        activeCountdownDeadlineMs = Number.isFinite(deadlineMs) && deadlineMs > 0
-            ? deadlineMs : Date.now() + duration * 1000;
+        const endsAt = performance.now() + waitingSeconds * 1000;
         const tick = () => {
-            const leftMs = Math.max(0, activeCountdownDeadlineMs - Date.now());
+            const leftMs = Math.max(0, endsAt - performance.now());
             const remaining = Math.ceil(leftMs / 1000);
             const warn = lastRetry && leftMs > 0 && leftMs <= 2000;
             if (lastAttemptWarning.hidden === warn) lastAttemptWarning.hidden = !warn;
@@ -96,8 +91,8 @@
             // Finishing preparation does not tell players to count: each terminal gives its own signal.
             if (remaining === 0) clearCountdown();
         };
+        if (waitingSeconds > 0) countdownInterval = setInterval(tick, 100);
         tick();
-        if (activeCountdownDeadlineMs) countdownInterval = setInterval(tick, 100);
     }
 
     function showGameUI(round) {
@@ -116,9 +111,9 @@
     }
 
     function showWaitingState({ objective = roundObjectives,
-        waitingSeconds = null, deadline = null, lastRetry = false } = {}) {
+        waitingSeconds = 0, lastRetry = false } = {}) {
         if (objective) roundObjectives = objective;
-        showCountdownMessage(waitingSeconds, deadline, lastRetry);
+        showCountdownMessage(waitingSeconds, lastRetry);
     }
 
     function updateStreak(round) {
@@ -240,6 +235,7 @@
 
         if (Number.isInteger(d.attempt)) attempt = d.attempt;
         if (Number.isInteger(d.max_attempts)) maxAttempts = d.max_attempts;
+        const waitingSeconds = Number.isFinite(d.waiting_seconds) ? Math.max(0, d.waiting_seconds) : 0;
         const lastRetry = d.waiting && !d.active_round && d.round > 0 &&
             (d.total_rounds === 1 || d.countdown_message?.includes(' reinicia ')) &&
             attempt + 1 === maxAttempts;
@@ -271,8 +267,7 @@
             updateStreak(1);
             showWaitingState({
                 objective: roundObjectives,
-                waitingSeconds: d.waiting_seconds,
-                deadline: d.countdown_deadline
+                waitingSeconds
             });
             return;
         }
@@ -284,7 +279,7 @@
             refreshPhaseLimitLabel(d.limit);
             updateStreak(d.round);
 
-            if (Array.isArray(d.times) && d.times.length && !(Number(d.waiting_seconds) > 0 || Number(d.countdown_deadline) * 1000 > Date.now())) {
+            if (Array.isArray(d.times) && d.times.length && waitingSeconds === 0) {
                 showGameUI(d.round);
                 updatePlayerBoxes(d.times);
                 if (d.total !== undefined && d.limit !== undefined) {
@@ -293,8 +288,7 @@
             } else {
                 showWaitingState({
                     objective: roundObjectives,
-                    waitingSeconds: d.waiting_seconds,
-                    deadline: d.countdown_deadline,
+                    waitingSeconds,
                     lastRetry
                 });
             }
@@ -322,7 +316,7 @@
             
             roundObjectives = d.objective || roundObjectives;
             refreshPhaseLimitLabel(d.limit);
-            showCountdownMessage(d.waiting_seconds, d.countdown_deadline, lastRetry);
+            showCountdownMessage(waitingSeconds, lastRetry);
 
             return;
         }

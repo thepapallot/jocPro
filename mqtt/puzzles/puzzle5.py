@@ -17,6 +17,7 @@ class Puzzle5(BasePuzzle):
         self.active_round = False
         self.waiting = False
         self.waiting_deadline = None
+        self._waiting_until_monotonic = None
         self.countdown_message = None
         self.attempt = 1
         self.max_attempts = get_max_attempts('puzzle5')
@@ -62,6 +63,7 @@ class Puzzle5(BasePuzzle):
             self.active_round = False
             self.waiting = False
             self.waiting_deadline = None
+            self._waiting_until_monotonic = None
             self.countdown_message = None
             self._pending_round = None
             self._pending_retry = False
@@ -87,8 +89,8 @@ class Puzzle5(BasePuzzle):
             'active_round': self.active_round,
             'waiting': self.waiting,
             'countdown_deadline': self.waiting_deadline,
-            'waiting_seconds': max(0, math.ceil(self.waiting_deadline - time.time()))
-            if self.waiting and self.waiting_deadline is not None else None,
+            'waiting_seconds': max(0, math.ceil(self._waiting_until_monotonic - time.monotonic()))
+            if self.waiting and self._waiting_until_monotonic is not None else None,
             'attempt': self.attempt,
             'max_attempts': self.max_attempts,
             'available_points': 0 if self.exhausted else calculate_points('puzzle5', self.attempt - 1),
@@ -169,6 +171,7 @@ class Puzzle5(BasePuzzle):
         self.waiting = True
         self.active_round = False
         self.waiting_deadline = time.time() + delay
+        self._waiting_until_monotonic = time.monotonic() + delay
         self._pending_round = round_number
         self._pending_retry = retry
         self.round_result = None
@@ -194,6 +197,7 @@ class Puzzle5(BasePuzzle):
         self.active_round = True
         self.waiting = False
         self.waiting_deadline = None
+        self._waiting_until_monotonic = None
         self.countdown_message = None
         self._pending_round = None
         self._pending_retry = False
