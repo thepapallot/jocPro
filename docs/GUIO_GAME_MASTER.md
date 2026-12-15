@@ -34,7 +34,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 ## 4. Explicació general dels punts
 
 1. **100 punts disponibles.** «Excepte al QUIZ, cada prova puntuable comença amb 100 punts disponibles. Encara no els heu guanyat: us quedeu els que restin quan supereu la prova.»
-2. **El temps pot restar.** «En algunes proves, com més trigueu, menys punts quedaran.»
+2. **El temps pot restar.** «A Rere la Serp i Codi Sonor, després d’1 minut perdreu 5 punts cada 20 segons.»
 3. **Els errors poden restar.** «En d’altres, resten els errors o els intents fallits. Abans de començar cada prova us diré quina regla s’hi aplica.»
 4. **Al QUIZ, sumeu.** «Quan els deu terminals encerten, guanyeu 10 punts, o 20 si la pregunta és daurada. Els errors no resten.»
 5. **Un únic equip.** «Tots els punts guanyats van al mateix marcador. Coneixereu el resultat conjunt al final.»
@@ -47,23 +47,23 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 ### Memòria Extrema
 
-**Objectiu:** recordar les formes i els colors assignats al vostre token i introduir-los als terminals.
+**Objectiu:** recordar les lletres gregues i els colors assignats al vostre token i introduir-los als terminals.
 
 1. Busqueu el número del vostre token a la pantalla.
-2. Memoritzeu les formes i els seus colors.
-3. Busqueu les formes als terminals.
+2. Memoritzeu les lletres gregues i els seus colors.
+3. Busqueu les lletres gregues als terminals.
 4. Introduïu els colors corresponents.
 
-**Atenció:** «Podeu introduir les formes en qualsevol ordre.»
+**Atenció:** «Podeu introduir les lletres gregues en qualsevol ordre.»
 
-**Punts:** 100 al primer intent; cada intent fallit que obliga a repetir en resta 10. **GM:** les dues formes i colors que ja estan ben resolts dins d’un contenidor es conserven. Hi ha 10 intents com a màxim; si s’esgoten, el joc passa a la presentació següent sense donar per superat el repte.
+**Punts:** 100 al primer intent; cada intent fallit que obliga a repetir en resta 10. **GM:** les dues lletres gregues i colors que ja estan ben resolts dins d’un contenidor es conserven. Hi ha 10 intents com a màxim; si s’esgoten, el joc passa a la presentació següent sense donar per superat el repte.
 
 ### Pols del Temps
 
 **Objectiu:** comptar el temps exacte que apareix a la pantalla.
 
 1. Memoritzeu el temps que cal comptar.
-2. Espereu que s’encengui el vostre terminal.
+2. Després de la preparació apareix un avís de cinc segons. Mireu el vostre terminal i espereu que se n’encengui el llum.
 3. Quan s’encengui, comenceu a comptar.
 4. Acosteu el token al lector quan vulgueu aturar el vostre temps.
 
@@ -95,7 +95,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Podeu canviar la resposta fins que hagin respost tots els terminals. Els errors no resten punts.»
 
-**Punts:** +10 si les deu respostes són correctes; +20 si la pregunta és daurada. Si no encerten els deu, aquella pregunta no suma. **GM:** el joc dura cinc minuts de rellotge actiu. Cada sisena pregunta és daurada, comptant també les fallades; l’avís de pregunta daurada i les pantalles de resultats no consumeixen temps de resposta.
+**Punts:** +10 si les deu respostes són correctes; +20 si la pregunta és daurada. Si no encerten els deu, aquella pregunta no suma. **GM:** el joc dura quatre minuts de rellotge actiu. La primera daurada surt entre la 3a i la 6a pregunta, a l’atzar. Després de cada daurada es torna a sortejar el nombre de preguntes fins a la següent (entre 3 i 6, comptant-hi les fallades). L’avís de pregunta daurada i les pantalles de resultats no consumeixen temps de resposta.
 
 ### Rere la Serp
 
@@ -107,7 +107,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Quan soni l’alarma i la pantalla es torni vermella, busqueu el mateix símbol però amb els colors invertits.» **GM:** assenyala els dos símbols que mostra l’avís; no canvia la forma, canvien els colors.
 
-**Punts:** 100 disponibles; −5 cada 30 s. Si no s’acaba abans del límit de 10 min, 0 punts.
+**Punts:** 100 disponibles. Després d’1 minut, perdreu 5 punts cada 20 segons. Del 6:40 fins que s’esgota el temps, resoldre la prova dona 10 punts. Si no s’acaba abans del límit de 8 min, 0 punts.
 
 ### Connexió Simultània
 
@@ -132,7 +132,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** no hi ha pantalla separada. Pots recordar que el verd registra i el vermell desfà l’últim registre.
 
-**Punts:** 100 disponibles; −5 cada 30 s de temps de prova. Si no s’acaba abans del límit de 10 min, 0 punts. **GM:** demana silenci per a l’escolta inicial i recorda que el blau no pausa el rellotge.
+**Punts:** 100 disponibles. Després d’1 minut, perdreu 5 punts cada 20 segons. Del 6:40 fins que s’esgota el temps, resoldre la prova dona 10 punts. Si no s’acaba abans del límit de 8 min, 0 punts. **GM:** demana silenci per a l’escolta inicial i recorda que el blau no pausa el rellotge.
 
 ### Càrrega Final
 

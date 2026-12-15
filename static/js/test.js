@@ -247,7 +247,7 @@
       restartRoute: "/restart_puzzle/8",
       help: "Formato MQTT: P8,symbolCode,tokenIndex,colorCode. El payload usa el indice MQTT 0..9, aunque aqui se muestra el numero real del token.",
       fields: [
-        { id: "symbol", label: "Symbol code", type: "number", min: 0, max: 9, value: 0 },
+        { id: "symbol", label: "Código de letra griega", type: "number", min: 0, max: 9, value: 0 },
         {
           id: "token",
           label: "Token",
@@ -2096,7 +2096,7 @@
         const symbolCode = entry.symbol_code ?? symbolCodeByName[entry.symbol];
         const colorCode = entry.color_code ?? colorCodeByName[entry.color];
         if (tokenCode == null || symbolCode == null || colorCode == null) {
-          throw new Error("La combinación contiene un código de token, símbolo o color no válido.");
+          throw new Error("La combinación contiene un código de token, letra griega o color no válido.");
         }
         return `P8,${symbolCode},${tokenCode},${colorCode}`;
       });
@@ -3016,7 +3016,7 @@
           <div class="sim-p8-manual-index">${index + 1}</div>
           <div class="sim-p8-manual-preview">${renderSymbolIcon(symbolName, colorName)}</div>
           <label>
-            <span class="field-label">Forma</span>
+            <span class="field-label">Letra griega</span>
             <select data-sim-p8-entry-symbol="${index}">
               ${symbolNames.map((label, symbolIndex) => `<option value="${symbolIndex}"${entry.symbol === String(symbolIndex) ? " selected" : ""}>${label}</option>`).join("")}
             </select>
@@ -3050,7 +3050,7 @@
       </div>
       <div class="sim-p8-entry">
         <div class="sim-p8-entry-meta">
-          Token <strong>${activeToken?.label || "--"}</strong> · ${requiredEntries} forma${requiredEntries > 1 ? "s" : ""} para este token
+          Token <strong>${activeToken?.label || "--"}</strong> · ${requiredEntries} ${requiredEntries === 1 ? "letra griega" : "letras griegas"} para este token
         </div>
       </div>
       <div class="sim-p8-manual">
@@ -4437,10 +4437,10 @@
                 ${stateMetric("Puzzle resuelto", data.puzzle_solved)}
               </div>
             </section>
-            ${stateList("Simbolos en pantalla", symbols.map(String))}
+            ${stateList("Letras griegas en pantalla", symbols.map(String))}
             ${stateList("Colores objetivo", colors)}
             ${stateList("Correctas", solutionRows)}
-            ${stateList("Entradas simbolo", inputSymbols)}
+            ${stateList("Letras griegas registradas", inputSymbols)}
             ${stateList("Entradas color", inputColors)}
           </div>
         </div>

@@ -115,14 +115,14 @@ async function inspect(lang, width, height, phase, selectors) {
         for (const lang of ['ca', 'es', 'eng']) for (const [width, height] of [[1920, 1080], [1280, 720]]) {
             await command('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
             await navigate('/puzzle/3', lang);
-            await recover({question: question(1), question_number: 1, remaining: 300, duration: 300, total_points: 0,
+            await recover({question: question(1), question_number: 1, remaining: 240, duration: 240, total_points: 0,
                 answered_map: {0: 5, 1: 1}, question_result: null});
-            assert.equal(await inner("w.document.getElementById('timer').textContent"), '05:00');
+            assert.equal(await inner("w.document.getElementById('timer').textContent"), '04:00');
             assert.deepEqual(await inner("[...w.document.querySelectorAll('.answer-reminder strong')].map(n=>n.textContent)"),
                 {ca: ['CORRECTES', 'INCORRECTES'], es: ['CORRECTAS', 'INCORRECTAS'], eng: ['CORRECT', 'INCORRECT']}[lang]);
             assert.equal(await inner("w.document.querySelectorAll('.answer-row.green,.answer-row.red').length"), 2);
             assert.equal(await inner("w.document.getAnimations().some(animation => animation.animationName === 'p3-golden-sweep')"), false);
-            await push({remaining: 299});
+            await push({remaining: 239});
             assert.equal(await inner("w.document.querySelectorAll('.answer-row.green,.answer-row.red').length"), 2, 'ticks preserve choices');
             await inspect(lang, width, height, 'playing', ['.game-corner-identity h1', '.quiz-hud-stat', '#question-text', '.answer-index', '.answer-text', '#answer-change-hint']);
             for (let n = 1; n <= 7; n++) {
@@ -132,7 +132,7 @@ async function inspect(lang, width, height, phase, selectors) {
             assert.equal(await inner('w.PyramidLevelVictory.active'), false, 'no six-question victory');
             assert.equal(await inner("w.document.getElementById('streak').textContent"), '70');
             await push({question: question(8), question_number: 8, question_result: null});
-            const failed = {question: question(8), question_number: 8, remaining: 190, duration: 300,
+            const failed = {question: question(8), question_number: 8, remaining: 190, duration: 240,
                 total_points: 70, correct_count: 7, clock_paused: true,
                 answered_map: result(false).player_answers, question_result: result(false)};
             await push(failed);
@@ -187,7 +187,7 @@ async function inspect(lang, width, height, phase, selectors) {
             assert.equal(await inner("w.document.getElementById('streak').textContent"), '70', 'wrong questions do not deduct points');
             await navigate('/puzzle/3', lang);
             await inner('(()=>{w.clockVictoryCalls=0;const complete=w.PyramidLevelVictory.complete;w.PyramidLevelVictory.complete=id=>{w.clockVictoryCalls++;complete(id);};})()');
-            await recover({remaining: 0, duration: 300, total_points: 0, puzzle_solved: true});
+            await recover({remaining: 0, duration: 240, total_points: 0, puzzle_solved: true});
             await push({remaining: 0, total_points: 0, puzzle_solved: true});
             assert.equal(await inner('w.PyramidLevelVictory.active'), true, 'zero points still completes at server timeout');
             assert.equal(await inner('w.clockVictoryCalls'), 1);

@@ -80,7 +80,7 @@
     {id:11,key:'practice',title:local('PRIMER<br>CONTACTE','PRIMER<br>CONTACTO','FIRST<br>CONTACT'),goal:local('CONEIXEU<br>EL SISTEMA.','Familiarizarse con el sistema siguiendo las instrucciones de la pantalla.','LEARN<br>THE SYSTEM.'),lead:local('Seguiu les accions de la pantalla, pas a pas.','Familiarizarse con el sistema siguiendo las instrucciones de la pantalla.','Follow the actions on screen, step by step.'),demo:local('Token → terminal → botó indicat','Tokens y terminales.','Token → terminal → indicated button'),team:local('OBSERVEU.<br>APRENEU.','OBSERVAD.<br>APRENDED.','WATCH.<br>LEARN.'),rule:local('Mentre una persona actua, les altres segueixen la seqüència.','Mirad la pantalla → realizad la acción indicada → esperad la siguiente instrucción.','While one person acts, everyone else follows the sequence.')},
     {id:2,key:'maze',title:local('UN CAMÍ<br>COMPARTIT','UN CAMINO<br>COMPARTIDO','A SHARED<br>PATH'),goal:local('COMPLETEU<br>LA SERP.','COMPLETAD<br>LA SERPIENTE.','COMPLETE<br>THE SNAKE.'),lead:local('Busqueu la serp del vostre token i trobeu les seves formes als terminals, en ordre.','Buscad la serpiente de vuestro token y encontrad sus formas en los terminales, en orden.','Find your token’s snake and match its shapes at the terminals, in order.'),demo:local('Normal: mateix símbol. Alarma: símbol contrari.','Normal: mismo símbolo. Alarma: símbolo contrario.','Normal: matching symbol. Alarm: opposite symbol.'),team:local('ADAPTEU<br>EL CAMÍ.','ADAPTAD<br>EL CAMINO.','ADAPT<br>YOUR PATH.'),rule:local('Quan s’activa l’alarma, canvia la correspondència dels símbols.','Cuando se activa la alarma, cambia la correspondencia de los símbolos.','When the alarm starts, the symbol mapping changes.')},
     {id:3,key:'quiz',title:local('DECIDIU<br>JUNTS','DECIDID<br>JUNTOS','DECIDE<br>TOGETHER'),goal:local('CLASSIFIQUEU<br>LES OPCIONS.','CLASIFICAD<br>LAS OPCIONES.','CLASSIFY<br>THE OPTIONS.'),lead:local('Cada número correspon a un terminal. Decidiu si la seva opció compleix la pregunta.','Cada número corresponde a un terminal. Decidid si su opción cumple la pregunta.','Each number corresponds to a terminal. Decide whether its option matches the question.'),demo:local('Terminal 3: verd si l’opció encaixa; vermell si no.','Terminal 3: verde si la opción encaja; rojo si no.','Terminal 3: green if the option matches; red if it does not.'),team:local('COMPARTIU<br>EL QUE SABEU.','COMPARTID<br>LO QUE SABÉIS.','SHARE<br>WHAT YOU KNOW.'),rule:local('Cada terminal respon la seva opció. Ajudeu-vos abans de prémer.','Cada terminal responde su opción. Ayudaos antes de pulsar.','Each terminal answers its own option. Help each other before pressing.')},
-    {id:8,key:'memory',title:local('RECORDEU<br>JUNTS','RECORDAD<br>JUNTOS','REMEMBER<br>TOGETHER'),goal:local('MEMORITZEU<br>LES DUES FORMES.','MEMORIZAD<br>LAS DOS FORMAS.','REMEMBER<br>BOTH SHAPES.'),lead:local('Busqueu el número del vostre token a la pantalla i recordeu les dues formes amb els seus colors.','Buscad el número de vuestro token en la pantalla y recordad las dos formas con sus colores.','Find your token number on the screen and remember both shapes and their colours.'),demo:local('Token → dues formes i colors → dos terminals','Token → dos formas y colores → dos terminales','Token → two shapes and colours → two terminals'),team:local('OBSERVEU.<br>RECORDEU.','OBSERVAD.<br>RECORDAD.','WATCH.<br>REMEMBER.'),rule:local('Quan desapareguin, passeu el vostre token pels dos terminals corresponents, en qualsevol ordre.','Cuando desaparezcan, pasad vuestro token por los dos terminales correspondientes, en cualquier orden.','Once they disappear, scan your token at the two matching terminals, in either order.')},
+    {id:8,key:'memory',title:local('RECORDEU<br>JUNTS','RECORDAD<br>JUNTOS','REMEMBER<br>TOGETHER'),goal:local('MEMORITZEU<br>LES DUES LLETRES GREGUES.','MEMORIZAD<br>LAS DOS LETRAS GRIEGAS.','REMEMBER<br>BOTH GREEK LETTERS.'),lead:local('Busqueu el número del vostre token a la pantalla i recordeu les dues lletres gregues amb els seus colors.','Buscad el número de vuestro token en la pantalla y recordad las dos letras griegas con sus colores.','Find your token number on the screen and remember both Greek letters and their colours.'),demo:local('Token → dues lletres gregues i colors → dos terminals','Token → dos letras griegas y colores → dos terminales','Token → two Greek letters and colours → two terminals'),team:local('OBSERVEU.<br>RECORDEU.','OBSERVAD.<br>RECORDAD.','WATCH.<br>REMEMBER.'),rule:local('Quan desapareguin, passeu el vostre token pels dos terminals corresponents, en qualsevol ordre.','Cuando desaparezcan, pasad vuestro token por los dos terminales correspondientes, en cualquier orden.','Once they disappear, scan your token at the two matching terminals, in either order.')},
     {id:10,key:'segments',title:local('COLORS<br>EN EQUIP','COLORES<br>EN EQUIPO','COLOURS<br>AS A TEAM'),goal:local('COMPLETEU<br>ELS COLORS.','COMPLETAD<br>LOS COLORES.','COMPLETE<br>THE COLOURS.'),lead:local('Cada terminal té una combinació objectiu.','Cada terminal tiene una combinación objetivo.','Each terminal has a target combination.'),demo:local('Descobriu els vostres colors i aporteu-los on calgui.','Descubrid vuestros colores y aportadlos donde hagan falta.','Discover your colours and use them where they are needed.'),team:local('COMBINEU<br>ELS TOKENS.','COMBINAD<br>LOS TOKENS.','COMBINE<br>YOUR TOKENS.'),rule:local('Un mateix terminal pot necessitar l’aportació de diferents tokens.','Un mismo terminal puede necesitar la aportación de distintos tokens.','One terminal may need contributions from several tokens.')},
     {id:5,key:'time',title:local('EL TEMPS<br>A LES MANS','EL TIEMPO<br>EN LAS MANOS','TIME<br>IN YOUR HANDS'),goal:local('COMPTEU<br>AMB PRECISIÓ.','CONTAD<br>CON PRECISIÓN.','COUNT<br>PRECISELY.'),lead:local('Mesureu mentalment el temps indicat a la pantalla.','Medid mentalmente el tiempo indicado en la pantalla.','Count the time shown on screen in your head.'),demo:local('Llum encesa → compteu → passeu el token','Luz encendida → contad → pasad el token','Light on → count → scan your token'),team:local('CADA TERMINAL.<br>EL SEU SENYAL.','CADA TERMINAL.<br>SU SEÑAL.','EACH TERMINAL.<br>ITS OWN SIGNAL.'),rule:local('Comenceu quan s’encengui la vostra llum. L’error se suma al de l’equip.','Empezad cuando se encienda vuestra luz. El error se suma al del equipo.','Start when your light turns on. Your error adds to the team total.')},
     {id:12,key:'buttons',title:local('PREMEU<br>JUNTS','PULSAD<br>JUNTOS','PRESS<br>TOGETHER'),goal:local('REPRODUÏU<br>EL PATRÓ.','REPRODUCID<br>EL PATRÓN.','MATCH<br>THE PATTERN.'),lead:local('Cada bola pendent indica un botó del mateix color que cal prémer.','Cada bola pendiente indica un botón del mismo color que hay que pulsar.','Each remaining ball indicates a button of the same colour to press.'),demo:local('Dues boles blaves → dos botons blaus premuts','Dos bolas azules → dos botones azules pulsados','Two blue balls → two blue buttons held'),team:local('REPARTIU.<br>PREMEU.','REPARTID.<br>PULSAD.','DISTRIBUTE.<br>PRESS.'),rule:local('La prova se supera quan no falta ni sobra cap botó de cap color.','La prueba se supera cuando no falta ni sobra ningún botón de ningún color.','The challenge is complete when no colour has missing or extra buttons.')},
@@ -123,7 +123,7 @@
   const total=order.length+1; // The final challenge earns the summit; practice earns confidence.
   // Approved Spanish briefings and their complete Catalan equivalents.
   const reviewedCopy={
-    8:{objective:'Recordar las formas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las formas y sus colores → buscad las formas en los terminales → introducid los colores.'},
+    8:{objective:'Recordar las letras griegas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las letras griegas y sus colores → buscad las letras griegas en los terminales → introducid los colores.'},
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
     5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → contad el tiempo → acercad el token al terminal.'},
     12:{objective:'Pulsad los botones que indica la pantalla antes de que la cuenta atrás llegue a cero.',tools:'Botones de los terminales.',action:'Contad las bolas de cada color → repartíos los colores → mantened pulsados los botones indicados para que las bolas correspondientes desaparezcan de la pantalla → si no falta ni sobra ningún botón, superáis la prueba al instante.'},
@@ -147,9 +147,9 @@
     "action": "Llegiu la pregunta → identifiqueu les 4 respostes correctes i les 6 incorrectes → marqueu cada resposta al seu terminal."
   },
   "8": {
-    "objective": "Recordar les formes i els seus colors.",
+    "objective": "Recordar les lletres gregues i els seus colors.",
     "tools": "Tokens i botons de colors.",
-    "action": "Busqueu el número del vostre token a la pantalla → memoritzeu les formes i els seus colors → busqueu les formes als terminals → introduïu els colors."
+    "action": "Busqueu el número del vostre token a la pantalla → memoritzeu les lletres gregues i els seus colors → busqueu les lletres gregues als terminals → introduïu els colors."
   },
   "1": {
     "objective": "Resoldre les sumes abans que el compte enrere arribi a 0.",
@@ -196,18 +196,18 @@
       ['Las luces se irán apagando poco a poco.', '¡Daos prisa para mantenerlas encendidas!'],
       ['The lights will go out little by little.', 'Act quickly to keep them lit!'])},
     8:{copy:local(
-      ['Podeu introduir les formes en qualsevol ordre.'],
-      ['Podéis introducir las formas en cualquier orden.'],
-      ['You can enter the shapes in either order.'])},
+      ['Podeu introduir les lletres gregues en qualsevol ordre.'],
+      ['Podéis introducir las letras griegas en cualquier orden.'],
+      ['You can enter the Greek letters in either order.'])},
     12:{copy:local(
       ['Per superar la prova, tots els botons indicats han d’estar premuts alhora.', 'Si manteniu premut un botó de més durant un segon, perdreu tres segons del compte enrere.'],
       ['Para superar la prueba, todos los botones indicados deben estar pulsados a la vez.', 'Si mantenéis pulsado un botón de más durante un segundo, perderéis tres segundos de la cuenta atrás.'],
       ['To pass the challenge, hold down all the indicated buttons at the same time.', 'If you hold an extra button for one second, you will lose three seconds from the countdown.'])}
   };
   const timedScore=local(
-    '100 punts. −5 cada 30 segons. Si no acabeu abans dels 10 minuts, 0 punts.',
-    '100 puntos. −5 cada 30 segundos. Si no termináis antes de los 10 minutos, 0 puntos.',
-    '100 points. −5 every 30 seconds. If you haven’t finished by 10 minutes, you get 0 points.');
+    '100 punts. Després d’1 minut, perdreu 5 punts cada 20 segons. Els descomptes s’aturen quan queden 10 punts. Si no acabeu abans dels 8 minuts, 0 punts.',
+    '100 puntos. Después de 1 minuto, perderéis 5 puntos cada 20 segundos. Los descuentos se detienen cuando quedan 10 puntos. Si no termináis antes de los 8 minutos, 0 puntos.',
+    '100 points. After 1 minute, you lose 5 points every 20 seconds. At least 10 remain. If you haven’t finished by 8 minutes, you get 0 points.');
   const attemptScore=local(
     '100 punts al primer intent. −10 per intent fallit.',
     '100 puntos al primer intento. −10 por intento fallido.',
@@ -221,37 +221,34 @@
   };
   const scoringGuide={
     es:{titles:['100 puntos disponibles.','El tiempo puede restar.','Los errores pueden restar.','En el QUIZ, sumáis.','Un único equipo.'],
-      captions:['Superad el ensayo para ganar los puntos que queden.','Cada ensayo tiene su regla. La veréis antes de empezar.','Cada ensayo tiene su regla. La veréis antes de empezar.','Acertad en los diez terminales. Los errores no restan.','Los puntos ganados se suman al resultado del equipo.'],
       labels:['PUNTOS DISPONIBLES','PUNTOS DISPONIBLES','PUNTOS DISPONIBLES','PUNTOS GANADOS','RESULTADO DEL EQUIPO'],
       source:'Por ensayo · excepto el QUIZ',time:'Más tiempo',error:'Un error',correct:'Pregunta resuelta',gold:'Pregunta dorada',example:'EJEMPLO',
       notes:['El Simulacro no puntúa. Los demás ensayos, salvo el QUIZ, empiezan con 100 puntos disponibles. Todavía no son puntos ganados: se obtienen al superar el ensayo.',
-        'En algunos ensayos, cuanto más tardáis, menos puntos ganáis. Este ejemplo muestra 100 → 95 → 90. No es una regla universal: la penalización concreta se explica antes de cada ensayo. Al superarlo ganáis los puntos que quedan.',
+        'Después de 1 minuto, perderéis 5 puntos cada 20 segundos. Esta regla se aplica a Tras la Serpiente y Código Sonoro. Este ejemplo muestra 100 → 95 → 90. No es una regla universal: la penalización concreta se explica antes de cada ensayo. Al superarlo ganáis los puntos que quedan.',
         'En otros ensayos, los errores o los intentos fallidos reducen los puntos disponibles. Este ejemplo independiente muestra 100 → 90. No todos los errores restan diez puntos: la regla concreta se explica antes de cada ensayo.',
         'El QUIZ suma cuando los diez terminales responden correctamente: 10 puntos por pregunta resuelta, o 20 si es dorada. Los errores no descuentan. El contador ilustra 0 → 10 → 20 → 40; no es el resultado real ni un máximo de puntos.',
         'Los puntos ganados en los distintos ensayos se suman a un único resultado del equipo. Las monedas son ilustrativas. El total real se revela al final.']},
     ca:{titles:['100 punts disponibles.','El temps pot restar.','Els errors poden restar.','Al QUIZ, sumeu.','Un únic equip.'],
-      captions:['Supereu l’assaig per guanyar els punts que quedin.','Cada assaig té la seva regla. La veureu abans de començar.','Cada assaig té la seva regla. La veureu abans de començar.','Encerteu als deu terminals. Els errors no resten.','Els punts guanyats se sumen al resultat de l’equip.'],
       labels:['PUNTS DISPONIBLES','PUNTS DISPONIBLES','PUNTS DISPONIBLES','PUNTS GUANYATS','RESULTAT DE L’EQUIP'],
       source:'Per assaig · excepte el QUIZ',time:'Més temps',error:'Un error',correct:'Pregunta resolta',gold:'Pregunta daurada',example:'EXEMPLE',
       notes:['El Simulacre no puntua. Els altres assaigs, excepte el QUIZ, comencen amb 100 punts disponibles. Encara no són punts guanyats: s’obtenen en superar l’assaig.',
-        'En alguns assaigs, com més trigueu, menys punts guanyeu. Aquest exemple mostra 100 → 95 → 90. No és una regla universal: la penalització concreta s’explica abans de cada assaig. En superar-lo guanyeu els punts que queden.',
+        'Després d’1 minut, perdreu 5 punts cada 20 segons. Aquesta regla és per a Rere la Serp i Codi Sonor. Aquest exemple mostra 100 → 95 → 90. No és una regla universal: la penalització concreta s’explica abans de cada assaig. En superar-lo guanyeu els punts que queden.',
         'En altres assaigs, els errors o els intents fallits redueixen els punts disponibles. Aquest exemple independent mostra 100 → 90. No tots els errors resten deu punts: la regla concreta s’explica abans de cada assaig.',
         'El QUIZ suma quan els deu terminals responen correctament: 10 punts per pregunta resolta, o 20 si és daurada. Els errors no resten. El comptador il·lustra 0 → 10 → 20 → 40; no és el resultat real ni un màxim de punts.',
         'Els punts guanyats als diferents assaigs se sumen a un únic resultat de l’equip. Les monedes són il·lustratives. El total real es revela al final.']},
     eng:{titles:['100 available points.','Time can cost points.','Errors can cost points.','In the QUIZ, you add.','One team.'],
-      captions:['Complete the test to earn the points that remain.','Each test has its own rule, explained before you start.','Each test has its own rule, explained before you start.','All ten terminals must be correct. Errors do not deduct points.','Points earned add to your team’s total.'],
       labels:['AVAILABLE POINTS','AVAILABLE POINTS','AVAILABLE POINTS','POINTS EARNED','TEAM RESULT'],
       source:'Per test · except the QUIZ',time:'More time',error:'One error',correct:'Question solved',gold:'Golden question',example:'EXAMPLE',
       notes:['Practice earns no points. All other tests except the QUIZ start with 100 available points. They are not yet earned: you earn them by completing the test.',
-        'In some tests, taking longer means earning fewer points. This example shows 100 → 95 → 90. This is not a universal rule: each test’s penalty is explained before starting. Complete it to earn the remaining points.',
+        'After 1 minute, you lose 5 points every 20 seconds. This applies to Follow the Snake and Sound Code. This example shows 100 → 95 → 90. This is not a universal rule: each test’s penalty is explained before starting. Complete it to earn the remaining points.',
         'In other tests, errors or failed attempts reduce the available points. This separate example shows 100 → 90. Not every error costs ten points: each test’s rule is explained before starting.',
         'The QUIZ adds points when all ten terminals answer correctly: 10 points per question solved, or 20 for a golden question. Errors do not deduct points. The counter illustrates 0 → 10 → 20 → 40; this is neither the real result nor a maximum score.',
         'Points earned in the different tests add to one team result. These coins are illustrative. The real total is revealed at the end.']}
   };
   const timedExample={
     delta:5,
-    rule:local('Cada 30 segons…','Cada 30 segundos…','Every 30 seconds…'),
-    penalty:local('Perdreu 5 punts.','Perderéis 5 puntos.','You lose 5 points.')
+    rule:local('Després d’1 minut, perdreu 5 punts cada 20 segons.','Después de 1 minuto, perderéis 5 puntos cada 20 segundos.','After 1 minute, you lose 5 points every 20 seconds.'),
+    penalty:local('Quan quedin 10 punts, els conservareu fins que s’acabi el temps.','Cuando queden 10 puntos, los conservaréis hasta que se acabe el tiempo.','Once 10 points remain, you keep them until time runs out.')
   };
   const loseTen=local('Perdreu 10 punts.','Perderéis 10 puntos.','You lose 10 points.');
   const scoringExamples={
@@ -404,7 +401,7 @@
       t.footers=[local('Observeu el repte.','Observad el reto.','Look at the challenge.')[lang],local('Aquestes són les vostres eines.','Estas son vuestras herramientas.','These are your tools.')[lang],intro.act.role[lang]];
       t.guidance={role:intro.act.role[lang],hints:[t.objectiveLead,t.exampleLead,rule],rhythm:local('Doneu temps per pensar. Si el grup no sap què fer, oferiu una ajuda; si està provant un pla, deixeu-lo jugar.','Dad tiempo para pensar. Si el grupo no sabe qué hacer, ofreced una ayuda; si está probando un plan, dejadlo jugar.','Allow thinking time. Offer a hint if the group does not know what to do; let them play if they are testing a plan.')[lang]};
       if(id===8){
-        const exampleNote=local(' La lletra alfa vermella és un exemple de les formes i els colors que cal recordar.',' La letra alfa roja es un ejemplo de las formas y los colores que hay que recordar.',' The red alpha is an example of the shapes and colours to remember.')[lang];
+        const exampleNote=local(' La lletra alfa vermella és un exemple de les lletres gregues i els colors que cal recordar.',' La letra alfa roja es un ejemplo de las letras griegas y los colores que hay que recordar.',' The red alpha is an example of the Greek letters and colours to remember.')[lang];
         t.notes[1]+=exampleNote;
         t.guidance.hints[1]+=exampleNote;
       }
@@ -430,17 +427,17 @@
       }
       if(id===5) {
         t.notes[t.notes.length-1]+=local(' En iniciar, s’obre la preparació: memoritzeu el temps objectiu durant el compte enrere i comenceu a comptar quan s’encengui el vostre terminal.',' Al iniciar se abre la preparación: memorizad el tiempo objetivo durante la cuenta atrás y empezad a contar cuando se encienda vuestro terminal.',' Starting opens preparation: memorise the target time during the countdown and start counting when your terminal lights up.')[lang];
-        const scoreNote=local(' Una única ronda de 30 segons, amb 5 segons de preparació inicial i 9 en cada reintent. El marge comú és de 14 segons d’error absolut acumulat al primer intent i augmenta 3 segons a cada reintent. El primer intent dona 100 punts; cada reintent resta 10 punts. Si fallen els 10 intents, es mostren els resultats durant 5 segons i després «INTENTS ESGOTATS» durant 5 segons. Es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
-          ' Una única ronda de 30 segundos, con 5 segundos de preparación inicial y 9 en cada reintento. El margen común es de 14 segundos de error absoluto acumulado en el primer intento y aumenta 3 segundos en cada reintento. El primer intento da 100 puntos; cada reintento resta 10 puntos. Si fallan los 10 intentos, se muestran los resultados durante 5 segundos y después «INTENTOS AGOTADOS» durante 5 segundos. Se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
-          ' One 30-second round, with 5 seconds of initial preparation and 9 before each retry. The shared margin starts at 14 seconds of accumulated absolute error and increases by 3 seconds with each retry. The first attempt awards 100 points; each retry subtracts 10 points. If all 10 attempts fail, results remain visible for 5 seconds, then «NO ATTEMPTS LEFT» appears for 5 seconds. The next briefing opens automatically, without awarding completion.')[lang];
+        const scoreNote=local(' Una única ronda de 30 segons, amb 5 segons de preparació inicial i 9 en cada reintent. Després, un avís de 5 segons indica que mireu els terminals. El marge comú és de 14 segons d’error absolut acumulat al primer intent i augmenta 3 segons a cada reintent. El primer intent dona 100 punts; cada reintent resta 10 punts. Si fallen els 10 intents, es mostren els resultats durant 5 segons i després «INTENTS ESGOTATS» durant 5 segons. Es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
+          ' Una única ronda de 30 segundos, con 5 segundos de preparación inicial y 9 en cada reintento. Después, un aviso de 5 segundos os indica que miréis los terminales. El margen común es de 14 segundos de error absoluto acumulado en el primer intento y aumenta 3 segundos en cada reintento. El primer intento da 100 puntos; cada reintento resta 10 puntos. Si fallan los 10 intentos, se muestran los resultados durante 5 segundos y después «INTENTOS AGOTADOS» durante 5 segundos. Se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
+          ' One 30-second round, with 5 seconds of initial preparation and 9 before each retry. A five-second prompt then directs everyone to their terminals. The shared margin starts at 14 seconds of accumulated absolute error and increases by 3 seconds with each retry. The first attempt awards 100 points; each retry subtracts 10 points. If all 10 attempts fail, results remain visible for 5 seconds, then «NO ATTEMPTS LEFT» appears for 5 seconds. The next briefing opens automatically, without awarding completion.')[lang];
         const warning=local(' Els dos últims segons de preparació de l’últim intent mostren «ÚLTIM INTENT».',' Los dos últimos segundos de preparación del último intento muestran «ÚLTIMO INTENTO».',' The final two seconds of preparation for the last attempt show “LAST ATTEMPT”.')[lang];
         t.notes[t.notes.length-1]+=scoreNote+warning;
         t.guidance.rhythm+=scoreNote+warning;
       }
       if(id===8) {
-        const scoreNote=local(' Els contenidors amb les dues formes i colors correctes es conserven. El primer intent dona 100 punts; cada nou intent resta 10 punts. Hi ha un màxim de 10 intents. Si fallen tots, es mostra «INTENTS ESGOTATS» durant 5 segons i es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
-          ' Los contenedores con las dos formas y colores correctos se conservan. El primer intento da 100 puntos; cada nuevo intento resta 10 puntos. Hay un máximo de 10 intentos. Si fallan todos, se muestra «INTENTOS AGOTADOS» durante 5 segundos y se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
-          ' Containers with both correct shapes and colours stay confirmed. The first attempt awards 100 points; each new attempt subtracts 10 points. There are at most 10 attempts. If all attempts fail, «NO ATTEMPTS LEFT» appears for 5 seconds before automatically opening the next briefing, without awarding completion.')[lang];
+        const scoreNote=local(' Els contenidors amb les dues lletres gregues i colors correctes es conserven. El primer intent dona 100 punts; cada nou intent resta 10 punts. Hi ha un màxim de 10 intents. Si fallen tots, es mostra «INTENTS ESGOTATS» durant 5 segons i es passa automàticament a la següent presentació, sense marcar el repte com a superat.',
+          ' Los contenedores con las dos letras griegas y colores correctos se conservan. El primer intento da 100 puntos; cada nuevo intento resta 10 puntos. Hay un máximo de 10 intentos. Si fallan todos, se muestra «INTENTOS AGOTADOS» durante 5 segundos y se pasa automáticamente a la siguiente presentación, sin marcar el reto como superado.',
+          ' Containers with both correct Greek letters and colours stay confirmed. The first attempt awards 100 points; each new attempt subtracts 10 points. There are at most 10 attempts. If all attempts fail, «NO ATTEMPTS LEFT» appears for 5 seconds before automatically opening the next briefing, without awarding completion.')[lang];
         const warning=local(' Els dos últims segons de la pausa abans de l’últim intent mostren «ÚLTIM INTENT».',' Los dos últimos segundos de la pausa antes del último intento muestran «ÚLTIMO INTENTO».',' The final two seconds of the pause before the last attempt show “LAST ATTEMPT”.')[lang];
         t.notes[t.notes.length-1]+=scoreNote+warning;
         t.guidance.rhythm+=scoreNote+warning;
@@ -533,7 +530,7 @@
     11:['Read the screen','Perform the action','Next instruction'],
     2:['Find your snake','Find the shape at a terminal','Scan your token and follow the order'],
     1:['13 + 5 = 18','One combination → one pending target'],
-    8:['Find your token number on the screen and remember the shapes and colours','The shapes disappear','Find the shapes at the terminals and scan your token'],
+    8:['Find your token number on the screen and remember the Greek letters and colours','The Greek letters disappear','Find the Greek letters at the terminals and scan your token'],
     3:['Your option','Identify the 4 correct answers and the 6 incorrect ones','Each terminal answers'],
     5:['Your light turns on','Count in your head','Scan your token'],
     12:['Count the balls of each colour','Share out the colours','Hold down the indicated buttons to make the matching balls disappear from the screen','No missing or extra buttons? You pass immediately'],

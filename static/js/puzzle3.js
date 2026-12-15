@@ -1,6 +1,7 @@
 (function() {
     const pointsEl = document.getElementById('streak'); // Stable shared HUD hook.
     const timerEl = document.getElementById('timer');
+    const initialDuration = 4 * 60;
     const questionTextEl = document.getElementById('question-text');
     const answerAreaEl = document.getElementById('answer-area'); // was answersEl inside question-area
     const playerStatusEl = document.getElementById('player-status');
@@ -101,7 +102,7 @@
     }
 
     function updateHud(data, silent = false) {
-        // Only the server owns the five-minute clock and awards points. A tick
+        // Only the server owns the clock and awards points. A tick
         // is a partial update: never clear the question, choices or result.
         if (Number.isInteger(data.total_points)) {
             pointsEl.textContent = String(Math.max(0, data.total_points));
@@ -425,8 +426,8 @@
                     puzzle_id: 3,
                     question: sampleQuestion,
                     question_number: 1,
-                    remaining: 300,
-                    duration: 300,
+                    remaining: initialDuration,
+                    duration: initialDuration,
                     total_points: 0,
                     answered_players: [],
                     answered_map: {}
@@ -477,7 +478,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initPlayers();
-        updateHud({ remaining: 300, total_points: 0 }, true);
+        updateHud({ remaining: initialDuration, total_points: 0 }, true);
         installDebugHelpers();
         const textLayoutObserver = new ResizeObserver(scheduleTextFit);
         textLayoutObserver.observe(questionTextEl);

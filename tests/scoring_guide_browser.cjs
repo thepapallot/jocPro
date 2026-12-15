@@ -1,6 +1,6 @@
 // Run victory_runtime_fixture.py first. Real templates/audio; simulated IO, no hardware.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),assert=require('node:assert/strict');
-const base=process.argv[2]||'http://127.0.0.1:8766',out=path.resolve(__dirname,'../output/puntuacion-independiente');fs.mkdirSync(out,{recursive:true});
+const base=process.argv[2]||'http://127.0.0.1:8766',out=process.env.SCORING_GUIDE_EVIDENCE||path.resolve(__dirname,'../output/puntuacion-independiente');fs.mkdirSync(out,{recursive:true});
 const profile=fs.mkdtempSync('/tmp/pyramid-opening-es-');
 const chrome=cp.spawn('google-chrome',['--headless','--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0','--user-data-dir='+profile,'--hide-scrollbars','--mute-audio','about:blank'],{stdio:'ignore'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));let ws,id=0;const pending=new Map(),errors=[],failed=[],checks=[];
@@ -39,7 +39,8 @@ async function shot(name){const r=await cmd('Page.captureScreenshot',{format:'pn
    assert.equal(await screen(),'scoring-guide-'+n);
    assert.equal(await inside("w.auditScoringRoot===w.document.querySelector('.sg-cinema')"),true,'continuous installation');
    assert.equal(await inside("w.document.querySelector('.sg-value').textContent"),['100','90','90','40',''][n-1]);
-   const fit=await inside(`(()=>{const d=w.document,root=d.querySelector('#p-stage'),b=root.getBoundingClientRect(),scale=b.width/1920;return [...d.querySelectorAll('.sg-heading h1,.sg-kicker,.sg-caption p,.sg-example,.sg-unit,.sg-context strong,.sg-context-value,.sg-history,.sg-source-label,.sg-instrument')].filter(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,fit:r.top>=b.top+65*scale&&r.bottom<=b.bottom-65*scale&&r.left>=b.left+65*scale&&r.right<=b.right-65*scale}})})()`);
+   assert.equal(await inside("w.document.querySelector('.sg-cinema footer, .sg-caption') !== null"),false,'no caption at the bottom of the scoring guide');
+   const fit=await inside(`(()=>{const d=w.document,root=d.querySelector('#p-stage'),b=root.getBoundingClientRect(),scale=b.width/1920;return [...d.querySelectorAll('.sg-heading h1,.sg-kicker,.sg-example,.sg-unit,.sg-context strong,.sg-context-value,.sg-history,.sg-source-label,.sg-instrument')].filter(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,fit:r.top>=b.top+65*scale&&r.bottom<=b.bottom-65*scale&&r.left>=b.left+65*scale&&r.right<=b.right-65*scale}})})()`);
    assert.ok(fit.every(x=>x.fit),JSON.stringify(fit));
    assert.deepEqual(await inside('w.auditRequests'),[]);
    assert.equal(await inside("[...w.document.querySelectorAll('.sg-particles img')].some(e=>Number(w.getComputedStyle(e).opacity)>0)"),false,'reduced motion is static');

@@ -44,7 +44,6 @@
         <div class="sg-history"></div>
         <div class="sg-particles">${Array.from({length:18},()=>`<img src="${coin}" alt="">`).join('')}</div>
       </div>
-      <footer class="sg-caption"><p>${t.captions[0]}</p></footer>
       <div class="sg-chapters" aria-hidden="true">${t.titles.map((_,i)=>`<i data-chapter="${i+1}"></i>`).join('')}</div>
       <p class="p-sr-only sg-description">${t.notes[0]}</p>
     </section>`;
@@ -111,7 +110,6 @@
     current={root,shot,t,reduced,elapsed:0,last:performance.now(),paused:false,from:prior||{x:shot===5?-160:0,scale:1},camera:prior||{x:0,scale:1}};
     root.dataset.shot=shot;root.dataset.reduced=String(reduced);
     root.querySelector('h1').textContent=t.titles[shot-1];
-    root.querySelector('.sg-caption p').textContent=t.captions[shot-1];
     root.querySelector('.sg-example').textContent=[2,3,4].includes(shot)?t.example:'';
     root.querySelector('.sg-description').textContent=t.notes[shot-1];
     root.querySelectorAll('[data-chapter]').forEach(e=>e.classList.toggle('active',Number(e.dataset.chapter)===shot));

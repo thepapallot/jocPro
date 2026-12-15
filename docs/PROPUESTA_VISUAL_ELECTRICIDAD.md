@@ -176,7 +176,8 @@ explicaciones preservando sus textos, recursos, cantidad de pasos y reglas.
   cada ensayo y la necesidad de que el GM lo muestre cuando corresponde.
 - **Puntuación:** conservar la moneda y el componente de ejemplo vigente.
   Memoria ilustra 100 → 90; no extender su regla al resto. QUIZ conserva
-  10/20 por pregunta, cada sexta dorada, sin penalización ni máximo de 100.
+  10/20 por pregunta, con doradas a intervalos aleatorios de 3 a 6 preguntas,
+  sin penalización ni máximo de 100.
 - **Inicio:** conservar los pasos y señales de cada prueba. No diseñar un
   arranque automático ni una cuenta atrás nueva.
 - **Resultado confirmado:** nombre del ensayo, resultado real y frase breve

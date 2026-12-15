@@ -49,6 +49,9 @@ class Puzzle3PointsIntegrationTests(unittest.TestCase):
         self.timer_patch = patch('mqtt.puzzles.puzzle3.threading.Timer')
         self.clock_patch.start()
         self.timer_mock = self.timer_patch.start()
+        draw_patch = patch('mqtt.puzzles.puzzle3.random.randint', return_value=6)
+        draw_patch.start()
+        self.addCleanup(draw_patch.stop)
         self.puzzle = Puzzle3(self.client)
         self.puzzle.reset()
 
@@ -81,7 +84,7 @@ class Puzzle3PointsIntegrationTests(unittest.TestCase):
     def finish(self):
         if self.puzzle.question_result is not None:
             self.advance()
-        self.now += 300
+        self.now += 240
         self.puzzle.timer_expired()
 
     def test_only_timeout_closes_row_and_saves_accumulated_points(self):

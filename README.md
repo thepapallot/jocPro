@@ -106,11 +106,10 @@ El margen del Cronómetro empieza en 10 segundos y aumenta 4 por intento fallido
 es una regla de juego y permanece en su clase, no en el cálculo de puntos.
 
 Tras la Serpiente (puzzle 2) puntúa por tiempo, con los mismos tramos que
-Código Sonoro: 100 puntos antes de 3:00; 90 desde 3:00, 80 desde 4:00,
-70 desde 5:00, 60 desde 6:00, 50 desde 7:00 y 40 desde 8:00 hasta antes
-de 10:00. El reloj comienza al iniciar la prueba y cuenta también alarmas,
+Código Sonoro: 100 puntos de salida. El primer descuento de 5 llega en 1:00 y los siguientes cada 20 segundos. Desde 6:40
+quedan 10 puntos disponibles hasta que se agote el reloj de ocho minutos. El reloj comienza al iniciar la prueba y cuenta también alarmas,
 transiciones y errores. Se congela al aceptar el último símbolo correcto.
-A los 10:00 sin resolver, termina con cero puntos y pasa a la presentación
+A los 8:00 sin resolver, termina con cero puntos y pasa a la presentación
 siguiente sin celebración ni progreso de victoria. Los errores siguen
 contándose, pero todavía no descuentan puntos. El botón del GM para resolver
 la prueba aplica la misma puntuación por tiempo; no permite superar el límite.

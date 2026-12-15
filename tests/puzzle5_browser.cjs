@@ -142,7 +142,7 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             await until('!!document.getElementById("game-shell-frame")?.contentWindow.auditStreams?.length');
             await inner('w.document.fonts.ready');
             assert.equal(await inner("w.document.querySelector('.game-corner-identity h1').textContent"), names[lang]);
-            const marginLabel = {ca: 'Marge d’error màxim:', es: 'Margen de error máximo:', eng: 'Maximum error margin:'}[lang];
+            const marginLabel = {ca: 'Marge d’error màxim comú:', es: 'Margen de error máximo común:', eng: 'Maximum shared error margin:'}[lang];
             assert.deepEqual(await inner(`[...w.document.querySelectorAll('[data-i18n="game.errorMargin"]')].map(n=>n.textContent)`),
                 [marginLabel, marginLabel]);
             const earned = await evaluate('PyramidRun.snapshot().completedIds');

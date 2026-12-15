@@ -69,11 +69,11 @@
     if(s.kind.startsWith('entry'))return copy(s.title,s.lead)+(s.art==='calc'?art(s.art):`<div class="art ${s.art}">${art(s.art)}</div>`);
     if(s.kind==='quiz')return '<div class="center-copy"><p class="eyebrow">COMPARTID LO QUE SABÉIS</p><div class="quiz-letters"><b>Q</b><b>U</b><b>I</b><b>Z</b></div><p class="lead">Escuchad antes de decidir.</p></div>';
     if(s.kind==='cards'){
-      const cards=[[token,'Buscad el número de vuestro token en la pantalla.'],[asset+'redesign-v2/memory-3d/alpha-red-pedestal.png','Memorizad las formas y sus colores.'],[asset+'redesign-v2/objects/terminal_box_alpha_sky_blue.png','Buscad las formas en los terminales.'],[buttons,'Introducid los colores.']];
+      const cards=[[token,'Buscad el número de vuestro token en la pantalla.'],[asset+'redesign-v2/memory-3d/alpha-red-pedestal.png','Memorizad las letras griegas y sus colores.'],[asset+'redesign-v2/objects/terminal_box_alpha_sky_blue.png','Buscad las letras griegas en los terminales.'],[buttons,'Introducid los colores.']];
       const tokenArt=`<picture><source media="(prefers-reduced-motion: reduce)" srcset="${asset}shared/piramide/token-base-05.webp">${img(asset+'shared/piramide/token-base-05.gif','','Token 5')}</picture>`;
-      return '<h1 class="cards-title">Memoria Extrema</h1><p class="cards-objective">Recordad las formas y sus colores.</p><div class="card-grid">'+cards.map(([src,text],i)=>`<article class="card ${i>=s.step?'unrevealed':''}"><b>0${i+1}</b>${i===0?tokenArt:img(src)}<p>${text}</p></article>`).join('')+'</div>';
+      return '<h1 class="cards-title">Memoria Extrema</h1><p class="cards-objective">Recordad las letras griegas y sus colores.</p><div class="card-grid">'+cards.map(([src,text],i)=>`<article class="card ${i>=s.step?'unrevealed':''}"><b>0${i+1}</b>${i===0?tokenArt:img(src)}<p>${text}</p></article>`).join('')+'</div>';
     }
-    if(s.kind==='attention')return '<div class="center-copy"><p class="eyebrow">MEMORIA EXTREMA</p><h1>Antes de continuar</h1><p class="lead">Podéis introducir las formas en cualquier orden.</p></div>';
+    if(s.kind==='attention')return '<div class="center-copy"><p class="eyebrow">MEMORIA EXTREMA</p><h1>Antes de continuar</h1><p class="lead">Podéis introducir las letras griegas en cualquier orden.</p></div>';
     if(s.kind==='score')return copy(s.title,s.lead,s.equation?'<div class="score-equation"><span class="old">100</span><span class="arrow">→</span><span>90</span></div>':'')+img(coin,'coin','Moneda de puntos');
     if(s.kind==='result')return copy(s.title,s.lead,s.earned===undefined?'':`<p class="earned">+${s.earned} puntos</p>`)+`<div class="token-progress">${RealTokenPreview.markup(token)}</div>`;
     if(s.kind==='charge')return `<div class="token-progress">${RealTokenPreview.markup(token)}</div>`+'<p class="footer">LA PIRÁMIDE ESTÁ EN MARCHA</p>';

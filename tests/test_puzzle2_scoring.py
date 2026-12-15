@@ -58,10 +58,10 @@ class Puzzle2ScoringTests(unittest.TestCase):
                 if call.args[0].get('puzzle_solved') or call.args[0].get('puzzle_exhausted')]
 
     def test_all_time_band_boundaries_are_inclusive(self):
-        for index, threshold in enumerate([180, 240, 300, 360, 420, 480]):
-            for offset, expected in [(-0.001, 100 - 10 * index),
-                                     (0, 90 - 10 * index),
-                                     (0.001, 90 - 10 * index)]:
+        for index, threshold in enumerate(range(60, 401, 20)):
+            for offset, expected in [(-0.001, 100 - 5 * index),
+                                     (0, 95 - 5 * index),
+                                     (0.001, 95 - 5 * index)]:
                 with self.subTest(elapsed=threshold + offset):
                     runtime = self.runtime()
                     # Delay workers to test exact submission times, even during
@@ -77,12 +77,12 @@ class Puzzle2ScoringTests(unittest.TestCase):
         runtime = self.runtime()
         state = runtime.puzzle.get_state()
         self.assertEqual(state['available_points'], 100)
-        self.assertEqual(state['time_remaining_seconds'], 600)
+        self.assertEqual(state['time_remaining_seconds'], 480)
         self.assertEqual(state['elapsed_seconds'], 0)
         self.assertFalse(state['puzzle_exhausted'])
         self.assertNotIn('total_points', state)
         runtime.at(240)
-        self.assertEqual(runtime.puzzle.get_state()['available_points'], 80)
+        self.assertEqual(runtime.puzzle.get_state()['available_points'], 50)
         for call in runtime.client.push_update.call_args_list:
             self.assertNotIn('total_points', call.args[0])
 
@@ -123,12 +123,12 @@ class Puzzle2ScoringTests(unittest.TestCase):
 
     def test_deadline_exhausts_without_input_and_ignores_later_workers(self):
         runtime = self.runtime()
-        runtime.at(600)
+        runtime.at(480)
         state = runtime.puzzle.get_state()
         self.assertTrue(state['puzzle_exhausted'])
         self.assertFalse(state['puzzle_solved'])
         self.assertEqual(state['total_points'], 0)
-        self.assertEqual(state['elapsed_seconds'], 600)
+        self.assertEqual(state['elapsed_seconds'], 480)
         self.assertEqual(state['time_remaining_seconds'], 0)
         count = runtime.client.push_update.call_count
         runtime.solve()
@@ -141,7 +141,7 @@ class Puzzle2ScoringTests(unittest.TestCase):
         self.assertTrue(all(timer.cancelled or timer.fired for timer in runtime.clock.timers))
 
     def test_submission_at_deadline_is_rejected_even_when_timer_is_delayed(self):
-        for elapsed in [600, 600.001, 700]:
+        for elapsed in [480, 480.001, 700]:
             with self.subTest(elapsed=elapsed):
                 runtime = self.runtime()
                 runtime.clock.now = runtime.origin + elapsed
@@ -149,25 +149,25 @@ class Puzzle2ScoringTests(unittest.TestCase):
                 self.assertTrue(runtime.puzzle.exhausted)
                 self.assertEqual(runtime.puzzle.total_points, 0)
                 self.assertTrue(all(value == 0 for value in runtime.puzzle.progress.values()))
-                self.assertEqual(runtime.puzzle.get_state()['elapsed_seconds'], 600)
+                self.assertEqual(runtime.puzzle.get_state()['elapsed_seconds'], 480)
 
     def test_success_just_before_deadline_is_frozen_and_sent_once(self):
         runtime = self.runtime()
-        runtime.clock.now = runtime.origin + 599.999
+        runtime.clock.now = runtime.origin + 479.999
         runtime.solve()
         runtime.at(900)
         runtime.solve()
         runtime.puzzle.complete_by_gm()
         state = runtime.puzzle.get_state()
-        self.assertEqual(state['total_points'], 40)
-        self.assertAlmostEqual(state['elapsed_seconds'], 599.999)
+        self.assertEqual(state['total_points'], 10)
+        self.assertAlmostEqual(state['elapsed_seconds'], 479.999)
         self.assertTrue(state['puzzle_solved'])
         self.assertFalse(state['puzzle_exhausted'])
         self.assertEqual(len(self.terminal_events(runtime)), 1)
         runtime.client.send_message.assert_called_once_with('FROM_FLASK', 'P2End')
 
     def test_last_progress_push_cannot_change_accepted_score_or_cross_deadline(self):
-        for elapsed, expected in [(179.999, 100), (599.999, 40)]:
+        for elapsed, expected in [(59.999, 100), (479.999, 10)]:
             with self.subTest(elapsed=elapsed):
                 runtime = self.runtime()
                 runtime.puzzle.progress = {player: 5 for player in runtime.puzzle.sequences}
@@ -207,12 +207,12 @@ class Puzzle2ScoringTests(unittest.TestCase):
 
     def test_reset_after_exhaustion_starts_a_fresh_budget(self):
         runtime = self.runtime()
-        runtime.at(600)
+        runtime.at(480)
         runtime.puzzle.reset()
         state = runtime.puzzle.get_state()
         self.assertFalse(state['puzzle_exhausted'])
         self.assertNotIn('total_points', state)
-        self.assertEqual(state['time_remaining_seconds'], 600)
+        self.assertEqual(state['time_remaining_seconds'], 480)
         self.assertEqual(state['error_counter'], 0)
         runtime.solve()
         self.assertEqual(runtime.puzzle.total_points, 100)
@@ -224,7 +224,7 @@ class Puzzle2ScoringTests(unittest.TestCase):
         deadline.fired = True
         deadline.function()
         self.assertFalse(runtime.puzzle.exhausted)
-        runtime.at(600)
+        runtime.at(480)
         self.assertTrue(runtime.puzzle.exhausted)
 
     def test_maximum_time_comes_from_configuration_and_must_be_positive_finite(self):
@@ -278,15 +278,15 @@ class Puzzle2PointsIntegrationTests(unittest.TestCase):
     def test_success_persists_time_points_and_closes_row_once(self):
         self.runtime.clock.now = self.runtime.origin + 300
         self.runtime.solve()
-        self.assertEqual(self.saved()['total_points'], 70)
+        self.assertEqual(self.saved()['total_points'], 35)
         self.assertIsNotNone(self.saved()['ended_at'])
         self.assertIsNone(self.client.active_puzzle_row_id)
         self.runtime.puzzle.complete_by_gm()
-        self.assertEqual(self.saved()['total_points'], 70)
+        self.assertEqual(self.saved()['total_points'], 35)
         self.client.client.publish.assert_any_call('FROM_FLASK', 'P2End')
 
     def test_timeout_closes_row_with_zero_and_emits_exhausted_not_success(self):
-        self.runtime.at(600)
+        self.runtime.at(480)
         self.assertEqual(self.saved()['total_points'], 0)
         self.assertIsNotNone(self.saved()['ended_at'])
         terminal = [event for event in self.events.queue if event.get('puzzle_exhausted')]
@@ -299,7 +299,7 @@ class Puzzle2PointsIntegrationTests(unittest.TestCase):
         for _ in range(2):
             response = self.http.post('/test/force_end', json={'puzzle_id': 2})
             self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.saved()['total_points'], 80)
+        self.assertEqual(self.saved()['total_points'], 50)
         self.assertIsNotNone(self.saved()['ended_at'])
         terminal = [event for event in self.events.queue if event.get('puzzle_solved')]
         self.assertEqual(len(terminal), 1)
@@ -307,7 +307,7 @@ class Puzzle2PointsIntegrationTests(unittest.TestCase):
         self.assertTrue(all(timer.cancelled or timer.fired for timer in self.runtime.clock.timers))
 
     def test_gm_completion_after_deadline_cannot_award_success(self):
-        self.runtime.clock.now = self.runtime.origin + 600
+        self.runtime.clock.now = self.runtime.origin + 480
         response = self.http.post('/test/force_end', json={'puzzle_id': 2})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(self.runtime.puzzle.exhausted)
