@@ -29,8 +29,7 @@ def calculate_time_points(puzzle_id, elapsed_seconds):
     """Subtract a penalty for each reached (>=) time threshold, floored at zero.
 
     Accept finite, non-negative int/float seconds, excluding bool. Unknown puzzle
-    keys raise KeyError. Exhaustion is handled by the puzzle, not by this helper:
-    Puzzles 2 and 4 still have 40 time-based points at their 600-second limit.
+    keys raise KeyError. Each puzzle handles exhaustion separately from the available score.
     """
     if (isinstance(elapsed_seconds, bool)
             or not isinstance(elapsed_seconds, (int, float))

@@ -65,6 +65,9 @@ class Puzzle5ScoringTest(unittest.TestCase):
 
     def start(self):
         self.fire(5)
+        self.assertTrue(self.puzzle.get_state()['terminal_notice'])
+        self.assertFalse(self.puzzle.active_round)
+        self.fire(5)
 
     def submit(self, player, error):
         self.puzzle.handle_message(['P5', str(player), str(error)])
@@ -79,9 +82,25 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.fire(2)
         return self.puzzle.get_state()['round_result']
 
+    def start_retry_after_preparation(self):
+        self.fire(9)
+        self.assertTrue(self.puzzle.get_state()['terminal_notice'])
+        return self.fire(5)
+
     def retry(self):
         self.fire(5)
-        self.fire(9)
+        self.start_retry_after_preparation()
+
+    def test_wait_for_terminal_notice_before_sending_round_command(self):
+        self.fire(5)
+        self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 5)
+        self.assertTrue(self.puzzle.get_state()['terminal_notice'])
+        self.submit(0, 0)
+        self.assertFalse(self.puzzle.get_state()['times'])
+        self.client.send_message.assert_not_called()
+        self.fire(5)
+        self.assertFalse(self.puzzle.get_state()['terminal_notice'])
+        self.client.send_message.assert_called_once_with('FROM_FLASK', 'P5_Round2')
 
     def test_initial_countdown_snapshot_and_every_push_include_scoring(self):
         state = self.puzzle.get_state()
@@ -126,7 +145,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.monotonic_clock.return_value = 110
         self.assertEqual(self.puzzle.get_state()['waiting_seconds'], 0)
         self.assertFalse(self.puzzle.get_state()['active_round'])
-        self.fire(9)
+        self.start_retry_after_preparation()
         self.assertIsNone(self.puzzle.get_state()['waiting_seconds'])
         self.assertTrue(self.puzzle.get_state()['active_round'])
 
@@ -159,7 +178,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
                     self.puzzle.get_state()
                     self.submit(0, 0)
                 self.assertEqual(self.puzzle.attempt, attempt)
-                self.fire(9)
+                self.start_retry_after_preparation()
         self.assertTrue(self.puzzle.solved)
         self.assertEqual(self.puzzle.total_points, 10)
         self.assertFalse(self.puzzle.exhausted)
@@ -210,7 +229,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
             self.assertFalse(self.puzzle.exhausted)
             self.fire(5)
             if attempt < 10:
-                self.fire(9)
+                self.start_retry_after_preparation()
         state = self.puzzle.get_state()
         self.assertEqual(state['attempt'], 10)
         self.assertTrue(state['puzzle_exhausted'])
@@ -251,7 +270,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
             self.submit(player, error)
         self.assertEqual(self.client.push_update.call_count, count)
         self.assertEqual(self.puzzle.get_state()['times'], [{'player': 0, 'time': -2}])
-        self.assertEqual(len(FakeTimer.instances), 1)
+        self.assertEqual(len(FakeTimer.instances), 2)
 
     def test_aggregate_overflow_cannot_publish_nonfinite_json(self):
         self.start()
@@ -265,14 +284,14 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.start()
         self.fill(0)
         self.assertFalse(self.puzzle.active_round)
-        self.assertEqual(len(FakeTimer.instances), 2)
+        self.assertEqual(len(FakeTimer.instances), 3)
         count = self.client.push_update.call_count
         for player in range(12):
             self.submit(player, 0)
         with self.puzzle.lock:
             self.puzzle._evaluate_round_locked()
         self.assertEqual(self.client.push_update.call_count, count)
-        self.assertEqual(len(FakeTimer.instances), 2)
+        self.assertEqual(len(FakeTimer.instances), 3)
         evaluation = self.fire(2)
         count = self.client.push_update.call_count
         evaluation.fire()
@@ -303,7 +322,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.start()
         self.result(15)
         self.fire(5)
-        retry_timer = self.fire(9)
+        retry_timer = self.start_retry_after_preparation()
         count = self.client.push_update.call_count
         retry_timer.fire()
         self.assertEqual(self.puzzle.attempt, 2)
@@ -323,6 +342,9 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.assertEqual(self.puzzle.total_points, 90)
 
     def advance_to_phase(self, phase):
+        if phase == 'notice':
+            self.fire(5)
+            return
         if phase == 'initial':
             return
         self.start()
@@ -336,12 +358,12 @@ class Puzzle5ScoringTest(unittest.TestCase):
         if phase == 'retry':
             return
         for _ in range(9):
-            self.fire(9)
+            self.start_retry_after_preparation()
             self.result(100)
             self.fire(5)
 
     def test_stop_and_reset_invalidate_all_pending_phases_even_forced_callbacks(self):
-        for phase in ('initial', 'evaluation', 'result', 'retry', 'exhausted'):
+        for phase in ('initial', 'notice', 'evaluation', 'result', 'retry', 'exhausted'):
             for action in ('stop', 'reset'):
                 with self.subTest(phase=phase, action=action):
                     self.puzzle.reset()
@@ -403,7 +425,7 @@ class Puzzle5ScoringTest(unittest.TestCase):
         self.assertEqual(state['objective'], 40)
         self.assertEqual(state['limit'], 12)
         self.assertFalse(state['puzzle_solved'])
-        self.fire(5)
+        self.start()
         self.assertEqual(self.puzzle.current_round, 2)
         self.assertEqual(self.puzzle.attempt, 1)
         self.result(12)

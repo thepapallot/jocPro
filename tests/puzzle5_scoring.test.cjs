@@ -28,7 +28,7 @@ function chrono(nextId = 12, snapshot = {}) {
         PyramidCountdownAudio: {reset() {}, tick: (_, value) => countdowns.push(value)},
         PyramidLevelVictory: {active: false, complete(id) {victories.push(id); this.active = true;}}};
     const context = vm.createContext({
-        window, document: {getElementById: element,
+        window, document: {documentElement: {lang: 'ca'}, getElementById: element,
             querySelector: selector => selector === '.level-exhaustion' ? element('p5-exhausted-screen') : null,
             querySelectorAll: selector => selector === '.player-box' ? boxes : [],
             addEventListener: (name, handler) => {listeners[name] = handler;}},

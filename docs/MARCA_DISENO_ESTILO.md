@@ -581,7 +581,7 @@ terminal y sus botones no se recolorean. La variante está acotada al puzzle 3
 en su presentación y tablero; el mapa general mantiene sus otras etapas.
 
 Decisión del 29 noviembre 2026, ampliada el 30 noviembre e implementada: la
-pregunta dorada (cada sexta) distingue el valor doble con un acabado de oro
+pregunta dorada distingue el valor doble con un acabado de oro
 metálico. El aviso destaca el «×2» y el tablero aplica el dorado al marco, la
 insignia y los identificadores de terminal, con superficies bronce bajo el
 texto claro. Un barrido diagonal recorre el aviso al aparecer y el tablero al
@@ -723,7 +723,7 @@ sustituye el acabado anterior en la experiencia de jugadores.
   los textos del GM y la permanencia de cada elemento se conservan. Los tres
   idiomas usan su contenido vigente, sin anticipar traducciones pendientes.
 - Tablero: diez espacios en cinco columnas y dos filas, número y token en su
-  cabecera y dos formas debajo. Material neutro oscuro y mayor presencia de
+  cabecera y dos letras griegas debajo. Material neutro oscuro y mayor presencia de
   los números; símbolos, orden de llegada y resultados confirmados intactos.
   Cabecera compacta con instrucciones, tiempo, moneda y puntos en juego.
 - Revelados suaves de 400 ms en la explicación; entrada escalonada de símbolo,
@@ -813,7 +813,7 @@ tablero de Memoria el acabado de tarjetas aprobado para las explicaciones.
 Cabecera con nombre, puntos y pirámide; una franja independiente
 destaca la instrucción vigente, su aclaración y el reloj en ámbar cuando existe.
 Las diez tarjetas conservan cinco columnas y dos filas, con el número del token
-arriba y sus dos formas debajo. Bordes de 18 px, grafito satinado y separadores
+arriba y sus dos letras griegas debajo. Bordes de 18 px, grafito satinado y separadores
 finos. Los resultados de reintento se agrupan en dos tarjetas de errores y
 aciertos acumulados, seguidas por la cuenta atrás existente.
 Al terminar esa cuenta atrás, se muestran directamente las letras: la
@@ -1456,7 +1456,7 @@ contenido de Atención.
 
 **Memoria Extrema (Memory):**
 
-- Objetivo: «Recordar las formas y sus colores».
+- Objetivo: «Recordar las letras griegas y sus colores».
 - Herramientas: tokens y botones de colores. Decisión actualizada e implementada
   el 7 octubre 2026: token y panel frontal completo
   `static/images/redesign-v2/objects/buttons_panel_front.png`, con sus seis colores
@@ -1469,19 +1469,19 @@ contenido de Atención.
   Actualizado el 25 noviembre: usa una única imagen
   `static/images/redesign-v2/memory-3d/alpha-red-pedestal.png`.
   Se muestra en los tres idiomas y las
-  notas del GM aclaran que es un ejemplo de forma y color, no una pista de partida.
+  notas del GM aclaran que es un ejemplo de letra griega y color, no una pista de partida.
   Verificado en los tres idiomas a 1920 × 1080 y 1280 × 720 mediante
   simulación aislada, sin MQTT ni hardware: `output/memoria-letra/`.
-- Acción: «Buscad el número de vuestro token en la pantalla → memorizad las formas
-  y sus colores → buscad las formas en los terminales → introducid los colores».
+- Acción: «Buscad el número de vuestro token en la pantalla → memorizad las letras griegas
+  y sus colores → buscad las letras griegas en los terminales → introducid los colores».
 - La primera tarjeta muestra el [token que gira y revela el 5 en su base](../static/images/shared/piramide/token-base-05.gif).
   Con movimiento reducido se muestra su base fija.
-- La tarjeta que indica buscar las formas muestra el [terminal con una alfa
+- La tarjeta que indica buscar las letras griegas muestra el [terminal con una alfa
   azul cielo en el lugar de la almohadilla (#)](../static/images/redesign-v2/objects/terminal_box_alpha_sky_blue.png),
   en la cara frontal, no en la pantalla. Se sustituye la almohadilla por
-  completo, incluido su relieve y su sombra. El azul cielo identifica la forma
+  completo, incluido su relieve y su sombra. El azul cielo identifica la letra griega
   en la ilustración del terminal; no sustituye al color que se debe memorizar.
-- Atención: «Podéis introducir las formas en cualquier orden».
+- Atención: «Podéis introducir las letras griegas en cualquier orden».
 
 **Cálculo Extremo (Sumas):**
 
@@ -1538,7 +1538,14 @@ contenido de Atención.
   menos se suman al error del equipo».
   La pantalla de puntuación explica el reinicio al superar el margen.
 - En la preparación y el tablero, el límite aparece con la etiqueta
-  «Margen de error máximo».
+  «Margen de error máximo común». Al registrar un token, su aportación en
+  segundos viaja desde el terminal hasta el total acumulado. La tarjeta muestra
+  «ERROR: 0,5 s» y la animación muestra «+0,5 s». Ambas cifras comparten
+  tipografía y tamaño. Con movimiento reducido se conserva la lectura en la tarjeta.
+
+- Tras la preparación se muestra un aviso grande en grafito y ámbar.
+  «Fijaos en vuestros terminales. Cuando se ilumine el vuestro, empezad a contar».
+  Se muestra también en los reintentos, antes de la orden de inicio.
 
 **Conexión Simultánea (Botones):**
 
@@ -1779,8 +1786,8 @@ la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
 
 - Cálculo: ejemplo de **100 → 97**, por respuesta incorrecta, repetida o fuera
   de tiempo.
-- Serpiente y Código Sonoro: **100 → 95** al llegar a 30 segundos; se pierden cinco puntos
-  cada 30 segundos. El resultado de 0 si se agotan los diez minutos se conserva
+- Serpiente y Código Sonoro: **100 → 95** al cumplirse un minuto. A partir de ahí se pierden cinco puntos
+  cada 20 segundos hasta quedar 10 en 6:40. El límite de ocho minutos se conserva
   en las notas del GM, no en la pantalla de puntuación para el equipo.
 - Memoria y Pulso de Tiempo: **100 → 90** por intento fallido. Pulso vincula
   el fallo al margen de error común, no a cada segundo o respuesta individual.
@@ -1789,7 +1796,8 @@ la franja de puntos de las tarjetas, sin cambiar las reglas ni los avisos.
   carga.
 - QUIZ: **+10 y +20 en dos columnas**, con la etiqueta «Puntos por pregunta».
   La izquierda aparece primero y permanece al revelarse la derecha dorada.
-  La pregunta dorada es cada sexta; deben acertarse los diez terminales y los errores
+  La pregunta dorada aparece a intervalos aleatorios de 3 a 6 preguntas;
+  deben acertarse los diez terminales y los errores
   no restan. El valor doble conserva su acabado dorado, sin rotura roja ni penalización
   ficticia. No representa un total acumulado ni un máximo de cien puntos.
 
@@ -1958,19 +1966,21 @@ con poco texto sobre una misma instalación industrial persistente. El GM
 avanza entre ellos, puede pausar la animación, retroceder y repetir:
 
 1. «100 puntos disponibles»: moneda P y contador grande; «Por ensayo · excepto
-   el QUIZ». «Superad el ensayo para ganar los puntos que queden» distingue
-   los puntos disponibles de los ya ganados.
+   el QUIZ».
 2. «El tiempo puede restar»: el reloj ilustra 100 → 95 → 90. El ejemplo termina
    en 90 y espera al GM, sin recuperar puntos durante la explicación.
 3. «Los errores pueden restar»: otro paso independiente muestra 100 → 90.
-   En ambos ejemplos se aclara «Cada ensayo tiene su regla. La veréis antes
-   de empezar»; los valores no se presentan como una deducción universal.
+   Ambos ejemplos se identifican como tales, no como una deducción universal.
 4. «En el QUIZ, sumáis»: pregunta resuelta +10, pregunta dorada +20 y contador
    de ejemplo 0 → 10 → 20 → 40. Deben acertar los diez terminales. Los errores
    no restan; 40 no es un máximo.
-5. «Un único equipo»: las monedas convergen en un depósito común, con
-   «Los puntos ganados se suman al resultado del equipo». No se muestra un
-   total ficticio.
+5. «Un único equipo»: las monedas convergen en un depósito común. No se
+   muestra un total ficticio.
+
+**Revisión del 15 de diciembre, implementada:** ninguno de los cinco momentos
+lleva un texto explicativo al pie. Se mantienen los títulos, rótulos del
+contador, cifras y animaciones. Los detalles quedan en el guion del GM y
+en las descripciones para lectores de pantalla.
 
 **Revisión solicitada para integrar el diseño y aclarar la lectura:** los rótulos
 rectangulares flotantes se sustituyen por instrumentos circulares con el mismo
@@ -1991,13 +2001,15 @@ Verificación mediante simulación a 1920 × 1080 y 1280 × 720, sin hardware.
 Cada presentación termina con una pantalla de puntuación; la antigua franja
 del objetivo queda sustituida según la ampliación del 29 noviembre. Cálculo: 100 menos 3
 por respuesta incorrecta, repetida o fuera de tiempo. Serpiente y Código
-Sonoro: 100, menos 5 cada 30 segundos; el resultado por tiempo agotado no se
+Sonoro: 100, primera deducción en 1:00 y después menos 5 cada 20 segundos hasta quedar 10; el resultado por tiempo agotado no se
 anuncia en la presentación.
 Memoria y Pulso de Tiempo: 100 en
 el primer intento, menos 10 por fallo. Conexión Simultánea:
 100 menos 10 por cuenta atrás agotada. Carga Final: 100 menos 10
 por reinicio de carga al apagarse los terminales. QUIZ: 10 por
-pregunta correcta, 20 en cada sexta pregunta; los errores no restan. Su
+pregunta correcta, 20 por pregunta dorada; los errores no restan. Hay cuatro
+minutos de reloj activo y se sortea un intervalo de 3 a 6 preguntas al inicio
+y después de cada dorada. Los avisos y resultados no consumen tiempo. Su
 indicador se llama «Puntos ganados», para distinguirlo de «Puntos en juego».
 
 Las celebraciones muestran «Habéis ganado N puntos» con el valor confirmado

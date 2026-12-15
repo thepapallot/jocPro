@@ -26,43 +26,43 @@ class ScoringTests(unittest.TestCase):
     def test_music_config_contains_exactly_the_agreed_time_rules(self):
         self.assertEqual(SCORING_CONFIG["puzzle4"], {
             "max_points": 100,
-            "penalty_per_time_band": 10,
-            "penalty_thresholds_seconds": [180, 240, 300, 360, 420, 480],
-            "max_time_seconds": 600,
+            "penalty_per_time_band": 5,
+            "penalty_thresholds_seconds": list(range(60, 401, 20)),
+            "max_time_seconds": 480,
             "exhaustion_points": 0,
         })
 
     def test_time_points_across_all_bands(self):
-        for elapsed, expected in ((0, 100), (90, 100), (179, 100),
-                                  (210, 90), (270, 80), (330, 70),
-                                  (390, 60), (450, 50), (540, 40)):
+        for elapsed, expected in ((0, 100), (20, 100), (59, 100),
+                                  (60, 95), (80, 90), (240, 50),
+                                  (399, 15), (400, 10), (479, 10)):
             with self.subTest(elapsed=elapsed):
                 self.assertEqual(calculate_time_points("puzzle4", elapsed), expected)
 
     def test_time_points_at_exact_thresholds_and_either_side(self):
-        for band, threshold in enumerate((180, 240, 300, 360, 420, 480), start=1):
+        for band, threshold in enumerate(range(60, 401, 20), start=1):
             for elapsed, expected in (
-                    (threshold - 1e-9, 100 - 10 * (band - 1)),
-                    (math.nextafter(threshold, -math.inf), 100 - 10 * (band - 1)),
-                    (threshold, 100 - 10 * band),
-                    (float(threshold), 100 - 10 * band),
-                    (math.nextafter(threshold, math.inf), 100 - 10 * band),
-                    (threshold + 1e-9, 100 - 10 * band)):
+                    (threshold - 1e-9, 100 - 5 * (band - 1)),
+                    (math.nextafter(threshold, -math.inf), 100 - 5 * (band - 1)),
+                    (threshold, 100 - 5 * band),
+                    (float(threshold), 100 - 5 * band),
+                    (math.nextafter(threshold, math.inf), 100 - 5 * band),
+                    (threshold + 1e-9, 100 - 5 * band)):
                 with self.subTest(threshold=threshold, elapsed=elapsed):
                     self.assertEqual(calculate_time_points("puzzle4", elapsed), expected)
 
     def test_time_points_do_not_apply_puzzle_exhaustion(self):
-        for elapsed in (599.999999999, 600, 600.000000001, 601, 1000000):
+        for elapsed in (479.999999999, 480, 480.000000001, 481, 1000000):
             with self.subTest(elapsed=elapsed):
-                self.assertEqual(calculate_time_points("puzzle4", elapsed), 40)
+                self.assertEqual(calculate_time_points("puzzle4", elapsed), 10)
         with patch.dict(SCORING_CONFIG["puzzle4"], {
             "max_time_seconds": 1, "exhaustion_points": 7,
         }):
-            self.assertEqual(calculate_time_points("puzzle4", 600), 40)
+            self.assertEqual(calculate_time_points("puzzle4", 480), 10)
 
     def test_time_points_accept_nonnegative_ints_and_floats(self):
         for elapsed, expected in ((0, 100), (0.0, 100), (-0.0, 100),
-                                  (12.5, 100), (10 ** 1000, 40)):
+                                  (12.5, 100), (10 ** 1000, 10)):
             with self.subTest(elapsed=elapsed):
                 self.assertEqual(calculate_time_points("puzzle4", elapsed), expected)
 
@@ -83,7 +83,7 @@ class ScoringTests(unittest.TestCase):
                 self.assertEqual(calculate_time_points("puzzle4", 30), 105)
         finally:
             rules["penalty_thresholds_seconds"][:] = original_thresholds
-        self.assertEqual(calculate_time_points("puzzle4", 180), 90)
+        self.assertEqual(calculate_time_points("puzzle4", 180), 65)
 
     def test_time_points_use_configured_keys_and_floor_at_zero(self):
         with patch.dict(SCORING_CONFIG, {"example": {
@@ -101,7 +101,7 @@ class ScoringTests(unittest.TestCase):
     def test_time_points_are_repeatable_and_do_not_mutate_configuration(self):
         original_config = deepcopy(SCORING_CONFIG)
         for elapsed in (480, 0, 240, 480):
-            expected = {480: 40, 0: 100, 240: 80}[elapsed]
+            expected = {480: 10, 0: 100, 240: 50}[elapsed]
             self.assertEqual(calculate_time_points("puzzle4", elapsed), expected)
         self.assertEqual(SCORING_CONFIG, original_config)
 

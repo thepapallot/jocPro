@@ -139,8 +139,8 @@ test('correct and incorrect results keep the clock paused and board visible thro
 
 test('HUD displays only server time and points; partial ticks never erase the question or award victory', () => {
     const game = quiz();
-    assert.equal(game.element('timer').textContent, '05:00');
-    game.push({question: question(), remaining: 299, duration: 300, total_points: 20});
+    assert.equal(game.element('timer').textContent, '04:00');
+    game.push({question: question(), remaining: 239, duration: 240, total_points: 20});
     game.push({remaining: 61});
     assert.equal(game.element('timer').textContent, '01:01');
     assert.equal(game.element('streak').textContent, '20');
@@ -177,11 +177,11 @@ test('persistent result snapshots and ticks retain feedback without replaying so
     game.push({question: question(), question_number: 1});
     game.push(state);
     const soundCount = game.sounds.length;
-    game.push({remaining: 292});
+    game.push({remaining: 232});
     game.push(state);
     assert.equal(game.sounds.length, soundCount);
     assert.equal(game.element('answer-change-hint').hidden, true);
-    game.push({question: state.question, remaining: 291});
+    game.push({question: state.question, remaining: 231});
     assert.equal(game.element('answer-change-hint').hidden, true, 'an omitted result is not an explicit next-question event');
     assert.equal(game.sounds.length, soundCount);
     game.push({question: question(), question_number: 2, question_result: null});
@@ -189,7 +189,7 @@ test('persistent result snapshots and ticks retain feedback without replaying so
     assert.equal(game.sounds.length, soundCount + 1);
 });
 
-test('refresh/reconnect silently restores persistent result and never restarts the five-minute game', async () => {
+test('refresh/reconnect silently restores persistent result and never restarts the game', async () => {
     const state = {puzzle_id: 3, question: question(5), question_number: 6, remaining: 123,
         total_points: 30, answered_map: {}, question_result: result(true)};
     const game = quiz(state);
@@ -213,14 +213,14 @@ test('a stale recovery response cannot overwrite a newer live event', async () =
     game.open(); await settle();
     game.push({remaining: 199, total_points: 40});
     game.snapshotProvider(() => Promise.resolve({puzzle_id: 3, remaining: 198, total_points: 40}));
-    release({puzzle_id: 3, remaining: 250, total_points: 10}); await settle();
+    release({puzzle_id: 3, remaining: 230, total_points: 10}); await settle();
     assert.equal(game.element('timer').textContent, '03:18');
     assert.equal(game.element('streak').textContent, '40');
     assert.equal(game.requests.filter(url => url === '/current_state').length, 2);
 });
 
 test('expiry, including zero points on refresh, completes exactly once and ignores subsequent events', async () => {
-    const game = quiz({puzzle_id: 3, remaining: 0, duration: 300, total_points: 0, puzzle_solved: true});
+    const game = quiz({puzzle_id: 3, remaining: 0, duration: 240, total_points: 0, puzzle_solved: true});
     game.open(); await settle();
     game.push({puzzle_solved: true, total_points: 0, remaining: 0});
     game.push({remaining: 200, total_points: 90});

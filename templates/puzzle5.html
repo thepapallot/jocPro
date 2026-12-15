@@ -11,6 +11,12 @@
 
 {% block puzzle_content %}
 <div id="puzzle5-shell" class="is-countdown">
+    <section id="p5-terminal-notice" hidden role="status">
+        <div class="p5-terminal-card">
+            <h1 data-i18n="game.watchTerminals">Fijaos en vuestros terminales.</h1>
+            <p data-i18n="game.countOnLight">Cuando se ilumine el vuestro, empezad a contar.</p>
+        </div>
+    </section>
     <aside id="time-brief" class="time-panel">
         <div id="streak-panel">
             <div id="streak" role="status" aria-live="polite" aria-atomic="true">
@@ -60,7 +66,7 @@
             <div id="objective-subtext" data-i18n="game.seconds">segundos</div>
             <div id="p5-preparation-countdown"><span data-i18n="game.preparation">Preparación</span> · <strong id="p5-countdown-value">—</strong></div>
             <p id="p5-preparation-hint" data-i18n="game.startOnTerminal">Empezad a contar cuando se encienda vuestro terminal.</p>
-            <p id="p5-preparation-margin"><span data-i18n="game.errorMargin">Margen de error máximo:</span> <strong id="p5-preparation-limit">14 S</strong></p>
+            <p id="p5-preparation-margin"><span data-i18n="game.errorMargin">Margen de error máximo común:</span> <strong id="p5-preparation-limit">14 S</strong></p>
             <div id="countdown-orbit" aria-hidden="true">
                 <div class="orbit-ring orbit-ring-a"></div>
                 <div class="orbit-ring orbit-ring-b"></div>
@@ -88,10 +94,11 @@
             {% endfor %}
         </div>
 
+        <div id="p5-contributions" aria-hidden="true"></div>
         <div id="error-section">
             <div class="error-shell">
                 <div class="error-meta">
-                    <span class="error-label-inline" data-i18n="game.errorMargin">Margen de error máximo:</span>
+                    <span class="error-label-inline" data-i18n="game.errorMargin">Margen de error máximo común:</span>
                     <span id="error-limit-text">14 S</span>
                 </div>
                 <span id="error-text">0.0 / 10</span>

@@ -135,9 +135,9 @@ Visor de revisió: `/player/briefings.html?lang=es`. Permet escollir qualsevol d
 
 `game-surface.css`, activat per `game-theme.js` als dotze HTML de puzzles, substitueix la franja antiga per dues identitats de cantonada: nom/repte a l’esquerra i piràmide/progrés real a la dreta. No hi ha marc ni línia transversal. El fons grafit i la tipografia segueixen les presentacions.
 
-Memory conserva els deu tokens, les dues formes, fases, temporitzador i colors reals. La instrucció se situa al centre superior; les targetes ocupen 964 px d’alçada del canvas de 1080 i agrupen número/token en una sola fila. Laberint conserva els deu recorreguts mòbils i l’alarma, amb 986 px d’alçada de tauler. La identificació roja en alarma es manté. Cap canvi de mecànica, MQTT, temps ni rondes.
+Memory conserva els deu tokens, les dues lletres gregues, fases, temporitzador i colors reals. La instrucció se situa al centre superior; les targetes ocupen 964 px d’alçada del canvas de 1080 i agrupen número/token en una sola fila. Laberint conserva els deu recorreguts mòbils i l’alarma, amb 986 px d’alçada de tauler. La identificació roja en alarma es manté. Cap canvi de mecànica, MQTT, temps ni rondes.
 
-Comprovació en Chrome amb servidor/estats simulats: preparació, memorització, resposta, formes negres, entrada parcial, Laberint normal i alarma, a 1920×1080 i 1280×720. Les captures temporals de prova es van retirar durant la neteja. Visor sense activar terminals: `/player/game-surfaces.html`.
+Comprovació en Chrome amb servidor/estats simulats: preparació, memorització, resposta, lletres gregues negres, entrada parcial, Laberint normal i alarma, a 1920×1080 i 1280×720. Les captures temporals de prova es van retirar durant la neteja. Visor sense activar terminals: `/player/game-surfaces.html`.
 
 La capçalera aprovada s’ha estès a totes les proves. Els comptadors de ronda i temps es mouen al centre conservant els mateixos nodes i IDs. La pràctica no mostra un número de repte; les proves fora de l’ordre no inventen un índex. El progrés reflecteix assoliments de la sessió, no la posició de la pantalla. Les captures temporals de comprovació es van retirar durant la neteja.
 

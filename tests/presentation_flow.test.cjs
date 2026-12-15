@@ -471,9 +471,9 @@ test('Memory directs players to the terminals and only explains input order in A
   const scene=flow().find(s=>s.puzzleId===8&&s.kind==='puzzle');
   const context=briefingContext();
   const expected={
-    ca:['Busqueu les formes als terminals','Podeu introduir les formes en qualsevol ordre.'],
-    es:['Buscad las formas en los terminales','Podéis introducir las formas en cualquier orden.'],
-    eng:['Find the shapes at the terminals and scan your token','You can enter the shapes in either order.']
+    ca:['Busqueu les lletres gregues als terminals','Podeu introduir les lletres gregues en qualsevol ordre.'],
+    es:['Buscad las letras griegas en los terminales','Podéis introducir las letras griegas en cualquier orden.'],
+    eng:['Find the Greek letters at the terminals and scan your token','You can enter the Greek letters in either order.']
   };
   for(const [lang,[step,notice]] of Object.entries(expected)){
     const markup=context.window.PyramidBriefing.markup(scene,scene.copy[lang],lang);
@@ -612,9 +612,10 @@ test('every scored briefing ends with a localized manual example matching its sc
         for(const key of ['rule','penalty','stake',...(id===3?['cue']:[])])assert.ok(markup.includes(example.copy[lang][key]));
         assert.doesNotMatch(markup,/undefined/);
         if([2,4].includes(id)){
-          assert.match(example.copy[lang].rule,/\b30\b/);
-          assert.match(example.copy[lang].penalty,/\b5\b/);
-          assert.match(example.copy[lang].note,/\b10\b.*\b0\b/);
+          assert.match(example.copy[lang].rule,/\b20\b/);
+          assert.match(example.copy[lang].rule,/\b1\b.*\b5\b.*\b20\b/);
+          assert.match(example.copy[lang].penalty,/\b10\b/);
+          assert.match(example.copy[lang].note,/\b8\b.*\b0\b/);
           assert.doesNotMatch(markup,/\b0 (?:punts|puntos|points)\b/);
         }
         assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b40\b|mínim|minimum|below|down to/i);

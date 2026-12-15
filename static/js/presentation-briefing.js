@@ -31,8 +31,8 @@
         screen:`<div class="b-question">${text('COMPLEIX LA CONDICIÓ?','¿CUMPLE LA CONDICIÓN?','DOES IT MATCH?')}</div><div class="b-options">${Array.from({length:10},(_,i)=>`<div><b>${i+1}</b><span></span><i>?</i></div>`).join('')}</div>`,
         rule:text('Número de l’opció = número del terminal. Verd: sí. Vermell: no.','Número de la opción = número del terminal. Verde: sí. Rojo: no.','Option number = terminal number. Green: yes. Red: no.')};
       case 8:return {
-        screen:`<div class="b-memory-card"><span>TOKEN <b>5</b></span><div>${greek('alpha','red')}${greek('beta','blue')}</div></div>${label(text('Recordeu les dues formes i els colors','Recordad las dos formas y los colores','Remember both shapes and their colours'))}`,
-        rule:text('Busqueu cada forma i el seu color.','Buscad cada forma y su color.','Match each shape and its colour.')};
+        screen:`<div class="b-memory-card"><span>TOKEN <b>5</b></span><div>${greek('alpha','red')}${greek('beta','blue')}</div></div>${label(text('Recordeu les dues lletres gregues i els colors','Recordad las dos letras griegas y los colores','Remember both Greek letters and their colours'))}`,
+        rule:text('Busqueu cada lletra grega i el seu color.','Buscad cada letra griega y su color.','Match each Greek letter and its colour.')};
       case 1:return {
         screen:`<div class="b-sum-targets">${[18,23,31,40].map((n,i)=>`<div class="${i===0?'b-target-linked':''}"><b>${n}</b><span>${text('PENDENT','PENDIENTE','PENDING')}</span></div>`).join('')}</div>`,
         rule:text('Cada resultat, una sola vegada.','Cada resultado, una sola vez.','Each target once.')};

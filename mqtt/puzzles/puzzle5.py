@@ -8,6 +8,7 @@ import time
 class Puzzle5(BasePuzzle):
     def __init__(self, mqtt_client):
         super().__init__(puzzle_id=5, mqtt_client=mqtt_client)
+        self.terminal_notice_seconds = 5
         self.initial_countdown_seconds = 5
         self.round_objectives = {1: 30}
         self.round_limits = {1: 14}
@@ -88,6 +89,7 @@ class Puzzle5(BasePuzzle):
             'puzzle_solved': self.solved,
             'active_round': self.active_round,
             'waiting': self.waiting,
+            'terminal_notice': self.waiting and self.countdown_message is None,
             'countdown_deadline': self.waiting_deadline,
             'waiting_seconds': max(0, math.ceil(self._waiting_until_monotonic - time.monotonic()))
             if self.waiting and self._waiting_until_monotonic is not None else None,
@@ -177,11 +179,16 @@ class Puzzle5(BasePuzzle):
         self.round_result = None
         self.round_times[round_number] = {}
         action = 'reinicia' if retry else 'empieza'
-        self.countdown_message = f'Ronda {round_number} {action} en {delay} segundos'
+        self.countdown_message = f'Ronda {round_number} {action} en {delay + self.terminal_notice_seconds} segundos'
         self._push({})
-        self._schedule_round_start(round_number, delay)
+        self._schedule_locked(delay, lambda: self._show_terminal_notice_locked(round_number))
 
-    def _schedule_round_start(self, round_number, delay):
+    def _show_terminal_notice_locked(self, round_number):
+        delay = self.terminal_notice_seconds
+        self.countdown_message = None
+        self.waiting_deadline = time.time() + delay
+        self._waiting_until_monotonic = time.monotonic() + delay
+        self._push({})
         self._schedule_locked(delay, lambda: self._start_round_locked(round_number))
 
     def _start_round_locked(self, round_number):

@@ -28,9 +28,9 @@
 
     const instructions = {
         idle: ['', ''],
-        numbers: [tr('memoryPrepare', "ATENTOS A LA PANTALLA"), tr('memoryPrepareDetail', "Preparaos: aparecerán dos formas")],
-        tokens: [tr('memoryObserve', "MEMORIZAD LAS DOS FORMAS"), tr('memoryObserveDetail', "Recordad también sus colores")],
-        input: [tr('memoryInput', "COMPLETAD LAS DOS FORMAS"), tr('memoryInputDetail', "Buscad las formas e introducid sus colores con vuestro token, en cualquier orden")],
+        numbers: [tr('memoryPrepare', "ATENTOS A LA PANTALLA"), tr('memoryPrepareDetail', "Preparaos: aparecerán dos letras griegas")],
+        tokens: [tr('memoryObserve', "MEMORIZAD LAS DOS LETRAS GRIEGAS"), tr('memoryObserveDetail', "Recordad también sus colores")],
+        input: [tr('memoryInput', "COMPLETAD LAS DOS LETRAS GRIEGAS"), tr('memoryInputDetail', "Buscad las letras griegas e introducid sus colores con vuestro token, en cualquier orden")],
         retry: [tr('memoryRetryTitle', "RESULTADO DEL INTENTO"), tr('memoryRetryDetail', "Los contenedores confirmados se conservan")],
         exhausted: ['', ''],
         completed: [tr('levelCompleted', "NIVEL SUPERADO"), '']
@@ -110,7 +110,7 @@
             slot.closest('.p8-frame').classList.remove('p8-correct', 'p8-wrong');
             slot.querySelectorAll('.p8-answer').forEach(answer => {
                 answer.classList.remove('is-filled');
-                answer.setAttribute('aria-label', tr('formPending', "Forma pendiente"));
+                answer.setAttribute('aria-label', tr('formPending', "Letra griega pendiente"));
                 const placeholder = document.createElement('span');
                 placeholder.className = 'p8-placeholder';
                 placeholder.setAttribute('aria-hidden', 'true');
@@ -135,7 +135,7 @@
         }
         answer.querySelector('.p8-answer-content').replaceChildren(element);
         answer.classList.add('is-filled');
-        answer.setAttribute('aria-label', tr('formRegistered', "Forma registrada"));
+        answer.setAttribute('aria-label', tr('formRegistered', "Letra griega registrada"));
     }
 
     function renderSymbolSets(symbolSets) {

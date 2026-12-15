@@ -51,25 +51,29 @@ class Puzzle3ClockTests(unittest.TestCase):
         if self.puzzle.golden_announcement:
             self.puzzle._golden_timer.fire()
 
-    def test_starts_at_five_minutes_with_no_points(self):
+    def test_starts_at_four_minutes_with_no_points(self):
         state = self.puzzle.get_state()
-        self.assertEqual(state['remaining'], 300)
-        self.assertEqual(state['duration'], 300)
+        self.assertEqual(state['remaining'], 240)
+        self.assertEqual(state['duration'], 240)
         self.assertEqual(state['total_points'], 0)
         self.assertFalse(state['puzzle_solved'])
 
     def test_more_than_six_correct_questions_keep_playing(self):
+        points = 0
         for count in range(1, 14):
+            points += self.puzzle.get_state()['question_points']
             self.answer()
             state = self.puzzle.get_state()
-            self.assertEqual(state['total_points'], (count + count // self.puzzle.golden_every) * 10)
+            self.assertEqual(state['total_points'], points)
             self.assertEqual(state['correct_count'], count)
             self.assertFalse(state['puzzle_solved'])
             self.advance()
         self.assertEqual(self.puzzle.get_state()['question_number'], 14)
         self.client.send_message.assert_not_called()
 
-    def test_wrong_answers_advance_and_do_not_deduct_or_reset_points(self):
+    @patch('mqtt.puzzles.puzzle3.random.randint', return_value=4)
+    def test_wrong_answers_advance_and_do_not_deduct_or_reset_points(self, _draw):
+        self.puzzle.reset()
         for success, points in ((True, 10), (False, 10), (True, 20), (False, 20)):
             number = self.puzzle.display_question_number
             self.answer(success)
@@ -81,7 +85,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.now += 4
         self.puzzle._clock_timer.fire()
         event = self.client.push_update.call_args.args[0]
-        self.assertEqual(event['remaining'], 296)
+        self.assertEqual(event['remaining'], 236)
         self.assertFalse(event['clock_paused'])
         self.assertNotIn('question', event)
         self.assertNotIn('question_result', event)
@@ -111,7 +115,7 @@ class Puzzle3ClockTests(unittest.TestCase):
                 resumed = self.puzzle.get_state()
                 self.assertFalse(resumed['clock_paused'])
                 self.assertEqual(resumed['remaining'], state['remaining'])
-                self.assertEqual(self.puzzle.deadline - self.now, 299.75)
+                self.assertEqual(self.puzzle.deadline - self.now, 239.75)
                 self.assertIsNotNone(self.puzzle._clock_timer)
                 self.assertFalse(self.client.push_update.call_args.args[0]['clock_paused'])
                 self.now += 1
@@ -147,7 +151,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.answer()
         pending = self.puzzle._next_question_timer
         self.advance()
-        self.now += 300
+        self.now += 240
         self.puzzle._clock_timer.fire()
         self.assertTrue(self.puzzle.solved)
         self.assertEqual(self.puzzle.get_state()['remaining'], 0)
@@ -162,7 +166,11 @@ class Puzzle3ClockTests(unittest.TestCase):
                              for c in self.client.push_update.call_args_list), 1)
 
     def test_timeout_also_finishes_with_zero_points(self):
-        self.now += 300
+        self.now += 239
+        self.puzzle.timer_expired()
+        self.assertFalse(self.puzzle.solved)
+        self.assertEqual(self.puzzle.get_state()['remaining'], 1)
+        self.now += 1
         self.puzzle.timer_expired()
         self.assertTrue(self.puzzle.solved)
         self.assertEqual(self.client.push_update.call_args.args[0]['total_points'], 0)
@@ -170,14 +178,14 @@ class Puzzle3ClockTests(unittest.TestCase):
     def test_early_client_timeout_cannot_shorten_run(self):
         self.puzzle.timer_expired()
         self.assertFalse(self.puzzle.solved)
-        self.assertEqual(self.puzzle.get_state()['remaining'], 300)
+        self.assertEqual(self.puzzle.get_state()['remaining'], 240)
 
     def test_last_answer_at_deadline_does_not_award_points(self):
         question = self.puzzle.chosen_questions[0]
         for player, value in enumerate(question['correct'][:9]):
             answer = self.puzzle._normalize_expected_answer(value)
             self.puzzle.handle_message(['P3', str(player), str(answer)])
-        self.now += 300
+        self.now += 240
         answer = self.puzzle._normalize_expected_answer(question['correct'][9])
         self.puzzle.handle_message(['P3', '9', str(answer)])
         self.assertTrue(self.puzzle.solved)
@@ -187,7 +195,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.now = self.puzzle.deadline - 0.5
         self.answer()
         number = self.puzzle.display_question_number
-        self.now += 300
+        self.now += 240
         self.advance()
         self.assertFalse(self.puzzle.solved)
         self.assertEqual(self.puzzle.display_question_number, number + 1)
@@ -208,7 +216,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.assertEqual(self.puzzle.get_state(), state)
         self.assertEqual(state['total_points'], 0)
         self.assertEqual(state['question_number'], 1)
-        self.assertEqual(state['remaining'], 300)
+        self.assertEqual(state['remaining'], 240)
 
     def test_stop_blocks_old_callbacks_and_hardware(self):
         clock = self.puzzle._clock_timer
@@ -216,7 +224,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         question = self.puzzle._next_question_timer
         self.puzzle.stop()
         events = self.client.push_update.call_count
-        self.now += 300
+        self.now += 240
         clock.fire()
         question.fire()
         self.answer()
@@ -242,7 +250,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.assertEqual(self.puzzle.get_state(), state)
 
     def enter_golden_announcement(self):
-        for _ in range(self.puzzle.golden_every - 2):
+        for _ in range(len(self.puzzle.chosen_questions) - 2):
             self.answer(False)
             self.advance()
         self.answer(False)
@@ -270,17 +278,19 @@ class Puzzle3ClockTests(unittest.TestCase):
             self.puzzle._topic_history['tabletop'] = 2
             self.assertEqual(self.puzzle._pick_question_for_stage('medium')['id'], 21)
 
-    def test_every_sixth_question_is_medium_even_after_errors(self):
-        self.assertEqual(self.puzzle.golden_every, 6)
-        for number in range(1, 16):
+    @patch('mqtt.puzzles.puzzle3.random.randint', side_effect=[6, 3, 4, 5, 6])
+    def test_golden_gaps_are_drawn_again_even_after_errors(self, draw):
+        self.puzzle.reset()
+        for number in range(1, 19):
             state = self.puzzle.get_state()
             question = self.puzzle.chosen_questions[self.puzzle.current_question_idx]
-            golden = number % self.puzzle.golden_every == 0
+            golden = number in (6, 9, 13, 18)
             self.assertEqual(question['_source'], 'medium' if golden else 'easy')
             self.assertEqual(state['golden_question'], golden)
             self.assertEqual(state['question_points'], 20 if golden else 10)
             self.answer(False)
             self.advance()
+        self.assertEqual([call.args for call in draw.call_args_list], [(3, 6)] * 5)
         self.assertEqual(self.puzzle.total_points, 0)
 
     def test_golden_announcement_freezes_exact_time_and_blocks_answers(self):
@@ -306,7 +316,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         self.assertEqual(self.puzzle.total_points, 20)
 
     def test_golden_warning_near_timeout_does_not_expire_or_gain_fractional_time(self):
-        for _ in range(self.puzzle.golden_every - 2):
+        for _ in range(len(self.puzzle.chosen_questions) - 2):
             self.answer(False)
             self.advance()
         stale_clock = self.puzzle._clock_timer
@@ -348,7 +358,7 @@ class Puzzle3ClockTests(unittest.TestCase):
         for _ in range(3):
             self.puzzle._choose_new_set()
             self.assertEqual([q['_source'] for q in self.puzzle.chosen_questions],
-                             ['easy'] * (self.puzzle.golden_every - 1) + ['medium'])
+                             ['easy'] * (len(self.puzzle.chosen_questions) - 1) + ['medium'])
 
 
 if __name__ == '__main__':

@@ -56,8 +56,7 @@ class Puzzle3(BasePuzzle):
         self.streak = 0                  # Legacy alias for total correct questions.
         self.correct_count = 0
         self.total_points = 0
-        self.duration = 5 * 60
-        self.golden_every = 6
+        self.duration = 4 * 60
         self.golden_announcement_seconds = 4
         self.golden_announcement = False
         self._paused_remaining = None
@@ -143,8 +142,9 @@ class Puzzle3(BasePuzzle):
         return question
 
     def _stage_progress(self):
-        """Use the configured golden interval; all other questions are easy."""
-        return "medium" if self.display_question_number % self.golden_every == 0 else "easy"
+        if self.current_question_idx < len(self.chosen_questions):
+            return self.chosen_questions[self.current_question_idx]["_source"]
+        return "easy"
 
     @staticmethod
     def _topics(question):
@@ -174,11 +174,11 @@ class Puzzle3(BasePuzzle):
         return random.choice(by_last_seen[min(by_last_seen)])
         
     def _choose_new_set(self):
-        """Refill exclusively from easy/medium, never hard or company questions."""
+        """Draw a fresh gap of 3–6 questions, ending the batch with a golden one."""
         chosen = []
-        for offset in range(self.golden_every):
-            number = self.display_question_number + offset
-            stage = "medium" if number % self.golden_every == 0 else "easy"
+        batch_size = random.randint(3, 6)
+        for offset in range(batch_size):
+            stage = "medium" if offset == batch_size - 1 else "easy"
             bank = self.medium_bank if stage == "medium" else self.easy_bank
             candidates = [q for q in bank
                           if (q["_source"], q["id"]) not in self.correct_question_ids
@@ -376,7 +376,7 @@ class Puzzle3(BasePuzzle):
         self._clock_timer.start()
         
     def reset(self):
-        """Start one authoritative five-minute run, invalidating old timers."""
+        """Start a new timed run, invalidating old timers."""
         with self.lock:
             self._run_serial += 1
             self._cancel_timers_locked()

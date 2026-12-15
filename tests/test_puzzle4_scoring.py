@@ -120,17 +120,17 @@ class Puzzle4ScoringTests(unittest.TestCase):
             state = runtime.puzzle.get_state()
             self.assertFalse(state['clock_running'])
             self.assertEqual(state['elapsed_seconds'], 0)
-            self.assertEqual(state['time_remaining_seconds'], 600)
+            self.assertEqual(state['time_remaining_seconds'], 480)
             self.assertEqual(state['available_points'], 100)
         runtime.at(0)
         self.assertTrue(runtime.puzzle.get_state()['clock_running'])
         self.assertTrue(runtime.client.push_update.call_args.args[0]['clock_running'])
         self.assertEqual(runtime.puzzle.get_state()['elapsed_seconds'], 0)
-        runtime.at(30)
+        runtime.at(60)
         self.assertEqual(runtime.puzzle.get_state()['available_points'], 95)
 
     def test_all_time_band_boundaries_are_inclusive(self):
-        for index, threshold in enumerate(range(30, 600, 30)):
+        for index, threshold in enumerate(range(60, 401, 20)):
             for offset, expected in [(-0.001, 100 - 5 * index),
                                      (0, 95 - 5 * index),
                                      (0.001, 95 - 5 * index)]:
@@ -147,11 +147,11 @@ class Puzzle4ScoringTests(unittest.TestCase):
         state = runtime.puzzle.get_state()
         self.assertEqual(state['available_points'], 100)
         self.assertEqual(state['elapsed_seconds'], 0)
-        self.assertEqual(state['time_remaining_seconds'], 600)
+        self.assertEqual(state['time_remaining_seconds'], 480)
         self.assertFalse(state['puzzle_exhausted'])
         self.assertNotIn('total_points', state)
         runtime.at(240)
-        self.assertEqual(runtime.puzzle.get_state()['available_points'], 60)
+        self.assertEqual(runtime.puzzle.get_state()['available_points'], 50)
         for call in runtime.client.push_update.call_args_list:
             self.assertNotIn('total_points', call.args[0])
 
@@ -172,60 +172,60 @@ class Puzzle4ScoringTests(unittest.TestCase):
                 runtime.clock.advance(2)
                 state = runtime.puzzle.get_state()
                 self.assertTrue(state['puzzle_solved'])
-                self.assertEqual(state['total_points'], 50)
+                self.assertEqual(state['total_points'], 35)
                 self.assertEqual(state['elapsed_seconds'], 300)
 
     def test_last_track_and_celebration_do_not_cross_a_scoring_band(self):
         runtime = self.runtime()
-        runtime.at(29)
+        runtime.at(59)
         runtime.audio.return_value = 20
         runtime.submit()
-        runtime.at(51)
+        runtime.at(81)
         state = runtime.puzzle.get_state()
         self.assertEqual(state['total_points'], 100)
-        self.assertEqual(state['elapsed_seconds'], 29)
-        self.assertEqual(state['time_remaining_seconds'], 571)
+        self.assertEqual(state['elapsed_seconds'], 59)
+        self.assertEqual(state['time_remaining_seconds'], 421)
 
     def test_celebration_alone_does_not_cross_a_scoring_band(self):
         runtime = self.runtime()
-        runtime.at(29)
+        runtime.at(59)
         runtime.submit()
-        runtime.at(31)
+        runtime.at(61)
         self.assertEqual(runtime.puzzle.total_points, 100)
 
     def test_correct_final_submission_before_deadline_survives_long_playback(self):
         runtime = self.runtime()
-        runtime.at(599.999)
+        runtime.at(479.999)
         runtime.audio.return_value = 25
         runtime.submit()
-        runtime.at(601)
+        runtime.at(481)
         self.assertFalse(runtime.puzzle.exhausted)
         self.assertFalse(runtime.puzzle.solved)
-        runtime.at(627)
+        runtime.at(507)
         self.assertTrue(runtime.puzzle.solved)
-        self.assertEqual(runtime.puzzle.total_points, 5)
-        self.assertAlmostEqual(runtime.puzzle.get_state()['elapsed_seconds'], 599.999)
+        self.assertEqual(runtime.puzzle.total_points, 10)
+        self.assertAlmostEqual(runtime.puzzle.get_state()['elapsed_seconds'], 479.999)
         runtime.client.send_message.assert_called_once_with('FROM_FLASK', 'P4End')
 
     def test_submission_at_or_after_deadline_is_rejected_even_if_timer_is_late(self):
-        for elapsed in [600, 600.001, 700]:
+        for elapsed in [480, 480.001, 700]:
             with self.subTest(elapsed=elapsed):
                 runtime = self.runtime()
-                runtime.at(599)
+                runtime.at(479)
                 runtime.clock.now = runtime.origin + elapsed  # OS delayed the timer callback
                 runtime.submit()
                 state = runtime.puzzle.get_state()
                 self.assertTrue(state['puzzle_exhausted'])
                 self.assertFalse(state['puzzle_solved'])
                 self.assertEqual(state['total_points'], 0)
-                self.assertEqual(state['elapsed_seconds'], 600)
+                self.assertEqual(state['elapsed_seconds'], 480)
                 self.assertEqual(state['time_remaining_seconds'], 0)
                 self.assertEqual(len(self.terminal_events(runtime)), 1)
                 runtime.client.send_message.assert_called_once_with('FROM_FLASK', 'P4End')
 
     def test_deadline_exhausts_without_any_input(self):
         runtime = self.runtime()
-        runtime.at(600)
+        runtime.at(480)
         self.assertTrue(runtime.puzzle.exhausted)
         self.assertFalse(runtime.puzzle.solved)
         self.assertEqual(runtime.puzzle.total_points, 0)
@@ -233,10 +233,10 @@ class Puzzle4ScoringTests(unittest.TestCase):
 
     def test_wrong_last_track_listening_cannot_reserve_success(self):
         runtime = self.runtime()
-        runtime.at(599)
+        runtime.at(479)
         runtime.audio.return_value = 25
         runtime.submit(correct=False)
-        runtime.at(630)
+        runtime.at(510)
         self.assertTrue(runtime.puzzle.exhausted)
         self.assertFalse(runtime.puzzle.solved)
         self.assertFalse(any('validation_feedback' in call.args[0]
@@ -244,21 +244,21 @@ class Puzzle4ScoringTests(unittest.TestCase):
 
     def test_round_one_correct_track_crossing_deadline_still_exhausts(self):
         runtime = self.runtime(two_rounds=True)
-        runtime.at(599)
+        runtime.at(479)
         runtime.audio.return_value = 25
         runtime.submit()
-        runtime.at(630)
+        runtime.at(510)
         self.assertTrue(runtime.puzzle.exhausted)
         self.assertFalse(runtime.puzzle.solved)
         runtime.client.start_next_round.assert_not_called()
 
     def test_timeout_cancels_failure_feedback_reset(self):
         runtime = self.runtime()
-        runtime.at(598)
+        runtime.at(478)
         runtime.submit(correct=False)
         runtime.clock.advance(0)
         self.assertTrue(runtime.puzzle.validating)
-        runtime.at(600)
+        runtime.at(480)
         count = runtime.client.push_update.call_count
         for timer in list(runtime.clock.timers):
             timer.function()  # include callbacks that raced with cancellation
@@ -266,23 +266,23 @@ class Puzzle4ScoringTests(unittest.TestCase):
         self.assertTrue(runtime.puzzle.exhausted)
 
     def test_second_round_intro_pauses_and_extends_deadline(self):
-        for submitted in [585, 590]:
+        for submitted in [465, 470]:
             with self.subTest(submitted=submitted):
                 runtime = self.runtime(two_rounds=True)
                 runtime.at(submitted)
                 runtime.submit()
-                runtime.at(600)
+                runtime.at(480)
                 state = runtime.puzzle.get_state()
                 self.assertFalse(state['clock_running'])
                 self.assertFalse(state['puzzle_exhausted'])
                 self.assertEqual(state['elapsed_seconds'], submitted)
-                self.assertEqual(state['time_remaining_seconds'], 600 - submitted)
+                self.assertEqual(state['time_remaining_seconds'], 480 - submitted)
                 runtime.at(submitted + 41)
                 self.assertTrue(runtime.puzzle.get_state()['clock_running'])
                 self.assertEqual(runtime.puzzle.get_state()['elapsed_seconds'], submitted)
-                runtime.at(640.999)
+                runtime.at(520.999)
                 self.assertFalse(runtime.puzzle.exhausted)
-                runtime.at(641)
+                runtime.at(521)
                 count = runtime.client.push_update.call_count
                 for timer in list(runtime.clock.timers):
                     timer.function()
@@ -323,12 +323,12 @@ class Puzzle4ScoringTests(unittest.TestCase):
 
     def test_reset_reopens_exhausted_run_and_preserves_round_preference(self):
         runtime = self.runtime(two_rounds=True)
-        runtime.at(600)
+        runtime.at(480)
         runtime.puzzle.reset()
         self.assertEqual(runtime.puzzle.total_required, 2)
         self.assertFalse(runtime.puzzle.exhausted)
         self.assertEqual(runtime.puzzle.get_state()['available_points'], 100)
-        self.assertEqual(runtime.puzzle.get_state()['time_remaining_seconds'], 600)
+        self.assertEqual(runtime.puzzle.get_state()['time_remaining_seconds'], 480)
 
     def test_round_choice_is_committed_at_correct_submission_not_audio_end(self):
         for two_rounds in [False, True]:
@@ -367,7 +367,7 @@ class Puzzle4ScoringTests(unittest.TestCase):
                     runtime.puzzle._handle_validation(True)
                     runtime.at(202)
                 else:
-                    runtime.at(600)
+                    runtime.at(480)
                 count = runtime.client.push_update.call_count
                 runtime.submit()
                 runtime.puzzle._handle_validation(True)
@@ -386,7 +386,7 @@ class Puzzle4ScoringTests(unittest.TestCase):
         runtime.puzzle._handle_validation(True, 10, runtime.puzzle._generation,
                                           runtime.clock.now)
         runtime.at(252)
-        self.assertEqual(runtime.puzzle.total_points, 60)
+        self.assertEqual(runtime.puzzle.total_points, 50)
 
     def test_state_exposes_score_bands_for_the_live_hud(self):
         state = self.runtime().puzzle.get_state()
@@ -411,11 +411,11 @@ class Puzzle4ScoringTests(unittest.TestCase):
         runtime = self.runtime()
         runtime.at(200)
         deadline = next(timer for timer in runtime.clock.timers
-                        if timer.due == runtime.origin + 600)
+                        if timer.due == runtime.origin + 480)
         deadline.fired = True
         deadline.function()
         self.assertFalse(runtime.puzzle.exhausted)
-        runtime.at(600)
+        runtime.at(480)
         self.assertTrue(runtime.puzzle.exhausted)
 
 

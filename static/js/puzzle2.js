@@ -170,7 +170,7 @@
         const remaining = Math.max(0, Math.ceil(scoring.maxTime - elapsed));
         const clock = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
         const bands = scoring.thresholds.filter((threshold) => elapsed >= threshold).length;
-        const points = String(Math.max(0, scoring.maxPoints - scoring.penalty * bands));
+        const points = String(remaining > 0 ? Math.max(0, scoring.maxPoints - scoring.penalty * bands) : 0);
         if (clock !== shownClock) {
             shownClock = clock;
             timerEl.textContent = clock;

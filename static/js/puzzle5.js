@@ -1,6 +1,7 @@
 (function() {
     const tr = (key, fallback, values = {}) => window.PyramidLanguage?.t?.('game.' + key, fallback, values) ?? fallback;
     const puzzleShellEl = document.getElementById('puzzle5-shell');
+    const terminalNoticeEl = document.getElementById('p5-terminal-notice');
     const objectiveCardEl = document.getElementById('objective-card');
     const briefObjectiveEl = document.getElementById('brief-objective');
     const briefObjectiveValueEl = document.getElementById('brief-objective-value');
@@ -8,6 +9,7 @@
     const objectiveEl = document.getElementById('objective-text');
     const objectiveSubtextEl = document.getElementById('objective-subtext');
     const errorEl = document.getElementById('error-text');
+    const contributionsEl = document.getElementById('p5-contributions');
     const errorLimitTextEl = document.getElementById('error-limit-text');
     const lastAttemptWarning = document.getElementById('last-attempt-warning');
     const pointsValueEl = document.getElementById('p5-points-value');
@@ -171,6 +173,40 @@
         if (preparationLimitEl) preparationLimitEl.textContent = `${limit.toFixed(0)} S`;
     }
 
+    function errorSeconds(error) {
+        const seconds = Math.abs(error).toLocaleString(document.documentElement.lang, {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+        });
+        return `${seconds} s`;
+    }
+
+    function animateContribution({player, time}) {
+        const source = playerBoxes[player]?.querySelector('.box-error');
+        if (!source || !Number.isFinite(time) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const layer = contributionsEl.getBoundingClientRect();
+        const scale = layer.width / contributionsEl.offsetWidth;
+        if (!scale) return;
+        const from = source.getBoundingClientRect();
+        const to = errorEl.getBoundingClientRect();
+        const chip = document.createElement('span');
+        chip.className = 'p5-contribution';
+        chip.textContent = `+${errorSeconds(time)}`;
+        contributionsEl.append(chip);
+
+        // DOM rectangles include the player screen's scale. Animate in stage pixels.
+        const position = (x, y) => `translate(${(x - layer.left) / scale}px, ${(y - layer.top) / scale}px) translate(-50%, -50%)`;
+        const start = position(from.left + from.width / 2, from.bottom + (chip.offsetHeight / 2 + 3) * scale);
+        const end = position(to.left - (chip.offsetWidth / 2 + 12) * scale, to.top + to.height / 2);
+        const animation = chip.animate([
+            {transform: start, opacity: 1},
+            {transform: start, opacity: 1, offset: 0.18},
+            {transform: end, opacity: 1, offset: 0.75},
+            {transform: end, opacity: 0}
+        ], {duration: 1250, easing: 'ease-in-out'});
+        animation.onfinish = () => chip.remove();
+    }
+
     function updatePlayerBoxes(times) {
         const objective = roundObjectives || 30;
         
@@ -211,7 +247,7 @@
                     if (errorEl) {
                         // The shared margin sums absolute errors, so show the
                         // same positive contribution for this terminal.
-                        errorEl.textContent = `ERROR: ${Math.abs(item.time).toFixed(1)} S`;
+                        errorEl.textContent = `ERROR: ${errorSeconds(item.time)}`;
                     }
                 }
             });
@@ -247,6 +283,11 @@
 
         // Results remain on the board until the backend publishes exhaustion.
         // No local timer, victory or progress is authorized by a failed attempt.
+        terminalNoticeEl.hidden = !d.terminal_notice;
+        if (d.terminal_notice) {
+            clearCountdown();
+            return;
+        }
         if (d.puzzle_exhausted) {
             clearCountdown();
             puzzleShellEl.style.display = 'none';
@@ -350,6 +391,8 @@
         if (d.times) {
             updatePlayerBoxes(d.times);
         }
+
+        if (d.player_time && func !== 'loadSnapshot') animateContribution(d.player_time);
 
         // Handle round result with color feedback and sound
         if (d.round_result) {

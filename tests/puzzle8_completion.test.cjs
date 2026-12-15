@@ -29,10 +29,11 @@ function memory(nextId = 3, snapshot = {}) {
     const requests = [];
     const victory = {active:false,complete(id){victories.push(id);this.active=true;}};
     const context = vm.createContext({
-        window: {PyramidLevelVictory:victory, NEXT_PUZZLE_ID:nextId,
+        window: {PyramidLevelVictory:victory, NEXT_PUZZLE_ID:nextId, addEventListener() {},
             PYRAMID_GAME:{language:'ca',finalId:6}, location:{assign:url=>navigations.push(url)}}, console,
         document: {
             getElementById: getElement,
+            querySelector: () => getElement('p8-exhausted-screen'),
             addEventListener: (name, handler) => { listeners[name] = handler; }
         },
         EventSource: class { constructor() { stream = this; } },
@@ -45,10 +46,13 @@ function memory(nextId = 3, snapshot = {}) {
             play() { sounds.push(this.url); return Promise.resolve(); }
         },
         setTimeout: (handler, delay) => timers.push({handler, delay}),
+        clearTimeout() {},
         cancelAnimationFrame() {frame = null;},
         requestAnimationFrame(fn) {frame = fn; return 1;},
         performance: {now: () => now}
     });
+    getElement('p8-exhausted-screen').hidden = true;
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js/level-exhaustion.js'), 'utf8'), context);
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js/puzzle8.js'), 'utf8'), context);
     listeners.DOMContentLoaded();
     return {
@@ -139,6 +143,8 @@ test('exhaustion shows zero points without victory and advances only after backe
     assert.deepEqual(game.navigations, []);
     game.update({...exhausted, auto_advance: true});
     game.update({...exhausted, auto_advance: true});
+    assert.equal(game.timers.length, 1);
+    game.timers[0].handler();
     assert.deepEqual(game.navigations, ['/presentacio/3?lang=ca']);
     assert.deepEqual(game.victories, []);
 });
@@ -146,6 +152,8 @@ test('exhaustion shows zero points without victory and advances only after backe
 test('recovering exhaustion already finished opens the next briefing, including the final fallback', () => {
     const game = memory(null);
     game.update({phase: 'exhausted', puzzle_exhausted: true, attempt: 10, total_points: 0, auto_advance: true});
+    assert.equal(game.timers.length, 1);
+    game.timers[0].handler();
     assert.deepEqual(game.navigations, ['/presentacio/6?lang=ca']);
     assert.deepEqual(game.victories, []);
 });
@@ -174,7 +182,7 @@ test('a failed attempt shows container totals and the ten-second retry countdown
         phase_duration_ms: 6000, phase_remaining_ms: 6000});
     assert.equal(game.elements.get('p8-retry-screen').hidden, true);
     assert.equal(game.elements.get('p8-grid-wrap').hidden, false);
-    assert.equal(game.elements.get('p8-instruction-title').textContent, 'MEMORIZAD LAS DOS FORMAS');
+    assert.equal(game.elements.get('p8-instruction-title').textContent, 'MEMORIZAD LAS DOS LETRAS GRIEGAS');
     assert.equal(game.elements.get('p8-countdown-value').textContent, '6');
 });
 
@@ -203,7 +211,7 @@ test('a successful Memory round shows the green completion screen without naviga
 test('an incorrect answer does not display completion', () => {
     const game = memory();
     game.update({phase: 'input', input_result: {success: false, box_results: {}}});
-    assert.equal(game.elements.get('p8-instruction-title').textContent, 'COMPLETAD LAS DOS FORMAS');
+    assert.equal(game.elements.get('p8-instruction-title').textContent, 'COMPLETAD LAS DOS LETRAS GRIEGAS');
 });
 
 test('final completion starts the shared celebration only once and leaves navigation to the GM', () => {

@@ -76,10 +76,10 @@
       <div id="p8-shell">
         <div id="p8-instruction" data-phase="input">
           <div class="p8-instruction-heading">
-            <span id="p8-instruction-title">COMPLETEU LES DUES FORMES</span>
+            <span id="p8-instruction-title">COMPLETEU LES DUES LLETRES GREGUES</span>
             <span id="p8-countdown" hidden><span id="p8-countdown-value">8</span><span class="p8-countdown-unit">s</span></span>
           </div>
-          <span id="p8-instruction-detail">Busqueu les formes i introduïu-ne els colors amb el vostre token, en qualsevol ordre</span>
+          <span id="p8-instruction-detail">Busqueu les lletres gregues i introduïu-ne els colors amb el vostre token, en qualsevol ordre</span>
           <div id="p8-time-track" hidden><span id="p8-time-fill"></span></div>
         </div>
         <section id="p8-stage" class="p8-panel">
@@ -117,9 +117,9 @@
       const byId = id => document.getElementById(id);
       const params = new URLSearchParams(location.search);
       const copy = {
-        ca: { name: 'Memòria Extrema', points: 'PUNTS EN JOC', input: 'COMPLETEU LES DUES FORMES', inputDetail: 'Busqueu les formes i introduïu-ne els colors amb el vostre token, en qualsevol ordre', tokens: 'MEMORITZEU LES DUES FORMES', tokensDetail: 'Recordeu-ne també els colors', retry: 'RESULTAT DE L’INTENT', retryDetail: 'Els contenidors confirmats es conserven', errors: 'errors', correct: 'encerts acumulats', next: 'El següent intent comença en:', exhausted: 'INTENTS ESGOTATS', exhaustedDetail: 'Continuem amb el següent nivell', exhaustedScore: '0 punts' },
-        es: { name: 'Memoria Extrema', points: 'PUNTOS EN JUEGO', input: 'COMPLETAD LAS DOS FORMAS', inputDetail: 'Buscad las formas e introducid sus colores con vuestro token, en cualquier orden', tokens: 'MEMORIZAD LAS DOS FORMAS', tokensDetail: 'Recordad también sus colores', retry: 'RESULTADO DEL INTENTO', retryDetail: 'Los contenedores confirmados se conservan', errors: 'errores', correct: 'aciertos acumulados', next: 'El siguiente intento empieza en:', exhausted: 'INTENTOS AGOTADOS', exhaustedDetail: 'Continuamos con el siguiente nivel', exhaustedScore: '0 puntos' },
-        eng: { name: 'Ghost Memory', points: 'POINTS AT STAKE', input: 'COMPLETE BOTH SHAPES', inputDetail: 'Find the shapes and enter their colours with your token, in either order', tokens: 'MEMORISE BOTH SHAPES', tokensDetail: 'Remember their colours too', retry: 'ATTEMPT RESULT', retryDetail: 'Confirmed containers are kept', errors: 'errors', correct: 'confirmed containers', next: 'The next attempt starts in:', exhausted: 'NO ATTEMPTS LEFT', exhaustedDetail: 'Moving on to the next level', exhaustedScore: '0 points' }
+        ca: { name: 'Memòria Extrema', points: 'PUNTS EN JOC', input: 'COMPLETEU LES DUES LLETRES GREGUES', inputDetail: 'Busqueu les lletres gregues i introduïu-ne els colors amb el vostre token, en qualsevol ordre', tokens: 'MEMORITZEU LES DUES LLETRES GREGUES', tokensDetail: 'Recordeu-ne també els colors', retry: 'RESULTAT DE L’INTENT', retryDetail: 'Els contenidors confirmats es conserven', errors: 'errors', correct: 'encerts acumulats', next: 'El següent intent comença en:', exhausted: 'INTENTS ESGOTATS', exhaustedDetail: 'Continuem amb el següent nivell', exhaustedScore: '0 punts' },
+        es: { name: 'Memoria Extrema', points: 'PUNTOS EN JUEGO', input: 'COMPLETAD LAS DOS LETRAS GRIEGAS', inputDetail: 'Buscad las letras griegas e introducid sus colores con vuestro token, en cualquier orden', tokens: 'MEMORIZAD LAS DOS LETRAS GRIEGAS', tokensDetail: 'Recordad también sus colores', retry: 'RESULTADO DEL INTENTO', retryDetail: 'Los contenedores confirmados se conservan', errors: 'errores', correct: 'aciertos acumulados', next: 'El siguiente intento empieza en:', exhausted: 'INTENTOS AGOTADOS', exhaustedDetail: 'Continuamos con el siguiente nivel', exhaustedScore: '0 puntos' },
+        eng: { name: 'Ghost Memory', points: 'POINTS AT STAKE', input: 'COMPLETE BOTH GREEK LETTERS', inputDetail: 'Find the Greek letters and enter their colours with your token, in either order', tokens: 'MEMORISE BOTH GREEK LETTERS', tokensDetail: 'Remember their colours too', retry: 'ATTEMPT RESULT', retryDetail: 'Confirmed containers are kept', errors: 'errors', correct: 'confirmed containers', next: 'The next attempt starts in:', exhausted: 'NO ATTEMPTS LEFT', exhaustedDetail: 'Moving on to the next level', exhaustedScore: '0 points' }
       };
       let state = params.get('state') || 'tokens';
       byId('preview-language').value = Object.hasOwn(copy, params.get('lang')) ? params.get('lang') : 'es';

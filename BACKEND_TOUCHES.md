@@ -14,6 +14,31 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-15 — QUIZ: cuatro minutos y doradas aleatorias
+
+Tipo: `pendiente de revisar`. En [Puzzle 3](mqtt/puzzles/puzzle3.py), el reloj
+activo pasa a cuatro minutos. Cada lote tiene una longitud sorteada de 3 a 6
+preguntas y termina con una dorada, incluso si hay fallos. Pep puede comprobar
+el reloj con una partida real: los avisos y resultados siguen pausándolo.
+No cambian la puntuación ni los contratos de MQTT y SSE.
+
+## 2026-12-15 — Serpiente y Código Sonoro: tiempo y puntos
+
+En `scoring_config.py`, ambas pruebas pasan a ocho minutos de reloj de juego.
+La primera deducción de cinco puntos llega en 1:00 y se repite cada veinte
+segundos hasta que quedan diez en 6:40.
+Pep puede comprobar que resolver en 7:59 da diez puntos y agotar los
+ocho minutos cierra la prueba con cero. En Música se mantienen los tiempos
+de escucha obligatoria fuera del reloj.
+
+## 2026-12-15 — Pulso de Tiempo: aviso antes de la señal
+
+En [Puzzle 5](mqtt/puzzles/puzzle5.py), la preparación da paso a un aviso de
+cinco segundos antes de enviar `P5_Round2`, tanto al inicio como al reintentar.
+El estado del servidor permite recuperar el aviso al reconectar la pantalla.
+Pendiente de revisar con Pep en sala: comprobar el intervalo entre el aviso
+y la primera luz física.
+
 ## 2026-12-14 — Trivial: variedad de temas
 
 Tipo: `pendiente de revisar`. Cambio de backend acordado con la usuaria.

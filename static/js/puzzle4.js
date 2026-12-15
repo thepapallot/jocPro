@@ -446,8 +446,8 @@
         if (!scoring || hudFrozen) return;
         const elapsed = elapsedAnchor + (clockRunning ? (Date.now() - anchoredAt) / 1000 : 0);
         const bands = scoring.thresholds.filter((threshold) => elapsed >= threshold).length;
-        showHud(Math.max(0, Math.ceil(scoring.maxTime - elapsed)),
-            Math.max(0, scoring.maxPoints - scoring.penalty * bands));
+        const remaining = Math.max(0, Math.ceil(scoring.maxTime - elapsed));
+        showHud(remaining, remaining > 0 ? Math.max(0, scoring.maxPoints - scoring.penalty * bands) : 0);
     }
 
     function handleUpdate(d) {

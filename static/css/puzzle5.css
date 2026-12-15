@@ -765,15 +765,17 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
     display: none;
 }
 
+.box-error,
+.p5-contribution {
+    font: 700 42px/1.1 ArchitectureDisplay, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
 .box-error {
     position: relative;
     z-index: 1;
     min-height: 1.2em;
     color: #ff4f6d;
-    font-size: 30px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
     text-align: center;
 }
 
@@ -1004,4 +1006,52 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
         animation: none !important;
         transition: none !important;
     }
+}
+
+#p5-terminal-notice:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: #10161bf5;
+    text-align: center;
+}
+.p5-terminal-card {
+    max-width: 1440px;
+    padding: 72px 88px;
+    border: 2px solid #596670;
+    border-top: 6px solid #edb970;
+    border-radius: 16px;
+    background: #1b242b;
+    box-shadow: 0 24px 70px #0008;
+}
+.p5-terminal-card h1 {
+    margin: 0 0 24px;
+    color: #edb970;
+    font: 700 88px/1.05 ArchitectureDisplay, sans-serif;
+}
+.p5-terminal-card p {
+    margin: 0;
+    color: #f3eee4;
+    font: 600 58px/1.2 ArchitectureText, sans-serif;
+    text-wrap: balance;
+}
+
+#p5-contributions {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+.p5-contribution {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 5px 13px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: #14232c;
+    color: #ff91a4;
+    white-space: nowrap;
 }
