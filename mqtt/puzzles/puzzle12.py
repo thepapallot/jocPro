@@ -25,7 +25,7 @@ class Puzzle12(BasePuzzle):
             { "id": 2, "duration": 45, "num_giff": 5 },
             { "id": 3, "duration": 45, "num_giff": 5 }
         ]
-        # box_states[box_id] = list of 6 ints (0/1), box_id 1-based
+        # box_states[box_id] = list of 6 ints (0/1), box_id 0-9
         self.box_states = {}
         self.test_overrides = [None] * 6
         self.current_target = None
@@ -198,7 +198,7 @@ class Puzzle12(BasePuzzle):
         except (ValueError, IndexError):
             return
 
-        if not 1 <= box_id <= 10 or len(buttons) != 6 or any(v not in (0, 1) for v in buttons):
+        if not 0 <= box_id < 10 or len(buttons) != 6 or any(v not in (0, 1) for v in buttons):
             return
 
         with self.lock:

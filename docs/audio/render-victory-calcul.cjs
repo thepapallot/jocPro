@@ -71,6 +71,6 @@ for(let i=0;i<length;i++){
 const buffer=Buffer.alloc(44+length*4);buffer.write('RIFF',0);buffer.writeUInt32LE(buffer.length-8,4);buffer.write('WAVEfmt ',8);buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(2,22);buffer.writeUInt32LE(rate,24);buffer.writeUInt32LE(rate*4,28);buffer.writeUInt16LE(4,32);buffer.writeUInt16LE(16,34);buffer.write('data',36);buffer.writeUInt32LE(length*4,40);
 const normal=10**(-6/20)/peak;let sum=0;
 for(let i=0;i<length;i++){const l=left[i]*normal,r=right[i]*normal;buffer.writeInt16LE(Math.round(l*32767),44+i*4);buffer.writeInt16LE(Math.round(r*32767),46+i*4);sum+=l*l+r*r;}
-const output=path.resolve(__dirname,'../../static/audios/efectes/repte-superat.wav');
+const output=path.resolve(__dirname,'../../output/victoria-calcul/repte-superat.wav');
 fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,buffer);
 console.log(JSON.stringify({output,seconds:duration,sampleRate:rate,channels:2,peakDb:-6,rmsDb:20*Math.log10(Math.sqrt(sum/(length*2))),climax:4.68,music:'Existing background track only'},null,2));

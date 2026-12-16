@@ -5,8 +5,8 @@
   const host=()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin?window.parent:null;}catch{return null;}};
   // Keep one preloaded media element in the player across puzzle navigations.
   const owner=host()||window;
-  const sound=game.puzzleId===game.tutorialId?'effects/victory-celebration.wav':'efectes/prova-A-victoria.wav';
-  const source=new URL('../audios/'+sound,document.currentScript.src).href;
+  const sound=game.puzzleId===game.tutorialId?'victory-celebration.wav':'prova-A-victoria.wav';
+  const source=new URL('../audios/effects/'+sound,document.currentScript.src).href;
   const effect=owner.PyramidVictoryEffect||(owner.PyramidVictoryEffect=new (owner.Audio||Audio)(source));
   if(effect.src!==source)effect.src=source;
   effect.preload='auto';effect.volume=1;

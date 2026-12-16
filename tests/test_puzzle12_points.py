@@ -79,8 +79,8 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.clock.return_value = self.puzzle.get_state()['starts_at']
 
     def complete(self):
-        for box in range(1, 11):
-            buttons = ''.join('1' if box <= count else '0' for count in self.puzzle.current_target)
+        for box in range(10):
+            buttons = ''.join('1' if box < count else '0' for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
 
     def test_first_success_persists_one_hundred_points(self):
@@ -153,14 +153,14 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.assertFalse(self.puzzle.processing_wrong_result)
 
     def test_gm_button_before_exact_match_saves_only_once(self):
-        for box in range(1, 10):
-            buttons = ''.join('1' if box <= count else '0' for count in self.puzzle.current_target)
+        for box in range(9):
+            buttons = ''.join('1' if box < count else '0' for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
         timer = self.puzzle._clock_timer
         with patch.object(self.writer, 'end_puzzle', wraps=self.writer.end_puzzle) as end:
             self.force_complete()
             self.force_complete()
-            self.puzzle.handle_message(['P12', '10', '000010'])
+            self.puzzle.handle_message(['P12', '9', '000010'])
             self.client.push_update(self.puzzle.get_state())
             end.assert_called_once_with(self.row, total_points=100)
         timer.cancel.assert_called_once()
