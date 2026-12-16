@@ -43,29 +43,38 @@
     }
     view=PyramidVictory.create(stage,{...progress,earnedPoints,puzzleId:game.puzzleId,language:lang(),practice:practice(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
     stage.classList.add('v-awaiting-audio');
-    report();if(effect.error)effect.load();effect.currentTime=0;
+    report();
+    const end=PyramidVictory.CUES.end;
+    let silentStart=null;
+    function continueSilently(message){
+      silentStart=performance.now()-elapsed*1000;
+      effect.pause();
+      showAudioIssue(message);
+    }
     const music=bgm();music?.setVolume(PyramidVictory.musicLevel(0),350);
-    music?.play().catch(()=>{if(token===serial)showAudioIssue('Música de fondo bloqueada. Revisa el audio de la ventana de jugadores y usa Repetir desde este control.');});
-    // No wall-clock fallback: loading/buffering must never consume the animation.
-    // A real failure stays at the start and is reported only to the GM.
-    try{await effect.play();}catch(error){
+    music?.play().catch(()=>{if(token===serial&&silentStart===null)showAudioIssue('Música de fondo bloqueada. Revisa el audio de la ventana de jugadores y usa Repetir desde este control.');});
+    try{
+      if(effect.error)effect.load();
+      effect.currentTime=0;
+      await effect.play();
+    }catch(error){
       if(token!==serial)return;
       blocked=error.name==='NotAllowedError';
-      showAudioIssue(blocked?'Audio bloqueado por el navegador. Activa la ventana de jugadores con un clic o una tecla: la celebración empezará completa.':'No se puede cargar el efecto de celebración. Revisa el archivo de audio y usa Repetir desde este control.');
-      return;
+      continueSilently(blocked?'Audio bloqueado por el navegador. La celebración continúa sin el efecto. Activa la ventana de jugadores para recuperar el sonido.':'No se puede cargar el efecto de celebración. La celebración continúa sin el efecto.');
     }
     if(token!==serial)return;
     stage.classList.remove('v-awaiting-audio');
     const tick=()=>{
       if(token!==serial)return;
-      if(effect.error){
-        showAudioIssue('El efecto de celebración se ha interrumpido. Revisa el audio y usa Repetir desde este control.');return;
+      if(silentStart===null&&effect.error){
+        continueSilently('El efecto de celebración se ha interrumpido. La celebración continúa sin el efecto.');
       }
-      const end=PyramidVictory.CUES.end;
-      elapsed=Number.isFinite(effect.duration)&&effect.duration>0?effect.currentTime/effect.duration*end:0;
+      if(silentStart!==null)elapsed=Math.min(end,(performance.now()-silentStart)/1000);
+      else if(effect.ended)elapsed=end;
+      else elapsed=Number.isFinite(effect.duration)&&effect.duration>0?effect.currentTime/effect.duration*end:0;
       view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));
-      if(!effect.ended){frame=requestAnimationFrame(tick);return;}
-      elapsed=end;view.render(elapsed);music?.setVolume(PyramidVictory.musicLevel(elapsed));ready=true;report();
+      if(silentStart===null?!effect.ended:elapsed<end){frame=requestAnimationFrame(tick);return;}
+      ready=true;report();
     };tick();
   }
   function complete(id,result){
@@ -94,7 +103,7 @@
       view=PyramidVictory.create(stage,{...progress,earnedPoints,puzzleId:game.puzzleId,language:lang(),practice:practice(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed});view.render(elapsed);report();
     }
   });
-  const unlock=()=>{if(active&&blocked&&!leaving)play();};
+  const unlock=()=>{if(active&&blocked&&!ready&&!leaving)play();};
   const surfaces=host()?[window,host()]:[window];
   surfaces.forEach(surface=>['click','touchstart','keydown'].forEach(name=>surface.addEventListener(name,unlock,{passive:true})));
   addEventListener('pagehide',()=>{stop();surfaces.forEach(surface=>['click','touchstart','keydown'].forEach(name=>surface.removeEventListener(name,unlock)));});
