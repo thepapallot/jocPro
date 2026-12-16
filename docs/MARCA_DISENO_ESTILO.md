@@ -1939,16 +1939,14 @@ entrada breve para el icono seguida del efecto de victoria anterior. La animaci�
 sigue el WAV.
 Ambos efectos se distribuyen por USB en esa carpeta; no se versionan en Git.
 
-Decisión del 9 octubre 2026, implementada: no mostrar botones de reintento ni
-avisos técnicos de audio ante los jugadores. La animación sigue el sonido real:
-espera su inicio y se detiene con él si necesita cargar, sin completar el logro
-en silencio. El efecto se precarga y se conserva entre pruebas. Si el navegador
-bloquea la reproducción o falta el archivo, se informa al GM; no se presenta
-como una celebración reproducida correctamente. La activación de la ventana de
-jugadores recupera un bloqueo del navegador, y el GM puede repetir la secuencia
-sin sumar progreso otra vez. Comprobado en Chrome con carga lenta, interrupción,
-repetición y los tres idiomas a 1920 × 1080 y 1280 × 720, con eventos simulados:
-`output/victoria-so/`. La salida de sonido en sala requiere validación física.
+No se muestran botones de reintento ni avisos técnicos de audio a los jugadores.
+La animación sigue el sonido real y espera si necesita cargar. El efecto se
+precarga y se conserva entre pruebas. **Decisión del 16 diciembre 2026:** si el
+efecto falta, se interrumpe o el navegador lo bloquea, la animación puede acabar
+sin él y el GM puede avanzar tras recibir el aviso. Si el navegador ha bloqueado
+el efecto, activar la ventana de jugadores durante la animación permite volver
+a intentarlo. El GM puede repetir la secuencia sin sumar progreso otra vez.
+La salida de sonido en sala requiere validación física.
 
 Decisión del 24 noviembre 2026, implementada en el frontend: explicar los
 puntos en tres momentos, con el mismo texto para jugadores y notas del GM.

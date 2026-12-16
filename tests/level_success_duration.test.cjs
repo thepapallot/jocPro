@@ -54,9 +54,30 @@ test('buffering longer than a second keeps the media clock and resumes in sync',
  assert.equal(h.renders.at(-1),2);assert.equal(h.messages.at(-1).canNext,false);
  h.tick(3,6);assert.equal(h.renders.at(-1),3);h.tick(8.4,11.4);assert.equal(h.messages.at(-1).canNext,true);
 });
-test('blocked audio waits for activation, with no silent success or player button',async()=>{
+test('a missing effect finishes the animation and lets the GM advance',async()=>{
+ const h=runtime();h.audio.play=()=>Promise.reject(Object.assign(Error('missing'),{name:'NotSupportedError'}));
+ h.complete();await new Promise(setImmediate);h.tick(0,4);h.command('next');
+ assert.equal(h.renders.at(-1),4);assert.equal(h.messages.at(-1).canNext,false);assert.equal(h.navigation.length,0);
+ h.tick(0,9);assert.equal(h.renders.at(-1),8.4);assert.equal(h.messages.at(-1).canNext,true);
+ assert.match(h.messages.at(-1).note,/No se puede cargar/);
+ h.command('next');assert.deepEqual(h.navigation,['http://test/presentacio/8?lang=es']);
+});
+test('an effect that fails mid-play continues from the last rendered frame',async()=>{
+ const h=runtime();h.complete();await new Promise(setImmediate);h.tick(3,3);
+ h.audio.error={code:2};h.tick(0,4);assert.equal(h.renders.at(-1),3);
+ h.tick(0,6);assert.equal(h.renders.at(-1),5);assert.equal(h.messages.at(-1).canNext,false);
+ h.tick(0,10);assert.equal(h.renders.at(-1),8.4);assert.equal(h.messages.at(-1).canNext,true);
+ assert.match(h.messages.at(-1).note,/se ha interrumpido/);
+});
+test('blocked audio can finish silently without restarting on the next gesture',async()=>{
  const h=runtime();h.audio.play=()=>Promise.reject(Object.assign(Error('blocked'),{name:'NotAllowedError'}));
- h.complete();await new Promise(setImmediate);h.tick(0,10);h.command('next');
+ h.complete();await new Promise(setImmediate);h.tick(0,9);
+ assert.equal(h.messages.at(-1).canNext,true);assert.match(h.messages.at(-1).note,/Audio bloqueado/);
+ h.gesture();h.command('next');assert.deepEqual(h.navigation,['http://test/presentacio/8?lang=es']);
+});
+test('blocked audio can still recover on a gesture during silent playback',async()=>{
+ const h=runtime();h.audio.play=()=>Promise.reject(Object.assign(Error('blocked'),{name:'NotAllowedError'}));
+ h.complete();await new Promise(setImmediate);h.tick(0,2);h.command('next');
  assert.equal(h.messages.at(-1).canNext,false);assert.match(h.messages.at(-1).note,/Audio bloqueado/);assert.equal(h.navigation.length,0);
  h.audio.play=()=>Promise.resolve();h.gesture();await new Promise(setImmediate);h.tick(8.4);
  assert.equal(h.messages.at(-1).canNext,true);assert.equal(h.records(),1);
