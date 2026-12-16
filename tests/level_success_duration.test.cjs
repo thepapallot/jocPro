@@ -11,6 +11,10 @@ function runtime(puzzleId=1,completedIds=[2],language='es',preparation=null){
  vm.runInNewContext(source,context);
  return {complete:result=>window.PyramidLevelVictory.complete(puzzleId,result),tick(t,wallTime=t){now=wallTime*1000;audio.currentTime=t;audio.ended=t>=8.4;for(const [id,fn]of [...frames]){frames.delete(id);fn();}},command(action){handlers.message({origin:'http://test',source:parent,data:{type:'pyramid-presentation-command',action}})},records:()=>records,draws,renders,navigation,messages,volume,audio,gesture:()=>handlers.click(),leave:()=>handlers.pagehide()};
 }
+test('practice and challenge victory sounds load from the shared effects folder',()=>{
+ assert.equal(runtime(11).audio.src,'http://test/static/audios/effects/victory-celebration.wav');
+ assert.equal(runtime().audio.src,'http://test/static/audios/effects/prova-A-victoria.wav');
+});
 test('victory holds until the full sequence has finished AND the GM advances',async()=>{
  const h=runtime();h.complete();await new Promise(setImmediate);h.command('next');assert.equal(h.navigation.length,0);
  h.tick(4);h.command('next');assert.equal(h.navigation.length,0);

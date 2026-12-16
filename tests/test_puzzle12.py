@@ -45,14 +45,14 @@ class Puzzle12TargetsTest(unittest.TestCase):
                     puzzle.current_target = list(target)
                     extra_color = next(index for index, count in enumerate(target) if count < 10)
                     with patch('mqtt.puzzles.puzzle12.threading.Timer') as timer:
-                        for box in range(1, 11):
-                            buttons = ''.join('1' if box <= count else '0' for count in target)
+                        for box in range(10):
+                            buttons = ''.join('1' if box < count else '0' for count in target)
                             reported = list(buttons)
-                            if box == 10:
+                            if box == 9:
                                 reported[extra_color] = '1'
                             puzzle.handle_message(['P12', str(box), ''.join(reported)])
                             self.assertFalse(puzzle.solved)
-                        puzzle.handle_message(['P12', '10', buttons])
+                        puzzle.handle_message(['P12', '9', buttons])
                         self.assertTrue(puzzle.solved)
                         self.assertTrue(self.client.push_update.call_args.args[0]['puzzle_solved'])
                         timer.assert_not_called()
@@ -90,8 +90,8 @@ class Puzzle12RetryTests(unittest.TestCase):
         self.clock.return_value = self.puzzle.get_state()['starts_at']
 
     def solve(self):
-        for box in range(1, 11):
-            buttons = ''.join('1' if box <= count else '0'
+        for box in range(10):
+            buttons = ''.join('1' if box < count else '0'
                               for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
 
@@ -179,8 +179,8 @@ class Puzzle12RetryTests(unittest.TestCase):
         original = self.puzzle.current_target.copy()
         for _ in range(5):
             self.retry()
-        for box in range(1, 11):
-            buttons = ''.join('1' if box <= count else '0' for count in original)
+        for box in range(10):
+            buttons = ''.join('1' if box < count else '0' for count in original)
             self.puzzle.handle_message(['P12', str(box), buttons])
         self.assertFalse(self.puzzle.solved)
         self.solve()
@@ -193,7 +193,7 @@ class Puzzle12RetryTests(unittest.TestCase):
         self.assertNotEqual(self.puzzle.current_target[0], 99)
 
     def test_invalid_terminal_or_button_payload_cannot_satisfy_target(self):
-        for box, buttons in ((0, '111111'), (11, '111111'), (1, '1111111'),
+        for box, buttons in ((-1, '111111'), (10, '111111'), (1, '1111111'),
                              (1, '11111'), (1, '211111')):
             self.puzzle.handle_message(['P12', str(box), buttons])
         self.assertEqual(self.puzzle.box_states, {})

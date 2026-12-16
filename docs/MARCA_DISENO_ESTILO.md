@@ -1934,10 +1934,10 @@ La música del juego continúa desde el mismo punto, gana presencia en el clíma
 y vuelve suavemente a su nivel habitual. Código Sonoro recupera el fondo al
 terminar la prueba. El Simulacro conserva el WAV industrial del equipo en
 `static/audios/effects/victory-celebration.wav`. La celebración de los retos
-superados usa la mezcla A `static/audios/efectes/prova-A-victoria.wav`, con una
+superados usa la mezcla A `static/audios/effects/prova-A-victoria.wav`, con una
 entrada breve para el icono seguida del efecto de victoria anterior. La animación
 sigue el WAV.
-Ambos efectos se distribuyen por USB en sus subcarpetas; no se versionan en Git.
+Ambos efectos se distribuyen por USB en esa carpeta; no se versionan en Git.
 
 Decisión del 9 octubre 2026, implementada: no mostrar botones de reintento ni
 avisos técnicos de audio ante los jugadores. La animación sigue el sonido real:

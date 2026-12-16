@@ -14,6 +14,14 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-16 — Puzzle 12: terminales MQTT del 0 al 9
+
+Tipo: `pendiente de revisar`. Con autorización expresa de Olalla,
+[Puzzle 12](mqtt/puzzles/puzzle12.py) acepta los identificadores físicos 0–9
+en lugar de 1–10. Así cuenta el terminal 0 y descarta el 10. Se han adaptado
+las pruebas de combinaciones y puntuación. Pep: verificar en sala que los diez
+terminales envían estos identificadores por `TO_FLASK` y cuentan simultáneamente.
+
 ## 2026-12-15 — QUIZ: cuatro minutos y doradas aleatorias
 
 Tipo: `pendiente de revisar`. En [Puzzle 3](mqtt/puzzles/puzzle3.py), el reloj
