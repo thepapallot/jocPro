@@ -11,6 +11,26 @@
     const errorEl = document.getElementById('error-text');
     const contributionsEl = document.getElementById('p5-contributions');
     const errorLimitTextEl = document.getElementById('error-limit-text');
+    const tallyEl = document.getElementById('p5-tally');
+    const tallyInitEl = document.getElementById('p5-tally-init');
+    const tallyFinalEl = document.getElementById('p5-tally-final');
+    const tallyLimitEl = document.getElementById('p5-tally-limit');
+    const tallyObjectiveEl = document.getElementById('p5-tally-objective');
+    const tallyChips = document.querySelectorAll('.p5-tally-chip');
+    const tallySteps = document.querySelectorAll('.p5-tally-step');
+    // Matches --lead, --step and --land in puzzle5.css: the last terminal has landed.
+    const TALLY_MS = 3450;
+    // Players see their own results before the summary takes over the screen.
+    const TALLY_PAUSE_MS = 2000;
+    let tallyActive = false;
+    let tallyTimer = null;
+    let tallyReady = false;
+    let tallyResult = null;
+    let tallyVerdictAt = 0;
+    // The verdict stays at least this long; the next phase's updates wait in line.
+    const TALLY_HOLD_MS = 2500;
+    let heldUpdates = [];
+    let heldTimer = null;
     const lastAttemptWarning = document.getElementById('last-attempt-warning');
     const pointsValueEl = document.getElementById('p5-points-value');
     const preparationLimitEl = document.getElementById('p5-preparation-limit');
@@ -39,6 +59,8 @@
     const BTN_SOUND_URL = "/static/audios/effects/boto.wav";
     const ROUND_OK_SOUND_URL = "/static/audios/effects/fase_completada.wav";
     const ROUND_KO_SOUND_URL = "/static/audios/effects/fase_nocompletada.wav";
+    const TICK_SOUND_URL = "/static/audios/effects/tic_tac.wav";
+    const BGM_COUNTING_VOLUME = 0.07;
     function setDisplayMode(mode = 'play') {
         const isCountdown = mode === 'countdown';
         if (puzzleShellEl) {
@@ -265,7 +287,125 @@
         });
     }
 
-    function handleUpdate(d,func) {
+    function stopTally() {
+        clearTimeout(tallyTimer);
+        tallyTimer = null;
+        tallyActive = tallyReady = false;
+        tallyResult = null;
+        tallyVerdictAt = 0;
+        puzzleShellEl.classList.remove('p5-tally-on');
+        tallyEl.classList.remove('is-verdict', 'is-success', 'is-failure');
+    }
+
+    // Verdict waits for both the sequence and the backend result.
+    function showTallyVerdict() {
+        if (!tallyReady || !tallyResult) return;
+        const {success, total} = tallyResult;
+        tallyResult = null;
+        tallyVerdictAt = performance.now();
+        tallyFinalEl.textContent = errorSeconds(total);
+        tallyEl.classList.add('is-verdict', success ? 'is-success' : 'is-failure');
+        playSound(success ? ROUND_OK_SOUND_URL : ROUND_KO_SOUND_URL);
+    }
+
+    // Terminals land one by one and each adds its seconds to the shared error.
+    function startTally(times, limit, delay = 0) {
+        if (tallyActive) return;
+        const errors = new Map((Array.isArray(times) ? times : []).map(({player, time}) => [player, time]));
+        let sum = 0;
+        tallyInitEl.textContent = errorSeconds(0);
+        tallyChips.forEach((chip, player) => {
+            const error = errors.get(player);
+            const known = Number.isFinite(error);
+            const add = known ? `+${errorSeconds(error)}` : '';
+            if (known) sum += Math.abs(error);
+            chip.classList.toggle('is-missing', !known);
+            chip.setAttribute('data-add', add);
+            chip.querySelector('.p5-tally-add').textContent = add;
+            tallySteps[player].textContent = errorSeconds(sum);
+        });
+        tallyLimitEl.textContent = `${resolvePhaseLimit(limit)} s`;
+        tallyObjectiveEl.textContent = `${roundObjectives} s`;
+        tallyActive = true;
+        tallyReady = false;
+        tallyResult = null;
+        tallyEl.classList.remove('is-verdict', 'is-success', 'is-failure');
+        const show = () => {
+            puzzleShellEl.classList.add('p5-tally-on');
+            tallyTimer = setTimeout(() => {
+                tallyReady = true;
+                showTallyVerdict();
+            }, TALLY_MS);
+        };
+        if (delay) tallyTimer = setTimeout(show, delay);
+        else show();
+    }
+
+    // The 20 s tic-tac loops over the background music while players count.
+    let tickAudio = null;
+    function duckMusic(on) {
+        try {
+            const music = window.top.BGM;
+            if (on) music?.setVolume(BGM_COUNTING_VOLUME, 400);
+            else music?.setMode(window.BGM_CONTEXT?.mode || 'medium', 400);
+        } catch (error) {
+            // Cross-frame access is best effort; the tic-tac still plays.
+        }
+    }
+
+    function startCounting() {
+        if (!tickAudio) {
+            tickAudio = new Audio(TICK_SOUND_URL);
+            tickAudio.loop = true;
+            tickAudio.volume = 0.6;
+        }
+        if (tickAudio.paused) {
+            tickAudio.currentTime = 0;
+            tickAudio.play().catch(err => console.warn('Audio play failed:', err));
+            duckMusic(true);
+        }
+    }
+
+    function stopCounting() {
+        if (!tickAudio || tickAudio.paused) return;
+        tickAudio.pause();
+        tickAudio.currentTime = 0;
+        duckMusic(false);
+    }
+
+    window.addEventListener('pagehide', stopCounting);
+
+    const leavesSummary = d => d.round_start || d.countdown_message || d.waiting ||
+        d.terminal_notice || d.puzzle_exhausted || d.puzzle_solved;
+
+    function releaseHeldUpdates() {
+        heldTimer = null;
+        const queue = heldUpdates;
+        heldUpdates = [];
+        queue.forEach(({d, func, at}) => {
+            // The countdown already ran while the verdict was held.
+            const age = (performance.now() - at) / 1000;
+            applyUpdate(Number.isFinite(d.waiting_seconds)
+                ? {...d, waiting_seconds: Math.max(0, d.waiting_seconds - age)} : d, func);
+        });
+    }
+
+    function handleUpdate(d, func) {
+        if (heldTimer) {
+            heldUpdates.push({d, func, at: performance.now()});
+            return;
+        }
+        const wait = tallyVerdictAt && d && leavesSummary(d)
+            ? tallyVerdictAt + TALLY_HOLD_MS - performance.now() : 0;
+        if (wait > 0) {
+            heldUpdates.push({d, func, at: performance.now()});
+            heldTimer = setTimeout(releaseHeldUpdates, wait);
+            return;
+        }
+        applyUpdate(d, func);
+    }
+
+    function applyUpdate(d,func) {
         if (window.PyramidLevelVictory?.active) return;
         if (!d || d.puzzle_id !== 5) return;
 
@@ -280,6 +420,13 @@
         if (Number.isFinite(limit) && limit > 0) roundLimits = limit;
         refreshPhaseLimitLabel();
         updateStreak(currentRound);
+        if (d.round_start || d.countdown_message || d.waiting || d.terminal_notice ||
+            d.puzzle_exhausted || d.puzzle_solved) stopTally();
+
+        // From the end of the terminal notice until the tenth token or the result.
+        const everyoneDone = Array.isArray(d.times) && d.times.length >= playerBoxes.length;
+        if (d.active_round && !d.round_result && !everyoneDone) startCounting();
+        else stopCounting();
 
         // Results remain on the board until the backend publishes exhaustion.
         // No local timer, victory or progress is authorized by a failed attempt.
@@ -391,6 +538,8 @@
         if (d.times) {
             updatePlayerBoxes(d.times);
         }
+        if (d.player_time && func !== 'loadSnapshot' && Array.isArray(d.times) &&
+            d.times.length === playerBoxes.length) startTally(d.times, d.limit, TALLY_PAUSE_MS);
 
         if (d.player_time && func !== 'loadSnapshot') animateContribution(d.player_time);
 
@@ -406,8 +555,10 @@
             updateErrorCounter(rr.total, rr.limit, result);
             setRoundResultVisual(result);
             // Play corresponding round result sound
-            if (func !== 'loadSnapshot' && !repeatResult) {
-                playSound(rr.success ? ROUND_OK_SOUND_URL : ROUND_KO_SOUND_URL);
+            if (func !== 'loadSnapshot' && !repeatResult && !d.puzzle_solved) {
+                startTally(d.times, rr.limit);
+                tallyResult = rr;
+                showTallyVerdict();
             }
         }
 

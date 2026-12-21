@@ -160,7 +160,7 @@ test('close button enables any started session but not drafts, future or closed 
     ]) {
         const elements = new Map();
         const $ = id => {if (!elements.has(id)) elements.set(id, {}); return elements.get(id);};
-        vm.runInNewContext(labels + '\nactionLabels();', {selected, activeId, dirty: false, callbacks: {busy: () => busy}, $});
+        vm.runInNewContext(labels + '\nactionLabels();', {selected, activeId, dirty: false, competitionDraft: false, competitionLabel: () => '', callbacks: {busy: () => busy}, $});
         assert.equal($('gm-close-session-btn').disabled, expected);
     }
 });

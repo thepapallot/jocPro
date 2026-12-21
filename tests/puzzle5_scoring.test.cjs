@@ -6,13 +6,14 @@ const vm = require('node:vm');
 
 function chrono(nextId = 12, snapshot = {}) {
     const elements = new Map(), listeners = {}, timers = new Map();
-    const sounds = [], victories = [], navigations = [], countdowns = [];
+    const sounds = [], victories = [], navigations = [], countdowns = [], audios = [];
     const requests = [];
     let rejectSnapshot = false;
     let stream, timerId = 0, elapsed = 0, wallClock = Date.now();
     const element = id => {
         if (!elements.has(id)) elements.set(id, {
             textContent: '', hidden: true, style: {}, dataset: {},
+            addEventListener() {}, setAttribute() {},
             classList: {values: new Set(),
                 add(...values) {values.forEach(v => this.values.add(v));},
                 remove(...values) {values.forEach(v => this.values.delete(v));},
@@ -25,6 +26,7 @@ function chrono(nextId = 12, snapshot = {}) {
     const boxes = Array.from({length: 10}, (_, i) => element('box' + i));
     const window = {NEXT_PUZZLE_ID: nextId, PYRAMID_GAME: {language: 'ca', finalId: 6},
         location: {assign: url => navigations.push(url)}, addEventListener() {},
+        matchMedia: () => ({matches: true}),
         PyramidCountdownAudio: {reset() {}, tick: (_, value) => countdowns.push(value)},
         PyramidLevelVictory: {active: false, complete(id) {victories.push(id); this.active = true;}}};
     const context = vm.createContext({
@@ -34,7 +36,11 @@ function chrono(nextId = 12, snapshot = {}) {
             addEventListener: (name, handler) => {listeners[name] = handler;}},
         console: {log() {}, warn() {}, error() {}}, Date: {now: () => wallClock},
         performance: {now: () => elapsed},
-        Audio: class {constructor(url) {this.url = url;} play() {sounds.push(this.url); return Promise.resolve();}},
+        Audio: class {
+            constructor(url) {this.url = url; this.paused = true; audios.push(this);}
+            play() {this.paused = false; sounds.push(this.url); return Promise.resolve();}
+            pause() {this.paused = true;}
+        },
         EventSource: class {constructor() {stream = this;}},
         fetch: url => {
             requests.push(url);
@@ -52,7 +58,7 @@ function chrono(nextId = 12, snapshot = {}) {
         vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js', script), 'utf8'), context);
     }
     listeners.DOMContentLoaded();
-    return {window, boxes, element, timers, sounds, victories, navigations, countdowns,
+    return {window, boxes, element, timers, sounds, victories, navigations, countdowns, audios,
         requests, failNextSnapshot: () => {rejectSnapshot = true;},
         advance(ms) {
             elapsed += ms;
@@ -152,9 +158,16 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
     assert.ok(game.boxes.every(box => box.classList.contains('result-failure')));
     assert.equal(game.element('box0.box-time').textContent, '35.0');
     assert.equal(game.element('error-text').textContent, '50.0 / 46');
-    assert.equal(game.timers.size, 0, 'no client timer replaces backend phase timing');
+    assert.equal(game.timers.size, 1, 'only the presentation timer for the shared-error tally is pending');
+    assert.deepEqual(game.sounds, [], 'the verdict sound waits for the tally');
+    game.advance(4000);
+    assert.equal(game.sounds.length, 1);
+    assert.ok(game.element('p5-tally').classList.contains('is-failure'));
     const exhausted = {attempt: 10, available_points: 0, total_points: 0, puzzle_exhausted: true};
     game.push(exhausted);
+    assert.equal(game.element('p5-exhausted-screen').hidden, true, 'the verdict is held before leaving');
+    game.advance(2500);
+    assert.equal(game.timers.size, 0, 'exhaustion clears the tally');
     assert.equal(game.element('p5-exhausted-screen').hidden, false);
     assert.equal(game.element('puzzle5-shell').style.display, 'none');
     assert.equal(game.element('p5-points-value').textContent, '0');
@@ -166,6 +179,77 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
     assert.deepEqual(game.navigations, ['/presentacio/12?lang=ca']);
     assert.deepEqual(game.victories, []);
     assert.equal(game.sounds.length, 1, 'exhaustion has no victory/failure sound');
+});
+
+test('shared-error tally starts with the tenth terminal and the verdict waits for the result', () => {
+    const game = chrono();
+    const shell = game.element('puzzle5-shell'), tally = game.element('p5-tally');
+    const verdictSounds = () => game.sounds.filter(url => url.includes('fase_'));
+    const times = Array.from({length: 10}, (_, player) => ({player, time: player % 2 ? -1 : 1}));
+    game.push({round: 1, round_start: true, limit: 14, times: [], total: 0});
+    game.push({round: 1, limit: 14, times: times.slice(0, 9), total: 9, player_time: times[8]});
+    assert.equal(shell.classList.contains('p5-tally-on'), false);
+    game.push({round: 1, limit: 14, times, total: 10, player_time: times[9]});
+    assert.equal(shell.classList.contains('p5-tally-on'), false, 'two seconds of pause after the last token');
+    game.advance(1999);
+    assert.equal(shell.classList.contains('p5-tally-on'), false);
+    game.advance(1);
+    assert.equal(shell.classList.contains('p5-tally-on'), true);
+    assert.equal(game.element('p5-tally-objective').textContent, '30 s');
+    game.advance(3450);
+    assert.equal(tally.classList.contains('is-verdict'), false, 'no verdict before the backend result');
+    game.push({round: 1, limit: 14, times, total: 10, round_result: {success: true, total: 10, limit: 14}});
+    assert.equal(tally.classList.contains('is-success'), true);
+    assert.equal(game.element('p5-tally-final').textContent, '10,0 s');
+    assert.equal(verdictSounds().length, 1);
+    game.push({round: 1, limit: 14, times, total: 10, round_result: {success: true, total: 10, limit: 14}});
+    assert.equal(verdictSounds().length, 1, 'a repeated result does not repeat the verdict');
+    game.push({round: 1, round_start: true, limit: 17, times: [], total: 0});
+    assert.equal(shell.classList.contains('p5-tally-on'), true, 'verdict stays at least 2.5 s');
+    game.advance(2499);
+    assert.equal(shell.classList.contains('p5-tally-on'), true);
+    game.advance(1);
+    assert.equal(shell.classList.contains('p5-tally-on'), false);
+    assert.equal(game.timers.size, 0);
+});
+
+test('held countdown updates discount the time already spent on the verdict', () => {
+    const game = chrono();
+    const times = Array.from({length: 10}, (_, player) => ({player, time: 5}));
+    game.push({round: 1, limit: 14, times, total: 50, round_result: {success: false, total: 50, limit: 14}});
+    game.advance(3450);
+    game.advance(1000);
+    game.push({round: 1, limit: 17, waiting: true, active_round: false, countdown_message: 'retry', waiting_seconds: 9, max_attempts: 10});
+    assert.equal(game.element('p5-countdown-value').textContent, '', 'held while the verdict is shown');
+    game.advance(1500);
+    assert.equal(game.element('p5-countdown-value').textContent, '8 s');
+});
+
+test('tic-tac loops while players count and restarts on every attempt', () => {
+    const game = chrono();
+    const music = [];
+    game.window.top = {BGM: {setVolume: (level) => music.push(['volume', level]), setMode: (mode) => music.push(['mode', mode])}};
+    const tick = () => game.audios.find(audio => audio.url.endsWith('tic_tac.wav'));
+    const times = Array.from({length: 10}, (_, player) => ({player, time: 1}));
+    const play = {round: 1, limit: 14, active_round: true, times: [], total: 0};
+    game.sse({...play, terminal_notice: true, active_round: false, waiting: true});
+    assert.equal(tick(), undefined, 'silent during the terminal notice');
+    game.sse({...play, round_start: true});
+    assert.equal(tick().paused, false);
+    assert.equal(tick().loop, true);
+    game.sse({...play, times: times.slice(0, 9), player_time: times[8]});
+    assert.equal(tick().paused, false);
+    game.sse({...play, times, player_time: times[9]});
+    assert.equal(tick().paused, true, 'stops when the last terminal registers');
+    assert.deepEqual(music, [['volume', 0.07], ['mode', 'medium']], 'music is lowered only while counting');
+    game.sse({...play, active_round: false, times, round_result: {success: false, total: 10, limit: 14}});
+    assert.equal(tick().paused, true);
+    game.sse({...play, active_round: false, waiting: true, countdown_message: 'retry', waiting_seconds: 9});
+    game.sse({...play, round_start: true});
+    assert.equal(tick().paused, false, 'restarts on the next attempt');
+    assert.equal(game.audios.filter(audio => audio.url.endsWith('tic_tac.wav')).length, 1);
+    game.sse({...play, active_round: false, puzzle_solved: true});
+    assert.equal(tick().paused, true);
 });
 
 test('exhaustion recovery supports final fallback and invalid next ids do not navigate', () => {

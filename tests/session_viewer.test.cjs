@@ -10,11 +10,12 @@ const score = fs.readFileSync(path.join(root, 'static/js/presentation-score.js')
 const detail = manager.slice(manager.indexOf('  async function detail('), manager.indexOf('  window.PyramidSessions='));
 
 function harness(payload, ok = true) {
-    const pane = {hidden: true, innerHTML: ''};
+    const pane = {hidden: true, innerHTML: '', querySelector: () => ({after() {}})};
     const window = {TEST_PUZZLE_TUTORIAL: 11, PyramidPuzzleNames: {name: id => `Puzzle ${id}`}};
     vm.runInNewContext(score, {window});
     const context = {
         window, detailRequest: 0, $: () => pane, status: () => 'Finalizada',
+        document: {createElement: () => ({})}, records: [], competitionLabel: () => '',
         duration: (start, end) => start && end ? `${start} → ${end}` : '—',
         esc: value => String(value),
         fetch: async () => ({ok, json: async () => payload}),

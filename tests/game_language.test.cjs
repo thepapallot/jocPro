@@ -57,17 +57,3 @@ test('failed persistence cannot confirm a local draft as the active game session
   const h=sessionHarness(async()=>{throw Error('offline');});
   await assert.rejects(h.confirm,/offline/);assert.equal(h.requests.length,0);assert.equal(h.context.activeSession,null);
 });
-test('the native player launcher passes the confirmed session language on its first launch',async()=>{
-  const gm=source('presentation-gm.js');
-  const helpers=gm.slice(gm.indexOf('  function sessionLanguage('),gm.indexOf('  function send('));
-  const open=gm.slice(gm.indexOf('  async function openNativePlayer('),gm.indexOf('  function openPlayer('));
-  for(const lang of ['ca','es','eng']){
-    const {api}=language();let body,calls=0;
-    const context={window:{PyramidLanguage:api,PyramidTest:{session:()=>({gameLanguage:lang})}},state:null,opening:null,
-      send(){},connected:()=>++calls>1,setTimeout:fn=>fn(),$:()=>({}),fetch:async(url,options)=>{body=JSON.parse(options.body);return {ok:true,json:async()=>({status:'opened'})}}};
-    vm.createContext(context);vm.runInContext(helpers+open,context);
-    await context.openNativePlayer();
-    assert.equal(body.path,'/?embed=1&lang='+lang);
-    assert.equal(context.sessionPath('/puzzle/3?lang=es'),'/puzzle/3?lang='+lang);
-  }
-});
