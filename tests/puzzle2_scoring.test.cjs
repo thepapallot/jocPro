@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../static/js/puzzle2.js'), 'utf8');
+const exhaustionSource = fs.readFileSync(path.join(__dirname, '../static/js/level-exhaustion.js'), 'utf8');
 
 async function fixture(language = 'es', snapshot = {}) {
     const listeners = {};
@@ -14,6 +15,8 @@ async function fixture(language = 'es', snapshot = {}) {
     let victories = 0;
     let cancelled = 0;
     let frames = 0;
+    let now = 0;
+    const exhaustionTimers = [];
     const window = {
         NEXT_PUZZLE_ID: 3,
         PYRAMID_GAME: {language},
@@ -26,7 +29,7 @@ async function fixture(language = 'es', snapshot = {}) {
         document: {
             getElementById: () => null,
             addEventListener: (name, callback) => { listeners[name] = callback; },
-            body: {classList: {toggle() {}, remove() {}}},
+            body: {classList: {toggle() {}, remove() {}, add() {}}},
         },
         Audio: class {
             constructor() { audios.push(this); }
@@ -40,12 +43,26 @@ async function fixture(language = 'es', snapshot = {}) {
         cancelAnimationFrame: () => { cancelled++; },
         setTimeout() {},
     };
+    // The shared exhaustion screen owns the delayed redirect; it gets its own fake clock.
+    vm.runInNewContext(exhaustionSource, {
+        window, console,
+        document: {querySelector: () => ({hidden: true})},
+        performance: {now: () => now},
+        setTimeout: (fn, ms) => exhaustionTimers.push({fn, due: now + ms}),
+        clearTimeout: id => { exhaustionTimers[id - 1] = null; },
+    });
     vm.runInNewContext(source, context);
     listeners.DOMContentLoaded();
     const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
     await flush();
     return {
         window, redirects, audios, streams, flush,
+        advance: ms => {
+            now += ms;
+            exhaustionTimers.forEach((timer, index) => {
+                if (timer && timer.due <= now) { exhaustionTimers[index] = null; timer.fn(); }
+            });
+        },
         victories: () => victories,
         cancelled: () => cancelled,
         push: data => window.puzzle2Debug.push(data),
@@ -60,6 +77,8 @@ for (const language of ['ca', 'es', 'eng']) {
         page.push({puzzle_exhausted: true, total_points: 0});
         page.push({puzzle_solved: true});
         page.push({puzzle_exhausted: true, total_points: 0});
+        assert.deepEqual(page.redirects, []);
+        page.advance(3000);
         assert.deepEqual(page.redirects, [`/presentacio/3?lang=${language}`]);
         assert.equal(page.victories(), 0);
         assert.equal(page.audios[0].paused, true);
@@ -68,6 +87,7 @@ for (const language of ['ca', 'es', 'eng']) {
 
     test(`exhausted snapshot advances on initial load in ${language}`, async () => {
         const page = await fixture(language, {puzzle_id: 2, puzzle_exhausted: true, total_points: 0});
+        page.advance(3000);
         assert.deepEqual(page.redirects, [`/presentacio/3?lang=${language}`]);
         assert.equal(page.victories(), 0);
     });
@@ -78,6 +98,7 @@ test('SSE open recovers a timeout missed between the initial fetch and connectio
     page.setSnapshot({puzzle_id: 2, puzzle_exhausted: true});
     page.streams[0].onopen();
     await page.flush();
+    page.advance(3000);
     assert.deepEqual(page.redirects, ['/presentacio/3?lang=es']);
     assert.equal(page.victories(), 0);
 });
@@ -99,5 +120,6 @@ test('timeout uses configured final fallback and language URL helper', async () 
         path: (url, language) => `${url}?lang=${language}&fixture=1`,
     };
     page.push({puzzle_exhausted: true});
+    page.advance(3000);
     assert.deepEqual(page.redirects, ['/presentacio/6?lang=ca&fixture=1']);
 });

@@ -17,6 +17,40 @@
             <p data-i18n="game.countOnLight">Cuando se ilumine el vuestro, empezad a contar.</p>
         </div>
     </section>
+    <section id="p5-tally">
+        <p class="p5-tally-objective">
+            <span data-i18n="game.objective">Objetivo</span>
+            <strong id="p5-tally-objective">30 s</strong>
+        </p>
+        <h1 class="p5-tally-title" data-i18n="game.sharedError">Margen de error común</h1>
+        <p class="p5-tally-hint" data-i18n="game.sharedErrorHint">Los segundos de más y de menos se suman al error del equipo.</p>
+        <div class="p5-tally-counter">
+            <div class="p5-tally-total">
+                <span id="p5-tally-init" class="p5-tally-layer p5-tally-init">0,0 s</span>
+                {% for idx in range(10) %}
+                <span class="p5-tally-layer p5-tally-step" style="--i: {{ idx }}"></span>
+                {% endfor %}
+                <span id="p5-tally-final" class="p5-tally-layer p5-tally-final"></span>
+            </div>
+            <div class="p5-tally-max">
+                <span data-i18n="game.maximum">Máximo</span>
+                <strong id="p5-tally-limit">14 s</strong>
+            </div>
+        </div>
+        <div class="p5-tally-chips">
+            {% for idx in range(10) %}
+            <div class="p5-tally-chip" style="--i: {{ idx }}; --col: {{ idx % 5 }}; --row: {{ idx // 5 }}">
+                <img src="{{ url_for('static', filename='images/redesign-v2/objects/terminal_box.png') }}" alt="">
+                <b>{{ idx }}</b>
+                <strong class="p5-tally-add"></strong>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="p5-tally-verdict">
+            <span class="p5-tally-ok" data-i18n="game.withinMargin">DENTRO DEL MARGEN</span>
+            <span class="p5-tally-ko" data-i18n="game.overMargin">MARGEN EXCEDIDO</span>
+        </p>
+    </section>
     <aside id="time-brief" class="time-panel">
         <div id="streak-panel">
             <div id="streak" role="status" aria-live="polite" aria-atomic="true">
@@ -66,7 +100,7 @@
             <div id="objective-subtext" data-i18n="game.seconds">segundos</div>
             <div id="p5-preparation-countdown"><span data-i18n="game.preparation">Preparación</span> · <strong id="p5-countdown-value">—</strong></div>
             <p id="p5-preparation-hint" data-i18n="game.startOnTerminal">Empezad a contar cuando se encienda vuestro terminal.</p>
-            <p id="p5-preparation-margin"><span data-i18n="game.errorMargin">Margen de error máximo común:</span> <strong id="p5-preparation-limit">14 S</strong></p>
+            <p id="p5-preparation-margin"><span data-i18n="game.errorMargin">Margen de error común:</span> <strong id="p5-preparation-limit">14 S</strong></p>
             <div id="countdown-orbit" aria-hidden="true">
                 <div class="orbit-ring orbit-ring-a"></div>
                 <div class="orbit-ring orbit-ring-b"></div>
@@ -98,7 +132,7 @@
         <div id="error-section">
             <div class="error-shell">
                 <div class="error-meta">
-                    <span class="error-label-inline" data-i18n="game.errorMargin">Margen de error máximo común:</span>
+                    <span class="error-label-inline" data-i18n="game.errorMargin">Margen de error común:</span>
                     <span id="error-limit-text">14 S</span>
                 </div>
                 <span id="error-text">0.0 / 10</span>

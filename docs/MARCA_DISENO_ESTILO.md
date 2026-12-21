@@ -1538,7 +1538,7 @@ contenido de Atención.
   menos se suman al error del equipo».
   La pantalla de puntuación explica el reinicio al superar el margen.
 - En la preparación y el tablero, el límite aparece con la etiqueta
-  «Margen de error máximo común». Al registrar un token, su aportación en
+  «Margen de error común». Al registrar un token, su aportación en
   segundos viaja desde el terminal hasta el total acumulado. La tarjeta muestra
   «ERROR: 0,5 s» y la animación muestra «+0,5 s». Ambas cifras comparten
   tipografía y tamaño. Con movimiento reducido se conserva la lectura en la tarjeta.
