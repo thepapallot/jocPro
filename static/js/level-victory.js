@@ -80,11 +80,12 @@
   function complete(id,result){
     if(id!==game.puzzleId||active)return;
     const run=host()?.PyramidRun,ids=[...new Set([...game.order,game.finalId])].filter(n=>n!==game.tutorialId);
-    const before=run?.snapshot().completedIds||[];
+    const snapshot=run?.snapshot();
+    const before=snapshot?.completedIds||[];
     const accepted=run?run.complete(id,window):true;
     const after=run?run.snapshot().completedIds:(ids.includes(id)?[id]:[]);
     const failed=(run?.snapshot().failedIds||[]).filter(n=>ids.includes(n)&&!after.includes(n));
-    progress={previous:before.filter(n=>ids.includes(n)).length,completed:after.filter(n=>ids.includes(n)).length,total:ids.length||1,order:ids,previousIds:before,completedIds:after,failedIds:failed};
+    progress={previous:before.filter(n=>ids.includes(n)).length,completed:after.filter(n=>ids.includes(n)).length,total:ids.length||1,order:ids,previousLitIds:[...before,...(snapshot?.failedIds||[])],previousIds:before,completedIds:after,failedIds:failed};
     if(!accepted){progress.previous=progress.completed;progress.previousIds=after;}
     earnedPoints=!practice()&&result?.puzzle_id===id&&Number.isSafeInteger(result.total_points)&&result.total_points>=0?result.total_points:null;
     active=true;

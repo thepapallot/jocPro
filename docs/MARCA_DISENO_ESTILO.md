@@ -464,9 +464,10 @@ presentación sustituye el icono simplificado en el progreso de cabeceras,
 explicaciones, celebraciones y cierre. Se conserva `token-principal.webp`
 intacto; la luz recorre sus superficies desde la base hasta la cúspide,
 con volumen y textura. Las zonas anteriores permanecen encendidas. La
-proporción depende de pruebas realmente superadas respecto al total
-configurado, nunca de puntos, personas ni terminales. El Simulacro no suma.
-Si quedan pruebas sin superar, el cierre conserva ese progreso parcial.
+proporción depende de las pruebas terminadas respecto al total configurado.
+Desde la revisión del 22 de diciembre, tanto superar una prueba como agotar
+el tiempo o los intentos enciende su tramo. El Simulacro no suma. Si el GM
+omite una prueba, el cierre conserva el progreso parcial del recorrido.
 La bombilla representa la puesta en marcha tras la Carga Final; no mide puntos.
 
 **Revisión visual de la celebración del 3 diciembre:** tras considerar demasiado
@@ -2030,8 +2031,10 @@ Código Sonoro y Conexión Simultánea; «Intentos agotados» en Memoria, Pulso
 de Tiempo y Carga Final; en Cálculo Extremo, según el último error (tiempo o
 suma errónea). La pantalla lleva una cruz o un reloj, el título, «0 puntos» y
 una entrada dinámica. Con movimiento reducido aparece estática.
-No lleva frase de continuación: el GM avanza con el botón «Siguiente nivel»
-del control. En el resumen de la celebración posterior, el nivel agotado
+Implementado en la pantalla de jugadores: tras cinco segundos de aviso se
+ilumina el tramo del nivel, también si se agota la Carga Final. La luz representa
+el recorrido del equipo y se conserva en las siguientes pantallas. Al terminar
+el encendido, el GM avanza desde el control. En el resumen de la celebración posterior, el nivel agotado
 aparece con su icono en rojo y una × roja, en lugar de la marca verde.
 No aparece en reinicios de ronda ni cuenta como victoria.
 
