@@ -15,13 +15,16 @@ async function fixture(language = 'es', snapshot = {}) {
     let victories = 0;
     let cancelled = 0;
     let frames = 0;
-    let now = 0;
-    const exhaustionTimers = [];
+    const windowListeners = {};
+    const reports = [];
+    const opener = {postMessage: message => reports.push(message)};
+    const screen = {hidden: true};
     const window = {
         NEXT_PUZZLE_ID: 3,
         PYRAMID_GAME: {language},
         location: {assign: url => redirects.push(url)},
-        addEventListener() {},
+        opener,
+        addEventListener: (name, callback) => { (windowListeners[name] ||= []).push(callback); },
         PyramidLevelVictory: {complete: () => { victories++; }},
     };
     const context = {
@@ -43,26 +46,22 @@ async function fixture(language = 'es', snapshot = {}) {
         cancelAnimationFrame: () => { cancelled++; },
         setTimeout() {},
     };
-    // The shared exhaustion screen owns the delayed redirect; it gets its own fake clock.
+    // The shared exhaustion screen reports to the Game Master and leaves on the next command.
     vm.runInNewContext(exhaustionSource, {
         window, console,
-        document: {querySelector: () => ({hidden: true})},
-        performance: {now: () => now},
-        setTimeout: (fn, ms) => exhaustionTimers.push({fn, due: now + ms}),
-        clearTimeout: id => { exhaustionTimers[id - 1] = null; },
+        location: {origin: 'http://game'},
+        document: {querySelector: () => screen},
     });
     vm.runInNewContext(source, context);
     listeners.DOMContentLoaded();
     const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
     await flush();
     return {
-        window, redirects, audios, streams, flush,
-        advance: ms => {
-            now += ms;
-            exhaustionTimers.forEach((timer, index) => {
-                if (timer && timer.due <= now) { exhaustionTimers[index] = null; timer.fn(); }
-            });
-        },
+        window, redirects, audios, streams, flush, screen, reports,
+        next: () => (windowListeners.message || []).forEach(callback => callback({
+            origin: 'http://game', source: opener,
+            data: {type: 'pyramid-presentation-command', action: 'next'},
+        })),
         victories: () => victories,
         cancelled: () => cancelled,
         push: data => window.puzzle2Debug.push(data),
@@ -71,23 +70,32 @@ async function fixture(language = 'es', snapshot = {}) {
 }
 
 for (const language of ['ca', 'es', 'eng']) {
-    test(`timeout advances without victory and preserves ${language}`, async () => {
+    test(`timeout waits for the Game Master without victory and preserves ${language}`, async () => {
         const page = await fixture(language);
         page.push({play_alarm_sound: {url: '/alarm.wav'}});
         page.push({puzzle_exhausted: true, total_points: 0});
         page.push({puzzle_solved: true});
         page.push({puzzle_exhausted: true, total_points: 0});
+        assert.equal(page.screen.hidden, false);
         assert.deepEqual(page.redirects, []);
-        page.advance(3000);
+        const report = page.reports.at(-1);
+        assert.equal(report.kind, 'exhausted');
+        assert.equal(report.phase, 'slides');
+        assert.equal(report.canNext, true);
+        assert.equal(report.nextLabel, 'Siguiente nivel →');
+        page.next();
+        page.next();
         assert.deepEqual(page.redirects, [`/presentacio/3?lang=${language}`]);
         assert.equal(page.victories(), 0);
         assert.equal(page.audios[0].paused, true);
         assert.equal(page.cancelled(), 1);
     });
 
-    test(`exhausted snapshot advances on initial load in ${language}`, async () => {
+    test(`exhausted snapshot shows the screen on initial load in ${language}`, async () => {
         const page = await fixture(language, {puzzle_id: 2, puzzle_exhausted: true, total_points: 0});
-        page.advance(3000);
+        assert.equal(page.screen.hidden, false);
+        assert.deepEqual(page.redirects, []);
+        page.next();
         assert.deepEqual(page.redirects, [`/presentacio/3?lang=${language}`]);
         assert.equal(page.victories(), 0);
     });
@@ -98,7 +106,7 @@ test('SSE open recovers a timeout missed between the initial fetch and connectio
     page.setSnapshot({puzzle_id: 2, puzzle_exhausted: true});
     page.streams[0].onopen();
     await page.flush();
-    page.advance(3000);
+    page.next();
     assert.deepEqual(page.redirects, ['/presentacio/3?lang=es']);
     assert.equal(page.victories(), 0);
 });
@@ -120,6 +128,6 @@ test('timeout uses configured final fallback and language URL helper', async () 
         path: (url, language) => `${url}?lang=${language}&fixture=1`,
     };
     page.push({puzzle_exhausted: true});
-    page.advance(3000);
+    page.next();
     assert.deepEqual(page.redirects, ['/presentacio/6?lang=ca&fixture=1']);
 });

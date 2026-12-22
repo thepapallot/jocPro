@@ -138,6 +138,52 @@ class Puzzle1Tests(unittest.TestCase):
         count = len(self.updates)
         self.repeat()
         self.assertEqual(len(self.updates), count)
+
+    def test_last_point_keeps_the_level_open(self):
+        self.puzzle.scoring_errors = 32
+        self.puzzle.handle_message(['P1', '2', '2'])
+        self.assertEqual(self.puzzle.get_state()['available_points'], 1)
+        self.assertFalse(self.puzzle.exhausted)
+        self.assertEqual(len(self.workers), 1)
+
+    def test_wrong_sum_to_zero_points_ends_the_level_by_attempts(self):
+        self.puzzle.scoring_errors = 33
+        self.puzzle.handle_message(['P1', '2', '2'])
+        self.assertTrue(self.puzzle.exhausted)
+        update = self.updates[-1]
+        self.assertTrue(update['puzzle_exhausted'])
+        self.assertEqual(update['exhaustion_reason'], 'attempts')
+        self.assertEqual(update['total_points'], 0)
+        self.assertEqual(update['available_points'], 0)
+        self.assertNotIn('incorrect', update)
+        self.assertEqual(self.workers, [])
+        self.client.send_message.assert_called_once_with('FROM_FLASK', 'P1End')
+        updates = len(self.updates)
+        self.puzzle.handle_message(['P1', '2', '2'])
+        self.puzzle.handle_message(['P1', '3', '5'])
+        self.puzzle.timer_expired()
+        self.assertEqual(len(self.updates), updates)
+        self.assertFalse(self.puzzle.solved)
+        state = self.puzzle.get_state()
+        self.assertTrue(state['puzzle_exhausted'])
+        self.assertEqual(state['exhaustion_reason'], 'attempts')
+
+    def test_timeout_to_zero_points_ends_the_level_by_time(self):
+        self.puzzle.scoring_errors = 33
+        self.puzzle.timer_expired()
+        self.assertTrue(self.puzzle.exhausted)
+        self.assertEqual(self.updates[-1]['exhaustion_reason'], 'time')
+        self.assertEqual(self.workers, [])
+        self.client.send_message.assert_called_once_with('FROM_FLASK', 'P1End')
+
+    def test_reset_clears_exhaustion(self):
+        self.puzzle.scoring_errors = 33
+        self.puzzle.timer_expired()
+        self.puzzle.reset()
+        state = self.puzzle.get_state()
+        self.assertFalse(state['puzzle_exhausted'])
+        self.assertIsNone(state['exhaustion_reason'])
+        self.assertEqual(state['available_points'], 100)
         self.assertEqual(self.puzzle.round_errors, 0)
         self.assertEqual(self.puzzle.scoring_errors, 0)
         self.assertEqual(self.workers, [])

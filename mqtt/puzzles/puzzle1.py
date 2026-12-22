@@ -22,6 +22,8 @@ class Puzzle1(BasePuzzle):
         self.round_errors = 0
         self.scoring_errors = 0
         self.total_points = 0
+        self.exhausted = False
+        self.exhaustion_reason = None
         self.duplicate_reset_limit = 10
         self._run_serial = 0
         
@@ -41,6 +43,8 @@ class Puzzle1(BasePuzzle):
             self.round_errors = 0
             self.scoring_errors = 0
             self.total_points = 0
+            self.exhausted = False
+            self.exhaustion_reason = None
             self.round = 1
             self._reset_operations()
             self.processing_wrong_result = False
@@ -85,11 +89,28 @@ class Puzzle1(BasePuzzle):
                 "round": self.round,
                 "round_size": self.round_sizes[self.round],
                 "total_points": self.total_points,
-                "available_points": self._available_points()
+                "available_points": self._available_points(),
+                "puzzle_exhausted": self.exhausted,
+                "exhaustion_reason": self.exhaustion_reason
             }
 
     def _available_points(self):
         return calculate_points("puzzle1", self.scoring_errors)
+
+    def _exhaust_locked(self, reason):
+        """Zero available points ends the level; reason is 'attempts' or 'time'."""
+        self._run_serial += 1
+        self.exhausted = True
+        self.exhaustion_reason = reason
+        self.processing_wrong_result = True
+        self.total_points = 0
+        self.mqtt_client.send_message("FROM_FLASK", f"P{self.id}End")
+        self._push({
+            "puzzle_exhausted": True,
+            "exhaustion_reason": reason,
+            "total_points": 0,
+            "round": self.round
+        })
 
     def _push(self, data):
         """Every update carries the points still available for the HUD."""
@@ -108,7 +129,7 @@ class Puzzle1(BasePuzzle):
     def _check_sum_or_reset(self, a, b):
         """Validate sum and update state"""
         with self.lock:
-            if self.solved or self.processing_wrong_result or self.countdown_next_round_active:
+            if self.solved or self.exhausted or self.processing_wrong_result or self.countdown_next_round_active:
                 return
                 
             result = a + b
@@ -202,6 +223,9 @@ class Puzzle1(BasePuzzle):
 
             self.scoring_errors += 1
             self.round_errors += 1
+            if self._available_points() == 0:
+                self._exhaust_locked("attempts")
+                return
             self.processing_wrong_result = True
 
             self._push({
@@ -236,11 +260,14 @@ class Puzzle1(BasePuzzle):
     def timer_expired(self):
         """Handle timer expiration - reset current round only"""
         with self.lock:
-            if self.solved or self.processing_wrong_result or self.countdown_next_round_active:
+            if self.solved or self.exhausted or self.processing_wrong_result or self.countdown_next_round_active:
                 return
             self.processing_wrong_result = True
             self.round_errors += 1
             self.scoring_errors += 1
+            if self._available_points() == 0:
+                self._exhaust_locked("time")
+                return
             run_serial = self._run_serial
             self._push({})
             

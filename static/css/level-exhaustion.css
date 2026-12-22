@@ -8,7 +8,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 24px;
+    gap: 26px;
     box-sizing: border-box;
     padding: 80px 120px;
     overflow: hidden;
@@ -16,6 +16,22 @@
     color: #fff1f2;
     text-align: center;
     animation: level-exhaustion-in 540ms ease-out both;
+}
+
+/* One red pulse along the screen edges when the level runs out. */
+.level-exhaustion::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 220px 30px rgba(241, 92, 104, 0.55);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: level-exhaustion-flash 1100ms ease-out backwards;
+}
+
+.level-exhaustion > * {
+    position: relative;
+    animation: level-exhaustion-reveal 600ms 90ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .level-exhaustion-mark {
@@ -29,21 +45,72 @@
     box-shadow: 0 0 45px #f15c6870, inset 0 0 26px #f15c6840;
     color: #ffd3d7;
     font: 700 110px/1 ArchitectureText, Arial, sans-serif;
+    animation: level-exhaustion-mark-in 700ms 90ms cubic-bezier(.2, 1.4, .3, 1) both,
+        level-exhaustion-ring 1500ms 300ms ease-out both;
+}
+
+/* Out of time: the clock hands sweep to a stop instead of the cross. */
+.level-exhaustion[data-reason="time"] .level-exhaustion-mark { color: transparent; }
+
+.level-exhaustion[data-reason="time"] .level-exhaustion-mark::before,
+.level-exhaustion[data-reason="time"] .level-exhaustion-mark::after {
+    content: "";
+    position: absolute;
+    bottom: 50%;
+    left: calc(50% - 4px);
+    width: 8px;
+    border-radius: 4px;
+    background: #ffd3d7;
+    transform-origin: 50% 100%;
+}
+
+.level-exhaustion[data-reason="time"] .level-exhaustion-mark::before {
+    height: 52px;
+    animation: level-exhaustion-minute 1100ms 350ms cubic-bezier(.3, .7, .2, 1) both;
+}
+
+.level-exhaustion[data-reason="time"] .level-exhaustion-mark::after {
+    height: 34px;
+    transform: rotate(120deg);
+    animation: level-exhaustion-hour 1100ms 350ms cubic-bezier(.3, .7, .2, 1) both;
 }
 
 .level-exhaustion h2 {
     max-width: 100%;
     margin: 0;
-    color: inherit;
+    color: transparent;
+    background: linear-gradient(100deg, #ffd0d5 0 42%, #ffffff 50%, #ffd0d5 58% 100%) 100% 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 28px rgba(241, 92, 104, 0.55));
     font: 900 112px/1.16 ArchitectureDisplay, ArchitectureText, Arial, sans-serif;
     text-transform: uppercase;
     text-wrap: balance;
+    animation: level-exhaustion-title 700ms 240ms cubic-bezier(.2, .9, .2, 1) both,
+        level-exhaustion-sheen 1500ms 800ms ease-out both;
+}
+
+.level-exhaustion h2::after {
+    content: "";
+    display: block;
+    width: min(60%, 720px);
+    height: 6px;
+    margin: 14px auto 0;
+    background: #f15c68;
+    box-shadow: 0 0 26px rgba(241, 92, 104, 0.8);
+    animation: level-exhaustion-line 600ms 600ms cubic-bezier(.2, .9, .2, 1) backwards;
 }
 
 .level-exhaustion p { margin: 0; }
-.level-exhaustion-score { font: 700 50px/1.25 ArchitectureText, Arial, sans-serif; }
-.level-exhaustion-next { color: #ffd3d7; font: 400 34px/1.3 ArchitectureText, Arial, sans-serif; }
-.level-exhaustion > * { animation: level-exhaustion-reveal 600ms 90ms cubic-bezier(.22, 1, .36, 1) both; }
+
+.level-exhaustion-score {
+    padding: 8px 36px 10px;
+    border: 2px solid #ff9aa3;
+    border-radius: 4px;
+    background: rgba(72, 18, 30, 0.8);
+    font: 700 54px/1.25 ArchitectureText, Arial, sans-serif;
+    animation: level-exhaustion-pop 600ms 520ms cubic-bezier(.2, 1.3, .3, 1) both;
+}
 
 @keyframes level-exhaustion-in {
     from { opacity: 0; }
@@ -53,7 +120,40 @@
     from { opacity: 0; transform: translateY(28px) scale(.96); }
     to { opacity: 1; transform: none; }
 }
+@keyframes level-exhaustion-flash {
+    from { opacity: 0; }
+    25% { opacity: 1; }
+}
+@keyframes level-exhaustion-mark-in {
+    0% { opacity: 0; transform: scale(.3) rotate(-90deg); }
+    60% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes level-exhaustion-ring {
+    0% { box-shadow: 0 0 45px #f15c6870, inset 0 0 26px #f15c6840, 0 0 0 0 rgba(241, 92, 104, 0.7), 0 0 0 0 rgba(241, 92, 104, 0.5); }
+    100% { box-shadow: 0 0 45px #f15c6870, inset 0 0 26px #f15c6840, 0 0 0 160px rgba(241, 92, 104, 0), 0 0 0 260px rgba(241, 92, 104, 0); }
+}
+@keyframes level-exhaustion-minute {
+    from { transform: rotate(-480deg); }
+}
+@keyframes level-exhaustion-hour {
+    from { transform: rotate(-120deg); }
+}
+@keyframes level-exhaustion-title {
+    from { opacity: 0; letter-spacing: .3em; transform: translateY(24px); }
+}
+@keyframes level-exhaustion-sheen {
+    from { background-position: 0% 0; }
+}
+@keyframes level-exhaustion-line {
+    from { transform: scaleX(0); }
+}
+@keyframes level-exhaustion-pop {
+    from { opacity: 0; transform: scale(.7); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .level-exhaustion, .level-exhaustion > * { animation: none; }
+    .level-exhaustion, .level-exhaustion > *, .level-exhaustion::before,
+    .level-exhaustion h2, .level-exhaustion h2::after,
+    .level-exhaustion-mark::before, .level-exhaustion-mark::after { animation: none; }
 }

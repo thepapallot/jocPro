@@ -14,6 +14,7 @@
     const WAITING_MESSAGE = tr('waitingSync', "Esperando sincronizacion del sistema.");
 
     let solved = false;
+    let exhausted = false;
     let active = false;
     let endTime = null;
     let countdownTimer = null;
@@ -230,8 +231,26 @@
         }
     }
 
+    function applyExhaustedState(d) {
+        exhausted = true;
+        window.PyramidCountdownAudio?.reset('p6-round');
+        window.PyramidCountdownAudio?.reset('p6-reset');
+        active = false;
+        lastRenderedSecond = null;
+        endTime = null;
+        clearTimers();
+        hideRetryScreen();
+        setUrgency(null);
+        shellEl?.classList.remove('tick-pulse', 'tick-pulse-critical');
+        window.PyramidLevelExhaustion.advance(d.exhaustion_reason || 'attempts');
+    }
+
     function applySnapshot(d) {
         updatePoints(d);
+        if (d.puzzle_exhausted) {
+            applyExhaustedState(d);
+            return;
+        }
         if (d.puzzle_solved) {
             applySolvedState();
             return;
@@ -266,6 +285,12 @@
         if (d.puzzle_id !== 6) return;
 
         updatePoints(d);
+
+        if (exhausted) return;
+        if (d.puzzle_exhausted) {
+            applyExhaustedState(d);
+            return;
+        }
 
         if (d.countdown_start) {
             const info = d.countdown_start;

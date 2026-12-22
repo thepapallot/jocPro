@@ -95,14 +95,15 @@ class Puzzle12RetryTests(unittest.TestCase):
                               for count in self.puzzle.current_target)
             self.puzzle.handle_message(['P12', str(box), buttons])
 
-    def test_scoring_all_retries_and_zero_does_not_end_puzzle(self):
-        for retries in (0, 1, 4, 5, 9, 10, 12):
+    def test_scoring_all_retries_above_zero_keeps_the_puzzle_open(self):
+        for retries in (0, 1, 4, 5, 9):
             with self.subTest(retries=retries):
                 self.puzzle.reset()
                 for _ in range(retries):
                     self.retry()
                 state = self.puzzle.get_state()
                 self.assertFalse(state['puzzle_solved'])
+                self.assertFalse(state['puzzle_exhausted'])
                 self.assertEqual(state['timeout_count'], retries)
                 self.assertEqual(state['total_points'], 0)
                 self.assertEqual(state['available_points'], max(0, 100 - 10 * retries))
@@ -112,6 +113,29 @@ class Puzzle12RetryTests(unittest.TestCase):
                 self.assertEqual(self.client.push_update.call_args.args[0]['total_points'],
                                  max(0, 100 - 10 * retries))
 
+    def test_tenth_timeout_takes_points_to_zero_and_ends_the_level_by_time(self):
+        for _ in range(9):
+            self.retry()
+        self.timer.reset_mock()
+        self.expire()
+        state = self.puzzle.get_state()
+        self.assertTrue(state['puzzle_exhausted'])
+        self.assertFalse(state['puzzle_solved'])
+        self.assertEqual(state['available_points'], 0)
+        self.assertEqual(state['total_points'], 0)
+        update = self.client.push_update.call_args.args[0]
+        self.assertTrue(update['puzzle_exhausted'])
+        self.assertEqual(update['exhaustion_reason'], 'time')
+        self.assertEqual(update['total_points'], 0)
+        self.timer.assert_not_called()
+        self.client.send_message.assert_any_call('FROM_FLASK', 'P12End')
+        pushes = self.client.push_update.call_count
+        self.solve()
+        self.puzzle.complete_by_gm()
+        self.expire()
+        self.assertFalse(self.puzzle.solved)
+        self.assertEqual(self.client.push_update.call_count, pushes)
+
     def test_fifth_retry_starts_monotonic_help_and_keeps_ten(self):
         original = self.puzzle.current_target.copy()
         for _ in range(4):
@@ -119,7 +143,7 @@ class Puzzle12RetryTests(unittest.TestCase):
             self.assertEqual(self.puzzle.current_target, original)
         self.assertEqual(self.choice.call_count, 5)
         previous = original
-        for retry in range(5, 16):
+        for retry in range(5, 10):
             self.retry()
             target = self.puzzle.current_target
             expected = [count if count == 10 else max(1, count - 1) for count in previous]
@@ -130,7 +154,6 @@ class Puzzle12RetryTests(unittest.TestCase):
             self.assertEqual(self.puzzle.get_state()['target'], target)
             self.assertEqual(self.client.push_update.call_args.args[0]['target'], target)
             previous = target.copy()
-        self.assertEqual(sum(previous), 15)
         self.assertEqual(self.puzzle.botons[2][0], tuple(original))
 
     def test_duplicate_timeout_only_penalizes_once_and_clears_boxes(self):

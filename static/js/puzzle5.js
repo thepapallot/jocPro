@@ -108,7 +108,7 @@
         const tick = () => {
             const leftMs = Math.max(0, endsAt - performance.now());
             const remaining = Math.ceil(leftMs / 1000);
-            const warn = lastRetry && leftMs > 0 && leftMs <= 2000;
+            const warn = lastRetry && leftMs > 0 && leftMs <= 3000;
             if (lastAttemptWarning.hidden === warn) lastAttemptWarning.hidden = !warn;
             preparationCountdownEl.textContent = remaining > 0 ? `${remaining} s` : '…';
             window.PyramidCountdownAudio?.tick('p5-preparation', remaining);

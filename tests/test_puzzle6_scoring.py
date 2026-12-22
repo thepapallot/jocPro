@@ -64,6 +64,42 @@ class Puzzle6ScoringTests(unittest.TestCase):
         self.assertEqual(self.client.push_update.call_args.args[0]["total_points"], 0)
         self.client.send_message.assert_called_once_with("FROM_FLASK", "P6End")
 
+    def test_tenth_restart_takes_points_to_zero_and_ends_the_level(self):
+        self.puzzle.reset()
+        self.puzzle.restart_count = 8
+        self.puzzle.handle_message(["P6", "4"])
+        self.assertFalse(self.puzzle.get_state()["puzzle_exhausted"])
+        self.puzzle.restart_pending = False
+
+        self.puzzle.handle_message(["P6", "4"])
+
+        state = self.puzzle.get_state()
+        self.assertTrue(state["puzzle_exhausted"])
+        self.assertFalse(state["puzzle_solved"])
+        self.assertFalse(state["active"])
+        self.assertFalse(state["restart_pending"])
+        self.assertEqual(state["available_points"], 0)
+        self.assertEqual(state["total_points"], 0)
+        update = self.client.push_update.call_args.args[0]
+        self.assertTrue(update["puzzle_exhausted"])
+        self.assertEqual(update["exhaustion_reason"], "attempts")
+        self.assertEqual(update["total_points"], 0)
+        self.client.send_message.assert_called_once_with("FROM_FLASK", "P6End")
+
+        pushes = self.client.push_update.call_count
+        self.puzzle.handle_message(["P6", "2"])
+        self.puzzle.complete_by_gm()
+        self.assertEqual(self.client.push_update.call_count, pushes)
+        self.assertFalse(self.puzzle.solved)
+
+    def test_reset_clears_exhaustion(self):
+        self.puzzle.reset()
+        self.puzzle.restart_count = 9
+        self.puzzle.handle_message(["P6", "4"])
+        self.assertTrue(self.puzzle.exhausted)
+        self.puzzle.reset()
+        self.assertFalse(self.puzzle.get_state()["puzzle_exhausted"])
+
     def test_game_master_completion_uses_same_score_and_is_idempotent(self):
         self.puzzle.reset()
         self.puzzle.restart_count = 3

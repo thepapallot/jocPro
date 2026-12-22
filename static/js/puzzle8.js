@@ -69,7 +69,7 @@
         timeTrack.hidden = false;
         function tick() {
             const leftMs = Math.max(0, deadline - performance.now());
-            const warn = data.phase === 'retry' && attempt + 1 === maxAttempts && leftMs > 0 && leftMs <= 2000;
+            const warn = data.phase === 'retry' && attempt + 1 === maxAttempts && leftMs > 0 && leftMs <= 3000;
             if (lastAttemptWarning.hidden === warn) lastAttemptWarning.hidden = !warn;
             const seconds = String(Math.ceil(leftMs / 1000));
             if (countdownValue.textContent !== seconds) countdownValue.textContent = seconds;

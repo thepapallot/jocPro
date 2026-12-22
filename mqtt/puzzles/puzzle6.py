@@ -20,6 +20,7 @@ class Puzzle6(BasePuzzle):
         self.solvePuzzle = False
         self.restart_count = 0
         self.total_points = 0
+        self.exhausted = False
 
     def _scoring_state_locked(self):
         return {
@@ -92,6 +93,7 @@ class Puzzle6(BasePuzzle):
             self.solvePuzzle = False
             self.restart_count = 0
             self.total_points = 0
+            self.exhausted = False
             self.restart_pending = False
             self.restart_deadline = None
             self.last_reset_box = None
@@ -102,7 +104,7 @@ class Puzzle6(BasePuzzle):
     def complete_by_gm(self):
         """Complete the final puzzle with the same score as a natural solve."""
         with self.lock:
-            if self.solved:
+            if self.solved or self.exhausted:
                 return
             self.solved = True
             self.active = False
@@ -143,6 +145,7 @@ class Puzzle6(BasePuzzle):
                 "last_reset_message": self.last_reset_message,
                 "solve_mode": self.solvePuzzle,
                 "puzzle_solved": self.solved,
+                "puzzle_exhausted": self.exhausted,
                 **self._scoring_state_locked(),
             }
             
@@ -164,7 +167,7 @@ class Puzzle6(BasePuzzle):
             return
             
         with self.lock:
-            if self.solved:
+            if self.solved or self.exhausted:
                 return
                 
             # Ignore if already waiting to restart
@@ -173,6 +176,20 @@ class Puzzle6(BasePuzzle):
                 
             # Trigger reset sequence
             self.restart_count += 1
+            if calculate_points("puzzle6", self.restart_count) == 0:
+                self.active = False
+                self.restart_pending = False
+                self.restart_deadline = None
+                self.last_reset_box = box
+                self.exhausted = True
+                self.total_points = 0
+                self.mqtt_client.send_message("FROM_FLASK", "P6End")
+                self._push({
+                    "puzzle_exhausted": True,
+                    "exhaustion_reason": "attempts",
+                    "total_points": 0
+                })
+                return
             self.active = False
             self.restart_pending = True
             self.last_reset_box = box
@@ -191,7 +208,7 @@ class Puzzle6(BasePuzzle):
             def _restart_countdown():
                 time.sleep(10)
                 with self.lock:
-                    if self.solved:
+                    if self.solved or self.exhausted:
                         return
                     self.restart_pending = False
                     self.mqtt_client.send_message("FROM_FLASK", "P6Start")

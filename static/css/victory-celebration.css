@@ -32,6 +32,12 @@ body.pyramid-game.level-success-visible{contain:paint}
 .v-challenge.just-earned .v-challenge-art{box-shadow:0 0 22px #79ccfb55,inset 0 0 18px #79ccfb18;border-color:#c1efff}
 .v-challenge-name{display:block;font:600 20px/1.2 ArchitectureText,Arial,sans-serif;text-wrap:balance}
 .v-challenge.earned{color:#f3eee4}
+.v-challenge-fail{display:none;position:absolute;right:-9px;top:-8px;width:30px;height:30px;border-radius:50%;background:#f15c68;color:#10191f;font:900 24px/30px Arial,sans-serif}
+.v-challenge.failed{color:#ff9aa3}
+.v-challenge.failed .v-challenge-art{border-color:#f15c68;background:linear-gradient(135deg,#4a1a24,#1a0d12);box-shadow:0 0 18px #f15c6844,inset 0 0 16px #f15c6828}
+.v-challenge.failed .v-challenge-art>img,.v-challenge.failed .v-challenge-art>svg{filter:none;opacity:.9}
+.v-challenge.failed .v-challenge-fail{display:block}
+.v-challenge.failed .v-sum-icon{opacity:.9}
 .v-progress p{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
 .v-progress p:empty{display:none}
 .v-sum-icon{font:700 27px/1 ArchitectureDisplay,Arial,sans-serif;color:#79ccfb;white-space:nowrap}
