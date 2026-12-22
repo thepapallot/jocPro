@@ -14,6 +14,7 @@ class Puzzle12(BasePuzzle):
         
         self.lock = threading.Lock()
         self.solved = False
+        self.exhausted = False
         self.processing_wrong_result = False
         self.current_giff = 0
         self.active_streaks = [3]
@@ -156,6 +157,7 @@ class Puzzle12(BasePuzzle):
         super().reset()
         with self.lock:
             self._stopped = False
+            self.exhausted = False
             self.processing_wrong_result = False
             self.timeout_count = 0
             self.total_points = 0
@@ -167,7 +169,7 @@ class Puzzle12(BasePuzzle):
     def complete_by_gm(self):
         """Use the normal scoring rule without requiring held terminal buttons."""
         with self.lock:
-            if self._stopped or self.solved:
+            if self._stopped or self.solved or self.exhausted:
                 return
             self._complete_locked(forced_by_gm=True)
 
@@ -202,7 +204,7 @@ class Puzzle12(BasePuzzle):
             return
 
         with self.lock:
-            if self._stopped or self.solved or self.processing_wrong_result or self.current_target is None:
+            if self._stopped or self.solved or self.exhausted or self.processing_wrong_result or self.current_target is None:
                 return
 
             if self._deadline is not None and time.time() >= self._deadline:
@@ -224,7 +226,7 @@ class Puzzle12(BasePuzzle):
             raise ValueError("invalid_button_counts")
 
         with self.lock:
-            if (self._stopped or self.solved or self.processing_wrong_result
+            if (self._stopped or self.solved or self.exhausted or self.processing_wrong_result
                     or self._deadline is None):
                 return False
             now = time.time()
@@ -271,6 +273,7 @@ class Puzzle12(BasePuzzle):
             return {
                 **self._round_state(),
                 "puzzle_solved": self.solved,
+                "puzzle_exhausted": self.exhausted,
                 "box_states": self.box_states.copy()
             }
 
@@ -286,10 +289,13 @@ class Puzzle12(BasePuzzle):
                 self._timeout_locked()
 
     def _timeout_locked(self, time_penalty=None):
-        if self._stopped or self.solved or self.processing_wrong_result or self.current_target is None:
+        if self._stopped or self.solved or self.exhausted or self.processing_wrong_result or self.current_target is None:
             return
         self.processing_wrong_result = True
         self.timeout_count += 1
+        if calculate_points("puzzle12", self.timeout_count) == 0:
+            self._exhaust_locked()
+            return
         self._generation += 1
         self._clear_clock()
         update = {**self._live_state(), **self._score_state()}
@@ -298,6 +304,19 @@ class Puzzle12(BasePuzzle):
         self._push(update)
         self._retry_timer = threading.Timer(5.0, self._restart_round, args=(self._generation,))
         self._retry_timer.start()
+
+    def _exhaust_locked(self):
+        """Zero available points ends the level; every penalty here is a timeout."""
+        self._generation += 1
+        if self._retry_timer is not None:
+            self._retry_timer.cancel()
+        self._retry_timer = None
+        self._clear_clock()
+        self.exhausted = True
+        self.total_points = 0
+        self.mqtt_client.send_message("FROM_FLASK", f"P{self.id}End")
+        self._push({"puzzle_exhausted": True, "exhaustion_reason": "time",
+                    **self._live_state(), **self._score_state()})
 
     def _restart_round(self, generation):
         with self.lock:

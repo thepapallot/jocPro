@@ -11,7 +11,7 @@
   const channel=new BroadcastChannel('pyramid-player-control-v1');
   const progressKey='pyramid-earned-progress-v2';
   const sessionKey='pyramid-player-session-v1';
-  const emptyRun=()=>({completedIds:[],previousIds:[],lastCompleted:null,target:null,teamName:''});
+  const emptyRun=()=>({completedIds:[],previousIds:[],failedIds:[],lastCompleted:null,target:null,teamName:''});
   let sessionId=null,sessionActive=false,frameReady=false,needsScopedPage=false,run=emptyRun();
   function savedSession(){
     const value=sessionStorage.getItem(sessionKey);
@@ -75,7 +75,7 @@
     return true;
   }
   window.PyramidRun={
-    snapshot:()=>({...run,sessionId,completedIds:[...run.completedIds],previousIds:[...run.previousIds]}),
+    snapshot:()=>({...run,sessionId,completedIds:[...run.completedIds],previousIds:[...run.previousIds],failedIds:[...(run.failedIds||[])]}),
     reset(source){
       if(source!==frame.contentWindow)return;
       if(!frameReady&&Number(new URL(source.location.href).searchParams.get('session_id'))!==sessionId)return;
@@ -85,7 +85,15 @@
       if(!sessionActive||!frameReady||source!==frame.contentWindow||lastState?.phase!=='game'||lastState.puzzleId!==puzzleId)return false;
       run.previousIds=[...run.completedIds];
       if(!run.completedIds.includes(puzzleId))run.completedIds.push(puzzleId);
+      run.failedIds=(run.failedIds||[]).filter(id=>id!==puzzleId);
       run.lastCompleted=puzzleId;saveRun();return true;
+    },
+    // A level that ran out of points keeps its place in the journey, in red.
+    fail(puzzleId,source){
+      if(!sessionActive||!frameReady||source!==frame.contentWindow||lastState?.phase!=='game'||lastState.puzzleId!==puzzleId)return false;
+      run.failedIds=[...new Set([...(run.failedIds||[]),puzzleId])];
+      run.completedIds=run.completedIds.filter(id=>id!==puzzleId);
+      saveRun();return true;
     }
   };
   function sendState() { if(lastState)channel.postMessage({...lastState,sessionId,earnedPuzzleIds:[...run.completedIds]}); if(lastState&&window.opener&&!window.opener.closed)window.opener.postMessage({...lastState,sessionId,earnedPuzzleIds:[...run.completedIds]},location.origin); }

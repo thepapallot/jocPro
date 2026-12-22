@@ -98,15 +98,22 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.assertEqual(self.saved()['total_points'], 50)
         self.assertIsNotNone(self.saved()['ended_at'])
 
-    def test_zero_points_continues_until_solved_then_closes(self):
-        for _ in range(12):
+    def test_zero_points_end_the_level_by_time_and_close_the_row(self):
+        for _ in range(9):
             self.retry()
         self.assertIsNone(self.saved()['ended_at'])
-        self.assertEqual(self.saved()['total_points'], 0)
-        self.assertEqual(self.client.active_puzzle_row_id, self.row)
-        self.complete()
+        self.expire()
+        self.assertTrue(self.puzzle.exhausted)
         self.assertEqual(self.saved()['total_points'], 0)
         self.assertIsNotNone(self.saved()['ended_at'])
+        self.assertIsNone(self.client.active_puzzle_row_id)
+        exhausted = [event for event in self.events.queue if event.get('puzzle_exhausted')]
+        self.assertEqual(len(exhausted), 1)
+        self.assertEqual(exhausted[0]['exhaustion_reason'], 'time')
+        self.client.client.publish.assert_any_call('FROM_FLASK', 'P12End')
+        self.complete()
+        self.assertFalse(self.puzzle.solved)
+        self.assertEqual(self.saved()['total_points'], 0)
 
     def force_complete(self):
         response = self.http.post('/test/force_end', json={'puzzle_id': 12})
@@ -131,12 +138,15 @@ class Puzzle12PointsIntegrationTests(unittest.TestCase):
         self.force_complete()
         self.assertEqual(self.saved()['total_points'], 50)
 
-    def test_gm_button_can_finish_at_zero_points(self):
-        for _ in range(12):
+    def test_gm_button_cannot_complete_an_exhausted_level(self):
+        for _ in range(9):
             self.retry()
+        self.expire()
         self.force_complete()
+        self.assertFalse(self.puzzle.solved)
         self.assertEqual(self.saved()['total_points'], 0)
         self.assertIsNotNone(self.saved()['ended_at'])
+        self.assertFalse([event for event in self.events.queue if event.get('puzzle_solved')])
 
     def test_gm_button_during_retry_cancels_late_callbacks(self):
         self.expire()

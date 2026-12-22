@@ -16,6 +16,7 @@
     if(config.kind==='success'&&snapshot.lastCompleted!==config.afterPuzzle)config.previous=config.completed;
     config.actualProgress=true;
     config.completedIds=snapshot.completedIds;
+    config.failedIds=snapshot.failedIds;
   }
   const $ = id => document.getElementById(id);
   const stage = $('p-stage'), viewport = $('p-viewport');
@@ -340,7 +341,7 @@
     if(config.kind==='closing'&&config.steps[step]==='competition')PyramidCompetition.mount(section.querySelector('.competition'),page.competitionId,language);
     if(config.kind==='success'&&section.querySelector('.v-stage')){
       // Opening a progress page never awards a challenge or replays an earned win.
-      PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,order:page?[...page.order,page.finalId]:undefined,previousIds:config.completedIds,completedIds:config.completedIds,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);
+      PyramidVictory.create(section.querySelector('.v-stage'),{previous:config.completed,completed:config.completed,total:config.total,order:page?[...page.order,page.finalId]:undefined,previousIds:config.completedIds,completedIds:config.completedIds,failedIds:config.failedIds,language,practice:config.afterPuzzle===11,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}).render(8.4);
     }
     if(config.incremental&&section.querySelector('[data-sequence]'))PyramidBriefing.reveal(section.querySelector('[data-sequence]'),revealStep);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){

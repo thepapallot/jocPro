@@ -2022,12 +2022,18 @@ en juego ni por un cero supuesto. La práctica y las previsualizaciones sin
 resultado no muestran un premio numérico. Repetir o cambiar de idioma conserva
 el resultado sin escribir puntuaciones. El recuento final muestra también los
 puntos del último registro de Carga Final en la sesión.
-Los finales por tiempo agotado (Serpiente y Código Sonoro) o por intentos
-agotados (Memoria y Pulso de Tiempo) muestran la misma pantalla roja a
-pantalla completa, con una cruz y el título correspondiente, «0 puntos» y
-una entrada animada sin destellos. Con movimiento reducido aparece estática.
-Se muestra al menos tres segundos y respeta la autorización de avance de
-cada prueba. No aparece en reinicios de ronda ni cuenta como victoria.
+Los finales por tiempo agotado o por intentos agotados muestran la misma
+pantalla roja a pantalla completa. Se aplica a todo nivel cuyos puntos llegan
+a 0, salvo el QUIZ, que al acabar el tiempo no muestra pantalla de agotado.
+El título depende de cómo se llega a 0: «Tiempo agotado» en Serpiente,
+Código Sonoro y Conexión Simultánea; «Intentos agotados» en Memoria, Pulso
+de Tiempo y Carga Final; en Cálculo Extremo, según el último error (tiempo o
+suma errónea). La pantalla lleva una cruz o un reloj, el título, «0 puntos» y
+una entrada dinámica. Con movimiento reducido aparece estática.
+No lleva frase de continuación: el GM avanza con el botón «Siguiente nivel»
+del control. En el resumen de la celebración posterior, el nivel agotado
+aparece con su icono en rojo y una × roja, en lugar de la marca verde.
+No aparece en reinicios de ronda ni cuenta como victoria.
 
 Incluye catalán, castellano e inglés. Se reutiliza la moneda autorizada de
 `static/images/shared/gameplay/points-medallion.svg`. Las reglas de backend

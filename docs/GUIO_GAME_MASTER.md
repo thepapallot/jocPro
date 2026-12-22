@@ -56,7 +56,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Podeu introduir les lletres gregues en qualsevol ordre.»
 
-**Punts:** 100 al primer intent; cada intent fallit que obliga a repetir en resta 10. **GM:** les dues lletres gregues i colors que ja estan ben resolts dins d’un contenidor es conserven. Hi ha 10 intents com a màxim; si s’esgoten, el joc passa a la presentació següent sense donar per superat el repte.
+**Punts:** 100 al primer intent; cada intent fallit que obliga a repetir en resta 10. **GM:** les dues lletres gregues i colors que ja estan ben resolts dins d’un contenidor es conserven. Hi ha 10 intents com a màxim; si s’esgoten, surt «Intents esgotats» i el repte no es dona per superat: prem «Siguiente nivel» per passar a la presentació següent.
 
 ### Pols del Temps
 
@@ -69,7 +69,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps. Els segons de més i de menys se sumen a l’error de l’equip.» No es compensen entre si.
 
-**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge comú és de 14 s al primer intent, 17 s al segon i augmenta 3 s a cada reintent fins als 41 s del desè. Si s’esgoten els 10 intents, el joc passa a la presentació següent sense donar per superat el repte.
+**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge comú és de 14 s al primer intent, 17 s al segon i augmenta 3 s a cada reintent fins als 41 s del desè. Si s’esgoten els 10 intents, surt «Intents esgotats» i el repte no es dona per superat: prem «Siguiente nivel» per passar a la presentació següent.
 
 ### Càlcul Extrem
 
@@ -81,7 +81,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** no hi ha pantalla separada. Pots dir: «Coordineu-vos perquè cada resultat es faci una sola vegada.»
 
-**Punts:** 100 disponibles; −3 per error que reinicia la ronda. **GM:** quan hi ha reinici, deixeu passar els 3 s d’avís i els 5 s de compte enrere abans de tornar-hi. Després de deu reinicis, les sumes ja resoltes s’ignoren: no hi ha avís, alarma ni pèrdua de punts. Una suma que no és al tauler o el temps esgotat encara reinicien.
+**Punts:** 100 disponibles; −3 per error que reinicia la ronda. **GM:** quan hi ha reinici, deixeu passar els 3 s d’avís i els 5 s de compte enrere abans de tornar-hi. Després de deu reinicis, les sumes ja resoltes s’ignoren: no hi ha avís, alarma ni pèrdua de punts. Una suma que no és al tauler o el temps esgotat encara reinicien. Quan els punts arriben a 0 (34 errors o reinicis) el nivell s’acaba: surt «Temps esgotat» si l’últim ha estat el temps o «Intents esgotats» si ha estat una suma errònia. Prem «Siguiente nivel» per continuar.
 
 ### QUIZ
 
@@ -119,7 +119,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** el tauler indica quins botons sobren. Si l’excés dura 1 s, el rellotge perd 3 s una sola vegada. No es torna a penalitzar fins que l’equip corregeix tot l’excés i en provoca un de nou.
 
-**Punts:** 100 disponibles; −10 cada vegada que s’esgota el compte enrere.
+**Punts:** 100 disponibles; −10 cada vegada que s’esgota el compte enrere. Al desè compte enrere esgotat els punts arriben a 0, surt «Temps esgotat» i prem «Siguiente nivel» per continuar.
 
 ### Codi Sonor
 
@@ -145,7 +145,7 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 **Atenció:** «Els llums s’aniran apagant de mica en mica. Afanyeu-vos a mantenir-los encesos!»
 
-**Punts:** 100 disponibles; −10 cada cop que s’apaguen els llums i s’ha de reiniciar la càrrega. **GM:** l’objectiu és aguantar un minut. Quan ho aconsegueixen, la piràmide gira, s’il·lumina i es mostren els punts guanyats. Quan acabi, prem «Mostrar cierre y foto» per obrir el tancament.
+**Punts:** 100 disponibles; −10 cada cop que s’apaguen els llums i s’ha de reiniciar la càrrega. **GM:** l’objectiu és aguantar un minut. Quan ho aconsegueixen, la piràmide gira, s’il·lumina i es mostren els punts guanyats. Quan acabi, prem «Mostrar cierre y foto» per obrir el tancament. Al desè reinici els punts arriben a 0: surt «Intents esgotats» i prem «Mostrar cierre y foto» per obrir el tancament.
 
 ## 6. Tancament, resultat i foto
 

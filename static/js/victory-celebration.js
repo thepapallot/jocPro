@@ -132,13 +132,14 @@
       .finally(()=>{cache.settled=true;}); // Keep the original SVG rendering if caching is unavailable.
     return cache.ready;
   }
-  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds,elapsed=0}={}) {
+  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds,failedIds,elapsed=0}={}) {
     if(puzzleId===6)return createFinal(stage,language,reduced,earnedPoints,elapsed);
     const copy=COPY[language==='eng'?'en':language]||COPY.ca;
     total=Math.max(1,Number(total)||1);completed=Math.max(0,Math.min(total,Number(completed)||0));previous=Math.max(0,Math.min(completed,Number(previous)||0));
     const route=[...new Set(order||window.PYRAMID_GAME?.order?.concat(window.PYRAMID_GAME.finalId)||window.PYRAMID_PAGE?.order?.concat(window.PYRAMID_PAGE.finalId)||[8,5,1,3,2,12,4,6])].filter(id=>Number.isInteger(id)&&id!==11);
     const prior=new Set(previousIds||route.slice(0,previous));
     const done=new Set(completedIds||route.slice(0,completed));
+    const failed=new Set((failedIds||[]).filter(id=>!done.has(id)));
     if(completedIds){total=Math.max(1,route.length);completed=route.filter(id=>done.has(id)).length;previous=route.filter(id=>prior.has(id)).length;}
     const before=100*previous/total,after=100*completed/total;
     stage.setAttribute('aria-label',language==='es'?'Celebración del equipo':language==='ca'?'Celebració de l’equip':'Team celebration');
@@ -279,20 +280,21 @@
     marks.innerHTML=route.map(id=>`<div class="v-challenge" role="listitem" data-puzzle="${id}"><span class="v-challenge-art" aria-hidden="true"></span><span class="v-challenge-name"></span></div>`).join('');
     progress.querySelector('p').textContent=practice?(language==='es'?'SIMULACRO COMPLETADO':language==='ca'?'SIMULACRE COMPLETAT':'PRACTICE COMPLETED'):'';
     const updateProgress=settled=>marks.querySelectorAll('.v-challenge').forEach((el,index)=>{
-      const id=Number(el.dataset.puzzle),complete=(settled?done:prior).has(id);
+      const id=Number(el.dataset.puzzle),complete=(settled?done:prior).has(id),lost=!complete&&failed.has(id);
       // QUIZ and the final charge are known milestones in the introduction.
-      const revealed=complete||id===3||id===6;
+      const revealed=complete||lost||id===3||id===6;
       el.classList.toggle('earned',complete);el.classList.toggle('just-earned',settled&&done.has(id)&&!prior.has(id));
-      const nextState=complete?'completed':'pending';
+      el.classList.toggle('failed',lost);
+      const nextState=complete?'completed':lost?'failed':'pending';
       const name=window.PyramidPuzzleNames?.name(id,language)||String(id);
       if(el.dataset.state!==nextState){
         el.querySelector('.v-challenge-art').innerHTML=revealed
-          ?challengeIcon(id)+(complete?'<b class="v-challenge-check">✓</b>':'')
+          ?challengeIcon(id)+(complete?'<b class="v-challenge-check">✓</b>':lost?'<b class="v-challenge-fail">×</b>':'')
           :`<img src="${asset('narrativa-electricidad/cronologia/primeras-pruebas.svg')}" alt="" width="80" height="80">`;
         el.querySelector('.v-challenge-name').textContent=revealed?name:'';
         el.dataset.state=nextState;
       }
-      const state=complete?(language==='ca'?'Superat':language==='es'?'Superado':'Completed'):(language==='ca'?'Sense superar':language==='es'?'Sin superar':'Not completed');
+      const state=complete?(language==='ca'?'Superat':language==='es'?'Superado':'Completed'):lost?(language==='ca'?'Esgotat':language==='es'?'Agotado':'Out of points'):(language==='ca'?'Sense superar':language==='es'?'Sin superar':'Not completed');
       const label=revealed?name:`${language==='ca'?'Prova':language==='es'?'Prueba':'Test'} ${index+1}`;
       el.setAttribute('aria-label',`${label} · ${state}`);
     });

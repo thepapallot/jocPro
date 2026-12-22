@@ -32,6 +32,7 @@
     let timer = 120;
     let timerInterval;
     let timerRunning = false;
+    let exhausted = false;
     let currentRound = null;
     let currentRoundSize = null;
     let pendingSolvedResult = null;
@@ -372,6 +373,11 @@
 
                 updatePoints(data.available_points);
 
+                if (data.puzzle_exhausted) {
+                    handleUpdate(data);
+                    return;
+                }
+
                 if (data.round !== undefined) {
                     currentRound = data.round;
                     setRoundBodyClass(currentRound);
@@ -403,6 +409,19 @@
 
             console.log('Received data from state_queue:', data);
             updatePoints(data.available_points);
+
+            if (exhausted) return;
+            if (data.puzzle_exhausted) {
+                exhausted = true;
+                clearIncorrectFeedback();
+                window.PyramidCountdownAudio?.reset('p1-round');
+                window.PyramidCountdownAudio?.reset('p1-next');
+                clearInterval(timerInterval);
+                timerRunning = false;
+                setDangerScreenActive(false);
+                window.PyramidLevelExhaustion.advance(data.exhaustion_reason);
+                return;
+            }
 
             if (data.puzzle_solved) {
                 clearIncorrectFeedback();

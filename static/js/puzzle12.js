@@ -20,6 +20,7 @@
     let totalRounds = null;
     let currentLevelId = null;
     let hasStartedRound = false;
+    let exhausted = false;
     let ballAnimationFrame = null;
     let liveRound = null;
     let liveState = null;
@@ -464,6 +465,22 @@
 
         console.log("Received update:", d);
         updatePoints(d);
+
+        if (exhausted) return;
+        if (d.puzzle_exhausted) {
+            exhausted = true;
+            window.PyramidCountdownAudio?.reset('p12-round');
+            window.PyramidCountdownAudio?.reset('p12-wait');
+            clearInterval(timerInterval);
+            clearInterval(countdownInterval);
+            stopBallMotion();
+            clearTimeout(interRoundPauseTimer);
+            interRoundPauseTimer = null;
+            interRoundPauseActive = false;
+            queuedStartRoundUpdate = null;
+            window.PyramidLevelExhaustion.advance(d.exhaustion_reason || 'time');
+            return;
+        }
 
         if (d.round_timed_out) {
             if (wrongEl.style.display !== 'flex') {

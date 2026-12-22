@@ -14,6 +14,27 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-21 — Cálculo Extremo, Conexión Simultánea y Carga Final: fin del nivel a 0 puntos
+
+Tipo: `pendiente de revisar`. Con autorización expresa de Olalla, un nivel termina
+cuando sus puntos disponibles llegan a 0, como ya hacían Serpiente, Código
+Sonoro, Memoria y Pulso de Tiempo.
+
+- [Puzzle 1](mqtt/puzzles/puzzle1.py): al 34.º error o reinicio, `_exhaust_locked`
+  publica `puzzle_exhausted`, `exhaustion_reason` (`attempts` si fue una suma
+  errónea, `time` si fue el reloj) y `total_points: 0`, envía `P1End` e invalida
+  los reinicios pendientes.
+- [Puzzle 12](mqtt/puzzles/puzzle12.py): el décimo tiempo agotado hace lo mismo con
+  `time`, cancela el reintento y envía `P12End`. El botón del GM ya no completa un
+  nivel agotado.
+- [Puzzle 6](mqtt/puzzles/puzzle6.py): el décimo reinicio publica `attempts` y envía
+  `P6End`. El GM pasa a `/final` con el botón «Mostrar cierre y foto».
+- `app.py` no cambia: `push_state_update` ya cierra la fila con `total_points`
+  cuando llega `puzzle_exhausted`.
+- Las pruebas de 12 reintentos sin fin pasan a comprobar el cierre al décimo.
+- Pep: comprobar en sala que `P1End`, `P6End` y `P12End` apagan los terminales
+  y que el QUIZ no cambia (no tiene pantalla de agotado).
+
 ## 2026-12-16 — Puzzle 12: terminales MQTT del 0 al 9
 
 Tipo: `pendiente de revisar`. Con autorización expresa de Olalla,

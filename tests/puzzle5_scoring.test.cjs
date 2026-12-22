@@ -24,13 +24,16 @@ function chrono(nextId = 12, snapshot = {}) {
         return elements.get(id);
     };
     const boxes = Array.from({length: 10}, (_, i) => element('box' + i));
+    const windowListeners = {}, reports = [];
+    const opener = {postMessage: message => reports.push(message)};
     const window = {NEXT_PUZZLE_ID: nextId, PYRAMID_GAME: {language: 'ca', finalId: 6},
-        location: {assign: url => navigations.push(url)}, addEventListener() {},
+        location: {assign: url => navigations.push(url)}, opener,
+        addEventListener: (name, handler) => {(windowListeners[name] ||= []).push(handler);},
         matchMedia: () => ({matches: true}),
         PyramidCountdownAudio: {reset() {}, tick: (_, value) => countdowns.push(value)},
         PyramidLevelVictory: {active: false, complete(id) {victories.push(id); this.active = true;}}};
     const context = vm.createContext({
-        window, document: {documentElement: {lang: 'ca'}, getElementById: element,
+        window, location: {origin: 'http://game'}, document: {documentElement: {lang: 'ca'}, getElementById: element,
             querySelector: selector => selector === '.level-exhaustion' ? element('p5-exhausted-screen') : null,
             querySelectorAll: selector => selector === '.player-box' ? boxes : [],
             addEventListener: (name, handler) => {listeners[name] = handler;}},
@@ -58,7 +61,10 @@ function chrono(nextId = 12, snapshot = {}) {
         vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js', script), 'utf8'), context);
     }
     listeners.DOMContentLoaded();
-    return {window, boxes, element, timers, sounds, victories, navigations, countdowns, audios,
+    return {window, boxes, element, timers, sounds, victories, navigations, countdowns, audios, reports,
+        next: () => (windowListeners.message || []).forEach(handler => handler({
+            origin: 'http://game', source: opener,
+            data: {type: 'pyramid-presentation-command', action: 'next'}})),
         requests, failNextSnapshot: () => {rejectSnapshot = true;},
         advance(ms) {
             elapsed += ms;
@@ -81,14 +87,14 @@ test('only the final retry shows an alert in the last two seconds of preparation
     const retry = {round: 1, total_rounds: 1, waiting: true, active_round: false,
         countdown_message: 'Ronda 1 reinicia en 9 segundos', waiting_seconds: 9, max_attempts: 10};
     game.sse({...retry, attempt: 8});
-    game.advance(7500);
+    game.advance(6000);
     assert.equal(warning.hidden, true);
     game.sse({...retry, attempt: 9});
-    game.advance(6999);
+    game.advance(5999);
     assert.equal(warning.hidden, true);
     game.advance(1);
     assert.equal(warning.hidden, false);
-    game.advance(1999);
+    game.advance(2999);
     assert.equal(warning.hidden, false);
     game.advance(1);
     assert.equal(warning.hidden, true);
@@ -175,7 +181,11 @@ test('tenth failure retains results until exhaustion, then waits for authorized 
     assert.deepEqual(game.victories, []);
     game.push({...exhausted, auto_advance: true});
     game.sse({...exhausted, auto_advance: true});
-    game.advance(3000);
+    assert.equal(game.reports.at(-1).kind, 'exhausted');
+    assert.equal(game.reports.at(-1).canNext, true);
+    assert.deepEqual(game.navigations, [], 'the Game Master decides when to move on');
+    game.next();
+    game.next();
     assert.deepEqual(game.navigations, ['/presentacio/12?lang=ca']);
     assert.deepEqual(game.victories, []);
     assert.equal(game.sounds.length, 1, 'exhaustion has no victory/failure sound');
@@ -255,11 +265,13 @@ test('tic-tac loops while players count and restarts on every attempt', () => {
 test('exhaustion recovery supports final fallback and invalid next ids do not navigate', () => {
     const game = chrono(null);
     game.push({puzzle_exhausted: true, auto_advance: true, attempt: 10, available_points: 0});
-    game.advance(3000);
+    game.next();
     assert.deepEqual(game.navigations, ['/presentacio/6?lang=ca']);
     const invalid = chrono('12');
     invalid.push({puzzle_exhausted: true, auto_advance: true});
+    invalid.next();
     assert.deepEqual(invalid.navigations, []);
+    assert.equal(invalid.reports.at(-1).canNext, false);
 });
 
 test('snapshot restores result colors and margins without repeating feedback audio', async () => {
@@ -322,6 +334,6 @@ test('a failed snapshot request does not prevent recovery on the next connection
     assert.deepEqual(game.navigations, []);
     game.open();
     await new Promise(resolve => setImmediate(resolve));
-    game.advance(3000);
+    game.next();
     assert.deepEqual(game.navigations, ['/presentacio/12?lang=ca']);
 });

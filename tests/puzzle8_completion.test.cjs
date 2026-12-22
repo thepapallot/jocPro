@@ -28,9 +28,13 @@ function memory(nextId = 3, snapshot = {}) {
     const navigations = [];
     const requests = [];
     const victory = {active:false,complete(id){victories.push(id);this.active=true;}};
+    const windowListeners = {}, reports = [];
+    const opener = {postMessage: message => reports.push(message)};
     const context = vm.createContext({
-        window: {PyramidLevelVictory:victory, NEXT_PUZZLE_ID:nextId, addEventListener() {},
+        window: {PyramidLevelVictory:victory, NEXT_PUZZLE_ID:nextId, opener,
+            addEventListener: (name, handler) => { (windowListeners[name] ||= []).push(handler); },
             PYRAMID_GAME:{language:'ca',finalId:6}, location:{assign:url=>navigations.push(url)}}, console,
+        location: {origin: 'http://game'},
         document: {
             getElementById: getElement,
             querySelector: () => getElement('p8-exhausted-screen'),
@@ -56,14 +60,17 @@ function memory(nextId = 3, snapshot = {}) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js/puzzle8.js'), 'utf8'), context);
     listeners.DOMContentLoaded();
     return {
-        elements, timers, sounds, victories, navigations, requests,
+        elements, timers, sounds, victories, navigations, requests, reports,
+        next: () => (windowListeners.message || []).forEach(handler => handler({
+            origin: 'http://game', source: opener,
+            data: {type: 'pyramid-presentation-command', action: 'next'}})),
         open: () => stream.onopen(),
         advance(ms) {now += ms; frame?.();},
         update: data => stream.onmessage({data: JSON.stringify({puzzle_id: 8, ...data})})
     };
 }
 
-test('the last attempt alert covers exactly the final two seconds of the retry pause', () => {
+test('the last attempt alert covers exactly the final three seconds of the retry pause', () => {
     const game = memory();
     const retry = {phase: 'retry', max_attempts: 10, phase_duration_ms: 10000, phase_remaining_ms: 10000};
     game.update({...retry, attempt: 8});
@@ -71,11 +78,11 @@ test('the last attempt alert covers exactly the final two seconds of the retry p
     game.advance(8500);
     assert.equal(warning.hidden, true);
     game.update({...retry, attempt: 9});
-    game.advance(7999);
+    game.advance(6999);
     assert.equal(warning.hidden, true);
     game.advance(1);
     assert.equal(warning.hidden, false);
-    game.advance(1999);
+    game.advance(2999);
     assert.equal(warning.hidden, false);
     game.advance(1);
     assert.equal(warning.hidden, true);
@@ -128,7 +135,7 @@ test('points remain unchanged through the retry wait and decrease only on the se
     assert.equal(game.elements.get('p8-points-value').textContent, '90');
 });
 
-test('exhaustion shows zero points without victory and advances only after backend authorization', () => {
+test('exhaustion shows zero points without victory and waits for the Game Master', () => {
     const game = memory();
     const exhausted = {phase: 'exhausted', puzzle_exhausted: true, attempt: 10,
         available_points: 0, total_points: 0, phase_duration_ms: 5000, phase_remaining_ms: 5000};
@@ -143,17 +150,19 @@ test('exhaustion shows zero points without victory and advances only after backe
     assert.deepEqual(game.navigations, []);
     game.update({...exhausted, auto_advance: true});
     game.update({...exhausted, auto_advance: true});
-    assert.equal(game.timers.length, 1);
-    game.timers[0].handler();
+    assert.equal(game.timers.length, 0, 'no automatic navigation timer');
+    assert.equal(game.reports.at(-1).kind, 'exhausted');
+    assert.deepEqual(game.navigations, []);
+    game.next();
     assert.deepEqual(game.navigations, ['/presentacio/3?lang=ca']);
     assert.deepEqual(game.victories, []);
 });
 
-test('recovering exhaustion already finished opens the next briefing, including the final fallback', () => {
+test('recovering exhaustion already finished opens the next briefing on command, including the final fallback', () => {
     const game = memory(null);
     game.update({phase: 'exhausted', puzzle_exhausted: true, attempt: 10, total_points: 0, auto_advance: true});
-    assert.equal(game.timers.length, 1);
-    game.timers[0].handler();
+    assert.deepEqual(game.navigations, []);
+    game.next();
     assert.deepEqual(game.navigations, ['/presentacio/6?lang=ca']);
     assert.deepEqual(game.victories, []);
 });

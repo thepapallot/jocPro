@@ -41,9 +41,9 @@ const push = data => inner(`w.auditPush(${JSON.stringify({puzzle_id: 5, round: 1
     limit: 14, total_points: 0, auto_advance: false, ...data})})`);
 const names = {ca: 'Pols del Temps', es: 'Pulso de Tiempo', eng: 'Pulse of Time'};
 const exhaustedCopy = {
-    ca: ['INTENTS ESGOTATS', '0 punts', 'Continuem amb el següent nivell'],
-    es: ['INTENTOS AGOTADOS', '0 puntos', 'Continuamos con el siguiente nivel'],
-    eng: ['NO ATTEMPTS LEFT', '0 points', 'Moving on to the next level']
+    ca: ['INTENTS ESGOTATS', '0 punts'],
+    es: ['INTENTOS AGOTADOS', '0 puntos'],
+    eng: ['NO ATTEMPTS LEFT', '0 points']
 };
 async function inspect(lang, width, height, phase, selectors) {
     const layout = await inner(`(()=>{
