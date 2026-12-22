@@ -11,7 +11,7 @@
   function restoreProgress(){
     if(!run||['welcome','opening'].includes(config.kind))return;
     const snapshot=run.snapshot(),ids=[...page.order,page.finalId];
-    config.completed=snapshot.completedIds.filter(id=>ids.includes(id)).length;
+    config.completed=[...new Set([...snapshot.completedIds,...(snapshot.failedIds||[])])].filter(id=>ids.includes(id)).length;
     config.previous=snapshot.previousIds.filter(id=>ids.includes(id)).length;
     if(config.kind==='success'&&snapshot.lastCompleted!==config.afterPuzzle)config.previous=config.completed;
     config.actualProgress=true;

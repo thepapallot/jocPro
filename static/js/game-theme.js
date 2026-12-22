@@ -16,7 +16,7 @@
   let earned=null;
   try{earned=window.parent!==window?window.parent.PyramidRun?.snapshot():null;}catch{}
   const challenges=[...new Set([...order,game.finalId])];
-  const completed=new Set((earned?.completedIds||[]).filter(id=>challenges.includes(id))).size;
+  const completed=new Set([...(earned?.completedIds||[]),...(earned?.failedIds||[])].filter(id=>challenges.includes(id))).size;
   const count=challenges.length;
   document.body.classList.add('game-surface');
   const hud=document.createElement('header');hud.className='game-corner-hud';

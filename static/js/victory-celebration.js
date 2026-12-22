@@ -132,15 +132,20 @@
       .finally(()=>{cache.settled=true;}); // Keep the original SVG rendering if caching is unavailable.
     return cache.ready;
   }
-  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds,failedIds,elapsed=0}={}) {
-    if(puzzleId===6)return createFinal(stage,language,reduced,earnedPoints,elapsed);
+  function create(stage,{previous=0,completed=0,total=8,puzzleId,language='ca',reduced=false,practice=false,earnedPoints=null,order,previousIds,completedIds,failedIds,previousLitIds,elapsed=0}={}) {
+    if(puzzleId===6&&!failedIds?.includes(puzzleId))return createFinal(stage,language,reduced,earnedPoints,elapsed);
     const copy=COPY[language==='eng'?'en':language]||COPY.ca;
     total=Math.max(1,Number(total)||1);completed=Math.max(0,Math.min(total,Number(completed)||0));previous=Math.max(0,Math.min(completed,Number(previous)||0));
     const route=[...new Set(order||window.PYRAMID_GAME?.order?.concat(window.PYRAMID_GAME.finalId)||window.PYRAMID_PAGE?.order?.concat(window.PYRAMID_PAGE.finalId)||[8,5,1,3,2,12,4,6])].filter(id=>Number.isInteger(id)&&id!==11);
     const prior=new Set(previousIds||route.slice(0,previous));
     const done=new Set(completedIds||route.slice(0,completed));
     const failed=new Set((failedIds||[]).filter(id=>!done.has(id)));
-    if(completedIds){total=Math.max(1,route.length);completed=route.filter(id=>done.has(id)).length;previous=route.filter(id=>prior.has(id)).length;}
+    if(completedIds){
+      const litBefore=new Set(previousLitIds||[...prior,...failed]);
+      total=Math.max(1,route.length);
+      completed=route.filter(id=>done.has(id)||failed.has(id)).length;
+      previous=route.filter(id=>litBefore.has(id)).length;
+    }
     const before=100*previous/total,after=100*completed/total;
     stage.setAttribute('aria-label',language==='es'?'Celebración del equipo':language==='ca'?'Celebració de l’equip':'Team celebration');
     stage.classList.toggle('v-reduced',reduced);

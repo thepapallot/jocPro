@@ -27,8 +27,8 @@ async function evaluate(expression) {
     return result.result.value;
 }
 const inner = expression => evaluate(`(()=>{const w=document.getElementById('game-shell-frame').contentWindow;return (${expression});})()`);
-async function until(expression) {
-    for (let i = 0; i < 100; i++) {
+async function until(expression, attempts = 100) {
+    for (let i = 0; i < attempts; i++) {
         if (await evaluate(expression)) return;
         await delay(50);
     }
@@ -220,6 +220,9 @@ const inspect = () => inner(`(()=>{
             reports.push({lang, width, height, phase: 'exhausted', ...exhausted});
             const nextId = await inner('w.NEXT_PUZZLE_ID ?? w.PYRAMID_GAME.finalId');
             await push({phase: 'exhausted', puzzle_exhausted: true, attempt: 10, total_points: 0, auto_advance: true});
+            await until("Number(document.getElementById('game-shell-frame').contentDocument.querySelector('.v-stage')?.dataset.time) >= 8.4", 500);
+            assert.equal(await inner("w.document.querySelector('.v-challenge[data-puzzle=\"8\"]').dataset.state"), 'failed');
+            await evaluate("document.getElementById('game-shell-frame').contentWindow.postMessage({type:'pyramid-presentation-command', action:'next'}, location.origin)");
             await until(`document.getElementById("game-shell-frame").contentWindow.location.pathname===${JSON.stringify('/presentacio/' + nextId)}`);
             assert.equal(await inner("new w.URLSearchParams(w.location.search).get('lang')"), lang);
             assert.deepEqual(await evaluate('PyramidRun.snapshot().completedIds'), earned);

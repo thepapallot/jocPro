@@ -83,7 +83,7 @@
     },
     complete(puzzleId,source){
       if(!sessionActive||!frameReady||source!==frame.contentWindow||lastState?.phase!=='game'||lastState.puzzleId!==puzzleId)return false;
-      run.previousIds=[...run.completedIds];
+      run.previousIds=[...new Set([...run.completedIds,...run.failedIds])];
       if(!run.completedIds.includes(puzzleId))run.completedIds.push(puzzleId);
       run.failedIds=(run.failedIds||[]).filter(id=>id!==puzzleId);
       run.lastCompleted=puzzleId;saveRun();return true;
@@ -91,11 +91,16 @@
     // A level that ran out of points keeps its place in the journey, in red.
     fail(puzzleId,source){
       if(!sessionActive||!frameReady||source!==frame.contentWindow||lastState?.phase!=='game'||lastState.puzzleId!==puzzleId)return false;
-      run.failedIds=[...new Set([...(run.failedIds||[]),puzzleId])];
-      run.completedIds=run.completedIds.filter(id=>id!==puzzleId);
-      saveRun();return true;
+      recordFailure(puzzleId);return true;
     }
   };
+  function recordFailure(puzzleId){
+    if(run.failedIds.includes(puzzleId))return;
+    run.previousIds=[...new Set([...run.completedIds,...run.failedIds])];
+    run.failedIds.push(puzzleId);
+    run.completedIds=run.completedIds.filter(id=>id!==puzzleId);
+    saveRun();
+  }
   function sendState() { if(lastState)channel.postMessage({...lastState,sessionId,earnedPuzzleIds:[...run.completedIds]}); if(lastState&&window.opener&&!window.opener.closed)window.opener.postMessage({...lastState,sessionId,earnedPuzzleIds:[...run.completedIds]},location.origin); }
   function navigate(path) {
     const url=new URL(path,location.origin);
@@ -144,6 +149,11 @@
     if(e.origin!==location.origin)return;
     if(e.source===frame.contentWindow&&e.data?.type==='pyramid-presentation-state') {
       if(!frameReady||e.data.sessionId!==sessionId)return;
+      // An exhausted snapshot can arrive before the iframe's load event.
+      // Its first accepted state report also restores the light after a reload.
+      if(sessionActive&&e.data.kind==='exhausted'&&frame.contentWindow.PYRAMID_GAME?.puzzleId===e.data.puzzleId){
+        recordFailure(e.data.puzzleId);
+      }
       if(e.data.screen==='team-name-shown'&&typeof e.data.teamName==='string'&&e.data.teamName){
         setTeamName(e.data.teamName);
       }
