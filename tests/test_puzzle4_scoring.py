@@ -321,11 +321,12 @@ class Puzzle4ScoringTests(unittest.TestCase):
                         runtime.submit()
                         self.assertEqual(runtime.client.push_update.call_count, count)
 
-    def test_reset_reopens_exhausted_run_and_preserves_round_preference(self):
+    def test_reset_reopens_exhausted_run_with_one_round(self):
         runtime = self.runtime(two_rounds=True)
         runtime.at(480)
+        self.assertFalse(runtime.puzzle.get_round_options()["second_round_enabled"])
         runtime.puzzle.reset()
-        self.assertEqual(runtime.puzzle.total_required, 2)
+        self.assertEqual(runtime.puzzle.total_required, 1)
         self.assertFalse(runtime.puzzle.exhausted)
         self.assertEqual(runtime.puzzle.get_state()['available_points'], 100)
         self.assertEqual(runtime.puzzle.get_state()['time_remaining_seconds'], 480)
@@ -342,7 +343,19 @@ class Puzzle4ScoringTests(unittest.TestCase):
                 runtime.at(107)
                 self.assertEqual(runtime.puzzle.solved, not two_rounds)
                 runtime.puzzle.reset()
-                self.assertEqual(runtime.puzzle.total_required, 1 if two_rounds else 2)
+                self.assertEqual(runtime.puzzle.total_required, 1)
+
+    def test_preselection_is_consumed_once_and_stopping_discards_live_choice(self):
+        runtime = self.runtime(two_rounds=True)
+        puzzle = runtime.puzzle
+        self.assertTrue(puzzle.get_round_options()["second_round_enabled"])
+        puzzle.reset()
+        self.assertEqual(puzzle.total_required, 1)
+        puzzle.set_second_round_enabled(True)
+        puzzle.stop()
+        self.assertFalse(puzzle.get_round_options()["second_round_enabled"])
+        puzzle.reset()
+        self.assertEqual(puzzle.total_required, 1)
 
     def test_round_choice_can_still_change_during_wrong_validation(self):
         runtime = self.runtime()

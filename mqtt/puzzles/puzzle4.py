@@ -52,8 +52,8 @@ class Puzzle4(BasePuzzle):
         self.streak2_required_order = ["6", "1", "0", "9", "8", "4", "2", "7"]
         
         # State
-        # Operator preference survives reset/start, including selection in earlier puzzles.
-        self.second_round_enabled = False
+        # A choice made in the presentation is consumed by the next music start.
+        self._next_second_round = False
         self.total_required = 1
         self.streak = 0
         self.storing = False
@@ -83,18 +83,20 @@ class Puzzle4(BasePuzzle):
 
     def set_second_round_enabled(self, enabled):
         with self.lock:
-            self.second_round_enabled = enabled
-            # Once round one is validated, finish the committed flow. Never
-            # interrupt a running second round or reopen a completed puzzle.
-            if (self.streak == 0 and not self.solved and not self.exhausted
-                    and not self._rounds_committed):
+            if not self._active:
+                self._next_second_round = enabled
+            elif not self._rounds_committed and self.streak == 0:
                 self.total_required = 2 if enabled else 1
-            return {"second_round_enabled": self.second_round_enabled}
+            return self._round_options_locked()
+
+    def _round_options_locked(self):
+        enabled = self.total_required == 2 if self._active else self._next_second_round
+        return {"second_round_enabled": enabled}
 
     def get_round_options(self):
         with self.lock:
-            return {"second_round_enabled": self.second_round_enabled}
-        
+            return self._round_options_locked()
+
     def _get_current_track_map(self):
         """Get track map for current streak"""
         return self.streak1_track_map if self.streak == 0 else self.streak2_track_map
@@ -255,7 +257,8 @@ class Puzzle4(BasePuzzle):
             self.saltarPuzzle = self.alwaysCorrect = False
             self.total_points = None
             self._rounds_committed = False
-            self.total_required = 2 if self.second_round_enabled else 1
+            self.total_required = 2 if self._next_second_round else 1
+            self._next_second_round = False
             self.streak = 0
             self.storing = self.validating = False
             self.current_progress = 0

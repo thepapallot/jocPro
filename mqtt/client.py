@@ -73,6 +73,8 @@ class MQTTClient:
 
     def set_active_session_id(self, session_id: Optional[int]):
         with self.lock:
+            if self.active_session_id != session_id and 4 in self.puzzles:
+                self.puzzles[4].set_second_round_enabled(False)
             self.active_session_id = session_id
             if session_id is None:
                 self.active_puzzle_row_id = None
@@ -213,6 +215,8 @@ class MQTTClient:
             self.stop_current_puzzle()
             # Do not start timers or hardware unless the run has been persisted.
             self._record_puzzle_start_locked(puzzle_id)
+            if puzzle_id != 4 and 4 in self.puzzles:
+                self.puzzles[4].set_second_round_enabled(False)
             self.current_puzzle_id = puzzle_id
             self.puzzles[puzzle_id].reset()
             self.send_message("FROM_FLASK", f"P{puzzle_id}Start")

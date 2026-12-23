@@ -18,7 +18,7 @@
                 <div class="test-hero">
                     <h1 class="test-title">Panel Game Master</h1>
                     <span id="gm-test-mode" class="session-badge session-test" hidden>MODO PRUEBA</span>
-                    <div id="gm-active-session-line" class="gm-active-session-line">Prepara una partida para pasar al control</div>
+                    <div class="gm-active-session-line"><span id="gm-active-session-line">Prepara una partida para pasar al control</span><strong id="gm-session-points" hidden></strong></div>
                 </div>
 
                 <div class="gm-header-status" aria-label="Estado de partida">
@@ -263,7 +263,7 @@
                         <section id="director-music-options" class="director-card director-music-options" aria-labelledby="music-round-title" hidden>
                             <h3 id="music-round-title">Código Sonoro · música</h3>
                             <label class="director-music-toggle"><input id="music-second-round" type="checkbox" disabled aria-describedby="music-round-help music-round-status"> Activar segunda ronda</label>
-                            <p id="music-round-help" class="gm-action-note">Puedes marcarla o desmarcarla desde la presentación de música y durante su primera ronda. Se decide al validar esa ronda. Si la segunda ya ha empezado, no se interrumpe. La opción se conserva al reiniciar el puzzle, hasta que la cambies o reinicies el servidor.</p>
+                            <p id="music-round-help" class="gm-action-note">Puedes marcarla o desmarcarla desde la presentación de música y durante su primera ronda. Se decide al validar esa ronda. Si la segunda ya ha empezado, no se interrumpe. Al reiniciar Música o jugar de nuevo, la casilla vuelve a estar desmarcada.</p>
                             <p id="music-round-status" role="status" aria-live="polite">Consultando la opción…</p>
                         </section>
                         <section class="director-card director-now" aria-label="Pantalla actual">

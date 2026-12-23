@@ -14,6 +14,19 @@ Convencion:
 - `utilidad interna`: cambio de soporte, test o tooling
 - `detectado`: comportamiento observado pero no modificado
 
+## 2026-12-23 — Segunda ronda de Código Sonoro para un solo juego
+
+Cambio de backend autorizado por la usuaria. En `mqtt/puzzles/puzzle4.py`,
+iniciar Música consume la selección hecha durante su presentación. Durante la
+primera ronda el GM puede cambiar la opción hasta validar la secuencia correcta.
+Reiniciar, terminar o detener el juego devuelve la opción a una ronda.
+En `mqtt/client.py`, iniciar otro puzzle o cambiar de sesión descarta una
+selección pendiente. El panel del GM vuelve a consultar el estado del servidor.
+
+Revisión para Pep en sala: activar la segunda ronda, jugarla y volver a iniciar
+Música. La casilla debe aparecer desmarcada y el juego debe terminar al
+completar la primera secuencia. Cubierto en simulación con reloj y MQTT de prueba.
+
 ## 2026-12-21 — Cálculo Extremo, Conexión Simultánea y Carga Final: fin del nivel a 0 puntos
 
 Tipo: `pendiente de revisar`. Con autorización expresa de Olalla, un nivel termina

@@ -39,6 +39,39 @@ async function panel(){return evaluate('document.querySelector("[data-gm-panel]:
  const target=await cmd('Target.createTarget',{url:'about:blank'},null);const attach=await cmd('Target.attachToTarget',{targetId:target.targetId,flatten:true},null);session=attach.sessionId;await cmd('Page.enable');await cmd('Runtime.enable');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
  await navigate(base+'/audit');await delay(300);
+ if(process.argv.includes('--session-memory')){
+   await click('gm-new-test-session-btn');await click('gm-confirm-session-btn');
+   const points='document.getElementById("gm-session-points")';
+   await until(points+'.textContent.endsWith(": 0")');
+   await evaluate('fetch("/audit/results",{method:"POST"}).then(r=>r.json())');
+   await until(points+'.textContent.endsWith(": 60")');
+   await evaluate(`window.memoryState={puzzle_id:8,round:1,round_total:3,phase:'numbers'};
+     window.beforeMemoryFetch=window.fetch;
+     window.fetch=(url,options)=>url==='/current_state'?Promise.resolve(Response.json(memoryState)):beforeMemoryFetch(url,options);
+     PyramidGM.snapshot=()=>({connected:true,state:{phase:'game',kind:'game',name:'Memoria Extrema',puzzleId:8,labels:[]}});
+     document.querySelector('[data-gm-section=juego]').click()`);
+   await until('PyramidGM.snapshot().state?.phase==="game" && PyramidGM.snapshot().state.puzzleId===8');
+   await evaluate('PyramidTest.refresh()');
+   await until('!document.getElementById("director-board").hidden');
+   await evaluate('document.getElementById("director-board").open=true');
+   assert.equal(await evaluate('document.querySelectorAll(".sim-p8-manual-row").length'),0);
+   await evaluate(`memoryState.phase='tokens';
+     memoryState.solution_rows=Array.from({length:10},(_,box)=>({box,token:box+1,token_code:box,
+       entries:[{symbol:'alpha',color:'red'},{symbol:'beta',color:'blue'}]}));
+     PyramidTest.refresh()`);
+   await until('document.querySelectorAll(".sim-p8-manual-row").length===2');
+   for(const [width,height] of [[1920,1080],[1280,720]]){
+     await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+     await until('[...document.querySelectorAll(".sim-p8-icon")].every(img=>img.complete && img.naturalWidth)');
+     const icons=await evaluate('[...document.querySelectorAll(".sim-p8-solution-cell img")].map(img=>img.getBoundingClientRect().width)');
+     assert.equal(icons.length,20);
+     assert.ok(icons.every(width=>width>0 && width<=36),'Memory solution icons fit their cells');
+   }
+   await evaluate('window.fetch=beforeMemoryFetch');
+   assert.equal(errors.length,0,JSON.stringify(errors));
+   console.log('Active session points and Memory board passed at both viewport sizes.');
+   return;
+ }
  const scoringRoute=await evaluate(`(()=>{const row=document.querySelector('[data-scene-kind="scoring"]');return {name:row?.querySelector('strong').textContent,path:row?.querySelector('button').dataset.directorRoute,previous:row?.previousElementSibling.dataset.routePuzzle,next:row?.nextElementSibling.dataset.routePuzzle,shortcut:!!document.querySelector('#test-intro-shortcuts a[href="/videoTutorial?section=scoring"]')}})()`);
  assert.equal(scoringRoute.name,'Cómo funciona la puntuación');
  assert.equal(scoringRoute.path,'/videoTutorial?section=scoring');

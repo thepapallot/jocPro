@@ -24,9 +24,10 @@
                 if (typeof data.second_round_enabled !== 'boolean') throw new Error('invalid_options');
                 confirmed = data.second_round_enabled;
                 checkbox.checked = confirmed;
-                status.textContent = confirmed
+                const message = confirmed
                     ? 'Segunda ronda activada. Opción visible solo para el GM.'
                     : 'Segunda ronda desactivada. Opción visible solo para el GM.';
+                if (status.textContent !== message) status.textContent = message;
                 checkbox.disabled = false;
             } catch (error) {
                 checkbox.checked = confirmed;
@@ -42,6 +43,9 @@
         checkbox.addEventListener('change', () => sync(true));
         document.getElementById('director-refresh')?.addEventListener('click', () => sync());
         window.addEventListener('focus', () => sync());
+        window.addEventListener('pyramid-test-state', () => {
+            if (!checkbox.disabled && !document.getElementById('director-music-options').hidden) sync();
+        });
         sync();
     });
 })();
