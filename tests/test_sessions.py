@@ -12,6 +12,7 @@ from telemetry.schema import init_schema
 from telemetry.writer import TelemetryWriter
 from telemetry.queries import TelemetryQueries
 from mqtt.client import MQTTClient
+from mqtt.puzzles.puzzle4 import Puzzle4
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -415,6 +416,20 @@ class SessionTests(unittest.TestCase):
         client.puzzles = {2: SimpleNamespace(reset=Mock(), stop=Mock())}
         client.client = SimpleNamespace(publish=Mock())
         return client
+
+    def test_music_preselection_expires_on_another_game_or_session(self):
+        sid = self.create()
+        self.writer.start_session(sid)
+        client = self.mqtt_runtime(sid)
+        music = client.puzzles[4] = Puzzle4(client)
+        music.set_second_round_enabled(True)
+        client.set_active_session_id(sid)
+        self.assertTrue(music.get_round_options()['second_round_enabled'])
+        client.start_puzzle(2)
+        self.assertFalse(music.get_round_options()['second_round_enabled'])
+        music.set_second_round_enabled(True)
+        client.set_active_session_id(None)
+        self.assertFalse(music.get_round_options()['second_round_enabled'])
 
     def test_mqtt_starts_only_after_session_start_and_persists_before_timers(self):
         sid = self.create()

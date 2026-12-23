@@ -561,29 +561,26 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
     display: none;
 }
 
-#objective-text {
-    position: relative;
-    z-index: 2;
+.p5-target {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
     color: #ecfbff;
-    font-size: clamp(5.6rem, 7vw, 9.5rem);
-    font-weight: 800;
-    line-height: 0.86;
-    letter-spacing: 0.06em;
     text-align: center;
-    text-shadow:
-        0 0 12px rgba(69, 230, 255, 0.24),
-        0 0 28px rgba(69, 230, 255, 0.1);
 }
 
-#objective-subtext {
-    position: relative;
-    z-index: 2;
-    color: rgba(234, 252, 255, 0.62);
-    font-size: 1rem;
+.p5-target-label {
+    font-size: clamp(36px, 3.6vw, 64px);
     font-weight: 700;
-    text-align: center;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+}
+
+.p5-target-duration {
+    font-size: clamp(64px, 10vw, 172px);
+    font-weight: 800;
+    line-height: 1.05;
+    white-space: nowrap;
+    text-shadow: 0 0 20px rgba(69, 230, 255, 0.18);
 }
 
 #countdown-orbit {
@@ -637,20 +634,24 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
     display: grid;
 }
 
-#objective-card.is-countdown #objective-text {
-    font-size: clamp(7rem, 20vw, 12.5rem);
-    line-height: 0.8;
+.p5-preparation-clock {
+    width: clamp(72px, 6vw, 108px);
+    background-color: #182027;
+    background-image:
+        radial-gradient(circle closest-side, #182027 78%, transparent 80%),
+        repeating-conic-gradient(from -1deg, #a8bbc5 0deg 2deg, transparent 2deg 30deg);
 }
 
-#objective-card.is-countdown #objective-subtext {
-    display: block;
+.p5-preparation-clock .p5-clock-hand-minute {
+    top: calc(50% - 2px);
+    height: 4px;
+    background: #ffbf60;
+    animation: p5-preparation-sweep 8s linear infinite;
 }
 
-#p5-preparation-title {
-    margin: 0 0 24px;
-    color: #F3EEE4;
-    font-size: clamp(24px, 2.5vw, 44px);
-    text-align: center;
+@keyframes p5-preparation-sweep {
+    from { transform: rotate(25deg); }
+    to { transform: rotate(385deg); }
 }
 
 #p5-preparation-countdown {
@@ -664,12 +665,6 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
 }
 
 #p5-countdown-value { color: #71E7DB; }
-#p5-preparation-hint {
-    margin: 4px 0 0;
-    color: #F3EEE4;
-    font-size: clamp(20px, 1.6vw, 28px);
-    text-align: center;
-}
 
 #objective-card.is-countdown #countdown-orbit { display: none; }
 
@@ -963,16 +958,8 @@ body.pyramid-game.game-surface[data-puzzle="5"] #puzzle5-shell.is-countdown #str
         padding: 18px;
     }
 
-    #objective-text {
-        font-size: clamp(3rem, 16vw, 5.2rem);
-    }
-
     #countdown-orbit {
         width: min(100%, 260px);
-    }
-
-    #objective-card.is-countdown #objective-text {
-        font-size: clamp(6rem, 28vw, 9rem);
     }
 
     #brief-objective-value {

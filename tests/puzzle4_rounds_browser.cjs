@@ -39,11 +39,11 @@ async function api(action, data = {}) {
     assert.equal(response.status, 200);
     return response.json();
 }
-async function option(value) {
+async function option(value, expected = value) {
     const response = await fetch(base + '/test/puzzle4/round_options', {method: 'POST',
         headers: {'Content-Type': 'application/json'}, body: JSON.stringify({second_round_enabled: value})});
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), {second_round_enabled: value});
+    assert.deepEqual(await response.json(), {second_round_enabled: expected});
 }
 async function check(name, fn) {
     try {await fn(); report.passed.push(name);}
@@ -148,7 +148,7 @@ async function run() {
         const selected = await api('other-puzzle');
         assert.deepEqual(selected.events, []); assert.equal(selected.active, 3);
         assert.equal((await api('start')).state.total_required, 2);
-        assert.equal((await api('start')).options.second_round_enabled, true);
+        assert.equal((await api('start')).options.second_round_enabled, false);
     });
     await check('endpoint/toggle during first round; committed second round cannot be interrupted', async () => {
         await api('fresh'); await api('start'); await option(true); await option(false);
@@ -157,7 +157,7 @@ async function run() {
         const next = await api('validate');
         assert.equal(next.state.streak, 1); assert.equal(next.state.puzzle_solved, false);
         assert.deepEqual(next.rounds, [[4, 2]]);
-        await option(false);
+        await option(false, true);
         const done = await api('validate');
         assert.equal(done.state.total_required, 2); assert.equal(done.state.puzzle_solved, true);
         await option(true);
@@ -305,7 +305,10 @@ async function run() {
         await click('#music-second-round'); await gmReady(true);
         assert.equal((await api('start')).state.total_required, 2);
         await click('#music-second-round'); await gmReady(false);
-        assert.equal((await api('other-puzzle')).state.total_required, 1);
+        await click('#music-second-round'); await gmReady(true);
+        assert.equal((await api('start')).state.total_required, 1);
+        await evaluate("window.dispatchEvent(new Event('pyramid-test-state'))");
+        await gmReady(false);
     });
     for (const mode of ['http', 'invalid', 'json', 'committed-error']) {
         await check('GM/write failure ' + mode + ', rollback, disabled and refresh recovery', async () => {

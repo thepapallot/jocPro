@@ -64,12 +64,12 @@ El text entre cometes és una proposta per dir en veu alta. Les notes **GM** só
 
 1. Memoritzeu el temps que cal comptar.
 2. Després de la preparació apareix un avís de cinc segons. Mireu el vostre terminal i espereu que se n’encengui el llum.
-3. Quan s’encengui, comenceu a comptar.
-4. Acosteu el token al lector quan vulgueu aturar el vostre temps.
+3. Acosteu el token al terminal quan cregueu que ha passat aquest temps.
+4. Cada segon de més o de menys suma.
 
-**Atenció:** «Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps. Els segons de més i de menys se sumen a l’error de l’equip.» No es compensen entre si.
+**Atenció:** «Manteniu el token allunyat del terminal fins que decidiu aturar el vostre temps.»
 
-**Punts:** 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge comú és de 14 s al primer intent, 17 s al segon i augmenta 3 s a cada reintent fins als 41 s del desè. Si s’esgoten els 10 intents, surt «Intents esgotats» i el repte no es dona per superat: prem «Siguiente nivel» per passar a la presentació següent.
+**Punts:** Els segons de més i de menys se sumen a l’error de l’equip. 100 al primer intent; si l’error total supera el marge, repetiu i perdeu 10 punts. **GM:** l’objectiu és de 30 s; el marge comú és de 14 s al primer intent, 17 s al segon i augmenta 3 s a cada reintent fins als 41 s del desè. Si s’esgoten els 10 intents, surt «Intents esgotats» i el repte no es dona per superat: prem «Siguiente nivel» per passar a la presentació següent.
 
 ### Càlcul Extrem
 

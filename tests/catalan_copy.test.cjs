@@ -27,7 +27,7 @@ test('Catalan covers every declared player UI key and preserves dynamic values',
   }
   assert.equal(copy.ca.levelCompleted,'NIVELL SUPERAT');
   assert.match(copy.ca.memoryInputDetail,/qualsevol ordre/);
-  assert.match(copy.ca.startOnTerminal,/s’encengui el vostre terminal/);
+  assert.match(copy.ca.countOnLight,/Quan s’encengui el vostre, comenceu a comptar/);
 });
 test('Catalan briefings use the approved layout, warnings and button rules',()=>{
   const context={window:{},location:{search:''},URL,URLSearchParams,document:{currentScript:{src:'http://localhost/static/js/presentation-flow.js'}}};

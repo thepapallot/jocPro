@@ -102,7 +102,7 @@
       2:[`<div class="c-snake-example">${token('5')}<div class="b-snake"><b>5</b>${[4,0,9,6,2].map(sym).join('')}</div></div>`,snakeTerminal(),pair()],
       1:[token('13'),terminal('5'),`<div class="c-sum-scan"><span class="c-sum-equation">13 + 5</span>${pair()}</div>`],
       8:[token('5'),pedestal,findShape,panel()],
-      5:[clock,lit,clock,pair()],
+      5:[clock,lit,pair(),`<div class="c-device-pair">${terminal()}${terminal()}</div>`],
       12:[sampleBalls,coordination,panel(),exactMatch],
       4:[wave(),pair(),musicButton('green','✓')],
       6:[token('5'),finalTokenColour,finalLit,`<div class="c-device-pair c-final-scan">${token('5')}${arrow}${finalLit}</div>`]
@@ -110,8 +110,7 @@
     if(lang!=='eng')return {actions:t.cardActions,arts:arts[c.puzzleId],rule:''};
     const englishArts={
       1:[`<div class="c-device-pair">${token('13')}${terminal('5')}</div>`,screen('<span class="c-example-number">18</span>')],
-      8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`],
-      5:[lit,clock,pair()]
+      8:[`<div class="c-memory-recall">${token('5')}${pedestal}</div>`,screen('<span class="c-wait-dots">? ?</span>'),`<div class="c-device-pair">${token()}${findShape}</div>`]
     };
     return {actions:t.cardActions,arts:englishArts[c.puzzleId]||arts[c.puzzleId],rule:[4,6].includes(c.puzzleId)?'':g.rule};
   }
@@ -120,6 +119,12 @@
     const instruction=(txt,i)=>{
       if(c.puzzleId===3)return `<h2><strong>${t.quizBriefing.titles[i]}</strong></h2><p class="c-card-detail">${txt}</p>`;
       const words=txt.charAt(0).toUpperCase()+txt.slice(1);
+      if(c.puzzleId===5&&(i===2||i===3)){
+        const heading=i===2
+          ? L(lang,'Acosteu el token','Acercad el token','Scan your token')
+          : L(lang,'Cada segon','Cada segundo','Every second');
+        return `<h2><strong>${heading}</strong></h2> <p class="c-card-detail">${words.slice(heading.length+1)}</p>`;
+      }
       if(c.puzzleId===6&&i===2){
         const heading=L(lang,'Els llums','Las luces','The terminal lights');
         return `<h2><strong>${heading}</strong><br> ${words.slice(heading.length+1)}</h2>`;

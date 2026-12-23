@@ -1006,8 +1006,36 @@
     }
   }
 
+  let scoreSessionId = null;
+  let scoreRequest = null;
+
+  async function refreshSessionPoints(id) {
+    const label = document.getElementById("gm-session-points");
+    if (id !== scoreSessionId) {
+      scoreRequest?.abort();
+      scoreRequest = null;
+      scoreSessionId = id;
+      label.hidden = !id;
+      label.textContent = id ? " · Puntos acumulados: …" : "";
+    }
+    if (!id || scoreRequest) return;
+    const request = new AbortController();
+    scoreRequest = request;
+    try {
+      const response = await fetch(`/test/session/${id}`, { cache: "no-store", signal: request.signal });
+      if (!response.ok) throw new Error();
+      const total = window.PyramidScore.totalFor(await response.json(), id, window.TEST_PUZZLE_TUTORIAL);
+      if (!request.signal.aborted) label.textContent = ` · Puntos acumulados: ${total.toLocaleString("es-ES")}`;
+    } catch {
+      if (!request.signal.aborted) label.textContent = " · Puntos acumulados: sin datos";
+    } finally {
+      if (scoreRequest === request) scoreRequest = null;
+    }
+  }
+
   function renderActiveSession() {
     const s = activeSession;
+    refreshSessionPoints(s?.dbSessionId ?? null);
     renderPreviousTeams(s);
     window.PyramidSessions?.active(s);
     const sessionStarted = Boolean(s?.startedAt || puzzleRuntime.startedAt);
@@ -2901,22 +2929,6 @@
   }
 
   function renderPuzzle8Simulator() {
-    const syncPuzzle8State = async (silent = true) => {
-      const response = await fetch("/current_state");
-      const data = await response.json();
-      if (String(data.puzzle_id) !== "8") {
-        throw new Error("no activo");
-      }
-      simState.puzzle8Phase = data.phase || "idle";
-      simState.puzzle8Round = data.round || 0;
-      simState.puzzle8RoundTotal = data.round_total || simState.puzzle8RoundTotal || 3;
-      simState.puzzle8State = data;
-      if (!silent) {
-        setStatus("Puzzle 8 sincronizado");
-      }
-      return data;
-    };
-
     const ensurePuzzle8Entries = () => {
       if (!Array.isArray(simState.puzzle8Entries)) {
         simState.puzzle8Entries = [];
@@ -2941,14 +2953,14 @@
     ];
     const symbolNames = ["alpha", "beta", "delta", "epsilon", "gamma", "lambda", "mu", "omega", "pi", "sigma"];
     const colorNames = { "1": "red", "2": "yellow", "3": "blue", "4": "black", "5": "green", "6": "white" };
-    const phase = simState.puzzle8Phase || "idle";
-    const state = simState.puzzle8State || {};
-    const roundTotal = Number(state.round_total || simState.puzzle8RoundTotal || 3);
+    const state = Number(currentGameState?.puzzle_id) === 8 ? currentGameState : {};
+    const phase = state.phase || "idle";
+    const roundTotal = Number(state.round_total || 3);
     const tokenByTerminal = Object.fromEntries(tokenMap.map((token) => [token.terminal, token]));
     const tokenByCode = Object.fromEntries(tokenMap.map((token) => [token.value, token]));
     const symbolCodeByName = Object.fromEntries(symbolNames.map((name, index) => [name, String(index)]));
     const colorCodeByName = Object.fromEntries(Object.entries(colorNames).map(([code, name]) => [name, code]));
-    const requiredEntries = Number(state.input_required || simState.puzzle8Round || 1);
+    const requiredEntries = Number(state.input_required ?? state.solution_rows?.[0]?.entries?.length ?? 0);
     const activeToken = tokenMap.find((token) => token.value === simState.puzzle8Token);
     const inputEntries = ensurePuzzle8Entries().slice(0, requiredEntries);
     const inputCounts = state.input_counts && typeof state.input_counts === "object" ? state.input_counts : {};
@@ -3033,7 +3045,7 @@
 
     els.simContent.innerHTML = `
       <div class="sim-selected-readout">
-        Fase: <strong>${phase}</strong> · Etapa: <strong>${simState.puzzle8Round || 0}/${roundTotal}</strong>
+        Fase: <strong>${phase}</strong> · Etapa: <strong>${state.round || 0}/${roundTotal}</strong>
       </div>
       <div class="sim-p8-display">
         <div class="field-label">Solucion</div>
@@ -3048,7 +3060,7 @@
           </div>
         </div>
       </div>
-      <div class="sim-p8-entry">
+      <div class="sim-p8-entry"${requiredEntries ? "" : " hidden"}>
         <div class="sim-p8-entry-meta">
           Token <strong>${activeToken?.label || "--"}</strong> · ${requiredEntries} ${requiredEntries === 1 ? "letra griega" : "letras griegas"} para este token
         </div>
@@ -3058,7 +3070,7 @@
       </div>
       <div class="sim-actions">
         <button type="button" class="sim-button" data-sim-p8-refresh>Actualizar</button>
-        <button type="button" class="sim-button" data-sim-p8-send>Enviar token</button>
+        <button type="button" class="sim-button" data-sim-p8-send ${phase === "input" && requiredEntries ? "" : "disabled"}>Enviar token</button>
       </div>
     `;
 
@@ -3089,14 +3101,7 @@
       });
     });
 
-    els.simContent.querySelector("[data-sim-p8-refresh]").addEventListener("click", async () => {
-      try {
-        await syncPuzzle8State(false);
-        renderPuzzle8Simulator();
-      } catch (error) {
-        setStatus(`Puzzle 8 · ${error.message || "error"}`);
-      }
-    });
+    els.simContent.querySelector("[data-sim-p8-refresh]").addEventListener("click", refreshCurrentState);
 
     els.simContent.querySelector("[data-sim-p8-send]").addEventListener("click", async () => {
       try {
@@ -3105,8 +3110,7 @@
           .map((entry) => `P8,${entry.symbol},${simState.puzzle8Token},${entry.color}`);
         await sendPayloads(payloads);
         appendLog({ local: true, payloads, simulated: "puzzle8", token: tokenByCode[simState.puzzle8Token]?.label });
-        await syncPuzzle8State(true);
-        renderPuzzle8Simulator();
+        await refreshCurrentState();
       } catch (error) {
         setStatus(`Puzzle 8 · ${error.message || "error"}`);
       }
@@ -4433,7 +4437,7 @@
               <div class="state-metrics">
                 ${stateMetric("Ronda", data.round)}
                 ${stateMetric("Fase", data.phase)}
-                ${stateMetric("Entradas por terminal", data.input_required || data.round || 1)}
+                ${stateMetric("Entradas por terminal", data.input_required ?? data.solution_rows?.[0]?.entries?.length ?? "—")}
                 ${stateMetric("Puzzle resuelto", data.puzzle_solved)}
               </div>
             </section>
@@ -4506,10 +4510,9 @@
         if (relevant(previousChronometerState) !== relevant(data)) renderPuzzle5Simulator();
       }
       if(String(data.puzzle_id)==='8'&&els.puzzleSelect.value==='8'){
-        const relevant=state=>JSON.stringify([state?.phase,state?.round,state?.solution_rows,state?.input_entries]);
-        const previousMemoryState=simState.puzzle8State;
-        simState.puzzle8State=data;simState.puzzle8Phase=data.phase;simState.puzzle8Round=data.round;simState.puzzle8RoundTotal=data.round_total;
-        if(relevant(previousMemoryState)!==relevant(data))renderPuzzle8Simulator();
+        const relevant = state => JSON.stringify([state?.puzzle_id, state?.phase, state?.round, state?.round_total,
+          state?.solution_rows, state?.input_required, state?.input_counts, state?.input_status]);
+        if (relevant(previousState) !== relevant(data)) renderPuzzle8Simulator();
       }
       if(String(data.puzzle_id)==='11'&&els.puzzleSelect.value==='11'&&JSON.stringify([previousState?.current_step,previousState?.puzzle_solved])!==JSON.stringify([data.current_step,data.puzzle_solved]))renderPuzzle11Simulator();
 	      if (els.puzzleSelect.value === "12" && String(data.puzzle_id) === "12") {

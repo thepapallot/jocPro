@@ -619,7 +619,11 @@ test('every scored briefing ends with a localized manual example matching its sc
           assert.doesNotMatch(markup,/\b0 (?:punts|puntos|points)\b/);
         }
         assert.doesNotMatch(JSON.stringify(example.copy[lang]),/\b40\b|mínim|minimum|below|down to/i);
-        assert.ok(!markup.includes('class="mscore-detail"'));
+        assert.equal(markup.includes('class="mscore-detail"'),id===5);
+        if(id===5){
+          assert.ok(markup.includes(example.copy[lang].detail));
+          assert.equal(game.attentionCopy[lang].paragraphs.length,1);
+        }
         if(id===3)assert.ok(markup.indexOf(example.copy[lang].cue)<markup.indexOf(example.copy[lang].penalty));
       }
     }

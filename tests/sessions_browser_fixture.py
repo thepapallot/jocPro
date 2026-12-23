@@ -61,6 +61,6 @@ server=make_server('127.0.0.1',0,app,threaded=True,request_handler=Quiet);thread
 try:
  with tempfile.TemporaryDirectory(prefix='session-browser-') as output:
   browser_test='competition_sessions_browser.cjs' if '--competition' in sys.argv else 'sessions_browser.cjs'
-  subprocess.run(['node',str(REPO/'tests'/browser_test),f'http://127.0.0.1:{server.server_port}'],
+  subprocess.run(['node',str(REPO/'tests'/browser_test),f'http://127.0.0.1:{server.server_port}', *sys.argv[1:]],
                  env={**os.environ,'SESSION_BROWSER_OUTPUT':output},check=True,timeout=60)
 finally:server.shutdown();server.server_close();case.tearDown()

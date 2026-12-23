@@ -1678,6 +1678,7 @@ textarea[readonly] {
 .sim-p8-icon-wrap {
     width: 44px;
     height: 44px;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     display: inline-grid;
     place-items: center;
     border-radius: 12px;
