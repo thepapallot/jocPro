@@ -105,25 +105,23 @@
         });
     }
 
-    function resetAnswers() {
-        slots.forEach(slot => {
-            slot.closest('.p8-frame').classList.remove('p8-correct', 'p8-wrong');
-            slot.querySelectorAll('.p8-answer').forEach(answer => {
-                answer.classList.remove('is-filled');
-                answer.setAttribute('aria-label', tr('formPending', "Letra griega pendiente"));
-                const placeholder = document.createElement('span');
-                placeholder.className = 'p8-placeholder';
-                placeholder.setAttribute('aria-hidden', 'true');
-                const terminal = document.createElement('span');
-                terminal.className = 'p8-terminal-mark';
-                placeholder.appendChild(terminal);
-                answer.querySelector('.p8-answer-content').replaceChildren(placeholder);
-            });
-        });
+    function clearAnswer(answer) {
+        if (!answer.classList.contains('is-filled')) return;
+        answer.classList.remove('is-filled');
+        answer.setAttribute('aria-label', tr('formPending', "Letra griega pendiente"));
+        const placeholder = document.createElement('span');
+        placeholder.className = 'p8-placeholder';
+        placeholder.setAttribute('aria-hidden', 'true');
+        const terminal = document.createElement('span');
+        terminal.className = 'p8-terminal-mark';
+        placeholder.appendChild(terminal);
+        answer.querySelector('.p8-answer-content').replaceChildren(placeholder);
     }
 
     function fillAnswer(answer, symbol, color) {
         if (!answer || !symbol) return;
+        const current = answer.querySelector('.p8-symbol');
+        if (current?.dataset.symbol === symbol && current.dataset.color === (color || 'white')) return;
         const element = document.createElement('img');
         element.className = `p8-symbol p8-${symbol}`;
         element.dataset.symbol = symbol;
@@ -138,30 +136,18 @@
         answer.setAttribute('aria-label', tr('formRegistered', "Letra griega registrada"));
     }
 
-    function renderSymbolSets(symbolSets) {
-        resetAnswers();
-        setPhase('tokens');
-        slots.forEach((slot, index) => {
-            if (confirmedBoxes.has(index)) return;
-            const answers = slot.querySelectorAll('.p8-answer');
-            symbolSets.slice(0, 2).forEach((symbolSet, step) => {
-                const symbol = symbolSet?.symbols?.[index];
-                const color = symbolSet?.colors_by_box?.[index] ?? symbolSet?.colors?.[symbol];
-                fillAnswer(answers[step], symbol, color);
+    function renderBoard(entriesForBox = () => []) {
+        slots.forEach((slot, box) => {
+            const confirmed = confirmedBoxes.has(box);
+            const entries = (confirmed ? confirmedEntries[box] : entriesForBox(box)) || [];
+            const frame = slot.closest('.p8-frame');
+            frame.classList.toggle('p8-correct', confirmed);
+            frame.classList.remove('p8-wrong');
+            slot.querySelectorAll('.p8-answer').forEach((answer, index) => {
+                const entry = entries[index];
+                if (entry?.symbol) fillAnswer(answer, entry.symbol, entry.color);
+                else clearAnswer(answer);
             });
-        });
-        renderConfirmedAnswers();
-    }
-
-    function renderConfirmedAnswers() {
-        confirmedBoxes.forEach(box => {
-            const slot = slots[box];
-            if (!slot) return;
-            const answers = slot.querySelectorAll('.p8-answer');
-            (confirmedEntries[box] || []).slice(0, 2).forEach((entry, index) => {
-                fillAnswer(answers[index], entry.symbol, entry.color);
-            });
-            slot.closest('.p8-frame').classList.add('p8-correct');
         });
     }
 
@@ -228,17 +214,15 @@
             return;
         }
 
-        if (data.clear) {
-            resetAnswers();
-            setPhase(data.phase || 'numbers');
-            renderConfirmedAnswers();
+        if (data.clear && !data.phase && !Array.isArray(data.symbols)) {
+            setPhase('numbers');
+            renderBoard();
         }
 
         if (data.phase === 'numbers') {
             document.getElementById('p8-solved-banner')?.classList.add('hidden');
-            resetAnswers();
             setPhase('numbers');
-            renderConfirmedAnswers();
+            renderBoard();
             if (previousPhase !== 'numbers') playSound(LLETRES_SOUND_URL);
             return;
         }
@@ -246,7 +230,11 @@
         if (data.phase === 'tokens') {
             symbolsOrder = data.symbols || data.symbol_sets?.[0]?.symbols || [];
             const sets = data.symbol_sets || [{ symbols: data.symbols, colors: data.colors }];
-            renderSymbolSets(sets);
+            setPhase('tokens');
+            renderBoard(box => sets.map(set => {
+                const symbol = set?.symbols?.[box];
+                return {symbol, color: set?.colors_by_box?.[box] ?? set?.colors?.[symbol]};
+            }));
             if (previousPhase !== 'tokens') playSound(LLETRES_SOUND_URL);
             return;
         }
@@ -256,24 +244,15 @@
             setPhase('input');
         }
 
-        if (Array.isArray(data.symbols) && entersInputPhase) {
-            symbolsOrder = data.symbols.slice();
-            resetAnswers();
-            if (data.input_entries) {
-                Object.entries(data.input_entries).forEach(([box, entries]) => {
-                    if (!Array.isArray(entries)) return;
-                    entries.slice(0, 2).forEach(entry => {
-                        if (typeof entry?.symbol === 'string' && typeof entry?.color === 'string') {
-                            colorBox(Number(box), entry.color, entry.symbol);
-                        }
-                    });
-                });
-            } else if (data.input_colors) {
-                Object.entries(data.input_colors).forEach(([box, color]) => {
-                    colorBox(Number(box), color, data.input_symbols?.[box]);
-                });
-            }
-            renderConfirmedAnswers();
+        if (entersInputPhase && (data.clear || Array.isArray(data.symbols))) {
+            if (Array.isArray(data.symbols)) symbolsOrder = data.symbols.slice();
+            renderBoard(box => {
+                if (data.input_entries) return data.input_entries[box];
+                if (data.input_colors?.[box]) {
+                    return [{symbol: data.input_symbols?.[box] || symbolsOrder[box], color: data.input_colors[box]}];
+                }
+                return [];
+            });
             if (previousPhase !== 'input' && !data.input_result) playSound(LLETRES_SOUND_URL);
             if (!data.input_result) return;
         }
@@ -378,7 +357,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        resetAnswers();
         installDebugHelpers();
         initSSE();
     });

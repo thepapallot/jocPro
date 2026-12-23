@@ -92,15 +92,14 @@ body.pyramid-game.game-surface[data-puzzle="8"] .p8-answer {
     padding: 0;
     border-radius: 12px;
 }
-body.pyramid-game.game-surface[data-puzzle="8"] .p8-frame:not(.p8-correct):not(.p8-wrong) .p8-answer.is-filled,
-body.pyramid-game.game-surface[data-puzzle="8"] #p8-grid[data-phase="tokens"] .p8-frame:not(.p8-correct):not(.p8-wrong) .p8-answer {
+/* Keep the outline on the permanent answer cell across all board phases. */
+body.pyramid-game.game-surface[data-puzzle="8"] #p8-grid[data-phase] .p8-frame:not(.p8-correct):not(.p8-wrong) .p8-answer {
     background: #ffffff04;
-    border-color: transparent;
+    border-color: #8a879155;
 }
 body.pyramid-game.game-surface[data-puzzle="8"] .p8-placeholder {
-    border-radius: 12px;
-    border: 1px dashed #8a879155;
-    background: #0c0c1029;
+    border: 0;
+    background: transparent;
     box-shadow: none;
 }
 /* Symbols remain fully visible, including on confirmed and incorrect cards. */

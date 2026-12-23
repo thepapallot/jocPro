@@ -78,7 +78,7 @@ const inspect = () => inner(`(()=>{
             await push({phase: 'numbers', attempt: 3, max_attempts: 10, available_points: 80});
             assert.equal(await inner("w.document.getElementById('p8-points-value').textContent"), '80');
             assert.equal(await inner("w.document.querySelector('.points-hud-label').textContent"),
-                {ca: 'PUNTS EN JOC', es: 'PUNTOS EN JUEGO', eng: 'POINTS AT STAKE'}[lang]);
+                {ca: 'PUNTS DISPONIBLES', es: 'PUNTOS DISPONIBLES', eng: 'AVAILABLE POINTS'}[lang]);
             assert.equal(await inner("w.getComputedStyle(w.document.querySelector('.points-coin-body')).animationName"), 'points-coin-turn');
             const rotation = await inner(`(()=>{
                 const coin=w.document.querySelector('.points-coin-body');
@@ -94,10 +94,19 @@ const inspect = () => inner(`(()=>{
             })()`);
             assert.notEqual(rotation.front, rotation.edge);
             assert.notEqual(rotation.edge, rotation.back);
+            let neutralOutline;
             for (const phase of ['numbers', 'tokens', 'input']) {
-                await push({phase, clear: phase !== 'tokens', symbols, symbol_sets: sets,
+                const snapshot = {phase, clear: phase !== 'tokens', symbols, symbol_sets: sets,
                     phase_duration_ms: phase === 'input' ? 0 : 6000,
-                    phase_remaining_ms: phase === 'input' ? 0 : 6000});
+                    phase_remaining_ms: phase === 'input' ? 0 : 6000};
+                await push(snapshot);
+                await inner("w.previousCells=[...w.document.querySelectorAll('.p8-answer-content')].map(cell=>cell.firstElementChild)");
+                await push(snapshot);
+                assert.ok(await inner("w.previousCells.every(node=>node.isConnected)"), 'Unchanged letters and placeholders stay mounted');
+                const outline = await inner("w.getComputedStyle(w.document.querySelector('.p8-answer')).borderTop");
+                neutralOutline ??= outline;
+                assert.equal(outline, neutralOutline, 'The same outline stays visible across board phases');
+                assert.doesNotMatch(outline, /none|transparent|rgba\(0, 0, 0, 0\)/);
                 await inner('Promise.all([...w.document.images].map(i=>i.decode()))');
                 const frames = await inspect();
                 assert.equal(frames[1].correct, true, 'confirmed frame stays green in ' + phase);

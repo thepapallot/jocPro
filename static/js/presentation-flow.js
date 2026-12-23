@@ -125,7 +125,7 @@
   const reviewedCopy={
     8:{objective:'Recordar las letras griegas y sus colores.',tools:'Tokens y botones de colores.',action:'Buscad el número de vuestro token en la pantalla → memorizad las letras griegas y sus colores → buscad las letras griegas en los terminales → introducid los colores.'},
     1:{objective:'Resolver las sumas antes de que la cuenta atrás llegue a 0.',tools:'Tokens y números de los terminales.',action:'Identificad el número de vuestro token → buscad en los terminales el número que complete una de las sumas de la pantalla. → acercad el token al terminal.'},
-    5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → acercad el token al terminal cuando creáis que ha pasado ese tiempo → cada segundo de más o de menos suma.'},
+    5:{objective:'Contar el tiempo exacto que aparece en pantalla.',tools:'Token y terminal.',action:'Memorizad el tiempo → esperad a que se encienda vuestro terminal → acercad el token al terminal cuando creáis que ha pasado ese tiempo → cada segundo de más o de menos suma al error común.'},
     12:{objective:'Pulsad los botones que indica la pantalla antes de que la cuenta atrás llegue a cero.',tools:'Botones de los terminales.',action:'Contad las bolas de cada color → repartíos los colores → mantened pulsados los botones indicados para que las bolas correspondientes desaparezcan de la pantalla → si no falta ni sobra ningún botón, superáis la prueba al instante.'},
     4:{objective:'Reconstruir y ordenar los fragmentos de la canción.',tools:'Tokens y terminales.',action:'Escuchad la canción completa → acercad los tokens a los terminales para descubrir qué fragmento esconden → pulsad el botón verde para registrar el fragmento en su posición correcta.'},
     6:{objective:'Mantener las luces encendidas hasta que la cuenta atrás llegue a 0.',tools:'Tokens y luces de los terminales.',action:'Identificad el número de vuestro token → buscad en la pantalla el color asociado → las luces de los terminales se irán apagando poco a poco → acercad el token al terminal con la luz encendida de vuestro color para recargarlo.'}
@@ -159,7 +159,7 @@
   "5": {
     "objective": "Comptar el temps exacte que apareix a la pantalla.",
     "tools": "Token i terminal.",
-    "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → acosteu el token al terminal quan cregueu que ha passat aquest temps → cada segon de més o de menys suma."
+    "action": "Memoritzeu el temps → espereu que s’encengui el vostre terminal → acosteu el token al terminal quan cregueu que ha passat aquest temps → cada segon de més o de menys se suma a l’error comú."
   },
   "12": {
     "objective": "Premeu els botons que indica la pantalla abans que el compte enrere arribi a zero.",

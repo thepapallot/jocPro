@@ -1458,6 +1458,9 @@ contenido de Atención.
 **Memoria Extrema (Memory):**
 
 - Objetivo: «Recordar las letras griegas y sus colores».
+- En el tablero, las dos casillas de cada token mantienen su contorno durante la
+  preparación, la memorización y la respuesta. Las letras se ocultan al comenzar
+  la respuesta y los aciertos confirmados conservan su indicación verde.
 - Herramientas: tokens y botones de colores. Decisión actualizada e implementada
   el 7 octubre 2026: token y panel frontal completo
   `static/images/redesign-v2/objects/buttons_panel_front.png`, con sus seis colores
@@ -1531,7 +1534,7 @@ contenido de Atención.
 - Herramientas: token y terminal.
 - Acción: «Memorizad el tiempo → esperad a que se encienda vuestro terminal →
   acercad el token al terminal cuando creáis que ha pasado ese tiempo →
-  cada segundo de más o de menos suma». Las tarjetas 03 y 04 destacan «Acercad el token»
+  cada segundo de más o de menos suma al error común». Las tarjetas 03 y 04 destacan «Acercad el token»
   y «Cada segundo» en la primera línea, con el resto de la frase debajo.
 - En las tarjetas, el cronómetro tiene esfera grafito y aguja ámbar; la
   etiqueta «Tiempo objetivo» queda debajo, sin tapar la esfera.
