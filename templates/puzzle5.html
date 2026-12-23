@@ -95,11 +95,16 @@
 
     <section id="chrono-stage" class="time-panel">
         <div id="objective-card" class="is-countdown">
-            <h1 id="p5-preparation-title" data-i18n="game.prepareTime">Preparados: memorizad el tiempo</h1>
-            <div id="objective-text">—</div>
-            <div id="objective-subtext" data-i18n="game.seconds">segundos</div>
+            <div class="p5-clock-face p5-preparation-clock" aria-hidden="true">
+                <span class="p5-clock-hand p5-clock-hand-hour"></span>
+                <span class="p5-clock-hand p5-clock-hand-minute"></span>
+                <span class="p5-clock-core"></span>
+            </div>
+            <h1 class="p5-target">
+                <span class="p5-target-label" data-i18n="game.timeToCount">Tiempo a contar:</span>
+                <span class="p5-target-duration"><span id="objective-text">—</span> <span id="objective-subtext" data-i18n="game.seconds">segundos</span></span>
+            </h1>
             <div id="p5-preparation-countdown"><span data-i18n="game.preparation">Preparación</span> · <strong id="p5-countdown-value">—</strong></div>
-            <p id="p5-preparation-hint" data-i18n="game.startOnTerminal">Empezad a contar cuando se encienda vuestro terminal.</p>
             <p id="p5-preparation-margin"><span data-i18n="game.errorMargin">Margen de error común:</span> <strong id="p5-preparation-limit">14 S</strong></p>
             <div id="countdown-orbit" aria-hidden="true">
                 <div class="orbit-ring orbit-ring-a"></div>

@@ -1530,14 +1530,19 @@ contenido de Atención.
 - Objetivo: «Contar el tiempo exacto que aparece en pantalla».
 - Herramientas: token y terminal.
 - Acción: «Memorizad el tiempo → esperad a que se encienda vuestro terminal →
-  contad el tiempo → acercad el token al terminal».
+  acercad el token al terminal cuando creáis que ha pasado ese tiempo →
+  cada segundo de más o de menos suma». Las tarjetas 03 y 04 destacan «Acercad el token»
+  y «Cada segundo» en la primera línea, con el resto de la frase debajo.
 - En las tarjetas, el cronómetro tiene esfera grafito y aguja ámbar; la
   etiqueta «Tiempo objetivo» queda debajo, sin tapar la esfera.
 - Atención: «Mantened el token alejado del terminal hasta que decidáis parar
   vuestro tiempo». Se añade esta indicación el 3 diciembre de 2026, en los tres
-  idiomas y en las notas del GM. Se conserva debajo: «Los segundos de más y de
-  menos se suman al error del equipo».
-  La pantalla de puntuación explica el reinicio al superar el margen.
+  idiomas y en las notas del GM. La pantalla de puntuación explica la suma de los segundos de más y
+  de menos al error del equipo y el reinicio al superar el margen.
+- Implementado en la preparación de cada ronda: «Tiempo a contar» introduce
+  el objetivo. Sobre el rótulo aparece un reloj con aguja animada, estática
+  con movimiento reducido. La cifra y la palabra «segundos» comparten el mayor tamaño de
+  la pantalla y se leen juntas, también en catalán e inglés.
 - En la preparación y el tablero, el límite aparece con la etiqueta
   «Margen de error común». Al registrar un token, su aportación en
   segundos viaja desde el terminal hasta el total acumulado. La tarjeta muestra

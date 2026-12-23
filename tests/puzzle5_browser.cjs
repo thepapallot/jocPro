@@ -104,9 +104,9 @@ async function inspect(lang, width, height, phase, selectors) {
     reports.push({lang, width, height, phase, ...layout});
 }
 const header = ['.game-corner-identity h1', '#streak', '#p5-points', '#p5-points-value'];
-const countdown = ['.game-corner-identity h1', '#objective-card', '#p5-preparation-title', '#objective-text',
+const countdown = ['.game-corner-identity h1', '#objective-card', '.p5-preparation-clock', '#objective-text',
     '#objective-subtext', '#p5-preparation-countdown', '#p5-countdown-value',
-    '#p5-preparation-hint', '#p5-preparation-margin', '#p5-preparation-margin [data-i18n]', '#p5-preparation-limit'];
+    '#p5-preparation-margin', '#p5-preparation-margin [data-i18n]', '#p5-preparation-limit'];
 const board = [...header, '#brief-objective', '#players-section', '.player-box', '.box-label',
     '.brief-label', '.box-time', '.box-error', '#error-section', '.error-meta', '.error-label-inline', '#error-limit-text', '#error-text'];
 (async () => {
@@ -153,7 +153,7 @@ const board = [...header, '#brief-objective', '#players-section', '.player-box',
             assert.equal(await inner("w.getComputedStyle(w.document.getElementById('players-section')).display"), 'none');
             await inspect(lang, width, height, 'initial', countdown);
             if (lang === 'eng') {
-                const spanish = await inner(`['p5-preparation-title','p5-preparation-countdown','p5-preparation-hint','p5-preparation-margin'].map(id=>({id,text:w.document.getElementById(id).textContent})).filter(n=>/Preparados|Preparación|Empezad|Margen de error/.test(n.text))`);
+                const spanish = await inner(`['p5-preparation-countdown','p5-preparation-margin'].map(id=>({id,text:w.document.getElementById(id).textContent})).filter(n=>/Preparados|Preparación|Empezad|Margen de error/.test(n.text))`);
                 localizationIssues.push(...spanish.map(n => ({lang, width, ...n})));
             }
             await until("document.getElementById('game-shell-frame').contentWindow.document.getElementById('p5-countdown-value').textContent==='4 s'");
